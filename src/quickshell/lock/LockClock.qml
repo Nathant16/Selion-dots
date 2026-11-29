@@ -26,6 +26,7 @@ Item {
         LockLayoutView {
             anchors.fill: parent
             scope: "screen"
+            renderScale: clockModule.fit
             ctx: clockModule.screenRoot
         }
     }

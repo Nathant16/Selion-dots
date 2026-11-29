@@ -16,7 +16,7 @@ Item {
     property int horizontalAlignment: Image.AlignHCenter
     property int verticalAlignment: Image.AlignVCenter
     property real devicePixelRatio: (Screen.devicePixelRatio && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1
-    property int decodeStep: 128
+    property int decodeStep: 1
 
     readonly property Item image: loader.item as Item
     readonly property int status: image ? image.status : Image.Null

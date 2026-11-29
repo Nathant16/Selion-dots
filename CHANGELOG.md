@@ -1,3 +1,12 @@
+### 2.9.1.29
+
+- **UI / Global Text & Icon Crispness** (`Shell.qml`, `Runner.qml`, `ClockFaceLockscreen.qml`, `BarLayout.qml`, `BarModule.qml`, `TrayFace.qml`, `Launcher.qml`, `Default.qml`, `NotificationBox.qml`, `Polkit.qml`, `AvatarPreview.qml`, `MusicCover.qml`, `BoundedImage.qml`):
+  - Enabled Quickshell `NativeTextRendering` in `Shell.qml` and `Runner.qml` so UI text and icon glyphs across the shell render grid-snapped via native FreeType hinting instead of soft SDF atlases, while keeping `Text.QtRendering` on large scaled numerals in `ClockFaceLockscreen`.
+  - Rounded bar module coordinates and group container bounds cleanly to integer pixels (`BarLayout.qml`, `BarModule.qml`) and switched compact `TrayFace` icon size from `15` to `14` to eliminate subpixel horizontal/vertical smear on tray icons and bar text.
+  - Changed `BoundedImage` `decodeStep` from `128` to `1` for exact `1:1` DPR decoding, and removed `mipmap: true` plus forced minimum/oversampled sizes (`48`/`64` and `* 2`) from notification icons (`Default`, `NotificationBox`), launcher icons (`Launcher`), `Polkit`, `AvatarPreview`, and `MusicCover`.
+- **Lockscreen / Native-Resolution Scaled Images & Masks** (`LockDashboard.qml`, `LockClock.qml`, `LockLayoutView.qml`, `LockAvatarElement.qml`, `ImageBox.qml`, `ImageFaceBase.qml`):
+  - Propagated `LockDashboard`/`LockClock` `fit` scaling (`renderScale`) into `LockLayoutView`, `LockAvatarElement`, `ImageBox`, and `ImageFaceBase` so `BoundedImage` decoding, offscreen `MultiEffect` source layers, and rounded/circle masks render at full native display resolution (`2560x1440` instead of upscaling `1920x1080` FBO textures by `1.3333x`).
+
 ### 2.9.1.28
 
 - **UI / Image Sharpness & Crisp Tray Icons** (`BoundedImage.qml`, `TrayFace.qml`, `TrayBase.qml`, `DockAppMenu.qml`, `DockTab.qml`, `SearchableListPicker.qml`, `Wellbeing*.qml`, `MediaFace.qml`, `MusicFace.qml`, `MusicFaceRound.qml`):

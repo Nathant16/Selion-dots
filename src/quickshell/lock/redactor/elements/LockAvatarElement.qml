@@ -7,6 +7,7 @@ Item {
 
     property string variant: "round"
     property bool pixelArt: false
+    property real renderScale: 1.0
     property var ctx: null
 
     readonly property real side: Math.min(width, height)
@@ -23,6 +24,7 @@ Item {
         imageRadius: cornerRadius
         source: el.avatarSource
         pixelArt: el.pixelArt
+        renderScale: el.renderScale
         backgroundColor: el.avatarSource === "" ? ThemeBackend.surface1 : "transparent"
 
         Text {

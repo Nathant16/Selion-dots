@@ -8,6 +8,7 @@ Item {
     property var ctx: null
     property var passwordItem: null
     property real reveal: 1
+    property real renderScale: 1.0
     property real coreLeft: 0
     property real coreRight: 1e9
     readonly property var passwordInput: view.passwordItem ? view.passwordItem.input : null
@@ -90,6 +91,10 @@ Item {
 
                     onLoaded: {
                         if (!item) return;
+                        if (item.renderScale !== undefined) {
+                            let itemScale = (slot.scaled && slot.refW > 0) ? (rotatable.width / slot.refW) : 1;
+                            item.renderScale = Qt.binding(() => Math.max(1.0, view.renderScale) * itemScale);
+                        }
                         if (LockElementRegistry.isWidget(slot.sType)) {
                             try {
                                 if (item.imagePath !== undefined) item.imagePath = Qt.binding(() => view.mediaReady ? slot.sImage : "");

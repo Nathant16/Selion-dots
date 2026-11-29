@@ -15,7 +15,7 @@ BarFaceBase {
 
     property bool showLayout: false
 
-    readonly property real iconSize: s(isCompact ? 15 : 16)
+    readonly property real iconSize: s(isCompact ? 14 : 16)
     readonly property real itemSpacing: s(isCompact ? 8 : 10)
     readonly property real iconPadding: s(isCompact ? 10 : 12)
     readonly property real totalPadding: iconPadding * 2

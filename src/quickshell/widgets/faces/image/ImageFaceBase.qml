@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import "../../../reusables"
 import "../../../"
@@ -12,6 +13,8 @@ Item {
     property string shape: "rect"
     property string imagePath: ""
     property bool pixelArt: false
+    property real renderScale: 1.0
+    readonly property real effectiveDpr: ((Screen.devicePixelRatio && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1) * Math.max(1.0, root.renderScale)
 
     readonly property bool roundShape: root.shape === "round"
     readonly property bool roundedShape: root.shape === "rounded"
@@ -41,12 +44,16 @@ Item {
             fillMode: root.roundShape ? Image.PreserveAspectCrop : Image.PreserveAspectFit
             asynchronous: true
             cache: true
+            devicePixelRatio: root.effectiveDpr
             smooth: !root.pixelArt
             antialiasing: !root.pixelArt
             mipmap: false
             allowAnimation: true
             playing: true
             visible: root.shape === "rect" && status === Image.Ready
+            layer.enabled: root.shape !== "rect" && root.renderScale > 1.01
+            layer.smooth: !root.pixelArt
+            layer.textureSize: (root.shape !== "rect" && root.renderScale > 1.01) ? Qt.size(Math.max(1, Math.ceil(width * root.effectiveDpr)), Math.max(1, Math.ceil(height * root.effectiveDpr))) : Qt.size(0, 0)
         }
 
         Item {
@@ -57,9 +64,9 @@ Item {
             layer.smooth: true
             layer.mipmap: root.roundShape
             layer.samples: root.roundShape ? 4 : 0
-            layer.textureSize: root.roundShape ? Qt.size(
-                Math.max(1, Math.ceil(width * (Screen.devicePixelRatio ? Screen.devicePixelRatio : 1) * 2)),
-                Math.max(1, Math.ceil(height * (Screen.devicePixelRatio ? Screen.devicePixelRatio : 1) * 2))
+            layer.textureSize: (root.roundShape || root.renderScale > 1.01) ? Qt.size(
+                Math.max(1, Math.ceil(width * root.effectiveDpr * (root.roundShape ? 2 : 1))),
+                Math.max(1, Math.ceil(height * root.effectiveDpr * (root.roundShape ? 2 : 1)))
             ) : Qt.size(0, 0)
 
             Rectangle {

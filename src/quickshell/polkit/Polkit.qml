@@ -170,7 +170,11 @@ Scope {
                             anchors.margins: polkitWindow.s(8)
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
-                            mipmap: true
+                            smooth: true
+                            sourceSize: Qt.size(
+                                Math.max(1, Math.ceil((width > 0 ? width : polkitWindow.s(28)) * (Screen.devicePixelRatio || 1))),
+                                Math.max(1, Math.ceil((height > 0 ? height : polkitWindow.s(28)) * (Screen.devicePixelRatio || 1)))
+                            )
                             source: polkitWindow.resolvedIconPath
                             visible: source !== "" && status === Image.Ready
                         }

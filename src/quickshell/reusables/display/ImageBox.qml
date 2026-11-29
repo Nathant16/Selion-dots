@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import QtQuick.Effects
 import "../../"
 import "../"
@@ -17,6 +18,8 @@ Item {
     property bool playing: true
     property int fillMode: Image.PreserveAspectCrop
     property bool pixelArt: false
+    property real renderScale: 1.0
+    readonly property real effectiveDpr: ((Screen.devicePixelRatio && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1) * Math.max(1.0, root.renderScale)
 
     property bool interactive: false
     property color backgroundColor: "transparent"
@@ -71,6 +74,7 @@ Item {
                 visible: false
                 layer.enabled: true
                 layer.smooth: true
+                layer.textureSize: root.renderScale > 1.01 ? Qt.size(Math.max(1, Math.ceil(width * root.effectiveDpr)), Math.max(1, Math.ceil(height * root.effectiveDpr))) : Qt.size(0, 0)
             }
 
             BoundedImage {
@@ -79,6 +83,7 @@ Item {
                 source: root.source
                 fillMode: root.fillMode
                 asynchronous: true
+                devicePixelRatio: root.effectiveDpr
                 smooth: !root.pixelArt
                 antialiasing: !root.pixelArt
                 mipmap: false
@@ -87,6 +92,9 @@ Item {
                 horizontalAlignment: Image.AlignHCenter
                 verticalAlignment: Image.AlignVCenter
                 visible: false
+                layer.enabled: root.renderScale > 1.01
+                layer.smooth: !root.pixelArt
+                layer.textureSize: root.renderScale > 1.01 ? Qt.size(Math.max(1, Math.ceil(width * root.effectiveDpr)), Math.max(1, Math.ceil(height * root.effectiveDpr))) : Qt.size(0, 0)
             }
 
             MultiEffect {

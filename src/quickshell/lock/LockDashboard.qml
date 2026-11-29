@@ -84,6 +84,7 @@ Item {
                 reveal: screenRoot.wingsReveal
                 coreLeft: (LockLayoutStore.panelW - dashboard.coreWidth) / 2
                 coreRight: (LockLayoutStore.panelW + dashboard.coreWidth) / 2
+                renderScale: dashboard.fit
                 ctx: dashboard.screenRoot
             }
         }

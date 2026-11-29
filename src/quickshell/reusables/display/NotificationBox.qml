@@ -752,9 +752,8 @@ Item {
                                                         return AppMatcher.iconSource(ic);
                                                     }
                                                     smooth: true
-                                                    mipmap: true
                                                     sourceSize: {
-                                                        let sz = Math.max(48, Math.ceil(Math.max(width, height) * (Screen.devicePixelRatio || 1)));
+                                                        let sz = Math.max(1, Math.ceil((Math.max(width, height) > 0 ? Math.max(width, height) : 32) * (Screen.devicePixelRatio || 1)));
                                                         return Qt.size(sz, sz);
                                                     }
                                                     fillMode: Image.PreserveAspectFit

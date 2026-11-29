@@ -1693,13 +1693,12 @@ ShellOverlayWindow {
                                                 }
 
                                                 sourceSize: {
-                                                    let sz = Math.max(64, Math.ceil(width * (Screen.devicePixelRatio || 1)));
+                                                    let sz = Math.max(1, Math.ceil((width > 0 ? width : 36) * (Screen.devicePixelRatio || 1)));
                                                     return Qt.size(sz, sz);
                                                 }
                                                 fillMode: Image.PreserveAspectFit
                                                 asynchronous: true
                                                 smooth: true
-                                                mipmap: true
 
                                                 onStatusChanged: {
                                                     if (status === Image.Error) {

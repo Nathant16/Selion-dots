@@ -56,13 +56,13 @@ Rectangle {
     property real targetWidth: isVertical ? thickness : effectiveTargetLength
     property real targetHeight: isVertical ? effectiveTargetLength : thickness
 
-    x: targetX
+    x: Math.round(targetX)
     Behavior on x {
         enabled: barWindow ? (barWindow.startupCascadeFinished && !barWindow.positionChanging && !root.suppressAnimation && root.layoutAnimationsEnabled) : (!root.suppressAnimation && root.layoutAnimationsEnabled)
         NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
     }
 
-    y: isVertical ? targetY : (barWindow ? barWindow.baseOffsetY + (barWindow.barHeight - height) / 2 : 0)
+    y: isVertical ? Math.round(targetY) : (barWindow ? Math.round(barWindow.baseOffsetY + (barWindow.barHeight - height) / 2) : 0)
     Behavior on y {
         enabled: root.isVertical && (barWindow ? (barWindow.startupCascadeFinished && !barWindow.positionChanging && !root.suppressAnimation && root.layoutAnimationsEnabled) : (!root.suppressAnimation && root.layoutAnimationsEnabled))
         NumberAnimation { duration: 250; easing.type: Easing.OutCubic }

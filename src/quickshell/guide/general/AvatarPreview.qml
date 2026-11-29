@@ -76,8 +76,7 @@ Rectangle {
                 cache: false
                 asynchronous: true
                 smooth: true
-                mipmap: true
-                sourceSize: Qt.size(Math.max(1, Math.ceil(Math.max(width, avatarPreviewRect.Layout.preferredWidth) * 2 * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(Math.max(height, avatarPreviewRect.Layout.preferredHeight) * 2 * (Screen.devicePixelRatio || 1))))
+                sourceSize: Qt.size(Math.max(1, Math.ceil(Math.max(width, avatarPreviewRect.Layout.preferredWidth) * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(Math.max(height, avatarPreviewRect.Layout.preferredHeight) * (Screen.devicePixelRatio || 1))))
             }
 
             MultiEffect {

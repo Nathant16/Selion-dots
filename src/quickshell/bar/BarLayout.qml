@@ -325,8 +325,8 @@ Item {
     property real effectiveMaxEnd: (!isVertical && layoutState === "sys") ? sysEffectiveMaxEnd : screenMaxEnd
 
     property real rawCNaturalPos: {
-        if (!isVertical && layoutState === "settings") return screenMaxEnd - eLenTarget - ceGap - cLenTarget;
-        return (mainSize - cLenTarget) / 2;
+        if (!isVertical && layoutState === "settings") return Math.round(screenMaxEnd - eLenTarget - ceGap - cLenTarget);
+        return Math.round((mainSize - cLenTarget) / 2);
     }
 
     property real minBoundC: centerByEdges ? baseMinStart : screenMinStart
@@ -336,35 +336,35 @@ Item {
 
     property real cFinalPos: {
         if (absMinC <= absMaxC) {
-            return Math.max(absMinC, Math.min(absMaxC, rawCNaturalPos));
+            return Math.round(Math.max(absMinC, Math.min(absMaxC, rawCNaturalPos)));
         }
         if (isVertical) {
-            return Math.max(screenMinStart, Math.min(screenMaxEnd - cLenTarget, rawCNaturalPos));
+            return Math.round(Math.max(screenMinStart, Math.min(screenMaxEnd - cLenTarget, rawCNaturalPos)));
         }
-        return absMinC;
+        return Math.round(absMinC);
     }
 
     property real sFinalPos: {
-        if (sLenTarget <= 0) return baseMinStart;
+        if (sLenTarget <= 0) return Math.round(baseMinStart);
         if (!isVertical && layoutState === "settings") {
-            return Math.max(screenMinStart, cFinalPos - scGap - sLenTarget);
+            return Math.round(Math.max(screenMinStart, cFinalPos - scGap - sLenTarget));
         }
         let pushed = Math.min(baseMinStart, cFinalPos - scGap - sLenTarget);
-        return Math.max(screenMinStart, pushed);
+        return Math.round(Math.max(screenMinStart, pushed));
     }
 
     property real eFinalPos: {
-        if (eLenTarget <= 0) return (!isVertical && layoutState === "sys" ? sysEffectiveMaxEnd : baseMaxEnd);
+        if (eLenTarget <= 0) return Math.round(!isVertical && layoutState === "sys" ? sysEffectiveMaxEnd : baseMaxEnd);
         let naturalE = (!isVertical && layoutState === "sys") ? (sysEffectiveMaxEnd - eLenTarget) : (baseMaxEnd - eLenTarget);
         let minE = isVertical
             ? (cFinalPos + cLenTarget + ceGap)
             : ((cLenTarget > 0) ? (cFinalPos + cLenTarget + ceGap) : ((sLenTarget > 0) ? (sFinalPos + sLenTarget + scGap) : screenMinStart));
         let pushed = Math.max(naturalE, minE);
-        return Math.min(screenMaxEnd - eLenTarget, pushed);
+        return Math.round(Math.min(screenMaxEnd - eLenTarget, pushed));
     }
-    property real eFinalClampedPos: isVertical
+    property real eFinalClampedPos: Math.round(isVertical
         ? Math.max(0, Math.min(mainSize - eLenTarget, eFinalPos))
-        : Math.max(screenMinStart, Math.min(screenMaxEnd - eLenTarget, eFinalPos))
+        : Math.max(screenMinStart, Math.min(screenMaxEnd - eLenTarget, eFinalPos)))
 
     property real dynamicMin: {
         let m = mainSize;
@@ -431,7 +431,7 @@ Item {
                     let len = getModuleLength(mId);
                     if (matchId(mId, id)) {
                         if (gItems > 0) groupOffset += groupGap;
-                        return basePos + groupOffset;
+                        return Math.round(basePos + groupOffset);
                     }
                     if (len > 0) {
                         if (gItems > 0) groupOffset += groupGap;
@@ -444,7 +444,7 @@ Item {
                 }
             } else {
                 if (matchId(item, id)) {
-                    return basePos + offset;
+                    return Math.round(basePos + offset);
                 }
                 let len = getModuleLength(item);
                 if (len > 0) {
@@ -624,7 +624,7 @@ Item {
                     }
                 }
                 if (firstPos === -1) return { pos: 0, len: 0, cross: groupCross, v: false };
-                return { pos: firstPos - contentWrapper.groupPad, len: (lastPos + lastLen - firstPos) + contentWrapper.groupPad * 2, cross: groupCross, v: true };
+                return { pos: Math.round(firstPos - contentWrapper.groupPad), len: Math.round(lastPos + lastLen - firstPos) + contentWrapper.groupPad * 2, cross: groupCross, v: true };
             }
 
             property var metrics: getGroupMetrics()
