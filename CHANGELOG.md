@@ -1,3 +1,8 @@
+### 2.9.1.31
+
+- **Screenshot / Fix QR Scan Toolbar Icon** (`ScreenshotOverlay.qml`):
+  - Replaced the unbundled CJK character `"⿻"` (`U+2FFB`) on the QR scan toolbar button with the Nerd Font `md-qrcode_scan` glyph `"󰐳"` (`U+F0433`) present in `SymbolsNerdFontMono-Regular.ttf`, preventing fallback rendering as an unrecognized symbol.
+
 ### 2.9.1.30
 
 - **UI / Restore Smooth Vector Text Rendering** (`Shell.qml`, `Runner.qml`, `ClockFaceLockscreen.qml`):
