@@ -21,6 +21,7 @@ HostedPanel {
 
     property string widgetArg: ""
     property string targetWallName: ""
+    property string targetWallPath: ""
     property bool initialFocusSet: false
     property int visibleItemCount: -1
     property int scrollAccum: 0
@@ -301,30 +302,138 @@ HostedPanel {
         globalPreviewPlayer.videoOutput = null;
     }
 
+    function normalizePath(p) {
+        if (!p) return "";
+        let s = String(p).trim();
+        if (s.startsWith("file://")) {
+            let raw = s.substring(7);
+            try { s = decodeURIComponent(raw); } catch (e) { s = raw; }
+        }
+        while (s.length > 1 && s.endsWith("/")) s = s.substring(0, s.length - 1);
+        return s;
+    }
+
+    function activeScreenName() {
+        return (typeof masterWindow !== "undefined" && masterWindow && masterWindow.screen && masterWindow.screen.name)
+            ? String(masterWindow.screen.name) : "";
+    }
+
+    function extractWallpaperTargetName(fullPath, fallbackName) {
+        let normPath = window.normalizePath(fullPath);
+        let normDir = window.normalizePath(window.srcDir);
+        if (normPath !== "" && normDir !== "" && normPath.startsWith(normDir + "/")) {
+            return normPath.substring(normDir.length + 1);
+        }
+        if (fallbackName !== undefined && fallbackName !== null && String(fallbackName).trim() !== "") {
+            return String(fallbackName).trim();
+        }
+        if (normPath !== "") {
+            let slash = normPath.lastIndexOf("/");
+            return slash !== -1 ? normPath.substring(slash + 1) : normPath;
+        }
+        return "";
+    }
+
+    function syncTargetFromWallpaperSingleton(scName) {
+        if (typeof Wallpaper === "undefined") return false;
+        let p = window.normalizePath(Wallpaper.getWallpaperPath(scName));
+        let n = Wallpaper.getWallpaper(scName);
+        if (p === "" && (!n || n === "")) return false;
+        window.targetWallPath = p;
+        window.targetWallName = window.extractWallpaperTargetName(p, n);
+        return true;
+    }
+
+    function matchTargetScore(fileName, filePath, focusName, focusPath) {
+        let fn = fileName ? String(fileName) : "";
+        let fp = filePath ? window.normalizePath(filePath) : "";
+        if (focusPath !== "" && fp !== "" && fp === focusPath) return 3;
+        if (focusName !== "" && fn !== "" && fn === focusName) return 2;
+        if (focusName !== "" && fn !== "") {
+            let fullTarget = window.getCleanName(focusName);
+            let cleanTarget = window.getCleanBaseName(focusName);
+            if ((fullTarget !== "" && window.getCleanName(fn) === fullTarget) ||
+                (cleanTarget !== "" && window.getCleanBaseName(fn) === cleanTarget)) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    function findBestTargetIndexInModel(listModel, focusName, focusPath) {
+        if (!listModel || listModel.count === 0 || (!focusName && !focusPath)) return -1;
+        let bestIdx = -1;
+        let bestScore = 0;
+        for (let i = 0; i < listModel.count; i++) {
+            let it = listModel.get(i);
+            if (!it) continue;
+            let sc = window.matchTargetScore(it.fileName || "", it.filePath || "", focusName, focusPath);
+            if (sc > bestScore) {
+                bestScore = sc;
+                bestIdx = i;
+                if (bestScore === 3) break;
+            }
+        }
+        return bestIdx;
+    }
+
     Process {
         id: wallpaperMonitorTracker
         running: false
+        property string targetScreenName: ""
         command: [
             "bash",
             "-c",
-            "cat '" + Caching.getCacheDir("wallpaper") + "/current_" + (masterWindow.screen ? masterWindow.screen.name : "") + "_name' 2>/dev/null || cat '" + Caching.getCacheDir("wallpaper") + "/current_default_name' 2>/dev/null || echo ''"
+            "DIR=\"$1\"; SC=\"$2\"; " +
+            "if [ -n \"$SC\" ] && [ -s \"$DIR/current_${SC}\" ]; then " +
+            "  cat \"$DIR/current_${SC}\"; echo ''; echo '---SPLIT---'; cat \"$DIR/current_${SC}_name\" 2>/dev/null || echo ''; " +
+            "elif [ -n \"$SC\" ] && [ -s \"$DIR/current_${SC}_name\" ]; then " +
+            "  echo ''; echo '---SPLIT---'; cat \"$DIR/current_${SC}_name\"; " +
+            "elif [ -s \"$DIR/current_default\" ]; then " +
+            "  cat \"$DIR/current_default\"; echo ''; echo '---SPLIT---'; cat \"$DIR/current_default_name\" 2>/dev/null || echo ''; " +
+            "else " +
+            "  echo ''; echo '---SPLIT---'; cat \"$DIR/current_default_name\" 2>/dev/null || echo ''; " +
+            "fi",
+            "_",
+            Caching.getCacheDir("wallpaper"),
+            wallpaperMonitorTracker.targetScreenName
         ]
         stdout: StdioCollector {
             onStreamFinished: {
-                let activeWallpaper = this.text.trim();
-                if (!activeWallpaper) {
-                    let scName = masterWindow.screen ? masterWindow.screen.name : "";
-                    activeWallpaper = Wallpaper.getWallpaper(scName);
-                }
+                let parts = this.text.split("---SPLIT---");
+                let diskPath = parts[0] ? window.normalizePath(parts[0]) : "";
+                let diskName = parts[1] ? parts[1].trim() : "";
+                let scName = wallpaperMonitorTracker.targetScreenName || window.activeScreenName();
+                let memPath = (typeof Wallpaper !== "undefined") ? window.normalizePath(Wallpaper.getWallpaperPath(scName)) : "";
+                let memName = (typeof Wallpaper !== "undefined") ? Wallpaper.getWallpaper(scName) : "";
+                let resolvedPath = memPath !== "" ? memPath : diskPath;
+                let resolvedName = window.extractWallpaperTargetName(resolvedPath, memName !== "" ? memName : diskName);
+
                 window.trackerResolved = true;
-                let newTarget = (window.widgetArg !== "") ? window.widgetArg : (activeWallpaper !== "" ? activeWallpaper : window.targetWallName);
-                let targetChanged = (newTarget !== window.targetWallName);
-                if (newTarget !== "") {
-                    window.targetWallName = newTarget;
+                let newTargetName = window.targetWallName;
+                let newTargetPath = window.targetWallPath;
+                if (window.widgetArg !== "") {
+                    if (window.widgetArg.indexOf("/") === 0 || window.widgetArg.startsWith("file://")) {
+                        newTargetPath = window.normalizePath(window.widgetArg);
+                        newTargetName = window.extractWallpaperTargetName(newTargetPath, "");
+                    } else {
+                        newTargetPath = "";
+                        newTargetName = window.widgetArg;
+                    }
+                } else {
+                    if (resolvedName !== "") newTargetName = resolvedName;
+                    if (resolvedPath !== "") newTargetPath = resolvedPath;
                 }
+
+                let targetChanged = (newTargetName !== window.targetWallName || newTargetPath !== window.targetWallPath);
+                if (newTargetName !== "") window.targetWallName = newTargetName;
+                if (newTargetPath !== "" || window.widgetArg !== "") window.targetWallPath = newTargetPath;
+
                 if (targetChanged || !window.initialFocusSet) {
                     window.initialFocusSet = false;
-                    window.selectCurrentWallpaperTabAndFocus();
+                    window.isFilterAnimating = true;
+                    filterAnimationTimer.restart();
+                    window.selectCurrentWallpaperTabAndFocus(true);
                 }
             }
         }
@@ -407,21 +516,11 @@ HostedPanel {
     }
 
     function reorderHistory() {
-        if (window.currentFilter !== "History" || window.recentMode !== "applied" || displayModel.count === 0 || !window.targetWallName) {
+        if (window.currentFilter !== "History" || window.recentMode !== "applied" || displayModel.count === 0 || (!window.targetWallName && !window.targetWallPath)) {
             return false;
         }
 
-        let cleanTarget = window.getCleanBaseName(window.targetWallName);
-        let fullTarget = window.getCleanName(window.targetWallName);
-        let foundIdx = -1;
-
-        for (let i = 0; i < displayModel.count; i++) {
-            let fn = displayModel.get(i).fileName;
-            if (fn === window.targetWallName || window.getCleanName(fn) === fullTarget || window.getCleanBaseName(fn) === cleanTarget) {
-                foundIdx = i;
-                break;
-            }
-        }
+        let foundIdx = window.findBestTargetIndexInModel(displayModel, window.targetWallName, window.targetWallPath);
 
         if (foundIdx === -1) {
             return false;
@@ -462,6 +561,7 @@ HostedPanel {
         applyUnlockTimer.restart();
 
         window.targetWallName = safeFileName;
+        window.targetWallPath = explicitFilePath ? window.normalizePath(explicitFilePath) : "";
         let realFileName = window.getOriginalFileName(safeFileName);
 
         const transitionTypes = ["fade"];
@@ -476,6 +576,7 @@ HostedPanel {
         if (window.currentFilter === "Search" && window.hasSearched) {
             let alreadyExists = window.isDownloaded(safeFileName);
             let destFile = window.srcDir + "/" + safeFileName;
+            window.targetWallPath = window.normalizePath(destFile);
             let mapFile = Caching.getCacheDir("wallpaper") + "/search_map.txt";
 
             if (alreadyExists) {
@@ -514,6 +615,7 @@ HostedPanel {
 
         let lookup = window.thumbLookup[safeFileName] || window.thumbLookup[window.getCleanBaseName(safeFileName)] || {};
         let finalPath = explicitFilePath || lookup.filePath || (safeFileName.indexOf("/") !== -1 ? (window.srcDir + "/" + safeFileName) : (window.srcDir + "/" + realFileName));
+        window.targetWallPath = window.normalizePath(finalPath);
         let posterPath = lookup.posterPath || "";
 
         window.setWallpaperOnMonitors(finalPath, randomTransition);
@@ -576,17 +678,28 @@ HostedPanel {
         ]);
     }
 
-    function selectCurrentWallpaperTabAndFocus() {
-        if (!window.targetWallName) {
+    function selectCurrentWallpaperTabAndFocus(resetToCurrentTab) {
+        if (!window.targetWallName && !window.targetWallPath) {
+            if (resetToCurrentTab && window.currentFilter !== "All") {
+                window._silentFilterChange = true;
+                window.currentFilter = "All";
+                window._silentFilterChange = false;
+            }
             window.applyFilters(true);
             return;
         }
 
-        let isVid = window.isVideoTarget(window.targetWallName);
+        let isVid = window.isVideoTarget(window.targetWallPath || window.targetWallName);
         if (isVid) {
             if (window.currentFilter !== "Video") {
                 window._silentFilterChange = true;
                 window.currentFilter = "Video";
+                window._silentFilterChange = false;
+            }
+        } else if (resetToCurrentTab) {
+            if (window.currentFilter !== "All") {
+                window._silentFilterChange = true;
+                window.currentFilter = "All";
                 window._silentFilterChange = false;
             }
         } else {
@@ -595,7 +708,7 @@ HostedPanel {
                 window.currentFilter = "All";
                 window._silentFilterChange = false;
             } else if (window.currentFilter !== "All" && window.currentFilter !== "History" && window.currentFilter !== "Favorites") {
-                let b = window.bucketMap[window.targetWallName] || window.bucketMap[window.getCleanName(window.targetWallName)] || window.bucketMap[window.getCleanBaseName(window.targetWallName)] || "";
+                let b = window.bucketMap[window.targetWallName] || "";
                 if (b && b !== window.currentFilter) {
                     window._silentFilterChange = true;
                     window.currentFilter = "All";
@@ -608,41 +721,47 @@ HostedPanel {
 
     function refreshForDisplay() {
         window._refreshedForDisplay = true;
-        if (!window.targetWallName) {
-            let scName = masterWindow.screen ? masterWindow.screen.name : "";
-            let current = (typeof Wallpaper !== "undefined") ? Wallpaper.getWallpaper(scName) : "";
-            if (current) window.targetWallName = current;
+        let scName = window.activeScreenName();
+        if (window.widgetArg !== "") {
+            if (window.widgetArg.indexOf("/") === 0 || window.widgetArg.startsWith("file://")) {
+                window.targetWallPath = window.normalizePath(window.widgetArg);
+                window.targetWallName = window.extractWallpaperTargetName(window.targetWallPath, "");
+            } else {
+                window.targetWallPath = "";
+                window.targetWallName = window.widgetArg;
+            }
+        } else {
+            window.targetWallPath = "";
+            window.targetWallName = "";
+            window.syncTargetFromWallpaperSingleton(scName);
         }
+
         window.initialFocusSet = false;
         window.trackerResolved = false;
+        wallpaperMonitorTracker.targetScreenName = scName;
         wallpaperMonitorTracker.running = false;
         wallpaperMonitorTracker.running = true;
         wallpaperHistoryReader.reload();
         window.isFilterAnimating = true;
         filterAnimationTimer.restart();
 
-        if (window.currentFilter !== "Search") {
-            if (displayModel.count === 0) {
-                window.syncFromSrcModel();
-            }
-            if (displayModel.count === 0 && (localProxyModel.count > 0 || videoProxyModel.count > 0)) {
-                window.applyFilters(true);
-            }
-            if (displayModel.count === 0 && localProxyModel.count === 0 && videoProxyModel.count === 0) {
-                window.triggerIndexer();
-            }
-            window.selectCurrentWallpaperTabAndFocus();
-        } else if (window.hasSearched) {
-            window.searchIndexRestored = false;
+        if (window.currentFilter === "Search" && window.hasSearched && !window.isSearchPaused) {
             window.isSearchPaused = true;
-            window.trySearchFocus();
-            window.syncSearchModel();
         }
+
+        if (displayModel.count === 0) {
+            window.syncFromSrcModel();
+        }
+        if (displayModel.count === 0 && localProxyModel.count === 0 && videoProxyModel.count === 0) {
+            window.triggerIndexer();
+        }
+        window.selectCurrentWallpaperTabAndFocus(true);
     }
 
     onVisibleChanged: {
         if (!visible) {
             window._refreshedForDisplay = false;
+            window.widgetArg = "";
             window.isExiting = false;
             exitAnim.stop();
             window.initialFocusSet = false;
@@ -674,14 +793,20 @@ HostedPanel {
         } else {
             window.isExiting = false;
             exitAnim.stop();
+            window.isFilterAnimating = true;
+            filterAnimationTimer.restart();
             window.loadMonitors();
             if (!window._refreshedForDisplay) {
                 window.refreshForDisplay();
-            } else if (window.currentFilter !== "Search") {
-                window.selectCurrentWallpaperTabAndFocus();
-            } else if (displayModel.count > 0 && view.currentIndex >= 0) {
-                view.positionViewAtIndex(view.currentIndex, ListView.Center);
+            } else {
+                window.selectCurrentWallpaperTabAndFocus(true);
             }
+            Qt.callLater(function() {
+                if (window.visible && !window.isExiting && displayModel.count > 0 && view.currentIndex >= 0 && view.currentIndex < displayModel.count) {
+                    view.forceLayout();
+                    view.positionViewAtIndex(view.currentIndex, ListView.Center);
+                }
+            });
             focusTimer.restart();
         }
     }
@@ -724,9 +849,17 @@ HostedPanel {
 
     onWidgetArgChanged: {
         if (widgetArg !== "") {
-            targetWallName = widgetArg;
+            if (widgetArg.indexOf("/") === 0 || widgetArg.startsWith("file://")) {
+                targetWallPath = window.normalizePath(widgetArg);
+                targetWallName = window.extractWallpaperTargetName(targetWallPath, "");
+            } else {
+                targetWallPath = "";
+                targetWallName = widgetArg;
+            }
             initialFocusSet = false;
-            selectCurrentWallpaperTabAndFocus();
+            window.isFilterAnimating = true;
+            filterAnimationTimer.restart();
+            selectCurrentWallpaperTabAndFocus(true);
         }
     }
 
@@ -834,7 +967,7 @@ HostedPanel {
             let cleanH = window.getCleanBaseName(hName);
             if (!cleanH || seen[cleanH]) continue;
 
-            let lookup = window.thumbLookup[cleanH] || window.thumbLookup[hName];
+            let lookup = window.thumbLookup[hName] || window.thumbLookup[cleanH];
             if (lookup && lookup.fileName && !seen[lookup.fileName]) {
                 items.push({
                     "fileName": lookup.fileName,
@@ -904,7 +1037,7 @@ HostedPanel {
             let name = window.favoritesList[i];
             let clean = window.getCleanBaseName(name);
             if (!clean || seen[clean]) continue;
-            let lookup = window.thumbLookup[clean] || window.thumbLookup[name];
+            let lookup = window.thumbLookup[name] || window.thumbLookup[clean];
             if (!lookup || !lookup.fileName) continue;
             seen[clean] = true;
             items.push({
@@ -919,6 +1052,56 @@ HostedPanel {
             });
         }
         return items;
+    }
+
+    function colorSortMetrics(hexStr, bucket) {
+        const order = { "Red": 1, "Orange": 2, "Yellow": 3, "Green": 4, "Blue": 5, "Purple": 6, "Pink": 7, "Monochrome": 8 };
+        let rank = order[bucket] || 10;
+        let hStr = String(hexStr || "#808080").trim().replace(/^#/, "");
+        let r = 0.5, g = 0.5, b = 0.5;
+        if (hStr.length >= 6) {
+            let pr = parseInt(hStr.substring(0, 2), 16);
+            let pg = parseInt(hStr.substring(2, 4), 16);
+            let pb = parseInt(hStr.substring(4, 6), 16);
+            if (!isNaN(pr) && !isNaN(pg) && !isNaN(pb)) {
+                r = pr / 255.0;
+                g = pg / 255.0;
+                b = pb / 255.0;
+            }
+        }
+        let mx = Math.max(r, g, b);
+        let mn = Math.min(r, g, b);
+        let d = mx - mn;
+        let hue = 0.0;
+        if (d > 0) {
+            if (mx === r) hue = ((g - b) / d + (g < b ? 6.0 : 0.0)) * 60.0;
+            else if (mx === g) hue = ((b - r) / d + 2.0) * 60.0;
+            else hue = ((r - g) / d + 4.0) * 60.0;
+        }
+        // Keep Red continuous across 360 -> 0 wrap-around
+        if (bucket === "Red" && hue < 180.0) {
+            hue += 360.0;
+        }
+        let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let sat = mx === 0 ? 0.0 : (d / mx);
+        return { rank: rank, hue: hue, luma: luma, sat: sat };
+    }
+
+    function compareByColor(a, b) {
+        let mA = window.colorSortMetrics(a.hex, a.bucket);
+        let mB = window.colorSortMetrics(b.hex, b.bucket);
+        if (mA.rank !== mB.rank) return mA.rank - mB.rank;
+        if (a.bucket === "Monochrome") {
+            if (Math.abs(mA.luma - mB.luma) > 0.002) return mA.luma - mB.luma;
+            return String(a.fileName).localeCompare(String(b.fileName));
+        }
+        let bandA = Math.round(mA.hue / 10.0);
+        let bandB = Math.round(mB.hue / 10.0);
+        if (bandA !== bandB) return bandA - bandB;
+        if (Math.abs(mA.luma - mB.luma) > 0.015) return mA.luma - mB.luma;
+        if (Math.abs(mA.hue - mB.hue) > 0.2) return mA.hue - mB.hue;
+        if (Math.abs(mA.sat - mB.sat) > 0.01) return mB.sat - mA.sat;
+        return String(a.fileName).localeCompare(String(b.fileName));
     }
 
     function syncFromSrcModel() {
@@ -1000,21 +1183,14 @@ HostedPanel {
         window.cacheVersion++;
 
         if (localProxyModel.count === 0 && videoProxyModel.count === 0) {
-            const order = { "Red": 1, "Orange": 2, "Yellow": 3, "Green": 4, "Blue": 5, "Purple": 6, "Pink": 7, "Monochrome": 8 };
-            localItems.sort((a, b) => {
-                let oA = order[a.bucket] || 10;
-                let oB = order[b.bucket] || 10;
-                if (oA !== oB) return oA - oB;
-                return String(a.fileName).localeCompare(String(b.fileName));
-            });
+            localItems.sort(window.compareByColor);
             videoItems.sort((a, b) => String(a.fileName).localeCompare(String(b.fileName)));
             if (localItems.length > 0) localProxyModel.append(localItems);
             if (videoItems.length > 0) videoProxyModel.append(videoItems);
-            if (window.currentFilter !== "Search") {
-                if (displayModel.count === 0 && (localProxyModel.count > 0 || videoProxyModel.count > 0)) {
-                    window.applyFilters(true);
-                }
-                window.selectCurrentWallpaperTabAndFocus();
+            if (window.currentFilter === "Favorites" || window.currentFilter === "History") {
+                window.applyFilters(true);
+            } else if (window.currentFilter !== "Search") {
+                window.selectCurrentWallpaperTabAndFocus(false);
             }
         }
     }
@@ -1222,13 +1398,7 @@ HostedPanel {
             }
         }
 
-        const order = { "Red": 1, "Orange": 2, "Yellow": 3, "Green": 4, "Blue": 5, "Purple": 6, "Pink": 7, "Monochrome": 8 };
-        localItems.sort((a, b) => {
-            let oA = order[a.bucket] || 10;
-            let oB = order[b.bucket] || 10;
-            if (oA !== oB) return oA - oB;
-            return String(a.fileName).localeCompare(String(b.fileName));
-        });
+        localItems.sort(window.compareByColor);
         videoItems.sort((a, b) => String(a.fileName).localeCompare(String(b.fileName)));
 
         let localChanged = !window.itemsEqualToModel(localProxyModel, localItems);
@@ -1255,11 +1425,10 @@ HostedPanel {
             if (videoItems.length > 0) videoProxyModel.append(videoItems);
         }
 
-        if (window.currentFilter !== "Search") {
-            if (displayModel.count === 0 && (localProxyModel.count > 0 || videoProxyModel.count > 0)) {
-                window.applyFilters(true);
-            }
-            window.selectCurrentWallpaperTabAndFocus();
+        if (window.currentFilter === "Favorites" || window.currentFilter === "History") {
+            window.applyFilters(true);
+        } else if (window.currentFilter !== "Search") {
+            window.selectCurrentWallpaperTabAndFocus(false);
         }
 
         if (wasAllowing) allowAddAnimationTimer.restart();
@@ -1297,6 +1466,15 @@ HostedPanel {
             if (displayModel.get(i).bucket === filter) {
                 view.currentIndex = i;
                 return;
+            }
+        }
+        if (displayModel.count > 0 && view.currentIndex >= 0 && view.currentIndex < displayModel.count) {
+            let curBucket = displayModel.get(view.currentIndex).bucket || "All";
+            if (view.currentIndex === 0) curBucket = "All";
+            if (window.currentFilter !== curBucket) {
+                window._silentFilterChange = true;
+                window.currentFilter = curBucket;
+                window._silentFilterChange = false;
             }
         }
     }
@@ -1345,9 +1523,9 @@ HostedPanel {
         window.isModelChanging = true;
         window.resetPreviewPlayer();
 
-        let focusName = (window.currentFilter === "Search" && window.hasSearched && !window.trackerResolved) ? window.lastSearchName : window.targetWallName;
+        let focusName = (window.currentFilter === "Search" && window.hasSearched) ? window.lastSearchName : window.targetWallName;
+        let focusPath = (window.currentFilter === "Search") ? "" : window.targetWallPath;
         let cleanTarget = window.getCleanBaseName(focusName);
-        let fullTarget = window.getCleanName(focusName);
 
         let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
         let isLocalMode = localModes.indexOf(window.currentFilter) !== -1;
@@ -1363,19 +1541,8 @@ HostedPanel {
         }
 
         if (canReuseDisplay) {
-            let targetIndex = -1;
+            let targetIndex = window.findBestTargetIndexInModel(displayModel, focusName, focusPath);
             let anchorIndex = -1;
-
-            if (cleanTarget !== "") {
-                for (let i = 0; i < displayModel.count; i++) {
-                    let it = displayModel.get(i);
-                    let fn = it ? (it.fileName || "") : "";
-                    if (fn && (fn === focusName || fn === fullTarget || window.getCleanName(fn) === fullTarget || window.getCleanBaseName(fn) === cleanTarget)) {
-                        targetIndex = i;
-                        break;
-                    }
-                }
-            }
 
             if (isLocalMode && window.currentFilter !== "All") {
                 for (let i = 0; i < displayModel.count; i++) {
@@ -1393,17 +1560,18 @@ HostedPanel {
             if (indexToFocus !== -1 && displayModel.count > 0) {
                 view.currentIndex = indexToFocus;
                 if (forceSnap) {
+                    view.forceLayout();
                     view.positionViewAtIndex(indexToFocus, ListView.Center);
                     view.currentIndex = indexToFocus;
                 }
 
-                if (targetIndex !== -1 || cleanTarget === "") {
+                if (targetIndex !== -1 || (cleanTarget === "" && focusPath === "")) {
                     window.initialFocusSet = true;
                 }
 
                 if (indexToFocus >= 0 && indexToFocus < displayModel.count && isLocalMode) {
                     let bucket = displayModel.get(indexToFocus).bucket || "All";
-                    if (indexToFocus === 0) bucket = "All";
+                    if (indexToFocus === 0 && bucket !== window.currentFilter) bucket = "All";
                     if (window.currentFilter !== bucket && localModes.indexOf(bucket) !== -1) {
                         window._silentFilterChange = true;
                         window.currentFilter = bucket;
@@ -1425,6 +1593,7 @@ HostedPanel {
         let firstValidIndex = -1;
         let lastValidIndex = -1;
         let targetIndex = -1;
+        let bestTargetScore = 0;
         let anchorIndex = -1;
 
         if (isLocalMode) {
@@ -1436,9 +1605,10 @@ HostedPanel {
                 seenNames[fname] = true;
 
                 let bucket = it.bucket || "Monochrome";
+                let fpath = it.filePath || "";
                 newItems.push({
                     "fileName": fname,
-                    "filePath": it.filePath || "",
+                    "filePath": fpath,
                     "fileUrl": String(it.fileUrl),
                     "posterPath": it.posterPath || "",
                     "posterUrl": String(it.posterUrl || ""),
@@ -1451,10 +1621,10 @@ HostedPanel {
                 if (firstValidIndex === -1) firstValidIndex = currentIndex;
                 lastValidIndex = currentIndex;
 
-                if (targetIndex === -1 && cleanTarget !== "") {
-                    if (fname === focusName || fname === fullTarget || window.getCleanName(fname) === fullTarget || window.getCleanBaseName(fname) === cleanTarget) {
-                        targetIndex = currentIndex;
-                    }
+                let score = window.matchTargetScore(fname, fpath, focusName, focusPath);
+                if (score > bestTargetScore) {
+                    bestTargetScore = score;
+                    targetIndex = currentIndex;
                 }
 
                 if (anchorIndex === -1 && bucket === window.currentFilter) {
@@ -1468,9 +1638,10 @@ HostedPanel {
                 if (!fname || seenNames[fname]) continue;
                 seenNames[fname] = true;
 
+                let fpath = histItems[h].filePath || "";
                 newItems.push({
                     "fileName": fname,
-                    "filePath": histItems[h].filePath || "",
+                    "filePath": fpath,
                     "fileUrl": histItems[h].fileUrl,
                     "posterPath": histItems[h].posterPath || "",
                     "posterUrl": histItems[h].posterUrl || "",
@@ -1483,10 +1654,10 @@ HostedPanel {
                 if (firstValidIndex === -1) firstValidIndex = currentIndex;
                 lastValidIndex = currentIndex;
 
-                if (targetIndex === -1 && cleanTarget !== "") {
-                    if (fname === focusName || fname === fullTarget || window.getCleanName(fname) === fullTarget || window.getCleanBaseName(fname) === cleanTarget) {
-                        targetIndex = currentIndex;
-                    }
+                let score = window.matchTargetScore(fname, fpath, focusName, focusPath);
+                if (score > bestTargetScore) {
+                    bestTargetScore = score;
+                    targetIndex = currentIndex;
                 }
             }
         } else if (window.currentFilter === "Search" || window.currentFilter === "Video") {
@@ -1497,9 +1668,10 @@ HostedPanel {
                     if (!fname || seenNames[fname]) continue;
                     seenNames[fname] = true;
 
+                    let fpath = it.filePath || "";
                     newItems.push({
                         "fileName": fname,
-                        "filePath": it.filePath || "",
+                        "filePath": fpath,
                         "fileUrl": String(it.fileUrl),
                         "posterPath": it.posterPath || "",
                         "posterUrl": String(it.posterUrl || ""),
@@ -1512,10 +1684,10 @@ HostedPanel {
                     if (firstValidIndex === -1) firstValidIndex = currentIndex;
                     lastValidIndex = currentIndex;
 
-                    if (targetIndex === -1 && cleanTarget !== "") {
-                        if (fname === focusName || fname === fullTarget || window.getCleanName(fname) === fullTarget || window.getCleanBaseName(fname) === cleanTarget) {
-                            targetIndex = currentIndex;
-                        }
+                    let score = window.matchTargetScore(fname, fpath, focusName, focusPath);
+                    if (score > bestTargetScore) {
+                        bestTargetScore = score;
+                        targetIndex = currentIndex;
                     }
                 }
             }
@@ -1541,6 +1713,7 @@ HostedPanel {
                         d.fileName !== newItems[i].fileName ||
                         d.fileUrl !== newItems[i].fileUrl ||
                         d.posterUrl !== newItems[i].posterUrl ||
+                        d.hex !== newItems[i].hex ||
                         d.bucket !== newItems[i].bucket) {
                         isIdentical = false;
                         break;
@@ -1578,13 +1751,13 @@ HostedPanel {
                 view.currentIndex = indexToFocus;
             }
 
-            if (targetIndex !== -1 || cleanTarget === "") {
+            if (targetIndex !== -1 || (cleanTarget === "" && focusPath === "")) {
                 window.initialFocusSet = true;
             }
 
             if (indexToFocus >= 0 && indexToFocus < displayModel.count && localModes.indexOf(window.currentFilter) !== -1) {
                 let bucket = displayModel.get(indexToFocus).bucket || "All";
-                if (indexToFocus === 0) bucket = "All";
+                if (indexToFocus === 0 && bucket !== window.currentFilter) bucket = "All";
                 if (window.currentFilter !== bucket && localModes.indexOf(bucket) !== -1) {
                     window._silentFilterChange = true;
                     window.currentFilter = bucket;
@@ -1764,7 +1937,7 @@ HostedPanel {
                 if (!window.isModelChanging && !window.isFilterAnimating && !window.isAnchorScrolling && localModes.indexOf(window.currentFilter) !== -1) {
                     if (currentIndex >= 0 && currentIndex < displayModel.count) {
                         let bucket = displayModel.get(currentIndex).bucket || "All";
-                        if (currentIndex === 0) bucket = "All";
+                        if (currentIndex === 0 && bucket !== window.currentFilter) bucket = "All";
                         if (window.currentFilter !== bucket && localModes.indexOf(bucket) !== -1) {
                             window._silentFilterChange = true;
                             window.currentFilter = bucket;

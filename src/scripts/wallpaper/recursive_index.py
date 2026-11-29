@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 
 try:
     from PIL import Image
@@ -19,10 +20,27 @@ except ImportError:
 
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 VID_EXTS = {".mp4", ".mkv", ".mov", ".webm"}
+COLOR_ALGO_VERSION = 2
+_COLOR_BINS = 24
 
 
 def get_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _rgb_to_hsv_chroma(r: float, g: float, b: float) -> tuple[float, float, float, float]:
+    mx, mn = max(r, g, b), min(r, g, b)
+    d = mx - mn
+    if d == 0.0:
+        h = 0.0
+    elif mx == r:
+        h = ((g - b) / d + (6.0 if g < b else 0.0)) * 60.0
+    elif mx == g:
+        h = ((b - r) / d + 2.0) * 60.0
+    else:
+        h = ((r - g) / d + 4.0) * 60.0
+    s = 0.0 if mx == 0.0 else d / mx
+    return h % 360.0, s, mx, d
 
 
 def get_color_bucket(hex_str: str) -> str:
@@ -38,48 +56,119 @@ def get_color_bucket(hex_str: str) -> str:
     except ValueError:
         return "Monochrome"
 
-    mx, mn = max(r, g, b), min(r, g, b)
-    d = mx - mn
-    if mx == mn:
-        h = 0.0
-    elif mx == r:
-        h = ((g - b) / d + (6.0 if g < b else 0.0)) * 60.0
-    elif mx == g:
-        h = ((b - r) / d + 2.0) * 60.0
-    else:
-        h = ((r - g) / d + 4.0) * 60.0
-    s = 0.0 if mx == 0 else d / mx
-    v = mx
+    h, s, v, d = _rgb_to_hsv_chroma(r, g, b)
 
-    if s < 0.05 or v < 0.08:
+    # Monochrome: low absolute chroma, washed-out gray/white tint, or near-black
+    if d < 0.08 or s < 0.14 or v < 0.09:
         return "Monochrome"
-    if h >= 345 or h < 15:
+    if h >= 342 or h < 14:
         return "Red"
     if h < 45:
         return "Orange"
-    if h < 75:
+    if h < 66:
         return "Yellow"
     if h < 165:
         return "Green"
-    if h < 260:
+    if h < 258:
         return "Blue"
-    if h < 315:
+    if h < 305:
         return "Purple"
-    if h < 345:
+    if h < 342:
         return "Pink"
     return "Monochrome"
+
+
+def _dominant_from_rgb_bytes(px: bytes) -> str:
+    n = len(px) // 3
+    if n <= 0:
+        return "#808080"
+
+    sum_r = sum_g = sum_b = 0
+    bins = [0.0] * _COLOR_BINS
+    bin_rgb = [[0.0, 0.0, 0.0] for _ in range(_COLOR_BINS)]
+    vivid_count = 0
+    total_w = 0.0
+
+    for i in range(0, n * 3, 3):
+        ri, gi, bi = px[i], px[i + 1], px[i + 2]
+        sum_r += ri
+        sum_g += gi
+        sum_b += bi
+        h, s, v, d = _rgb_to_hsv_chroma(ri / 255.0, gi / 255.0, bi / 255.0)
+        if d >= 0.085 and s >= 0.16 and v >= 0.10:
+            vivid_count += 1
+            w = d * (0.35 + 0.65 * v)
+            bidx = int(h / (360.0 / _COLOR_BINS)) % _COLOR_BINS
+            bins[bidx] += w
+            bin_rgb[bidx][0] += ri * w
+            bin_rgb[bidx][1] += gi * w
+            bin_rgb[bidx][2] += bi * w
+            total_w += w
+
+    avg_r = round(sum_r / n)
+    avg_g = round(sum_g / n)
+    avg_b = round(sum_b / n)
+    avg_hex = f"#{avg_r:02x}{avg_g:02x}{avg_b:02x}"
+
+    if (vivid_count / n) >= 0.06 and total_w > 0.0:
+        best_idx = 0
+        best_score = -1.0
+        for idx in range(_COLOR_BINS):
+            sc = (
+                bins[(idx - 1) % _COLOR_BINS] * 0.5
+                + bins[idx]
+                + bins[(idx + 1) % _COLOR_BINS] * 0.5
+            )
+            if sc > best_score:
+                best_score = sc
+                best_idx = idx
+
+        wsum = 0.0
+        cr = cg = cb = 0.0
+        for off, mult in ((-1, 0.6), (0, 1.0), (1, 0.6)):
+            k = (best_idx + off) % _COLOR_BINS
+            bw = bins[k] * mult
+            if bw <= 0.0:
+                continue
+            wsum += bw
+            cr += bin_rgb[k][0] * mult
+            cg += bin_rgb[k][1] * mult
+            cb += bin_rgb[k][2] * mult
+
+        if wsum > 0.0:
+            dom_r = min(255, max(0, round(cr / wsum)))
+            dom_g = min(255, max(0, round(cg / wsum)))
+            dom_b = min(255, max(0, round(cb / wsum)))
+            dom_hex = f"#{dom_r:02x}{dom_g:02x}{dom_b:02x}"
+            if get_color_bucket(dom_hex) != "Monochrome":
+                return dom_hex
+
+    return avg_hex
 
 
 def fallback_extract_color(filepath: str) -> str:
     if HAS_PIL:
         try:
             with Image.open(filepath) as im:
-                im = im.convert("RGB").resize((1, 1), Image.Resampling.BOX)
-                r, g, b = im.getpixel((0, 0))
-                return f"#{r:02x}{g:02x}{b:02x}"
+                if im.mode == "RGB":
+                    im.draft("RGB", (96, 96))
+                elif im.mode in ("P", "PA") or "transparency" in im.info:
+                    im = im.convert("RGBA")
+                sm = im.convert("RGB").resize((48, 48), Image.Resampling.BOX)
+                return _dominant_from_rgb_bytes(sm.tobytes())
         except Exception:
             pass
     if shutil.which("magick"):
+        try:
+            raw = subprocess.check_output(
+                ["magick", f"{filepath}[0]", "-scale", "48x48!", "-colorspace", "sRGB", "-depth", "8", "rgb:-"],
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+            if len(raw) >= 3:
+                return _dominant_from_rgb_bytes(raw)
+        except Exception:
+            pass
         try:
             out = subprocess.check_output(
                 ["magick", f"{filepath}[0]", "-resize", "1x1!", "-format", "%[hex:p{0,0}]", "info:-"],
@@ -179,7 +268,12 @@ def index_subdir_fallback(subdir: str, cache_dir: str) -> list:
         cached = prev.get(entry.name)
         is_vid = ext in VID_EXTS
         fpath = os.path.abspath(entry.path)
-        if cached and cached.get("mtime") == mtime and cached.get("size") == size:
+        if (
+            cached
+            and cached.get("mtime") == mtime
+            and cached.get("size") == size
+            and cached.get("colorVersion") == COLOR_ALGO_VERSION
+        ):
             if not is_vid or (cached.get("posterPath") and os.path.isfile(cached["posterPath"])):
                 items.append(cached)
                 continue
@@ -197,6 +291,7 @@ def index_subdir_fallback(subdir: str, cache_dir: str) -> list:
                 "posterUrl": f"file://{poster_path}" if os.path.isfile(poster_path) else "",
                 "hex": hx,
                 "bucket": "Video",
+                "colorVersion": COLOR_ALGO_VERSION,
                 "mtime": mtime,
                 "size": size,
             })
@@ -211,6 +306,7 @@ def index_subdir_fallback(subdir: str, cache_dir: str) -> list:
                 "posterUrl": "",
                 "hex": hx,
                 "bucket": get_color_bucket(hx),
+                "colorVersion": COLOR_ALGO_VERSION,
                 "mtime": mtime,
                 "size": size,
             })
@@ -223,6 +319,78 @@ def index_subdir_fallback(subdir: str, cache_dir: str) -> list:
     except OSError:
         pass
     return items
+
+
+def _enrich_colors_v2(items: list, cache_dir: str) -> None:
+    color_cache_path = os.path.join(cache_dir, f"color_index_v{COLOR_ALGO_VERSION}.json")
+    color_cache = {}
+    if os.path.isfile(color_cache_path):
+        try:
+            with open(color_cache_path, "r", encoding="utf-8") as fp:
+                loaded = json.load(fp)
+                if isinstance(loaded, dict):
+                    color_cache = loaded
+        except Exception:
+            color_cache = {}
+
+    cache_dirty = False
+    pending = []
+
+    for item in items:
+        is_vid = bool(item.get("isVideo"))
+        fpath = item.get("filePath") or ""
+        sample_path = (item.get("posterPath") or "") if is_vid else fpath
+
+        if not sample_path or not os.path.isfile(sample_path):
+            item["hex"] = item.get("hex") or "#808080"
+            item["bucket"] = "Video" if is_vid else get_color_bucket(item["hex"])
+            item["colorVersion"] = COLOR_ALGO_VERSION
+            continue
+
+        try:
+            st = os.stat(sample_path)
+            s_mtime, s_size = int(st.st_mtime), int(st.st_size)
+        except OSError:
+            s_mtime, s_size = int(item.get("mtime") or 0), int(item.get("size") or 0)
+
+        cached = color_cache.get(sample_path)
+        if (
+            isinstance(cached, dict)
+            and cached.get("mtime") == s_mtime
+            and cached.get("size") == s_size
+            and cached.get("hex")
+        ):
+            hx = cached["hex"]
+            item["hex"] = hx
+            item["bucket"] = "Video" if is_vid else get_color_bucket(hx)
+            item["colorVersion"] = COLOR_ALGO_VERSION
+        elif item.get("colorVersion") == COLOR_ALGO_VERSION and item.get("hex"):
+            hx = item["hex"]
+            item["bucket"] = "Video" if is_vid else get_color_bucket(hx)
+            color_cache[sample_path] = {"mtime": s_mtime, "size": s_size, "hex": hx}
+            cache_dirty = True
+        else:
+            pending.append((item, is_vid, sample_path, s_mtime, s_size))
+
+    if pending:
+        workers = min(6, max(1, os.cpu_count() or 4), len(pending))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            extracted = list(pool.map(lambda entry: fallback_extract_color(entry[2]), pending))
+        for (item, is_vid, sample_path, s_mtime, s_size), hx in zip(pending, extracted):
+            item["hex"] = hx
+            item["bucket"] = "Video" if is_vid else get_color_bucket(hx)
+            item["colorVersion"] = COLOR_ALGO_VERSION
+            color_cache[sample_path] = {"mtime": s_mtime, "size": s_size, "hex": hx}
+        cache_dirty = True
+
+    if cache_dirty:
+        tmp_cache = f"{color_cache_path}.tmp.{os.getpid()}"
+        try:
+            with open(tmp_cache, "w", encoding="utf-8") as fp:
+                json.dump(color_cache, fp)
+            os.replace(tmp_cache, color_cache_path)
+        except OSError:
+            pass
 
 
 def collect_media_dirs(src_abs: str, show_selion: bool) -> list:
@@ -252,7 +420,7 @@ def collect_media_dirs(src_abs: str, show_selion: bool) -> list:
     return media_dirs
 
 
-def build_recursive_index(src_abs: str, cache_dir: str, run_dir: str, show_selion: bool) -> dict:
+def build_recursive_index(src_abs: str, cache_dir: str, run_dir: str, show_selion: bool, write_index: bool = True) -> dict:
     media_dirs = collect_media_dirs(src_abs, show_selion)
     merged = {}
     seen_real_files = set()
@@ -288,22 +456,25 @@ def build_recursive_index(src_abs: str, cache_dir: str, run_dir: str, show_selio
             merged[rel_name] = normalized
 
     items = [merged[k] for k in sorted(merged.keys())]
+    _enrich_colors_v2(items, cache_dir)
     out = {
         "srcDir": src_abs,
         "showSelion": show_selion,
         "dirHash": get_hash(src_abs),
+        "colorVersion": COLOR_ALGO_VERSION,
         "updatedAt": int(time.time()),
         "items": items,
     }
 
-    current_index = os.path.join(cache_dir, "current_index.json")
-    tmp_out = f"{current_index}.tmp.{os.getpid()}"
-    try:
-        with open(tmp_out, "w", encoding="utf-8") as fp:
-            json.dump(out, fp)
-        os.replace(tmp_out, current_index)
-    except OSError:
-        pass
+    if write_index:
+        current_index = os.path.join(cache_dir, "current_index.json")
+        tmp_out = f"{current_index}.tmp.{os.getpid()}"
+        try:
+            with open(tmp_out, "w", encoding="utf-8") as fp:
+                json.dump(out, fp)
+            os.replace(tmp_out, current_index)
+        except OSError:
+            pass
     return out
 
 
@@ -334,13 +505,15 @@ def main():
     lock_path = os.path.join(run_dir, f"recursive_indexer_{get_hash(src_abs)}.lock")
     with open(lock_path, "w") as lock_fd:
         fcntl.flock(lock_fd, fcntl.LOCK_EX)
-        data = build_recursive_index(actual_dir, cache_dir, run_dir, show_selion)
+        data = build_recursive_index(actual_dir, cache_dir, run_dir, show_selion, write_index=False)
         data["srcDir"] = src_abs
         data["actualDir"] = actual_dir
         current_index = os.path.join(cache_dir, "current_index.json")
+        tmp_out = f"{current_index}.tmp.{os.getpid()}"
         try:
-            with open(current_index, "w", encoding="utf-8") as fp:
+            with open(tmp_out, "w", encoding="utf-8") as fp:
                 json.dump(data, fp)
+            os.replace(tmp_out, current_index)
         except OSError:
             pass
         sys.stdout.write(json.dumps(data))
