@@ -107,6 +107,40 @@ Item {
         return String(screenName || "").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
     }
 
+    function compareMonitorNames(aName, bName) {
+        let aText = String(aName || "").trim();
+        let bText = String(bName || "").trim();
+        let aParts = aText.toLowerCase().match(/\d+|\D+/g) || [];
+        let bParts = bText.toLowerCase().match(/\d+|\D+/g) || [];
+        let len = Math.min(aParts.length, bParts.length);
+        for (let i = 0; i < len; i++) {
+            let ap = aParts[i];
+            let bp = bParts[i];
+            let aIsNum = /^\d+$/.test(ap);
+            let bIsNum = /^\d+$/.test(bp);
+            if (aIsNum && bIsNum) {
+                let diff = parseInt(ap, 10) - parseInt(bp, 10);
+                if (diff !== 0) return diff;
+            } else if (aIsNum !== bIsNum) {
+                return aIsNum ? -1 : 1;
+            } else if (ap !== bp) {
+                return ap < bp ? -1 : 1;
+            }
+        }
+        if (aParts.length !== bParts.length) return aParts.length - bParts.length;
+        if (aText === bText) return 0;
+        return aText < bText ? -1 : 1;
+    }
+
+    function sortMonitors(list) {
+        if (!Array.isArray(list)) return [];
+        return list.slice().sort(function(a, b) {
+            let aName = (typeof a === "string") ? a : (a && a.name ? a.name : "");
+            let bName = (typeof b === "string") ? b : (b && b.name ? b.name : "");
+            return root.compareMonitorNames(aName, bName);
+        });
+    }
+
     function _shellQuote(val) {
         return "'" + String(val || "").replace(/'/g, "'\\''") + "'";
     }

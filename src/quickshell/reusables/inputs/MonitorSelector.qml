@@ -43,7 +43,7 @@ Row {
                 names.push(screens[i].name);
             }
         }
-        return names;
+        return Compositor.sortMonitors(names);
     }
 
     function updateMonitors(names) {
@@ -55,6 +55,7 @@ Row {
                 }
             }
         }
+        clean = Compositor.sortMonitors(clean);
         if (Array.isArray(root.monitors) && root.monitors.length === clean.length) {
             let same = true;
             for (let i = 0; i < clean.length; i++) {

@@ -12,7 +12,7 @@ GuideTab {
     })
 
     property var displaySettings: JSON.parse(JSON.stringify(Config.getSetting("display", defaultDisplaySettings)))
-    property var monitorsList: DisplayCache.monitors
+    property var monitorsList: Compositor.sortMonitors(DisplayCache.monitors)
     property var monitorNames: {
         let names = [];
         for (let i = 0; i < monitorsList.length; i++) {
@@ -100,17 +100,18 @@ GuideTab {
 
     function syncMonitorModels(mList) {
         if (!Array.isArray(mList) || mList.length === 0) return;
+        let sortedList = Compositor.sortMonitors(mList);
         let nextNames = [];
         let nextMap = {};
-        for (let i = 0; i < mList.length; i++) {
-            let item = mList[i];
+        for (let i = 0; i < sortedList.length; i++) {
+            let item = sortedList[i];
             if (item && item.name) {
                 nextNames.push(item.name);
                 nextMap[item.name] = item;
             }
         }
-        displayTabRoot.monitorsList = mList;
-        DisplayCache.monitors = mList;
+        displayTabRoot.monitorsList = sortedList;
+        DisplayCache.monitors = sortedList;
         displayTabRoot.monitorsByName = nextMap;
         if (JSON.stringify(nextNames) !== JSON.stringify(displayTabRoot.monitorNames)) {
             displayTabRoot.monitorNames = nextNames;
@@ -200,6 +201,7 @@ GuideTab {
                 } catch (e) {
                 }
                 if (mList.length > 0) {
+                    mList = Compositor.sortMonitors(mList);
                     if (JSON.stringify(mList) !== JSON.stringify(displayTabRoot.monitorsList)) {
                         displayTabRoot.syncMonitorModels(mList);
                     }
@@ -267,36 +269,36 @@ GuideTab {
 
     function loadFallbackScreens() {
         if (typeof Quickshell !== "undefined" && Quickshell.screens && Quickshell.screens.length > 0) {
-            let mList = [];
+            let rawScreens = [];
             let allZero = true;
             for (let k = 0; k < Quickshell.screens.length; k++) {
                 let s0 = Quickshell.screens[k];
+                if (s0 && s0.name) rawScreens.push(s0);
                 if (s0 && ((s0.x || 0) !== 0 || (s0.y || 0) !== 0)) {
                     allZero = false;
-                    break;
                 }
             }
+            rawScreens = Compositor.sortMonitors(rawScreens);
+            let mList = [];
             let curX = 0;
-            for (let i = 0; i < Quickshell.screens.length; i++) {
-                let scr = Quickshell.screens[i];
-                if (scr && scr.name) {
-                    let w = scr.width || 1920;
-                    let h = scr.height || 1080;
-                    let sc = (scr.scale !== undefined && scr.scale > 0) ? scr.scale : 1.0;
-                    let sx = (allZero && Quickshell.screens.length > 1) ? curX : (scr.x || 0);
-                    let sy = scr.y || 0;
-                    curX += Math.max(1, Math.round(w / sc));
-                    mList.push({
-                        name: scr.name,
-                        dimensions: w + "x" + h,
-                        framerate: "60",
-                        scale: sc,
-                        x: sx,
-                        y: sy,
-                        transform: "normal",
-                        active: true
-                    });
-                }
+            for (let i = 0; i < rawScreens.length; i++) {
+                let scr = rawScreens[i];
+                let w = scr.width || 1920;
+                let h = scr.height || 1080;
+                let sc = (scr.scale !== undefined && scr.scale > 0) ? scr.scale : 1.0;
+                let sx = (allZero && rawScreens.length > 1) ? curX : (scr.x || 0);
+                let sy = scr.y || 0;
+                curX += Math.max(1, Math.round(w / sc));
+                mList.push({
+                    name: scr.name,
+                    dimensions: w + "x" + h,
+                    framerate: "60",
+                    scale: sc,
+                    x: sx,
+                    y: sy,
+                    transform: "normal",
+                    active: true
+                });
             }
             if (mList.length > 0) {
                 displayTabRoot.syncMonitorModels(mList);

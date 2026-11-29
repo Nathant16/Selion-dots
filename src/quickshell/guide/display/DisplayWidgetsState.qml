@@ -28,14 +28,14 @@ GuideTab {
     }
 
     function initialMonitors() {
-        if (DisplayCache.widgetMonitors.length > 0) return DisplayCache.widgetMonitors;
+        if (DisplayCache.widgetMonitors.length > 0) return Compositor.sortMonitors(DisplayCache.widgetMonitors);
         let list = [];
         if (Quickshell.screens) {
             for (let i = 0; i < Quickshell.screens.length; i++) {
                 list.push({ name: Quickshell.screens[i].name });
             }
         }
-        return list;
+        return Compositor.sortMonitors(list);
     }
 
     property var monitorsList: initialMonitors()
@@ -444,6 +444,7 @@ GuideTab {
                         list.push({ name: Quickshell.screens[i].name });
                     }
                 }
+                list = Compositor.sortMonitors(list);
                 let changed = JSON.stringify(list) !== JSON.stringify(displayWidgetsRoot.monitorsList);
                 if (changed) {
                     displayWidgetsRoot.monitorsList = list;

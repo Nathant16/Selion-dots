@@ -91,7 +91,7 @@ GuideTab {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    barModulesRoot.workspaceMonitorNames = JSON.parse(this.text).map(m => m.name);
+                    barModulesRoot.workspaceMonitorNames = Compositor.sortMonitors(JSON.parse(this.text).map(m => m.name));
                 } catch (e) {
                     barModulesRoot.workspaceMonitorNames = [];
                 }

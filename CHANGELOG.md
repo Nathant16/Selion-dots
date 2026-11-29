@@ -1,3 +1,10 @@
+### 2.9.1.27
+
+- **Display & Settings UI / Natural Alphabetical Monitor Ordering** (`monitors_detector.py`, `Compositor.qml`, `DisplayMainState.qml`, `DisplayWidgetsState.qml`, `MonitorSelector.qml`, `BarModulesSettings.qml`):
+  - Added shared natural case-insensitive monitor sorting (`monitor_sort_key` / `sort_monitors` in Python; `Compositor.compareMonitorNames` / `Compositor.sortMonitors` in QML) so outputs always appear in predictable alphabetical and numeric order (`DP-1`, `DP-2`, `DP-10`, `eDP-1`, `HDMI-A-1`, `HDMI-A-2`, ...) regardless of compositor IPC or DRM probe order.
+  - Applied consistently across **Settings → Display** (cards, 2D stage fallback ordering, and DRM connector fallback), **Settings → Display → Desktop Widgets**, **Settings → Bar → Placement**, **Settings → Bar → Modules → Workspaces**, and the shared `MonitorSelector` (including Wallpaper Picker).
+  - Added unit tests in `install/tests/monitor_layout_test.py` covering natural alphabetical ordering across connector types, unsorted compositor/DRM outputs, and shared QML sort helper usage.
+
 ### 2.9.1.26
 
 - **Theming / Ski Config Preservation** (`sync_compositor_theme.py`, `migrate.sh`):

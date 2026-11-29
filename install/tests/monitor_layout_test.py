@@ -208,6 +208,76 @@ class TestMonitorsDetector(unittest.TestCase):
         self.assertEqual(umb[1]["x"], 320)
         self.assertEqual(umb[1]["y"], 1080)
 
+    def test_sort_monitors_natural_alphabetical_order(self):
+        raw = [
+            {"name": "HDMI-A-10"},
+            {"name": "DP-10"},
+            {"name": "VGA-1"},
+            {"name": "eDP-1"},
+            {"name": "DP-2"},
+            {"name": "HDMI-A-2"},
+            {"name": "DP-1"},
+            {"name": "HDMI-A-1"},
+            {"name": "DP-01"},
+            {"name": "DVI-D-1"},
+        ]
+        ordered = [m["name"] for m in monitors_detector.sort_monitors(raw)]
+        self.assertEqual(
+            ordered,
+            ["DP-01", "DP-1", "DP-2", "DP-10", "DVI-D-1", "eDP-1", "HDMI-A-1", "HDMI-A-2", "HDMI-A-10", "VGA-1"],
+        )
+
+    def test_detect_monitors_sorts_across_compositors_and_drm_fallback(self):
+        hypr_payload = [
+            {"name": "HDMI-A-1", "width": 1920, "height": 1080, "refreshRate": 60.0, "scale": 1.0, "x": 2560, "y": 0, "transform": 0, "disabled": False, "availableModes": []},
+            {"name": "DP-2", "width": 1920, "height": 1080, "refreshRate": 60.0, "scale": 1.0, "x": 1920, "y": 0, "transform": 0, "disabled": False, "availableModes": []},
+            {"name": "DP-10", "width": 1920, "height": 1080, "refreshRate": 60.0, "scale": 1.0, "x": 4480, "y": 0, "transform": 0, "disabled": False, "availableModes": []},
+            {"name": "DP-1", "width": 2560, "height": 1440, "refreshRate": 144.0, "scale": 1.0, "x": 0, "y": 0, "transform": 0, "disabled": False, "availableModes": []},
+        ]
+        with mock.patch.object(monitors_detector, "get_drm_modes", return_value={}), \
+             mock.patch.object(monitors_detector, "get_hyprland_monitors", return_value=hypr_payload), \
+             mock.patch.object(monitors_detector, "_saved_monitor_prefs", return_value={}):
+            hypr_res = monitors_detector.detect_monitors({"HYPRLAND_INSTANCE_SIGNATURE": "sig"})
+        self.assertEqual([m["name"] for m in hypr_res], ["DP-1", "DP-2", "DP-10", "HDMI-A-1"])
+
+        niri_payload = {
+            "HDMI-A-1": {"modes": [{"width": 1920, "height": 1080, "refresh_rate": 60000, "is_preferred": True}], "current_mode": 0, "logical": {"x": 1920, "y": 0, "scale": 1.0, "transform": "Normal"}},
+            "DP-2": {"modes": [{"width": 1920, "height": 1080, "refresh_rate": 60000, "is_preferred": True}], "current_mode": 0, "logical": {"x": 3840, "y": 0, "scale": 1.0, "transform": "Normal"}},
+            "DP-1": {"modes": [{"width": 1920, "height": 1080, "refresh_rate": 60000, "is_preferred": True}], "current_mode": 0, "logical": {"x": 0, "y": 0, "scale": 1.0, "transform": "Normal"}},
+        }
+        with mock.patch.object(monitors_detector, "get_drm_modes", return_value={}), \
+             mock.patch.object(monitors_detector, "get_niri_outputs", return_value=niri_payload), \
+             mock.patch.object(monitors_detector, "_saved_monitor_prefs", return_value={}):
+            niri_res = monitors_detector.detect_monitors({"NIRI_SOCKET": "/tmp/niri.sock"})
+        self.assertEqual([m["name"] for m in niri_res], ["DP-1", "DP-2", "HDMI-A-1"])
+
+        drm_modes = {
+            "HDMI-A-1": ["1920x1080"],
+            "DP-2": ["1920x1080"],
+            "DP-1": ["2560x1440"],
+        }
+        with mock.patch.object(monitors_detector, "get_drm_modes", return_value=drm_modes), \
+             mock.patch.object(monitors_detector, "get_wlr_randr", return_value=None), \
+             mock.patch.object(monitors_detector, "get_umbriel_outputs", return_value=None), \
+             mock.patch.object(monitors_detector, "get_niri_outputs", return_value=None), \
+             mock.patch.object(monitors_detector, "get_hyprland_monitors", return_value=None), \
+             mock.patch.object(monitors_detector.subprocess, "run", side_effect=OSError("no driftwm")):
+            drm_res = monitors_detector.detect_monitors({})
+        self.assertEqual([(m["name"], m["x"]) for m in drm_res], [("DP-1", 0), ("DP-2", 2560), ("HDMI-A-1", 4480)])
+
+    def test_qml_monitor_lists_use_shared_compositor_sort(self):
+        comp_text = (REPO_ROOT / "src/quickshell/singletons/system/Compositor.qml").read_text(encoding="utf-8")
+        self.assertIn("function compareMonitorNames(", comp_text)
+        self.assertIn("function sortMonitors(", comp_text)
+        for rel in (
+            "src/quickshell/guide/display/DisplayMainState.qml",
+            "src/quickshell/guide/display/DisplayWidgetsState.qml",
+            "src/quickshell/reusables/inputs/MonitorSelector.qml",
+            "src/quickshell/guide/bar/modules/BarModulesSettings.qml",
+        ):
+            content = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn("Compositor.sortMonitors(", content, f"Missing Compositor.sortMonitors in {rel}")
+
 
 class TestMonitorManager(unittest.TestCase):
     def test_detect_compositor_prefers_running_compositor_over_stale_sockets(self):

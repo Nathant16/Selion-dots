@@ -2,7 +2,20 @@
 import glob
 import json
 import os
+import re
 import subprocess
+
+
+def monitor_sort_key(name):
+    """Natural case-insensitive sort key: DP-1 < DP-2 < DP-10 < eDP-1 < HDMI-A-1."""
+    text = str(name or "").strip()
+    parts = re.split(r"(\d+)", text.lower())
+    key = tuple((0, int(part)) if part.isdigit() else (1, part) for part in parts if part)
+    return (key, text)
+
+
+def sort_monitors(monitors):
+    return sorted(monitors, key=lambda m: monitor_sort_key(m.get("name", "") if isinstance(m, dict) else m))
 
 
 _KNOWN_COMPOSITORS = ("driftwm", "hyprland", "sway", "niri", "mango", "umbriel")
@@ -543,6 +556,10 @@ def _merge_positions(monitors, ref_list):
 
 
 def detect_monitors(env=None):
+    return sort_monitors(_detect_monitors_raw(env))
+
+
+def _detect_monitors_raw(env=None):
     if env is None:
         env = get_wayland_env()
     drm_modes = get_drm_modes()
@@ -641,7 +658,7 @@ def detect_monitors(env=None):
 
         monitors = []
         cur_x = 0
-        for name, modes in drm_modes.items():
+        for name, modes in sorted(drm_modes.items(), key=lambda kv: monitor_sort_key(kv[0])):
             cfg = saved_mon.get(name, {}) if isinstance(saved_mon.get(name), dict) else {}
             top_res = cfg.get("resolution") or (modes[0] if modes else "1920x1080")
             rate = int(round(float(cfg.get("framerate", 60) or 60)))
