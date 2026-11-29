@@ -46,7 +46,6 @@ Item {
     component ShadowText: Text {
         font.family: ThemeBackend.fontFamily
         font.weight: Font.Bold
-        renderType: Text.QtRendering
 
         Text {
             anchors.fill: parent
@@ -56,7 +55,6 @@ Item {
             font.pixelSize: parent.font.pixelSize
             font.weight: parent.font.weight
             font.letterSpacing: parent.font.letterSpacing
-            renderType: Text.QtRendering
             color: Qt.rgba(0, 0, 0, 0.32)
             text: parent.text
             z: -1

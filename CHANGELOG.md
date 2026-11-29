@@ -1,3 +1,9 @@
+### 2.9.1.30
+
+- **UI / Restore Smooth Vector Text Rendering** (`Shell.qml`, `Runner.qml`, `ClockFaceLockscreen.qml`):
+  - Removed the global `NativeTextRendering` pragma introduced in `v2.9.1.29`, which rasterized fonts at `1x` pixel grids and made text jagged/aliased across scaled Lockscreen and translucent UI panels.
+  - Preserved all non-text sharpness improvements from `v2.9.1.29` (integer bar/tray pixel snapping, `1:1` DPR icon and `BoundedImage` decoding without `mipmap` blur, and native-resolution scaled Lockscreen images/masks).
+
 ### 2.9.1.29
 
 - **UI / Global Text & Icon Crispness** (`Shell.qml`, `Runner.qml`, `ClockFaceLockscreen.qml`, `BarLayout.qml`, `BarModule.qml`, `TrayFace.qml`, `Launcher.qml`, `Default.qml`, `NotificationBox.qml`, `Polkit.qml`, `AvatarPreview.qml`, `MusicCover.qml`, `BoundedImage.qml`):

@@ -1,4 +1,3 @@
-//@ pragma NativeTextRendering
 import QtQuick
 import Quickshell
 
