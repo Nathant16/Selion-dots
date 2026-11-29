@@ -664,7 +664,8 @@
       "visualizerStyle": "Styl wizualizatora",
       "updateRate": "Odświeżenia na minutę",
       "perMinute": "/min",
-      "showNoLyrics": "Pokazuj tekst „brak tekstu utworu”"
+      "showNoLyrics": "Pokazuj tekst „brak tekstu utworu”",
+      "pixelArt": "Pixel art"
     },
     "align": {
       "left": "Do lewej",

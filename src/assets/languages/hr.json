@@ -2218,7 +2218,8 @@
       "textContent": "Tekst",
       "updateRate": "Osvježavanja u minuti",
       "perMinute": "/min",
-      "showNoLyrics": "Show \"no lyrics\" text"
+      "showNoLyrics": "Show \"no lyrics\" text",
+      "pixelArt": "Piksel art"
     },
     "align": {
       "left": "Lijevo",

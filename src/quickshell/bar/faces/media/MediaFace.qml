@@ -238,6 +238,7 @@ BarFaceBase {
                                     anchors.fill: parent
                                     source: root.hasArt ? (MprisController.artUrl.startsWith("file://") || MprisController.artUrl.startsWith("http") ? MprisController.artUrl : "file://" + MprisController.artUrl) : ""
                                     fillMode: Image.PreserveAspectCrop
+                                    mipmap: true
                                     visible: false
                                 }
 
@@ -418,6 +419,7 @@ BarFaceBase {
                         anchors.fill: parent
                         source: isMediaActive ? root.activeArtUrl : ""
                         fillMode: Image.PreserveAspectCrop
+                        mipmap: true
                         visible: false
                     }
 

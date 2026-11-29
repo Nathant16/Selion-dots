@@ -2219,7 +2219,8 @@
       "visualizerStyle": "Visualisierer-Stil",
       "updateRate": "Aktualisierungen pro Minute",
       "perMinute": "/min",
-      "showNoLyrics": "Text „Kein Songtext“ anzeigen"
+      "showNoLyrics": "Text „Kein Songtext“ anzeigen",
+      "pixelArt": "Pixel-Art"
     },
     "align": {
       "left": "Links",

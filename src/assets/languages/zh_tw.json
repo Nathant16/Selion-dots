@@ -2218,7 +2218,8 @@
       "visualizerStyle": "視覺效果樣式",
       "updateRate": "每分鐘更新次數",
       "perMinute": "/分",
-      "showNoLyrics": "顯示「無歌詞」文字"
+      "showNoLyrics": "顯示「無歌詞」文字",
+      "pixelArt": "像素畫"
     },
     "align": {
       "left": "靠左",

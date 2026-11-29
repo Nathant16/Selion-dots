@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Տեսապատկերիչի ոճը",
       "updateRate": "Թարմացումներ րոպեում",
       "perMinute": "/ր",
-      "showNoLyrics": "Ցուցադրել «բառեր չկան» տեքստը"
+      "showNoLyrics": "Ցուցադրել «բառեր չկան» տեքստը",
+      "pixelArt": "Պիքսել արտ"
     },
     "align": {
       "left": "Ձախ",

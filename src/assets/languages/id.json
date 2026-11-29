@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Gaya visualisator",
       "updateRate": "Pembaruan per menit",
       "perMinute": "/mnt",
-      "showNoLyrics": "Tampilkan teks \"tidak ada lirik\""
+      "showNoLyrics": "Tampilkan teks \"tidak ada lirik\"",
+      "pixelArt": "Seni piksel"
     },
     "align": {
       "left": "Kiri",

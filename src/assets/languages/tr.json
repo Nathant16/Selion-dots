@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Görselleştirici stili",
       "updateRate": "Dakikadaki güncelleme",
       "perMinute": "/dk",
-      "showNoLyrics": "\"Şarkı sözü yok\" metnini göster"
+      "showNoLyrics": "\"Şarkı sözü yok\" metnini göster",
+      "pixelArt": "Piksel sanatı"
     },
     "align": {
       "left": "Sol",

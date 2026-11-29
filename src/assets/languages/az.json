@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Səs görüntüləyicisi stili",
       "updateRate": "Dəqiqədə yeniləmə",
       "perMinute": "/dəq",
-      "showNoLyrics": "\"Mahnı sözü yoxdur\" mətnini göstər"
+      "showNoLyrics": "\"Mahnı sözü yoxdur\" mətnini göstər",
+      "pixelArt": "Piksel sənəti"
     },
     "align": {
       "left": "Sol",

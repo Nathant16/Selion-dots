@@ -143,10 +143,9 @@ BarFaceBase {
                 source: modelData.icon || ""
                 fillMode: Image.PreserveAspectFit
                 smooth: true
-                mipmap: true
 
                 sourceSize: {
-                    let s = Math.max(1, Math.ceil(root.iconSize * 1.15 * (Screen.devicePixelRatio || 1)));
+                    let s = Math.max(1, Math.ceil(root.iconSize * (Screen.devicePixelRatio || 1)));
                     return Qt.size(s, s);
                 }
                 width: root.iconSize
@@ -154,7 +153,7 @@ BarFaceBase {
 
                 layer.enabled: true
                 layer.smooth: true
-                layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * 1.15 * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(height * 1.15 * (Screen.devicePixelRatio || 1))))
+                layer.textureSize: Qt.size(Math.max(1, Math.ceil(width * (Screen.devicePixelRatio || 1))), Math.max(1, Math.ceil(height * (Screen.devicePixelRatio || 1))))
                 layer.effect: ShaderEffect {
                     property color accentColor: ThemeBackend.mauve
                     fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/icon_recolor.frag.qsb"

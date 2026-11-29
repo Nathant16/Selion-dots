@@ -1,3 +1,13 @@
+### 2.9.1.28
+
+- **UI / Image Sharpness & Crisp Tray Icons** (`BoundedImage.qml`, `TrayFace.qml`, `TrayBase.qml`, `DockAppMenu.qml`, `DockTab.qml`, `SearchableListPicker.qml`, `Wellbeing*.qml`, `MediaFace.qml`, `MusicFace.qml`, `MusicFaceRound.qml`):
+  - Restored `BoundedImage` default `mipmap: false` and restricted the `1.8x` `PreserveAspectCrop` decode headroom to explicit `mipmap: true` callers so avatars, cards, and UI images remain sharp without trilinear blur, while keeping `mipmap: true` explicitly on playing-track covers (`MediaFace`, `MusicFace`, `MusicFaceRound`).
+  - Removed `mipmap: true` and the fractional `1.15x` decode/FBO scaling from `TrayFace` so panel tray icons map pixel-accurately at `1x` and HiDPI scale factors.
+  - Removed unnecessary `mipmap: true` from `1:1` DPR-matched UI/menu icons across tray popouts, dock app menu, dock settings, searchable list pickers, and Wellbeing views, matching `sourceSize` to inner padded dimensions.
+- **Lockscreen & Image Widgets / Pixel Art Mode** (`BoundedImage.qml`, `ImageFaceBase.qml`, `ImageBox.qml`, `LockAvatarElement.qml`, `WidgetRegistry.qml`, `LockElementRegistry.qml`, locale files):
+  - When `smooth: false`, `BoundedImage` now resets `sourceSize` to native pixel dimensions (`Qt.size(0, 0)`) and disables `antialiasing`/`mipmap` for both static and animated images.
+  - Added a `pixelArt` (`Pixel art`) toggle in the redactor settings for `"image"` widgets (desktop & lockscreen `widget:image`) and lockscreen `"avatar"` elements, disabling bilinear/mipmap filtering across `BoundedImage` and `MultiEffect` while keeping smooth rounded mask edges intact.
+
 ### 2.9.1.27
 
 - **Display & Settings UI / Natural Alphabetical Monitor Ordering** (`monitors_detector.py`, `Compositor.qml`, `DisplayMainState.qml`, `DisplayWidgetsState.qml`, `MonitorSelector.qml`, `BarModulesSettings.qml`):

@@ -273,6 +273,14 @@ QtObject {
                     row: "top",
                     accentColor: "surface0",
                     textColor: "mauve"
+                },
+                {
+                    id: "pixelArt",
+                    type: "toggle",
+                    property: "pixelArt",
+                    label: I18n.t("widgets.settings.pixelArt", "Pixel art"),
+                    row: "bottom",
+                    defaultValue: false
                 }
             ]
         },

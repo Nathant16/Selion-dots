@@ -26,7 +26,17 @@ QtObject {
             scopes: ["panel"],
             w: 200, h: 200, minW: 60, minH: 60, maxW: 400, maxH: 400,
             aspect: 1,
-            variants: ["round", "rounded"]
+            variants: ["round", "rounded"],
+            additionalSettings: [
+                {
+                    id: "pixelArt",
+                    type: "toggle",
+                    property: "pixelArt",
+                    label: I18n.t("widgets.settings.pixelArt", "Pixel art"),
+                    row: "bottom",
+                    defaultValue: false
+                }
+            ]
         },
         "user": {
             icon: String.fromCodePoint(0xF0004),

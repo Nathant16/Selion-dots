@@ -11,6 +11,7 @@ Item {
     property bool previewMode: false
     property string shape: "rect"
     property string imagePath: ""
+    property bool pixelArt: false
 
     readonly property bool roundShape: root.shape === "round"
     readonly property bool roundedShape: root.shape === "rounded"
@@ -40,8 +41,9 @@ Item {
             fillMode: root.roundShape ? Image.PreserveAspectCrop : Image.PreserveAspectFit
             asynchronous: true
             cache: true
-            smooth: true
-            antialiasing: true
+            smooth: !root.pixelArt
+            antialiasing: !root.pixelArt
+            mipmap: false
             allowAnimation: true
             playing: true
             visible: root.shape === "rect" && status === Image.Ready
@@ -74,6 +76,7 @@ Item {
         MultiEffect {
             anchors.fill: parent
             source: srcImage
+            smooth: !root.pixelArt
             autoPaddingEnabled: false
             maskEnabled: true
             maskSource: maskContainer

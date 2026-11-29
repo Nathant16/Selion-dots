@@ -36,7 +36,6 @@ ColumnLayout {
             Layout.alignment: Qt.AlignVCenter
             source: metric.iconSource
             smooth: true
-            mipmap: true
             sourceSize: {
                 let sz = Math.max(1, Math.ceil(rootObj.s(26) * (Screen.devicePixelRatio || 1)));
                 return Qt.size(sz, sz);

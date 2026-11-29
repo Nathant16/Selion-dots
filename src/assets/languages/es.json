@@ -2219,7 +2219,8 @@
       "visualizerStyle": "Estilo del visualizador",
       "updateRate": "Actualizaciones por minuto",
       "perMinute": "/min",
-      "showNoLyrics": "Mostrar texto «sin letra»"
+      "showNoLyrics": "Mostrar texto «sin letra»",
+      "pixelArt": "Pixel art"
     },
     "align": {
       "left": "Izquierda",

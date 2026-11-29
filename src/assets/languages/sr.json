@@ -2218,7 +2218,8 @@
       "textContent": "Текст",
       "updateRate": "Освежавања у минуту",
       "perMinute": "/мин",
-      "showNoLyrics": "Show \"no lyrics\" text"
+      "showNoLyrics": "Show \"no lyrics\" text",
+      "pixelArt": "Пиксел арт"
     },
     "align": {
       "left": "Лево",

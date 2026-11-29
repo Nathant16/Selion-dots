@@ -226,9 +226,8 @@ GuideModal {
                             anchors.margins: picker.s(3)
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
-                            mipmap: true
                             sourceSize: {
-                                let sz = Math.max(1, Math.ceil(picker.s(28) * (Screen.devicePixelRatio || 1)));
+                                let sz = Math.max(1, Math.ceil(picker.s(22) * (Screen.devicePixelRatio || 1)));
                                 return Qt.size(sz, sz);
                             }
                             visible: row.itemIconSource !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)

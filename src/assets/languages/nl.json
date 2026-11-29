@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Visualisatorstijl",
       "updateRate": "Updates per minuut",
       "perMinute": "/min",
-      "showNoLyrics": "Tekst \"geen songtekst\" tonen"
+      "showNoLyrics": "Tekst \"geen songtekst\" tonen",
+      "pixelArt": "Pixelart"
     },
     "align": {
       "left": "Links",

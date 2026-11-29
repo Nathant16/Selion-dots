@@ -164,7 +164,6 @@ Scope {
                             anchors.margins: overlayScope.s(10)
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
-                            mipmap: true
                             sourceSize: Qt.size(Math.ceil(overlayScope.s(52) * (Screen.devicePixelRatio || 1)), Math.ceil(overlayScope.s(52) * (Screen.devicePixelRatio || 1)))
                             visible: status === Image.Ready && !AppMatcher.iconMissing(source)
                             source: overlayScope.iconSource(overlayScope.iconName)

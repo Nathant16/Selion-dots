@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Kiểu trình trực quan hóa",
       "updateRate": "Số lần cập nhật mỗi phút",
       "perMinute": "/phút",
-      "showNoLyrics": "Hiển thị chữ \"không có lời bài hát\""
+      "showNoLyrics": "Hiển thị chữ \"không có lời bài hát\"",
+      "pixelArt": "Nghệ thuật pixel"
     },
     "align": {
       "left": "Trái",

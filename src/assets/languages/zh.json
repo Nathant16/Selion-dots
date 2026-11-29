@@ -2218,7 +2218,8 @@
       "visualizerStyle": "可视化器样式",
       "updateRate": "每分钟更新次数",
       "perMinute": "/分",
-      "showNoLyrics": "显示“暂无歌词”文本"
+      "showNoLyrics": "显示“暂无歌词”文本",
+      "pixelArt": "像素画"
     },
     "align": {
       "left": "靠左",

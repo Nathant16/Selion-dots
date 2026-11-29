@@ -658,7 +658,8 @@
       "visualizerStyle": "ビジュアライザースタイル",
       "updateRate": "1分あたりの更新回数",
       "perMinute": "/分",
-      "showNoLyrics": "「歌詞なし」テキストを表示"
+      "showNoLyrics": "「歌詞なし」テキストを表示",
+      "pixelArt": "ドット絵"
     },
     "align": {
       "left": "左揃え",

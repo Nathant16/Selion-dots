@@ -12,7 +12,7 @@ Item {
     property bool cache: true
     smooth: true
     antialiasing: false
-    property bool mipmap: true
+    property bool mipmap: false
     property int horizontalAlignment: Image.AlignHCenter
     property int verticalAlignment: Image.AlignVCenter
     property real devicePixelRatio: (Screen.devicePixelRatio && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1
@@ -30,7 +30,7 @@ Item {
     function neededEdge() {
         let edge = Math.max(width, height) * devicePixelRatio;
         if (!(edge > 0)) return 0;
-        let target = (fillMode === Image.PreserveAspectCrop && edge <= 512)
+        let target = (root.mipmap && fillMode === Image.PreserveAspectCrop && edge <= 512)
             ? Math.min(1024, edge * 1.8)
             : edge;
         return Math.ceil(target / decodeStep) * decodeStep;
@@ -72,13 +72,13 @@ Item {
         id: stillComponent
         Image {
             source: root.source
-            sourceSize: Qt.size(root.decodeEdge, root.decodeEdge)
+            sourceSize: root.smooth ? Qt.size(root.decodeEdge, root.decodeEdge) : Qt.size(0, 0)
             fillMode: root.fillMode
             asynchronous: root.asynchronous
             cache: root.cache
             smooth: root.smooth
-            antialiasing: root.antialiasing
-            mipmap: root.mipmap && root.decodeEdge > 0 && root.decodeEdge <= 2048
+            antialiasing: root.smooth && root.antialiasing
+            mipmap: root.smooth && root.mipmap && root.decodeEdge > 0 && root.decodeEdge <= 2048
             horizontalAlignment: root.horizontalAlignment
             verticalAlignment: root.verticalAlignment
         }
@@ -92,8 +92,8 @@ Item {
             asynchronous: root.asynchronous
             cache: root.cache
             smooth: root.smooth
-            antialiasing: root.antialiasing
-            mipmap: root.mipmap
+            antialiasing: root.smooth && root.antialiasing
+            mipmap: root.smooth && root.mipmap
             playing: root.playing
             horizontalAlignment: root.horizontalAlignment
             verticalAlignment: root.verticalAlignment

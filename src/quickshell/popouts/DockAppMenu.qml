@@ -179,7 +179,6 @@ PopoutMenuWindow {
                     height: dockAppMenuWindow.s(20)
                     source: AppMatcher.iconSource(DockAppMenuController.appIcon)
                     smooth: true
-                    mipmap: true
                     sourceSize.width: Math.max(1, Math.ceil(width * (Screen.devicePixelRatio || 1)))
                     sourceSize.height: Math.max(1, Math.ceil(height * (Screen.devicePixelRatio || 1)))
                     fillMode: Image.PreserveAspectFit

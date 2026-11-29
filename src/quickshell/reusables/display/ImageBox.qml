@@ -16,6 +16,7 @@ Item {
     property bool isGif: false
     property bool playing: true
     property int fillMode: Image.PreserveAspectCrop
+    property bool pixelArt: false
 
     property bool interactive: false
     property color backgroundColor: "transparent"
@@ -78,6 +79,9 @@ Item {
                 source: root.source
                 fillMode: root.fillMode
                 asynchronous: true
+                smooth: !root.pixelArt
+                antialiasing: !root.pixelArt
+                mipmap: false
                 allowAnimation: root.isGif || /\.(gif|webp)$/i.test(root.source)
                 playing: root.playing && root.visible
                 horizontalAlignment: Image.AlignHCenter
@@ -88,6 +92,7 @@ Item {
             MultiEffect {
                 anchors.fill: parent
                 source: mediaImage
+                smooth: !root.pixelArt
                 maskEnabled: true
                 maskSource: maskRect
                 maskThresholdMin: 0.5

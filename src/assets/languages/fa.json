@@ -2218,7 +2218,8 @@
       "visualizerStyle": "سبک رقص نور",
       "updateRate": "به‌روزرسانی در دقیقه",
       "perMinute": "/دقیقه",
-      "showNoLyrics": "نمایش متن «بدون متن ترانه»"
+      "showNoLyrics": "نمایش متن «بدون متن ترانه»",
+      "pixelArt": "پیکسل آرت"
     },
     "align": {
       "left": "چپ",

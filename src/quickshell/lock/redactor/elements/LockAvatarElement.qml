@@ -6,6 +6,7 @@ Item {
     id: el
 
     property string variant: "round"
+    property bool pixelArt: false
     property var ctx: null
 
     readonly property real side: Math.min(width, height)
@@ -21,6 +22,7 @@ Item {
         cornerRadius: el.variant === "rounded" ? Math.round(ThemeBackend.borderRadius * 1.5) : Math.round(el.side / 2)
         imageRadius: cornerRadius
         source: el.avatarSource
+        pixelArt: el.pixelArt
         backgroundColor: el.avatarSource === "" ? ThemeBackend.surface1 : "transparent"
 
         Text {

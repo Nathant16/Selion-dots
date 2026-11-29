@@ -2218,7 +2218,8 @@
       "visualizerStyle": "विज़ुअलाइज़र शैली",
       "updateRate": "प्रति मिनट अपडेट",
       "perMinute": "/मिनट",
-      "showNoLyrics": "\"कोई बोल नहीं\" पाठ दिखाएं"
+      "showNoLyrics": "\"कोई बोल नहीं\" पाठ दिखाएं",
+      "pixelArt": "पिक्सेल कला"
     },
     "align": {
       "left": "बाएं",

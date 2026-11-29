@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Style du visualiseur",
       "updateRate": "Mises à jour par minute",
       "perMinute": "/min",
-      "showNoLyrics": "Afficher le texte « aucune parole »"
+      "showNoLyrics": "Afficher le texte « aucune parole »",
+      "pixelArt": "Pixel art"
     },
     "align": {
       "left": "Gauche",

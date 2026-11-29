@@ -2218,7 +2218,8 @@
       "visualizerStyle": "Stile visualizzatore",
       "updateRate": "Aggiornamenti al minuto",
       "perMinute": "/min",
-      "showNoLyrics": "Mostra il testo «nessun testo»"
+      "showNoLyrics": "Mostra il testo «nessun testo»",
+      "pixelArt": "Pixel art"
     },
     "align": {
       "left": "Sinistra",

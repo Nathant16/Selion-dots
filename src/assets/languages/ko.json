@@ -2218,7 +2218,8 @@
       "visualizerStyle": "비주얼라이저 스타일",
       "updateRate": "분당 업데이트",
       "perMinute": "/분",
-      "showNoLyrics": "\"가사 없음\" 텍스트 표시"
+      "showNoLyrics": "\"가사 없음\" 텍스트 표시",
+      "pixelArt": "픽셀 아트"
     },
     "align": {
       "left": "왼쪽",
