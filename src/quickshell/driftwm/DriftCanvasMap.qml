@@ -35,6 +35,26 @@ PanelWindow {
 
     function s(val) { return (typeof Scaler !== "undefined") ? Scaler.s(val) : val; }
 
+    readonly property string outputName: (mapWindow.screen && mapWindow.screen.name) ? mapWindow.screen.name : ""
+    readonly property var myOutputState: {
+        let _rev = DriftState.outputsRevision;
+        return DriftState.outputState(mapWindow.outputName);
+    }
+    readonly property real myCameraX: (myOutputState && myOutputState.camera && myOutputState.camera.length >= 2) ? (Number(myOutputState.camera[0]) || 0) : DriftState.cameraX
+    readonly property real myCameraY: (myOutputState && myOutputState.camera && myOutputState.camera.length >= 2) ? (Number(myOutputState.camera[1]) || 0) : DriftState.cameraY
+    readonly property real myZoom: (myOutputState && myOutputState.zoom > 0) ? Number(myOutputState.zoom) : DriftState.zoom
+    readonly property real myScreenWidth: (myOutputState && myOutputState.size && myOutputState.size.length >= 2 && Number(myOutputState.size[0]) > 0)
+        ? Number(myOutputState.size[0])
+        : ((mapWindow.screen && mapWindow.screen.width > 0) ? mapWindow.screen.width : (DriftState.screenWidth || 1920))
+    readonly property real myScreenHeight: (myOutputState && myOutputState.size && myOutputState.size.length >= 2 && Number(myOutputState.size[1]) > 0)
+        ? Number(myOutputState.size[1])
+        : ((mapWindow.screen && mapWindow.screen.height > 0) ? mapWindow.screen.height : (DriftState.screenHeight || 1080))
+    readonly property int myActiveIndex: {
+        let _rev = DriftState.outputsRevision;
+        let _idx = DriftState.activeIndexFor(mapWindow.outputName);
+        return _idx >= 0 ? _idx : 0;
+    }
+
     function formatAppName(rawAppId, rawTitle) {
         let app = String(rawAppId || "").trim();
         let title = String(rawTitle || "").trim();
@@ -139,7 +159,8 @@ PanelWindow {
             }
         }
 
-        property bool isPinned: {
+        readonly property bool isPinned: {
+            let _raw = (typeof Config !== "undefined") ? Config.rawSettings : null;
             if (typeof Config !== "undefined" && typeof Config.getSetting === "function") {
                 let s = Config.getSetting("driftwm", {});
                 return Boolean(s && s.minimapPinned);
@@ -147,9 +168,16 @@ PanelWindow {
             return false;
         }
 
+        onIsPinnedChanged: {
+            if (isPinned) {
+                isShown = true;
+            } else if (!cardHoverHandler.hovered) {
+                hideTimer.restart();
+            }
+        }
+
         function togglePin() {
             let nextPinned = !isPinned;
-            isPinned = nextPinned;
             if (typeof Config !== "undefined" && typeof Config.setSetting === "function") {
                 let s = Config.getSetting("driftwm", {}) || {};
                 s.minimapPinned = nextPinned;
@@ -185,8 +213,20 @@ PanelWindow {
 
         Connections {
             target: DriftState
+            function onOutputCameraMoved(movedName, cx, cy, z) {
+                if (!mapWindow.outputName || movedName === mapWindow.outputName) {
+                    mapCard.wakeUp();
+                } else if (mapCard.isShown) {
+                    mapCard.recalcBounds();
+                }
+            }
             function onCameraMoved() {
-                mapCard.wakeUp();
+                if (!DriftState.outputsList || DriftState.outputsList.length <= 1) {
+                    mapCard.wakeUp();
+                }
+            }
+            function onOutputsUpdated() {
+                mapCard.recalcBounds();
             }
             function onWindowsUpdated() {
                 mapCard.recalcBounds();
@@ -213,11 +253,11 @@ PanelWindow {
         Behavior on worldH { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
         function recalcBounds() {
-            let cx = DriftState.cameraX;
-            let cy = DriftState.cameraY;
-            let z = Math.max(0.1, DriftState.zoom);
-            let sw = DriftState.screenWidth || 1920;
-            let sh = DriftState.screenHeight || 1080;
+            let cx = mapWindow.myCameraX;
+            let cy = mapWindow.myCameraY;
+            let z = Math.max(0.1, mapWindow.myZoom);
+            let sw = mapWindow.myScreenWidth || 1920;
+            let sh = mapWindow.myScreenHeight || 1080;
 
             let vw = sw / z;
             let vh = sh / z;
@@ -226,6 +266,23 @@ PanelWindow {
             let maxX = cx + vw / 2;
             let minY = cy - vh / 2;
             let maxY = cy + vh / 2;
+
+            let outs = DriftState.outputsList;
+            if (outs && outs.length > 0) {
+                for (let k = 0; k < outs.length; k++) {
+                    let o = outs[k];
+                    if (!o || !o.camera || !o.size) continue;
+                    let oz = Math.max(0.1, Number(o.zoom) || 1.0);
+                    let ovw = (Number(o.size[0]) || 1920) / oz;
+                    let ovh = (Number(o.size[1]) || 1080) / oz;
+                    let ocx = Number(o.camera[0]) || 0;
+                    let ocy = Number(o.camera[1]) || 0;
+                    minX = Math.min(minX, ocx - ovw / 2);
+                    maxX = Math.max(maxX, ocx + ovw / 2);
+                    minY = Math.min(minY, ocy - ovh / 2);
+                    maxY = Math.max(maxY, ocy + ovh / 2);
+                }
+            }
 
             // Include all active windows on canvas
             let wins = DriftState.windows;
@@ -248,7 +305,7 @@ PanelWindow {
             // Include active bookmark in bounds calculation
             let bms = DriftState.bookmarks;
             if (bms) {
-                let curKey = String(DriftState.activeIndex + 1);
+                let curKey = String(mapWindow.myActiveIndex + 1);
                 if (bms[curKey] && Array.isArray(bms[curKey])) {
                     let bx = Number(bms[curKey][0]) || 0;
                     let by = Number(bms[curKey][1]) || 0;
@@ -388,7 +445,7 @@ PanelWindow {
                                 }
                                 Text {
                                     id: activeNumText
-                                    text: String(DriftState.activeIndex + 1)
+                                    text: String(mapWindow.myActiveIndex + 1)
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: mapWindow.s(11)
                                     font.bold: true
@@ -424,7 +481,7 @@ PanelWindow {
                                     verticalAlignment: Text.AlignVCenter
                                 }
                                 Text {
-                                    text: Math.round(DriftState.zoom * 100) + "%"
+                                    text: Math.round(mapWindow.myZoom * 100) + "%"
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: mapWindow.s(11)
                                     font.bold: true
@@ -587,7 +644,7 @@ PanelWindow {
                                 return [(modelData - 1) * 2500, 0];
                             }
                             readonly property real bx: Number(bmCoords[0]) || 0
-                            readonly property bool isCurrent: (DriftState.activeIndex + 1) === modelData
+                            readonly property bool isCurrent: (mapWindow.myActiveIndex + 1) === modelData
                             readonly property real pinMargin: mapWindow.s(2)
 
                             // X follows the bookmark's real canvas position (so the
@@ -676,7 +733,7 @@ PanelWindow {
                                 return [(modelData - 1) * 2500, 0];
                             }
                             readonly property real bx: Number(bmCoords[0]) || 0
-                            readonly property bool isCurrent: (DriftState.activeIndex + 1) === modelData
+                            readonly property bool isCurrent: (mapWindow.myActiveIndex + 1) === modelData
 
                             x: canvasArea.toMapX(bx)
                             y: 0
@@ -832,36 +889,62 @@ PanelWindow {
                         }
                     }
 
-                    // --- User's Viewport (Camera Frustum / Viewfinder) ---
-                    Rectangle {
-                        id: viewportRect
-                        z: 45
+                    // --- Output Viewports (Camera Frustums / Viewfinders) ---
+                    Repeater {
+                        model: (DriftState.outputsList && DriftState.outputsList.length > 0)
+                            ? DriftState.outputsList
+                            : [mapWindow.myOutputState]
+                        delegate: Rectangle {
+                            id: viewportRect
+                            required property var modelData
 
-                        readonly property real zoomLevel: Math.max(0.1, DriftState.zoom)
-                        readonly property real sw: DriftState.screenWidth || 1920
-                        readonly property real sh: DriftState.screenHeight || 1080
+                            readonly property bool hasMultiple: DriftState.outputsList && DriftState.outputsList.length > 1
+                            readonly property bool isOwnOutput: !hasMultiple || !mapWindow.outputName || modelData.name === mapWindow.outputName
+                            readonly property real camX: (modelData && modelData.camera && modelData.camera.length >= 2) ? (Number(modelData.camera[0]) || 0) : mapWindow.myCameraX
+                            readonly property real camY: (modelData && modelData.camera && modelData.camera.length >= 2) ? (Number(modelData.camera[1]) || 0) : mapWindow.myCameraY
+                            readonly property real zoomLevel: Math.max(0.1, (modelData && Number(modelData.zoom) > 0) ? Number(modelData.zoom) : mapWindow.myZoom)
+                            readonly property real sw: (modelData && modelData.size && modelData.size.length >= 2 && Number(modelData.size[0]) > 0) ? Number(modelData.size[0]) : 1920
+                            readonly property real sh: (modelData && modelData.size && modelData.size.length >= 2 && Number(modelData.size[1]) > 0) ? Number(modelData.size[1]) : 1080
 
-                        readonly property real vw: (sw / zoomLevel) * canvasArea.mapScale
-                        readonly property real vh: (sh / zoomLevel) * canvasArea.mapScale
+                            readonly property real vw: (sw / zoomLevel) * canvasArea.mapScale
+                            readonly property real vh: (sh / zoomLevel) * canvasArea.mapScale
 
-                        width: Math.max(mapWindow.s(16), vw)
-                        height: Math.max(mapWindow.s(10), vh)
-                        x: canvasArea.toMapX(DriftState.cameraX) - width / 2
-                        y: canvasArea.toMapY(DriftState.cameraY) - height / 2
-                        radius: mapWindow.s(4)
+                            z: isOwnOutput ? 45 : 44
+                            width: Math.max(mapWindow.s(16), vw)
+                            height: Math.max(mapWindow.s(10), vh)
+                            x: canvasArea.toMapX(camX) - width / 2
+                            y: canvasArea.toMapY(camY) - height / 2
+                            radius: mapWindow.s(4)
 
-                        color: Qt.rgba(ThemeBackend.primary.r, ThemeBackend.primary.g, ThemeBackend.primary.b, 0.10)
-                        border.color: ThemeBackend.primary
-                        border.width: 1.5
+                            color: isOwnOutput
+                                ? Qt.rgba(ThemeBackend.primary.r, ThemeBackend.primary.g, ThemeBackend.primary.b, 0.10)
+                                : Qt.rgba(ThemeBackend.subtext0.r, ThemeBackend.subtext0.g, ThemeBackend.subtext0.b, 0.06)
+                            border.color: isOwnOutput
+                                ? ThemeBackend.primary
+                                : Qt.rgba(ThemeBackend.subtext0.r, ThemeBackend.subtext0.g, ThemeBackend.subtext0.b, 0.72)
+                            border.width: isOwnOutput ? 1.5 : 1
 
-                        // Glow border
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: -1
-                            radius: parent.radius + 1
-                            color: "transparent"
-                            border.color: Qt.rgba(ThemeBackend.primary.r, ThemeBackend.primary.g, ThemeBackend.primary.b, 0.40)
-                            border.width: 1
+                            Rectangle {
+                                visible: viewportRect.isOwnOutput
+                                anchors.fill: parent
+                                anchors.margins: -1
+                                radius: parent.radius + 1
+                                color: "transparent"
+                                border.color: Qt.rgba(ThemeBackend.primary.r, ThemeBackend.primary.g, ThemeBackend.primary.b, 0.40)
+                                border.width: 1
+                            }
+
+                            Text {
+                                visible: viewportRect.hasMultiple && viewportRect.width >= mapWindow.s(26) && viewportRect.height >= mapWindow.s(12)
+                                anchors.top: parent.top
+                                anchors.left: parent.left
+                                anchors.margins: mapWindow.s(2)
+                                text: (viewportRect.modelData && viewportRect.modelData.name) ? String(viewportRect.modelData.name) : ""
+                                font.family: ThemeBackend.fontFamily
+                                font.pixelSize: mapWindow.s(7)
+                                font.bold: viewportRect.isOwnOutput
+                                color: viewportRect.isOwnOutput ? ThemeBackend.primary : ThemeBackend.subtext0
+                            }
                         }
                     }
                 }

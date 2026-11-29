@@ -207,6 +207,13 @@ Item {
         } catch (e) {}
 
         try {
+            if (root.name === "driftwm" && typeof DriftState !== "undefined" && DriftState.activeOutputName !== "") {
+                let s = screenByName(DriftState.activeOutputName);
+                if (s) return s;
+            }
+        } catch (e) {}
+
+        try {
             if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
@@ -333,7 +340,8 @@ Item {
             return valid >= 0 ? valid : -1;
         }
         if (root.name === "driftwm" && typeof DriftState !== "undefined") {
-            return DriftState.activeIndex >= 0 ? DriftState.activeIndex : 0;
+            let idx = DriftState.activeIndexFor(outputName);
+            return idx >= 0 ? idx : 0;
         }
         if (root.name === "sway") {
             let idx = SwayState.activeIndexFor(outputName);
@@ -514,6 +522,7 @@ Item {
 
     function outputQueryCommand() {
         if (root.name === "niri") return "niri msg -j outputs 2>/dev/null";
+        if (root.name === "driftwm") return "(command -v wlr-randr >/dev/null 2>&1 && wlr-randr --json 2>/dev/null) || (driftwm msg state --json 2>/dev/null | jq -c '.Ok.State.outputs // []' 2>/dev/null)";
         if (root.name === "sway") return "swaymsg -t get_outputs -r 2>/dev/null";
         if (root.name === "mango") return "mmsg get all-monitors 2>/dev/null | jq -c '.monitors' 2>/dev/null";
         if (root.name === "umbriel") return "umbriel outputs --json 2>/dev/null";
@@ -599,6 +608,7 @@ Item {
     Connections {
         target: (root._ready && root.name === "driftwm" && typeof DriftState !== "undefined") ? DriftState : null
         function onActiveIndexChanged() { root.workspacesRevision++; }
+        function onActiveIndicesByOutputChanged() { root.workspacesRevision++; }
         function onOccupiedMapChanged() { root.workspacesRevision++; }
         function onWindowsUpdated() { root.workspacesRevision++; root._fullscreenRevision++; }
     }

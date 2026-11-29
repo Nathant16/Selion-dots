@@ -457,6 +457,8 @@ def apply_power_driftwm(name, enabled, res, rate, scale_val, pos, env):
             if pos is not None:
                 cmd.append(f"--pos={int(pos[0])},{int(pos[1])}")
             subprocess.run(cmd, env=env, capture_output=True, timeout=2)
+            if res:
+                _apply_wlr_randr(name, res, rate, scale_val, env, pos=pos)
             subprocess.run(["driftwm", "msg", "action", "reload-config"], env=env, capture_output=True, timeout=2)
         else:
             subprocess.run(["wlr-randr", "--output", name, flag], env=env, capture_output=True, timeout=2)

@@ -129,9 +129,12 @@ ShellRoot {
         sourceComponent: Floating {}
     }
 
-    Loader {
-        active: Compositor.name === "driftwm"
-        sourceComponent: DriftCanvasMap {}
+    Variants {
+        model: Compositor.name === "driftwm" ? Quickshell.screens : []
+        delegate: DriftCanvasMap {
+            required property var modelData
+            screen: modelData
+        }
     }
 
     Component.onCompleted: {

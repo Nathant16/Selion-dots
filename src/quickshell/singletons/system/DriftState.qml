@@ -24,11 +24,17 @@ CompositorStateBase {
     property real zoom: 1.0
     property real screenWidth: 1920
     property real screenHeight: 1080
+    property var outputsList: []
+    property var outputsByName: ({})
+    property string activeOutputName: ""
+    property int outputsRevision: 0
     property var bookmarks: ({ "1": [0, 0], "2": [2500, 0], "3": [5000, 0], "4": [7500, 0], "5": [10000, 0], "6": [12500, 0], "7": [15000, 0], "8": [17500, 0], "9": [20000, 0] })
     property int bookmarksRevision: 0
 
     signal bookmarksUpdated()
+    signal outputsUpdated()
     signal cameraMoved(real cx, real cy, real zoom)
+    signal outputCameraMoved(string outputName, real cx, real cy, real zoom)
 
     readonly property bool needsWatch: Compositor.name === "driftwm" && (workspaceSubscribers + windowSubscribers + keyboardSubscribers + minimapSubscribers) > 0
 
@@ -150,35 +156,121 @@ CompositorStateBase {
         bookmarkRefreshTimer.restart();
     }
 
+    function _nearestBookmarkIndex(px, py, bms) {
+        let bestDist = Infinity;
+        let bestIdx = 0;
+        let map = bms || root.bookmarks;
+        for (let i = 1; i <= 9; i++) {
+            let key = String(i);
+            let bx = (map && map[key] && Array.isArray(map[key])) ? (Number(map[key][0]) || 0) : ((i - 1) * 2500);
+            let by = (map && map[key] && Array.isArray(map[key])) ? (Number(map[key][1]) || 0) : 0;
+            let d = Math.hypot(px - bx, py - by);
+            if (d < bestDist) {
+                bestDist = d;
+                bestIdx = i - 1;
+            }
+        }
+        return bestIdx;
+    }
+
+    function _bookmarkIndexFrom(bookmarkVal, camArr, bms) {
+        if (bookmarkVal !== null && bookmarkVal !== undefined) {
+            let parsed = parseInt(bookmarkVal, 10);
+            if (!isNaN(parsed) && parsed >= 1 && parsed <= 9) {
+                return parsed - 1;
+            }
+        }
+        if (camArr && Array.isArray(camArr) && camArr.length >= 2) {
+            return _nearestBookmarkIndex(Number(camArr[0]) || 0, Number(camArr[1]) || 0, bms);
+        }
+        return -1;
+    }
+
+    function outputState(outputName) {
+        if (outputName && root.outputsByName && root.outputsByName[outputName]) {
+            return root.outputsByName[outputName];
+        }
+        if (root.activeOutputName && root.outputsByName && root.outputsByName[root.activeOutputName]) {
+            return root.outputsByName[root.activeOutputName];
+        }
+        return {
+            name: outputName || root.activeOutputName || "",
+            camera: [root.cameraX, root.cameraY],
+            zoom: root.zoom,
+            size: [root.screenWidth || 1920, root.screenHeight || 1080],
+            active: true,
+            active_bookmark: String(root.activeIndex + 1)
+        };
+    }
+
     function handleDriftState(state) {
         if (!state) return;
 
-        // 1. Workspaces / Bookmarks
-        let curBookmark = state.active_bookmark;
-        let actIdx = 0;
         let bms = root.bookmarks;
-        if (curBookmark !== null && curBookmark !== undefined) {
-            let parsed = parseInt(curBookmark);
-            if (!isNaN(parsed) && parsed >= 1 && parsed <= 9) {
-                actIdx = parsed - 1;
-            }
-        } else if (state.camera && Array.isArray(state.camera)) {
-            let cx = Number(state.camera[0]) || 0;
-            let cy = Number(state.camera[1]) || 0;
-            let bestDist = Infinity;
-            let bestIdx = 0;
-            for (let i = 1; i <= 9; i++) {
-                let key = String(i);
-                let bx = (bms && bms[key] && Array.isArray(bms[key])) ? (Number(bms[key][0]) || 0) : ((i - 1) * 2500);
-                let by = (bms && bms[key] && Array.isArray(bms[key])) ? (Number(bms[key][1]) || 0) : 0;
-                let d = Math.hypot(cx - bx, cy - by);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestIdx = i - 1;
+        let rawOuts = (state.outputs && Array.isArray(state.outputs)) ? state.outputs : [];
+        let nextOutputsList = [];
+        let nextOutputsByName = {};
+        let nextIndicesByOutput = {};
+        let movedOutputs = [];
+        let activeOut = null;
+
+        for (let i = 0; i < rawOuts.length; i++) {
+            let o = rawOuts[i];
+            if (!o || !o.name) continue;
+            let oName = String(o.name);
+            let ocx = (o.camera && Array.isArray(o.camera) && o.camera.length >= 2 && !isNaN(Number(o.camera[0]))) ? Number(o.camera[0]) : 0;
+            let ocy = (o.camera && Array.isArray(o.camera) && o.camera.length >= 2 && !isNaN(Number(o.camera[1]))) ? Number(o.camera[1]) : 0;
+            let oz = (o.zoom !== undefined && o.zoom !== null && !isNaN(Number(o.zoom)) && Number(o.zoom) > 0) ? Number(o.zoom) : 1.0;
+            let osw = (o.size && Array.isArray(o.size) && o.size.length >= 2 && Number(o.size[0]) > 0) ? Number(o.size[0]) : 1920;
+            let osh = (o.size && Array.isArray(o.size) && o.size.length >= 2 && Number(o.size[1]) > 0) ? Number(o.size[1]) : 1080;
+            let isAct = Boolean(o.active || o.focused);
+            let oBmIdx = _bookmarkIndexFrom(o.active_bookmark, [ocx, ocy], bms);
+            if (oBmIdx < 0) oBmIdx = 0;
+
+            let normOut = {
+                name: oName,
+                camera: [ocx, ocy],
+                zoom: oz,
+                size: [osw, osh],
+                active: isAct,
+                active_bookmark: String(oBmIdx + 1)
+            };
+            nextOutputsList.push(normOut);
+            nextOutputsByName[oName] = normOut;
+            nextIndicesByOutput[oName] = oBmIdx;
+            if (isAct && !activeOut) activeOut = normOut;
+
+            let prevOut = root.outputsByName ? root.outputsByName[oName] : null;
+            if (prevOut && prevOut.camera) {
+                let pcx = Number(prevOut.camera[0]) || 0;
+                let pcy = Number(prevOut.camera[1]) || 0;
+                let pz = Number(prevOut.zoom) || 1.0;
+                if (Math.abs(ocx - pcx) > 0.05 || Math.abs(ocy - pcy) > 0.05 || Math.abs(oz - pz) > 0.001) {
+                    movedOutputs.push(normOut);
                 }
             }
-            actIdx = bestIdx;
         }
+
+        if (!activeOut && nextOutputsList.length > 0) {
+            activeOut = nextOutputsList[0];
+        }
+
+        let nextActiveName = activeOut ? activeOut.name : "";
+        if (root.activeOutputName !== nextActiveName) {
+            root.activeOutputName = nextActiveName;
+        }
+        root.assign("activeIndicesByOutput", nextIndicesByOutput);
+        let outputsChanged = root.assign("outputsList", nextOutputsList);
+        if (outputsChanged) {
+            root.outputsByName = nextOutputsByName;
+            root.outputsRevision++;
+        }
+
+        // 1. Active Workspace / Bookmark (for the active output, not hardcoded outputs[0])
+        let actIdx = activeOut
+            ? _bookmarkIndexFrom(activeOut.active_bookmark, activeOut.camera, bms)
+            : _bookmarkIndexFrom(state.active_bookmark, state.camera, bms);
+        if (actIdx < 0) actIdx = 0;
         if (root.activeIndex !== actIdx) {
             root.activeIndex = actIdx;
             root.refreshBookmarks();
@@ -196,19 +288,7 @@ CompositorStateBase {
             if (w.position && Array.isArray(w.position)) {
                 let wx = Number(w.position[0]) || 0;
                 let wy = Number(w.position[1]) || 0;
-                let bestDist = Infinity;
-                let bestIdx = 0;
-                for (let k = 1; k <= 9; k++) {
-                    let key = String(k);
-                    let bx = (bms && bms[key] && Array.isArray(bms[key])) ? (Number(bms[key][0]) || 0) : ((k - 1) * 2500);
-                    let by = (bms && bms[key] && Array.isArray(bms[key])) ? (Number(bms[key][1]) || 0) : 0;
-                    let d = Math.hypot(wx - bx, wy - by);
-                    if (d < bestDist) {
-                        bestDist = d;
-                        bestIdx = k - 1;
-                    }
-                }
-                occ[bestIdx] = true;
+                occ[_nearestBookmarkIndex(wx, wy, bms)] = true;
             }
         }
 
@@ -232,35 +312,26 @@ CompositorStateBase {
             if (!root.keyboardReady) root.keyboardReady = true;
         }
 
-        // 4. Camera, Zoom & Outputs
+        // 4. Camera & Zoom for active output
         let cx = root.cameraX;
         let cy = root.cameraY;
         let z = root.zoom;
-        if (state.camera && Array.isArray(state.camera) && state.camera.length >= 2) {
-            let scx = Number(state.camera[0]);
-            let scy = Number(state.camera[1]);
-            if (!isNaN(scx)) cx = scx;
-            if (!isNaN(scy)) cy = scy;
-        }
-        if (state.zoom !== undefined && state.zoom !== null) {
-            let sz = Number(state.zoom);
-            if (!isNaN(sz) && sz > 0) z = sz;
-        }
-        if (state.outputs && Array.isArray(state.outputs) && state.outputs.length > 0) {
-            let out = state.outputs[0];
-            if (out.size && Array.isArray(out.size) && out.size.length >= 2) {
-                root.screenWidth = Number(out.size[0]) || 1920;
-                root.screenHeight = Number(out.size[1]) || 1080;
+        if (activeOut) {
+            root.screenWidth = activeOut.size[0];
+            root.screenHeight = activeOut.size[1];
+            cx = activeOut.camera[0];
+            cy = activeOut.camera[1];
+            z = activeOut.zoom;
+        } else {
+            if (state.camera && Array.isArray(state.camera) && state.camera.length >= 2) {
+                let scx = Number(state.camera[0]);
+                let scy = Number(state.camera[1]);
+                if (!isNaN(scx)) cx = scx;
+                if (!isNaN(scy)) cy = scy;
             }
-            if (out.camera && Array.isArray(out.camera) && out.camera.length >= 2) {
-                let ocx = Number(out.camera[0]);
-                let ocy = Number(out.camera[1]);
-                if (!isNaN(ocx)) cx = ocx;
-                if (!isNaN(ocy)) cy = ocy;
-            }
-            if (out.zoom !== undefined && out.zoom !== null) {
-                let oz = Number(out.zoom);
-                if (!isNaN(oz) && oz > 0) z = oz;
+            if (state.zoom !== undefined && state.zoom !== null) {
+                let sz = Number(state.zoom);
+                if (!isNaN(sz) && sz > 0) z = sz;
             }
         }
 
@@ -268,6 +339,13 @@ CompositorStateBase {
         root.cameraX = cx;
         root.cameraY = cy;
         root.zoom = z;
+        if (outputsChanged) {
+            root.outputsUpdated();
+        }
+        for (let m = 0; m < movedOutputs.length; m++) {
+            let mo = movedOutputs[m];
+            root.outputCameraMoved(mo.name, mo.camera[0], mo.camera[1], mo.zoom);
+        }
         if (moved) {
             root.cameraMoved(cx, cy, z);
         }

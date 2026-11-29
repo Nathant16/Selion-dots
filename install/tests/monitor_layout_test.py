@@ -336,6 +336,35 @@ class TestMonitorManager(unittest.TestCase):
         self.assertIn('mode = "1280x720@60"', umb_re)
         self.assertIn("position = [320, 1080]", umb_re)
 
+    def test_driftwm_ipc_fallback_uses_saved_scale_not_canvas_zoom(self):
+        import json
+        from types import SimpleNamespace
+
+        drift_state_json = json.dumps({
+            "Ok": {
+                "State": {
+                    "outputs": [
+                        {"name": "DP-1", "size": [2560, 1440], "zoom": 0.5, "active": True},
+                        {"name": "DP-2", "size": [1920, 1080], "zoom": 0.75, "active": False},
+                    ]
+                }
+            }
+        })
+        fake_proc = SimpleNamespace(returncode=0, stdout=drift_state_json)
+        with mock.patch.object(monitors_detector, "get_wayland_env", return_value={}), \
+             mock.patch.object(monitors_detector, "get_drm_modes", return_value={}), \
+             mock.patch.object(monitors_detector, "get_wlr_randr", return_value=None), \
+             mock.patch.object(monitors_detector, "get_umbriel_outputs", return_value=None), \
+             mock.patch.object(monitors_detector, "get_niri_outputs", return_value=None), \
+             mock.patch.object(monitors_detector, "get_hyprland_monitors", return_value=None), \
+             mock.patch("subprocess.run", return_value=fake_proc), \
+             mock.patch("os.path.exists", return_value=False):
+            mons = monitors_detector.detect_monitors({})
+        by_name = {m["name"]: m for m in mons}
+        self.assertEqual(by_name["DP-1"]["scale"], 1.0)
+        self.assertEqual(by_name["DP-2"]["scale"], 1.0)
+        self.assertEqual(by_name["DP-2"]["x"], 2560)
+
 
 if __name__ == "__main__":
     unittest.main()

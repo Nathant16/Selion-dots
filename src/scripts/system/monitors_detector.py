@@ -626,11 +626,11 @@ def _detect_monitors_raw(env=None):
                 for out in outputs:
                     name = out.get("name", "eDP-1")
                     sz = out.get("size", [1920, 1080])
-                    sc = float(out.get("zoom", 1.0) or 1.0)
+                    saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+                    sc = float(saved_m.get("scale", 1.0) or 1.0)
                     active = out.get("active", True)
                     cur_res = f"{sz[0]}x{sz[1]}"
                     res_list = list(drm_modes.get(name, [cur_res]))
-                    saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
                     rate = int(round(float(saved_m.get("framerate", 60) or 60)))
                     pos = out.get("position")
                     if isinstance(pos, (list, tuple)) and len(pos) >= 2:

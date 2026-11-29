@@ -252,6 +252,7 @@ RefCountedService {
     function _collectDriftWindows() {
         let list = [];
         let wins = (typeof DriftState !== "undefined" && DriftState.windows) ? DriftState.windows : [];
+        let outs = (typeof DriftState !== "undefined" && Array.isArray(DriftState.outputsList)) ? DriftState.outputsList : [];
         for (let i = 0; i < wins.length; i++) {
             let w = wins[i];
             if (!w || w.id === undefined || w.id === null) continue;
@@ -263,8 +264,30 @@ RefCountedService {
             let isFoc = Boolean(w.is_focused);
             if (isFoc) _recordFocus(w.id);
 
-            let wsIdx = (w.position && Array.isArray(w.position)) ? Math.max(0, Math.min(8, Math.round(w.position[0] / 2500))) : 0;
+            let wx = (w.position && Array.isArray(w.position)) ? (Number(w.position[0]) || 0) : 0;
+            let wy = (w.position && Array.isArray(w.position)) ? (Number(w.position[1]) || 0) : 0;
+            let ww = (w.size && Array.isArray(w.size) && Number(w.size[0]) > 0) ? Number(w.size[0]) : 0;
+            let wh = (w.size && Array.isArray(w.size) && Number(w.size[1]) > 0) ? Number(w.size[1]) : 0;
+
+            let wsIdx = (typeof DriftState._nearestBookmarkIndex === "function")
+                ? DriftState._nearestBookmarkIndex(wx, wy, DriftState.bookmarks)
+                : Math.max(0, Math.min(8, Math.round(wx / 2500)));
             let wsLabel = String(wsIdx + 1);
+
+            let outName = "";
+            for (let k = 0; k < outs.length; k++) {
+                let o = outs[k];
+                if (!o || !o.name || !o.camera || !o.size) continue;
+                let oz = (Number(o.zoom) > 0) ? Number(o.zoom) : 1.0;
+                let vw = (Number(o.size[0]) || 1920) / oz;
+                let vh = (Number(o.size[1]) || 1080) / oz;
+                let ox = Number(o.camera[0]) || 0;
+                let oy = Number(o.camera[1]) || 0;
+                if (Math.abs(wx - ox) <= (vw + ww) * 0.5 && Math.abs(wy - oy) <= (vh + wh) * 0.5) {
+                    outName = String(o.name);
+                    if (o.active) break;
+                }
+            }
 
             list.push({
                 id: "drift:" + w.id,
@@ -273,9 +296,9 @@ RefCountedService {
                 appId: rawApp,
                 appKey: appKey,
                 title: w.title || rawApp,
-                workspace: wsIdx + 1,
+                workspace: wsIdx,
                 workspaceLabel: wsLabel,
-                output: "",
+                output: outName,
                 focused: isFoc,
                 lastFocus: _getMru(w.id),
                 desktopId: dId !== "" ? (dId.endsWith(".desktop") ? dId : (dId + ".desktop")) : (rawApp ? (rawApp + ".desktop") : ""),
@@ -654,6 +677,12 @@ RefCountedService {
     Connections {
         target: (typeof DriftState !== "undefined") ? DriftState : null
         function onWindowsUpdated() {
+            if (Compositor.name === "driftwm") root._requestRebuild();
+        }
+        function onOutputsUpdated() {
+            if (Compositor.name === "driftwm") root._requestRebuild();
+        }
+        function onOutputCameraMoved() {
             if (Compositor.name === "driftwm") root._requestRebuild();
         }
     }
