@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Klavye düzeni değiştiğinde göster"
+      },
+      "note_reminder_duration": {
+        "title": "Not hatırlatıcıları",
+        "desc": "Not hatırlatıcılarının üstte kaç saniye görüneceği"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Eşleşmeyi kaldır",
       "scan": "Tara",
       "sign_in": "Oturum aç"
+    },
+    "bt": {
+      "on": "Açık",
+      "off": "Kapalı",
+      "headphones": "Kulaklık",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Mikrofonlu kulaklık (HFP)",
+      "profile_none": "Yok"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Notu düzenle",
       "preview_note": "Markdown önizleme",
       "no_notes": "Henüz not yok. Bir tane oluşturmak için \"Not ekle\"ye tıklayın.",
+      "no_notes_for_date": "Bu tarih için not yok. Bir tane oluşturmak için \"Not ekle\"ye tıklayın.",
       "title_placeholder": "Not başlığı...",
       "content_placeholder": "Notunuzu buraya markdown olarak yazın...",
       "back": "Geri",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Seçilenleri sil ({count})",
       "search_placeholder": "Notlarda ara...",
       "select_all": "Tümünü seç",
-      "deselect_all": "Seçimi kaldır"
+      "deselect_all": "Seçimi kaldır",
+      "reminder_title": "Hatırlatıcı",
+      "reminder_time_label": "Saat",
+      "reminder_banner_label": "Not hatırlatıcısı",
+      "test_reminder_banner": "Test hatırlatıcı afişi — {seconds} sn içinde kapanır"
     },
     "calculator": {
       "history": "Geçmiş",
@@ -2629,10 +2646,12 @@
     }
   },
   "datetime": {
-    "full_date": "dddd, MMMM dd",
+    "full_date": "d MMMM dddd",
     "just_now": "Az önce",
     "minutes_ago": "{mins} dk önce",
-    "yesterday": "Dün {time}"
+    "yesterday": "Dün {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Şimdi kontrol et",
     "no_alerts": "Aktif uyarı yok",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Tehlikeli hava koşulları bekleniyor.",
+      "rain": "Şiddetli yağmur ve sağanak bekleniyor.",
+      "flood": "Bu bölge için sel uyarısı geçerlidir.",
+      "snow": "Yoğun kar yağışı ve tipi bekleniyor.",
+      "ice": "Yollarda buzlanma ve dondurucu yağmur bekleniyor.",
+      "storm": "Gök gürültülü fırtına ve ani rüzgâr hamleleri bekleniyor.",
+      "wind": "Hasar verici şiddetli rüzgârlar bekleniyor.",
+      "fog": "Yoğun sis ve görüş mesafesinde azalma bekleniyor.",
+      "heat": "Aşırı sıcak hava koşulları bekleniyor.",
+      "cold": "Şiddetli soğuk hava koşulları bekleniyor.",
+      "fire": "Yüksek yangın tehlikesi uyarısı.",
+      "dust": "Toz taşınımı ve kum fırtınası uyarısı.",
+      "marine": "Denizlerde tehlikeli hava koşulları bekleniyor."
     }
   },
   "weather_alerts": {

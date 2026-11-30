@@ -228,7 +228,7 @@ Item {
                     window.showInfoView = !window.showInfoView;
                 } else if (currentIsInfoNode && currentAction === "IP Address") {
                     let itemName = myButtonText;
-                    if (itemName && itemName !== "No IP" && itemName !== "Unknown") {
+                    if (itemName && itemName !== (I18n.t("network.status.no_ip") || "No IP") && itemName !== (I18n.t("network.status.unknown") || "Unknown")) {
                         Sounds.playSfx("network/switch.wav");
                         Quickshell.execDetached(["bash", "-c", currentCmd]);
                     }

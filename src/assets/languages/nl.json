@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Tonen bij toetsenbordindeling"
+      },
+      "note_reminder_duration": {
+        "title": "Notitieherinneringen",
+        "desc": "Aantal seconden dat notitieherinneringen bovenaan zichtbaar blijven"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Ontkoppelen",
       "scan": "Scannen",
       "sign_in": "Inloggen"
+    },
+    "bt": {
+      "on": "Aan",
+      "off": "Uit",
+      "headphones": "Koptelefoon",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Headset (HFP)",
+      "profile_none": "Geen"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Notitie bewerken",
       "preview_note": "Markdown-voorbeeld",
       "no_notes": "Nog geen notities. Klik op \"Notitie toevoegen\" om er een te maken.",
+      "no_notes_for_date": "Geen notities voor deze datum. Klik op \"Notitie toevoegen\" om er een te maken.",
       "title_placeholder": "Notitietitel...",
       "content_placeholder": "Schrijf uw notitie hier in markdown...",
       "back": "Terug",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Geselecteerde verwijderen ({count})",
       "search_placeholder": "Notities zoeken...",
       "select_all": "Alles selecteren",
-      "deselect_all": "Deselecteren"
+      "deselect_all": "Deselecteren",
+      "reminder_title": "Herinnering",
+      "reminder_time_label": "Tijd",
+      "reminder_banner_label": "Notitieherinnering",
+      "test_reminder_banner": "Testherinneringsbanner — sluit over {seconds} s"
     },
     "calculator": {
       "history": "Geschiedenis",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Zojuist",
     "minutes_ago": "{mins} min. geleden",
-    "yesterday": "Gisteren {time}"
+    "yesterday": "Gisteren {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Nu controleren",
     "no_alerts": "Geen actieve waarschuwingen",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Gevaarlijke weersomstandigheden verwacht.",
+      "rain": "Zware regenval en stortbuien verwacht.",
+      "flood": "Overstromingswaarschuwing van kracht voor dit gebied.",
+      "snow": "Zware sneeuwval en sneeuwjacht verwacht.",
+      "ice": "Gladde wegen en ijzel verwacht.",
+      "storm": "Onweersbuien en zware windstoten verwacht.",
+      "wind": "Krachtige tot zware windstoten verwacht.",
+      "fog": "Dichte mist en beperkt zicht verwacht.",
+      "heat": "Extreme hitte verwacht.",
+      "cold": "Strenge kou verwacht.",
+      "fire": "Waarschuwing voor verhoogd natuurbrandgevaar.",
+      "dust": "Waarschuwing voor stuifzand en stofstormen.",
+      "marine": "Gevaarlijke weersomstandigheden op zee verwacht."
     }
   },
   "weather_alerts": {

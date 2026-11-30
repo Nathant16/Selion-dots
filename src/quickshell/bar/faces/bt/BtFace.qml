@@ -4,6 +4,7 @@ import Quickshell.Bluetooth
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../../../network/BtDeviceIcons.js" as BtIcons
 
 BarPillFaceBase {
     id: root
@@ -18,14 +19,22 @@ BarPillFaceBase {
 
     readonly property bool hasBtAdapter: isPreview || Boolean(Bluetooth.defaultAdapter)
     property string btStatus: isPreview ? "On" : "Off"
-    property string btIcon: isPreview ? "🎧" : "󰂲"
-    property string btDevice: isPreview ? "Headphones" : "Off"
+    property string btIcon: isPreview ? "󰋋" : "󰂲"
+    property string btDevice: isPreview ? I18n.t("network.bt.headphones", "Headphones") : I18n.t("network.bt.off", "Off")
     property bool isBtOn: isPreview ? true : (btStatus.toLowerCase() === "enabled" || btStatus.toLowerCase() === "on")
     readonly property var btPill: pillLoader.item
     property bool isConnected: isPreview ? true : false
 
     Component.onCompleted: {
         updateBtData();
+    }
+
+    Connections {
+        target: typeof I18n !== "undefined" ? I18n : null
+        ignoreUnknownSignals: true
+        function onLanguageChanged() {
+            root.updateBtData();
+        }
     }
 
     Connections {
@@ -57,7 +66,7 @@ BarPillFaceBase {
         if (!enabled) {
             btStatus = "Off";
             btIcon = "󰂲";
-            btDevice = "Off";
+            btDevice = I18n.t("network.bt.off", "Off");
             isConnected = false;
             return;
         }
@@ -77,24 +86,12 @@ BarPillFaceBase {
 
         if (connectedDev) {
             let name = connectedDev.name || connectedDev.deviceName || connectedDev.address || "";
-            let iconType = connectedDev.icon || "";
-            let typeLower = iconType.toLowerCase();
-            let nameLower = name.toLowerCase();
-
-            let icon = "󰂯";
-            if (typeLower.indexOf("headset") !== -1 || typeLower.indexOf("headphone") !== -1 || nameLower.indexOf("headphone") !== -1 || nameLower.indexOf("buds") !== -1 || nameLower.indexOf("pods") !== -1) icon = "🎧";
-            else if (typeLower.indexOf("audio") !== -1 || typeLower.indexOf("speaker") !== -1 || typeLower.indexOf("card") !== -1 || nameLower.indexOf("speaker") !== -1) icon = "📻";
-            else if (typeLower.indexOf("phone") !== -1 || nameLower.indexOf("phone") !== -1 || nameLower.indexOf("iphone") !== -1 || nameLower.indexOf("android") !== -1) icon = "📱";
-            else if (typeLower.indexOf("mouse") !== -1 || nameLower.indexOf("mouse") !== -1) icon = "󰍽";
-            else if (typeLower.indexOf("keyboard") !== -1 || nameLower.indexOf("keyboard") !== -1) icon = "⌨️";
-            else if (typeLower.indexOf("controller") !== -1 || nameLower.indexOf("controller") !== -1) icon = "🎮";
-
-            btIcon = icon;
+            btIcon = BtIcons.deviceIcon(connectedDev.icon || "", name, "󰂯");
             btDevice = name;
             isConnected = true;
         } else {
             btIcon = "󰂯";
-            btDevice = "On";
+            btDevice = I18n.t("network.bt.on", "On");
             isConnected = false;
         }
     }

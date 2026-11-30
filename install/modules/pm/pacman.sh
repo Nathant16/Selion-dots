@@ -23,7 +23,26 @@ get_gpu_vulkan_pkgs() {
         pkgs+=("vulkan-intel" "lib32-vulkan-intel")
     fi
     if echo "$gpu" | grep -qiE 'nvidia'; then
-        pkgs+=("nvidia-utils" "lib32-nvidia-utils" "libva-nvidia-driver")
+        local is_nouveau=false
+        if [ "${GPU_DRIVER:-}" = "nouveau" ] || [ "${NVIDIA_DRIVER:-}" = "nouveau" ]; then
+            is_nouveau=true
+        elif [ "${GPU_DRIVER:-}" = "nvidia" ] || [ "${NVIDIA_DRIVER:-}" = "nvidia" ]; then
+            is_nouveau=false
+        elif lsmod 2>/dev/null | grep -q '^nouveau'; then
+            is_nouveau=true
+        elif [ -f /proc/driver/nvidia/version ] || lsmod 2>/dev/null | grep -q '^nvidia'; then
+            is_nouveau=false
+        elif pacman -Q nvidia-open-dkms nvidia-dkms nvidia 2>/dev/null | grep -qE '^nvidia'; then
+            is_nouveau=false
+        else
+            is_nouveau=true
+        fi
+
+        if [ "$is_nouveau" = true ]; then
+            pkgs+=("vulkan-nouveau" "lib32-vulkan-nouveau")
+        else
+            pkgs+=("nvidia-utils" "lib32-nvidia-utils" "libva-nvidia-driver")
+        fi
     fi
     printf '%s\n' "${pkgs[@]}"
 }

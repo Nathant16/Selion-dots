@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Prikaži pri promjeni rasporeda tipkovnice"
+      },
+      "note_reminder_duration": {
+        "title": "Podsjetnici za bilješke",
+        "desc": "Koliko sekundi podsjetnici ostaju vidljivi na vrhu"
       }
     },
     "common": {
@@ -1621,9 +1625,9 @@
       "sa": "Sub",
       "su": "Ned"
     },
-    "loading_schedule": "Loading schedule...",
-    "no_events": "No scheduled events.",
-    "open_web": "Open web"
+    "loading_schedule": "Učitavanje rasporeda...",
+    "no_events": "Nema zakazanih događaja.",
+    "open_web": "Otvori web"
   },
   "clipboard": {
     "search": "Pretraži",
@@ -1780,6 +1784,14 @@
       "unpair": "Ukloni uparivanje",
       "scan": "Skeniraj",
       "sign_in": "Prijavi se"
+    },
+    "bt": {
+      "on": "Uključeno",
+      "off": "Isključeno",
+      "headphones": "Slušalice",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Slušalice s mikrofonom (HFP)",
+      "profile_none": "Nema"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Uredi bilješku",
       "preview_note": "Pretpregled Markdowna",
       "no_notes": "Još nema bilješki. Kliknite „Dodaj bilješku” da biste je izradili.",
+      "no_notes_for_date": "Nema bilješki za ovaj datum. Kliknite „Dodaj bilješku” da biste je izradili.",
       "title_placeholder": "Naslov bilješke...",
       "content_placeholder": "Ovdje napišite bilješku u Markdown formatu...",
       "back": "Natrag",
@@ -1881,10 +1894,14 @@
       "recent": "Nedavno",
       "pin": "Prikvači",
       "unpin": "Otkvači",
-      "delete_selected": "Delete selected ({count})",
-      "search_placeholder": "Search notes...",
-      "select_all": "Select all",
-      "deselect_all": "Deselect"
+      "delete_selected": "Izbriši odabrano ({count})",
+      "search_placeholder": "Pretraži bilješke...",
+      "select_all": "Odaberi sve",
+      "deselect_all": "Poništi odabir",
+      "reminder_title": "Podsjetnik",
+      "reminder_time_label": "Vrijeme",
+      "reminder_banner_label": "Podsjetnik za bilješku",
+      "test_reminder_banner": "Probni natpis podsjetnika — zatvara se za {seconds} s"
     },
     "calculator": {
       "history": "Povijest",
@@ -2629,10 +2646,12 @@
     }
   },
   "datetime": {
-    "full_date": "dddd, MMMM dd",
+    "full_date": "dddd, d. MMMM",
     "just_now": "Upravo sada",
     "minutes_ago": "Prije {mins} min",
-    "yesterday": "Jučer u {time}"
+    "yesterday": "Jučer u {time}",
+    "short_month_day": "d. MMM",
+    "short_month_day_year": "d. MMM yyyy"
   },
   "common": {
     "select": "Odaberi..."
@@ -2684,19 +2703,19 @@
     "refresh": "Provjeri sada",
     "no_alerts": "Nema aktivnih upozorenja",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Očekuju se opasni vremenski uvjeti.",
+      "rain": "Očekuje se obilna kiša i pljuskovi.",
+      "flood": "Na snazi je upozorenje na poplave za ovo područje.",
+      "snow": "Očekuje se obilan snijeg i snježna mećava.",
+      "ice": "Očekuje se poledica na cestama i ledena kiša.",
+      "storm": "Očekuju se grmljavinska nevremena i olujni udari.",
+      "wind": "Očekuje se jak i razoran vjetar.",
+      "fog": "Očekuje se gusta magla i smanjena vidljivost.",
+      "heat": "Očekuju se ekstremno visoke temperature.",
+      "cold": "Očekuju se ekstremno niske temperature.",
+      "fire": "Upozorenje na povećanu opasnost od požara.",
+      "dust": "Upozorenje na nanos prašine i pješčanu oluju.",
+      "marine": "Očekuju se opasni pomorski vremenski uvjeti."
     }
   },
   "weather_alerts": {

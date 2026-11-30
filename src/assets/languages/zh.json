@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "切换键盘布局时显示"
+      },
+      "note_reminder_duration": {
+        "title": "笔记提醒",
+        "desc": "笔记提醒在顶部保持显示的秒数"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "取消配对",
       "scan": "扫描",
       "sign_in": "登录"
+    },
+    "bt": {
+      "on": "已开启",
+      "off": "已关闭",
+      "headphones": "耳机",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "通话耳机 (HFP)",
+      "profile_none": "无"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "编辑便签",
       "preview_note": "预览 Markdown",
       "no_notes": "暂无便签。点击\"添加便签\"创建一条。",
+      "no_notes_for_date": "该日期暂无便签。点击\"添加便签\"创建一条。",
       "title_placeholder": "便签标题...",
       "content_placeholder": "在此使用 Markdown 编写便签...",
       "back": "返回",
@@ -1884,7 +1897,11 @@
       "delete_selected": "删除选中项 ({count})",
       "search_placeholder": "搜索便签...",
       "select_all": "全选",
-      "deselect_all": "取消全选"
+      "deselect_all": "取消全选",
+      "reminder_title": "提醒",
+      "reminder_time_label": "时间",
+      "reminder_banner_label": "笔记提醒",
+      "test_reminder_banner": "测试提醒横幅 — 将在 {seconds} 秒后关闭"
     },
     "calculator": {
       "history": "历史记录",
@@ -2632,7 +2649,9 @@
     "full_date": "MMMM d日 dddd",
     "just_now": "刚刚",
     "minutes_ago": "{mins} 分钟前",
-    "yesterday": "昨天 {time}"
+    "yesterday": "昨天 {time}",
+    "short_month_day": "MMMd日",
+    "short_month_day_year": "yyyy年MMMd日"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "立即检查",
     "no_alerts": "暂无生效中的预警",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "预计将出现危险天气状况。",
+      "rain": "预计将出现强降雨和暴雨天气。",
+      "flood": "该地区已发布洪水预警。",
+      "snow": "预计将出现大雪和暴风雪天气。",
+      "ice": "预计将出现道路结冰和冻雨天气。",
+      "storm": "预计将出现雷暴和大风天气。",
+      "wind": "预计将出现破坏性大风。",
+      "fog": "预计将出现浓雾，能见度较低。",
+      "heat": "预计将出现极端高温天气。",
+      "cold": "预计将出现极端严寒天气。",
+      "fire": "火险等级升高预警。",
+      "dust": "沙尘及沙尘暴预警。",
+      "marine": "预计海上将出现危险天气状况。"
     }
   },
   "weather_alerts": {

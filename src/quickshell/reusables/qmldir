@@ -16,6 +16,7 @@ FlipIcon 1.0 display/FlipIcon.qml
 ImageBox 1.0 display/ImageBox.qml
 BoundedImage 1.0 display/BoundedImage.qml
 LoaderIcon 1.0 display/LoaderIcon.qml
+CalendarDayCell 1.0 display/CalendarDayCell.qml
 NotificationBox 1.0 display/NotificationBox.qml
 SystemUsageCard 1.0 display/SystemUsageCard.qml
 SystemUsageCircle 1.0 display/SystemUsageCircle.qml

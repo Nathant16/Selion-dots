@@ -1110,6 +1110,10 @@
       },
       "keyboard_layout": {
         "title": "Mostrar al cambiar la distribución"
+      },
+      "note_reminder_duration": {
+        "title": "Recordatorios de notas",
+        "desc": "Segundos que los recordatorios permanecen visibles en la parte superior"
       }
     },
     "common": {
@@ -1781,6 +1785,14 @@
       "unpair": "Desvincular",
       "scan": "Escanear",
       "sign_in": "Iniciar sesión"
+    },
+    "bt": {
+      "on": "Activado",
+      "off": "Desactivado",
+      "headphones": "Auriculares",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Auriculares con micrófono (HFP)",
+      "profile_none": "Ninguno"
     }
   },
   "notifications": {
@@ -1871,6 +1883,7 @@
       "edit_note": "Editar",
       "preview_note": "Vista previa markdown",
       "no_notes": "Aún no hay notas. Haz clic en «Añadir nota».",
+      "no_notes_for_date": "No hay notas para esta fecha. Haz clic en «Añadir nota».",
       "title_placeholder": "Título de la nota...",
       "content_placeholder": "Contenido de la nota en markdown...",
       "back": "Atrás",
@@ -1885,7 +1898,11 @@
       "delete_selected": "Eliminar seleccionadas ({count})",
       "search_placeholder": "Buscar notas...",
       "select_all": "Seleccionar todo",
-      "deselect_all": "Deseleccionar"
+      "deselect_all": "Deseleccionar",
+      "reminder_title": "Recordatorio",
+      "reminder_time_label": "Hora",
+      "reminder_banner_label": "Recordatorio de nota",
+      "test_reminder_banner": "Banner de recordatorio de prueba — se cierra en {seconds} s"
     },
     "calculator": {
       "history": "Historial",
@@ -2633,7 +2650,9 @@
     "full_date": "dddd, d 'de' MMMM",
     "just_now": "Ahora mismo",
     "minutes_ago": "Hace {mins} min",
-    "yesterday": "Ayer {time}"
+    "yesterday": "Ayer {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {

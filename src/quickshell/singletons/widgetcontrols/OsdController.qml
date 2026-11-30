@@ -11,6 +11,9 @@ Item {
     id: controller
 
     property bool isVisible: false
+    property bool hasVisualHost: false
+    property real visualProgress: 0.0
+    property bool visualAnimating: false
     property string kind: "volume"
     property int briVal: Brightness.value
     property string stateVal: "off"

@@ -3,7 +3,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Przed chwilą",
     "minutes_ago": "{mins} min temu",
-    "yesterday": "Wczoraj {time}"
+    "yesterday": "Wczoraj {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "sysnotif": {
     "battery": {
@@ -226,6 +228,14 @@
       "unpair": "Rozparuj",
       "scan": "Skanuj",
       "sign_in": "Zaloguj się"
+    },
+    "bt": {
+      "on": "Wł.",
+      "off": "Wył.",
+      "headphones": "Słuchawki",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Zestaw słuchawkowy (HFP)",
+      "profile_none": "Brak"
     }
   },
   "notifications": {
@@ -316,6 +326,7 @@
       "edit_note": "Edytuj notatkę",
       "preview_note": "Podgląd markdown",
       "no_notes": "Brak notatek. Kliknij \"Dodaj notatkę\", aby utworzyć.",
+      "no_notes_for_date": "Brak notatek dla tej daty. Kliknij \"Dodaj notatkę\", aby utworzyć.",
       "title_placeholder": "Tytuł notatki...",
       "content_placeholder": "Wpisz treść notatki w formacie markdown...",
       "back": "Wstecz",
@@ -330,7 +341,11 @@
       "delete_selected": "Usuń zaznaczone ({count})",
       "search_placeholder": "Szukaj notatek...",
       "select_all": "Zaznacz wszystko",
-      "deselect_all": "Odznacz wszystko"
+      "deselect_all": "Odznacz wszystko",
+      "reminder_title": "Przypomnienie",
+      "reminder_time_label": "Czas",
+      "reminder_banner_label": "Przypomnienie notatki",
+      "test_reminder_banner": "Testowy baner przypomnienia — zamknie się za {seconds} s"
     },
     "calculator": {
       "history": "Historia",
@@ -2184,6 +2199,10 @@
       },
       "keyboard_layout": {
         "title": "Pokaż przy zmianie układu klawiatury"
+      },
+      "note_reminder_duration": {
+        "title": "Przypomnienia o notatkach",
+        "desc": "Liczba sekund wyświetlania przypomnień u góry"
       }
     },
     "common": {
@@ -2681,19 +2700,19 @@
     "refresh": "Sprawdź teraz",
     "no_alerts": "Brak aktywnych ostrzeżeń",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Prognozowane są niebezpieczne zjawiska pogodowe.",
+      "rain": "Prognozowane są silne opady deszczu i ulewy.",
+      "flood": "Na tym obszarze obowiązuje ostrzeżenie przed powodzią.",
+      "snow": "Prognozowane są obfite opady śniegu i zawieje.",
+      "ice": "Prognozowana jest gołoledź na drogach i marznący deszcz.",
+      "storm": "Prognozowane są burze i gwałtowne porywy wiatru.",
+      "wind": "Prognozowany jest silny, niszczący wiatr.",
+      "fog": "Prognozowana jest gęsta mgła i ograniczona widzialność.",
+      "heat": "Prognozowany jest ekstremalny upał.",
+      "cold": "Prognozowany jest silny mróz.",
+      "fire": "Ostrzeżenie o podwyższonym zagrożeniu pożarowym.",
+      "dust": "Ostrzeżenie przed zamiecią pyłową i burzą piaskową.",
+      "marine": "Prognozowane są niebezpieczne warunki na morzu."
     }
   },
   "weather_alerts": {

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Window
 import "../"
 import "../reusables"
+import "../quickactions/actions"
 
 Item {
     id: window
@@ -25,9 +26,15 @@ Item {
     property real cornerBottomLeft: panelRadius
     property real cornerBottomRight: panelRadius
 
+    readonly property bool isNotesEditingOrFocused: Boolean(
+        window.hasSelectedDate
+        && typeof calendarNotesItem !== "undefined" && calendarNotesItem
+        && (calendarNotesItem.isEditing || calendarNotesItem.hasInputFocus)
+    )
+
     Shortcut {
         sequence: "Left"
-        enabled: window.visible
+        enabled: window.visible && !window.isNotesEditingOrFocused
         onActivated: {
             if (calHover.hovered) {
                 window.setMonthOffset(window.targetMonthOffset - 1);
@@ -39,7 +46,7 @@ Item {
 
     Shortcut {
         sequence: "Right"
-        enabled: window.visible
+        enabled: window.visible && !window.isNotesEditingOrFocused
         onActivated: {
             if (calHover.hovered) {
                 window.setMonthOffset(window.targetMonthOffset + 1);
@@ -99,16 +106,211 @@ Item {
     property real introCalendar: 0
     property real introWeather: 0
 
+    property bool hasSelectedDate: false
+    property int selectedYear: 0
+    property int selectedMonth: 0
+    property int selectedDay: 0
+    property real clockHideProgress: 0.0
+    property real notesRevealProgress: 0.0
+    property real notesSwitchOpacity: 1.0
+    readonly property real effectiveClockProgress: window.introClock * (1.0 - window.clockHideProgress)
+
+    readonly property string selectedDateDisplayTitle: {
+        if (window.selectedYear <= 0) return "";
+        let _lang = I18n.currentLang;
+        let d = new Date(window.selectedYear, window.selectedMonth, window.selectedDay);
+        let loc = Qt.locale(I18n.qtLocaleName);
+        let sameYear = window.selectedYear === window.currentTime.getFullYear();
+        let pat = I18n.t("datetime.full_date");
+        if (!pat || pat === "datetime.full_date") {
+            pat = sameYear ? "dddd, d MMMM" : "d MMM yyyy";
+        }
+        let formatted = d.toLocaleDateString(loc, pat);
+        if (!formatted || formatted.trim() === "") {
+            formatted = Qt.formatDate(d, "yyyy-MM-dd");
+        }
+        formatted = formatted.trim();
+        formatted = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+        if (!sameYear && formatted.indexOf(String(window.selectedYear)) === -1) {
+            formatted += " " + window.selectedYear;
+        }
+        return formatted;
+    }
+
+    function flushNotesBeforeClose() {
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            calendarNotesItem.flushPendingEdit();
+        }
+    }
+
+    function handleEscape() {
+        if (window.hasSelectedDate && typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            if (calendarNotesItem.handleEscape()) {
+                return true;
+            }
+            window.clearSelectedDate();
+            return true;
+        }
+        return false;
+    }
+
+    function clearSelectedDate() {
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            calendarNotesItem.flushPendingEdit();
+            calendarNotesItem.clearSelection();
+        }
+        if (!window.hasSelectedDate) return;
+        window.hasSelectedDate = false;
+        clockToNotesAnim.stop();
+        notesDateSwitchAnim.stop();
+        window.notesSwitchOpacity = 1.0;
+        notesToClockAnim.restart();
+    }
+
+    function selectCalendarDate(year, month, day, monthDelta) {
+        if (window.hasSelectedDate
+            && window.selectedYear === year
+            && window.selectedMonth === month
+            && window.selectedDay === day) {
+            if (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.isEditing && !calendarNotesItem.isMarkdownPreview) {
+                return;
+            }
+            if (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.isEditing && calendarNotesItem.isMarkdownPreview) {
+                calendarNotesItem.flushPendingEdit();
+                calendarNotesItem.resetViewImmediate();
+                return;
+            }
+            window.clearSelectedDate();
+            return;
+        }
+
+        let wasOpen = window.hasSelectedDate;
+        let isEditing = (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.isEditing && !calendarNotesItem.isMarkdownPreview);
+
+        if (isEditing) {
+            calendarNotesItem.setEditingDate(year, month, day);
+            window.selectedYear = year;
+            window.selectedMonth = month;
+            window.selectedDay = day;
+            window.hasSelectedDate = true;
+            if (monthDelta !== 0) {
+                window.setMonthOffset(window.targetMonthOffset + monthDelta);
+            }
+            return;
+        }
+
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            calendarNotesItem.flushPendingEdit();
+            calendarNotesItem.resetViewImmediate();
+        }
+
+        window.selectedYear = year;
+        window.selectedMonth = month;
+        window.selectedDay = day;
+        window.hasSelectedDate = true;
+
+        if (monthDelta !== 0) {
+            window.setMonthOffset(window.targetMonthOffset + monthDelta);
+        }
+
+        if (!wasOpen) {
+            notesToClockAnim.stop();
+            notesDateSwitchAnim.stop();
+            window.notesSwitchOpacity = 1.0;
+            clockToNotesAnim.restart();
+        } else {
+            notesDateSwitchAnim.restart();
+        }
+    }
+
+    function openNoteDirectly(note) {
+        if (!note) return;
+        if (typeof NoteReminders !== "undefined" && note.id) {
+            let latest = NoteReminders.getNoteById(note.id);
+            if (latest) note = latest;
+        }
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem
+            && calendarNotesItem.isEditing && calendarNotesItem.isMarkdownPreview
+            && calendarNotesItem.editingNoteId === note.id
+            && window.hasSelectedDate) {
+            return;
+        }
+
+        let ts = (note.remindAt && Number(note.remindAt) > 0)
+            ? Number(note.remindAt)
+            : (Number(note.updatedAt || note.createdAt) || Date.now());
+        let d = new Date(ts);
+        let y = d.getFullYear();
+        let m = d.getMonth();
+        let day = d.getDate();
+
+        let baseDate = window.currentTime || new Date();
+        let neededOffset = (y - baseDate.getFullYear()) * 12 + (m - baseDate.getMonth());
+        if (neededOffset !== window.targetMonthOffset) {
+            window.setMonthOffset(neededOffset);
+        }
+
+        let wasOpen = window.hasSelectedDate;
+        window.selectedYear = y;
+        window.selectedMonth = m;
+        window.selectedDay = day;
+        window.hasSelectedDate = true;
+
+        if (!window.startupComplete) {
+            window.clockHideProgress = 1.0;
+            window.notesRevealProgress = 1.0;
+            window.notesSwitchOpacity = 1.0;
+        } else if (!wasOpen) {
+            notesToClockAnim.stop();
+            notesDateSwitchAnim.stop();
+            window.notesSwitchOpacity = 1.0;
+            clockToNotesAnim.restart();
+        } else {
+            notesDateSwitchAnim.restart();
+        }
+
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            calendarNotesItem.openNoteInPreview(note);
+        }
+    }
+
+    function checkPendingTargetNote() {
+        if (typeof NoteReminders !== "undefined" && NoteReminders.pendingTargetNote) {
+            let target = NoteReminders.pendingTargetNote;
+            NoteReminders.pendingTargetNote = null;
+            window.openNoteDirectly(target);
+        }
+    }
+
     property var exitCallback: null
 
     function startExit(onFinished) {
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            calendarNotesItem.flushPendingEdit();
+        }
         introAnim.stop();
+        clockToNotesAnim.stop();
+        notesToClockAnim.stop();
+        notesDateSwitchAnim.stop();
         exitCallback = onFinished;
         exitAnim.restart();
     }
 
     function resetAndPlayIntro() {
         exitAnim.stop();
+        clockToNotesAnim.stop();
+        notesToClockAnim.stop();
+        notesDateSwitchAnim.stop();
+        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+            calendarNotesItem.resetViewImmediate();
+        }
+        window.hasSelectedDate = false;
+        window.selectedYear = 0;
+        window.selectedMonth = 0;
+        window.selectedDay = 0;
+        window.clockHideProgress = 0.0;
+        window.notesRevealProgress = 0.0;
+        window.notesSwitchOpacity = 1.0;
         startupComplete = false;
         introMain = 0;
         introAmbient = 0;
@@ -124,6 +326,15 @@ Item {
         introAnim.restart();
     }
 
+    Connections {
+        target: (typeof NoteReminders !== "undefined") ? NoteReminders : null
+        function onRequestOpenNote(note, targetScreen) {
+            if (window.visible) {
+                window.openNoteDirectly(note);
+            }
+        }
+    }
+
     onVisibleChanged: {
         if (visible) {
             forceActiveFocus();
@@ -131,11 +342,26 @@ Item {
             updateCalendarGrid();
             Weather.refresh(false);
             resetAndPlayIntro();
+            window.checkPendingTargetNote();
         } else {
+            if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+                calendarNotesItem.flushPendingEdit();
+                calendarNotesItem.resetViewImmediate();
+            }
             introAnim.stop();
             exitAnim.stop();
+            clockToNotesAnim.stop();
+            notesToClockAnim.stop();
+            notesDateSwitchAnim.stop();
             weatherTransitionAnim.stop();
             calendarTransitionAnim.stop();
+            window.hasSelectedDate = false;
+            window.selectedYear = 0;
+            window.selectedMonth = 0;
+            window.selectedDay = 0;
+            window.clockHideProgress = 0.0;
+            window.notesRevealProgress = 0.0;
+            window.notesSwitchOpacity = 1.0;
             startupComplete = false;
             introMain = 0;
             introAmbient = 0;
@@ -210,6 +436,79 @@ Item {
         }
     }
 
+    ParallelAnimation {
+        id: clockToNotesAnim
+        running: false
+
+        NumberAnimation {
+            target: window
+            property: "clockHideProgress"
+            to: 1.0
+            duration: 340
+            easing.type: Easing.InBack
+            easing.overshoot: 1.15
+        }
+
+        SequentialAnimation {
+            PauseAnimation { duration: 170 }
+            NumberAnimation {
+                target: window
+                property: "notesRevealProgress"
+                to: 1.0
+                duration: 420
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.08
+            }
+        }
+    }
+
+    SequentialAnimation {
+        id: notesToClockAnim
+        running: false
+
+        ParallelAnimation {
+            NumberAnimation {
+                target: window
+                property: "notesRevealProgress"
+                to: 0.0
+                duration: 240
+                easing.type: Easing.InBack
+                easing.overshoot: 1.1
+            }
+
+            SequentialAnimation {
+                PauseAnimation { duration: 130 }
+                NumberAnimation {
+                    target: window
+                    property: "clockHideProgress"
+                    to: 0.0
+                    duration: 600
+                    easing.type: Easing.OutBack
+                    easing.overshoot: 1.15
+                }
+            }
+        }
+
+        ScriptAction {
+            script: {
+                if (!window.hasSelectedDate) {
+                    window.selectedYear = 0;
+                    window.selectedMonth = 0;
+                    window.selectedDay = 0;
+                    if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+                        calendarNotesItem.resetViewImmediate();
+                    }
+                }
+            }
+        }
+    }
+
+    SequentialAnimation {
+        id: notesDateSwitchAnim
+        running: false
+        NumberAnimation { target: window; property: "notesSwitchOpacity"; from: 0.35; to: 1.0; duration: 180; easing.type: Easing.OutCubic }
+    }
+
     property real globalOrbitOffset: 0
     NumberAnimation on globalOrbitOffset {
         from: 0; to: -360; duration: 60000; loops: Animation.Infinite; running: window.visible
@@ -247,6 +546,29 @@ Item {
     }
 
     property var weatherData: Weather.data
+    readonly property var forecastList: (window.weatherData && window.weatherData.forecast) ? window.weatherData.forecast : []
+    readonly property bool weatherOffline: !!(window.weatherData && window.weatherData.offline)
+
+    readonly property real rangeMin: {
+        let list = window.forecastList;
+        let v = Infinity;
+        for (let i = 0; i < Math.min(5, list.length); i++) {
+            let n = Number(list[i].min);
+            if (!isNaN(n) && n < v) v = n;
+        }
+        return v;
+    }
+
+    readonly property real rangeMax: {
+        let list = window.forecastList;
+        let v = -Infinity;
+        for (let i = 0; i < Math.min(5, list.length); i++) {
+            let n = Number(list[i].max);
+            if (!isNaN(n) && n > v) v = n;
+        }
+        return v;
+    }
+
     property int weatherView: 0
     property color activeWeatherHex: {
         if (!window.weatherData) return window.mauve;
@@ -420,19 +742,27 @@ Item {
         firstDay = (firstDay === 0) ? 6 : firstDay - 1;
 
         let daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
-        let daysInPrevMonth = new Date(targetYear, targetMonth, 0).getDate();
+        let prevBase = new Date(targetYear, targetMonth, 0);
+        let prevYear = prevBase.getFullYear();
+        let prevMonth = prevBase.getMonth();
+        let daysInPrevMonth = prevBase.getDate();
+
+        let nextBase = new Date(targetYear, targetMonth + 1, 1);
+        let nextYear = nextBase.getFullYear();
+        let nextMonth = nextBase.getMonth();
 
         calendarModel.clear();
 
         for (let i = firstDay - 1; i >= 0; i--) {
-            calendarModel.append({ dayNum: (daysInPrevMonth - i).toString(), isCurrentMonth: false, isToday: false });
+            let dayN = daysInPrevMonth - i;
+            calendarModel.append({ dayNum: dayN.toString(), cellYear: prevYear, cellMonth: prevMonth, cellDay: dayN, monthDelta: -1, isCurrentMonth: false, isToday: false });
         }
         for (let i = 1; i <= daysInMonth; i++) {
-            calendarModel.append({ dayNum: i.toString(), isCurrentMonth: true, isToday: (isRealCurrentMonth && i === todayDate) });
+            calendarModel.append({ dayNum: i.toString(), cellYear: targetYear, cellMonth: targetMonth, cellDay: i, monthDelta: 0, isCurrentMonth: true, isToday: (isRealCurrentMonth && i === todayDate) });
         }
         let remaining = 42 - calendarModel.count;
         for (let i = 1; i <= remaining; i++) {
-            calendarModel.append({ dayNum: i.toString(), isCurrentMonth: false, isToday: false });
+            calendarModel.append({ dayNum: i.toString(), cellYear: nextYear, cellMonth: nextMonth, cellDay: i, monthDelta: 1, isCurrentMonth: false, isToday: false });
         }
     }
 
@@ -444,6 +774,7 @@ Item {
             forceActiveFocus();
             Weather.refresh(false);
             resetAndPlayIntro();
+            window.checkPendingTargetNote();
         }
     }
 
@@ -587,11 +918,12 @@ Item {
                 height: window.s(1)
                 z: 5
 
-                opacity: introClock
-                scale: (window.vertical ? 0.52 : 1.0) * (0.85 + (0.15 * introClock))
+                opacity: window.effectiveClockProgress
+                visible: opacity > 0.001
+                scale: (window.vertical ? 0.52 : 1.0) * (0.85 + (0.15 * window.effectiveClockProgress))
 
                 transform: [
-                    Translate { y: window.s(25) * (1.0 - introClock) },
+                    Translate { y: window.s(25) * (1.0 - window.effectiveClockProgress) },
                     Translate {
                         SequentialAnimation on y {
                             loops: Animation.Infinite
@@ -778,8 +1110,178 @@ Item {
                                     }
                                 }
                             }
-                            MouseArea { id: hrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
+                            MouseArea { id: hrMa; anchors.fill: parent; enabled: window.effectiveClockProgress > 0.5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
                         }
+                    }
+                }
+            }
+
+            Rectangle {
+                id: calendarNotesCard
+                x: (parent.width - width) / 2
+                y: window.vertical
+                    ? ((weatherContainer.y + weatherContainer.height + calendarRect.y - height) / 2)
+                    : ((parent.height - height) / 2 + window.centerOffset)
+                width: window.vertical ? (parent.width - window.s(40)) : window.s(460)
+                height: window.vertical ? window.s(328) : window.s(446)
+                color: calendarNotesGlass.active ? "transparent" : Qt.alpha(window.surface0, 0.2)
+                radius: ThemeBackend.borderRadius
+                z: 12
+
+                visible: window.notesRevealProgress > 0.001
+                opacity: window.notesRevealProgress * window.introCalendar
+                scale: 0.88 + (0.12 * window.notesRevealProgress)
+                transform: Translate { y: window.s(22) * (1.0 - window.notesRevealProgress) }
+
+                GlassFill {
+                    id: calendarNotesGlass
+                    anchors.fill: parent
+                    radius: parent.radius
+                    tintColor: window.surface0
+                    tintAmount: 0.25
+                }
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 0
+
+                    Item {
+                        id: calendarNotesHeader
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: (!window.vertical || !calendarNotesItem.isEditing) ? window.s(40) : 0
+                        visible: (!window.vertical || !calendarNotesItem.isEditing)
+                        clip: true
+
+                        RowLayout {
+                            id: calendarNotesHeaderRow
+                            anchors.fill: parent
+                            anchors.leftMargin: window.s(12)
+                            anchors.rightMargin: window.s(10)
+                            anchors.topMargin: window.s(6)
+                            spacing: window.s(8)
+                            layoutDirection: I18n.layoutDirection
+
+                            readonly property bool inSelectionMode: Boolean(
+                                typeof calendarNotesItem !== "undefined"
+                                && calendarNotesItem
+                                && calendarNotesItem.selectedCount > 0
+                            )
+
+                            Text {
+                                text: calendarNotesHeaderRow.inSelectionMode ? "󰄲" : "󰃭"
+                                font.family: ThemeBackend.iconFont
+                                font.pixelSize: window.s(15)
+                                color: window.mauve
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                            Text {
+                                text: {
+                                    if (calendarNotesHeaderRow.inSelectionMode) {
+                                        let cnt = calendarNotesItem.selectedCount;
+                                        let t = I18n.t("quickactions.notes.selected_count", { count: cnt });
+                                        return (t && t !== "quickactions.notes.selected_count") ? t : (cnt + " selected");
+                                    }
+                                    return window.selectedDateDisplayTitle;
+                                }
+                                font.family: ThemeBackend.fontFamily
+                                font.weight: Font.Bold
+                                font.pixelSize: window.s(13)
+                                color: calendarNotesHeaderRow.inSelectionMode ? window.mauve : window.text
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                            Rectangle {
+                                visible: !calendarNotesHeaderRow.inSelectionMode && calendarNotesItem.displayNotesList.length > 0
+                                Layout.preferredWidth: Math.max(window.s(22), notesCountText.implicitWidth + window.s(12))
+                                Layout.preferredHeight: window.s(22)
+                                Layout.alignment: Qt.AlignVCenter
+                                radius: window.s(7)
+                                color: Qt.alpha(window.mauve, 0.16)
+
+                                Text {
+                                    id: notesCountText
+                                    anchors.centerIn: parent
+                                    text: String(calendarNotesItem.displayNotesList.length)
+                                    font.family: ThemeBackend.fontFamily
+                                    font.weight: Font.Bold
+                                    font.pixelSize: window.s(11)
+                                    color: window.mauve
+                                }
+                            }
+
+                            IconButton {
+                                visible: calendarNotesHeaderRow.inSelectionMode
+                                size: window.s(28)
+                                cornerRadius: window.s(8)
+                                iconFont: ThemeBackend.iconFont
+                                iconFontSize: window.s(14)
+                                buttonIcon: "󰐃"
+                                textColor: (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.areSelectedNotesPinned) ? window.mauve : window.subtext0
+                                accentColor: (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.areSelectedNotesPinned) ? Qt.alpha(window.mauve, 0.2) : window.surface0
+                                Layout.alignment: Qt.AlignVCenter
+                                onClicked: {
+                                    if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+                                        calendarNotesItem.togglePinSelectedNotes();
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                visible: calendarNotesHeaderRow.inSelectionMode
+                                size: window.s(28)
+                                cornerRadius: window.s(8)
+                                iconFont: ThemeBackend.iconFont
+                                iconFontSize: window.s(14)
+                                buttonIcon: "󰆴"
+                                textColor: window.red
+                                accentColor: Qt.alpha(window.red, 0.18)
+                                Layout.alignment: Qt.AlignVCenter
+                                onClicked: {
+                                    if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+                                        calendarNotesItem.deleteSelectedNotes();
+                                    }
+                                }
+                            }
+
+                            CloseButton {
+                                size: window.s(28)
+                                cornerRadius: window.s(8)
+                                iconFont: ThemeBackend.iconFont
+                                iconFontSize: window.s(14)
+                                accentColor: window.surface0
+                                textColor: window.text
+                                Layout.alignment: Qt.AlignVCenter
+                                onClicked: {
+                                    if (calendarNotesHeaderRow.inSelectionMode) {
+                                        calendarNotesItem.clearSelection();
+                                    } else {
+                                        window.clearSelectedDate();
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Notes {
+                        id: calendarNotesItem
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        customScaleFunc: window.s
+                        isActiveTab: window.visible && window.hasSelectedDate
+                        dateFilterEnabled: true
+                        showReminderButton: false
+                        filterYear: window.selectedYear
+                        filterMonth: window.selectedMonth
+                        filterDay: window.selectedDay
+                        allowSideDrawerExpansion: false
+                        emptyStateTextOverride: {
+                            let msg = I18n.t("quickactions.notes.no_notes_for_date");
+                            return (msg && msg !== "quickactions.notes.no_notes_for_date") ? msg : I18n.t("quickactions.notes.no_notes");
+                        }
+                        opacity: window.notesSwitchOpacity
                     }
                 }
             }
@@ -907,17 +1409,50 @@ Item {
 
                         Repeater {
                             model: calendarModel
-                            ClickButton {
+                            delegate: CalendarDayCell {
+                                required property string dayNum
+                                required property int cellYear
+                                required property int cellMonth
+                                required property int cellDay
+                                required property int monthDelta
+                                required property bool isCurrentMonth
+                                required property bool isToday
+
+                                readonly property bool isSelected: window.hasSelectedDate
+                                    && window.selectedYear === cellYear
+                                    && window.selectedMonth === cellMonth
+                                    && window.selectedDay === cellDay
+
+                                dotYear: cellYear
+                                dotMonth: cellMonth
+                                dotDay: cellDay
+                                cellCurrentMonth: isCurrentMonth
+                                cellHighlighted: isSelected || (!window.hasSelectedDate && isToday)
+                                dotActiveColor: window.mauve
+                                dotFiredColor: window.overlay1
+                                dotOnAccentColor: window.base
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                enabled: false
+                                enabled: true
                                 buttonText: dayNum
                                 textFontSize: window.s(11.5)
                                 cornerRadius: window.s(5)
                                 horizontalPadding: 0
-                                accentColor: isToday ? window.textAccent : ((ThemeBackend.liquidGlass && !isCurrentMonth) ? window.surface0 : "transparent")
-                                glassTintScale: isToday ? 2.6 : 1.0
-                                textColor: ThemeBackend.liquidGlass ? (isCurrentMonth ? window.text : window.subtext0) : (isToday ? window.base : (isCurrentMonth ? window.text : window.surface0))
+                                accentColor: {
+                                    if (isSelected) return window.mauve;
+                                    if (isToday) return window.hasSelectedDate ? Qt.alpha(window.textAccent, 0.24) : window.textAccent;
+                                    return (ThemeBackend.liquidGlass && !isCurrentMonth) ? window.surface0 : "transparent";
+                                }
+                                glassTintScale: isSelected ? 2.6 : (isToday ? (window.hasSelectedDate ? 1.5 : 2.6) : 1.0)
+                                textColor: {
+                                    if (ThemeBackend.liquidGlass) {
+                                        return isCurrentMonth ? window.text : window.subtext0;
+                                    }
+                                    if (isSelected) return window.base;
+                                    if (isToday) return window.hasSelectedDate ? window.textAccent : window.base;
+                                    return isCurrentMonth ? window.text : window.surface0;
+                                }
+                                onClicked: window.selectCalendarDate(cellYear, cellMonth, cellDay, monthDelta)
                             }
                         }
                     }
@@ -928,8 +1463,8 @@ Item {
                 id: weatherContainer
                 x: window.vertical ? window.s(20) : (parent.width - width - window.s(40))
                 y: window.vertical ? window.s(24) : ((parent.height - height) / 2)
-                width: window.vertical ? (parent.width - window.s(40)) : window.s(320)
-                height: window.vertical ? window.s(290) : window.s(430)
+                width: window.vertical ? (parent.width - window.s(40)) : window.s(260)
+                height: window.vertical ? window.s(290) : window.s(364)
                 z: 10
 
                 opacity: introWeather
@@ -937,12 +1472,11 @@ Item {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    spacing: window.s(12)
+                    spacing: window.vertical ? window.s(6) : window.s(10)
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignRight | Qt.AlignTop
-                        spacing: window.s(14)
+                        spacing: window.s(10)
                         layoutDirection: I18n.layoutDirection
 
                         IconButton {
@@ -963,7 +1497,7 @@ Item {
                             text: window.weatherData && window.weatherData.forecast[window.weatherView] ? window.weatherData.forecast[window.weatherView].day_full.toUpperCase() : I18n.t("calendar.loading")
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Black
-                            font.pixelSize: window.s(15)
+                            font.pixelSize: window.s(14)
                             fontSizeMode: Text.Fit
                             minimumPixelSize: window.s(8)
                             color: window.text
@@ -983,15 +1517,15 @@ Item {
                     }
 
                     ColumnLayout {
-                        Layout.alignment: Qt.AlignRight
+                        Layout.fillWidth: true
                         spacing: 0
 
                         Text {
-                            Layout.alignment: Qt.AlignRight
+                            Layout.alignment: window.vertical ? Qt.AlignHCenter : Qt.AlignRight
                             text: (window.weatherData && window.weatherData.offline ? "--" : window.displayedTemp.toFixed(1)) + (Weather.unitSym || "°")
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Black
-                            font.pixelSize: window.s(68)
+                            font.pixelSize: window.vertical ? window.s(48) : window.s(58)
                             color: window.tempGlowColor
                             style: Text.Outline
                             styleColor: window.isTempAnimating ? Qt.alpha(window.tempGlowColor, 0.5) : Qt.alpha(window.crust, 0.4)
@@ -1001,9 +1535,8 @@ Item {
                         }
 
                         Text {
-                            Layout.alignment: Qt.AlignRight
-                            Layout.maximumWidth: window.s(320)
-                            horizontalAlignment: Text.AlignRight
+                            Layout.fillWidth: true
+                            horizontalAlignment: window.vertical ? Text.AlignHCenter : Text.AlignRight
                             text: (typeof Location !== "undefined" && Location.city && Location.city !== "") ? Location.city : (window.weatherData && window.weatherData.city ? window.weatherData.city : "")
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Bold
@@ -1014,15 +1547,14 @@ Item {
                         }
 
                         Text {
-                            Layout.alignment: Qt.AlignRight
-                            Layout.maximumWidth: window.s(320)
-                            Layout.topMargin: window.s(4)
-                            horizontalAlignment: Text.AlignRight
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.s(2)
+                            horizontalAlignment: window.vertical ? Text.AlignHCenter : Text.AlignRight
                             text: window.weatherData && window.weatherData.forecast[window.weatherView] ? window.weatherData.forecast[window.weatherView].desc : ""
                             font.family: ThemeBackend.fontFamily
                             font.weight: Font.Medium
                             font.pixelSize: window.s(13)
-                            wrapMode: Text.WordWrap
+                            elide: Text.ElideRight
                             color: window.textAccent
                             Behavior on color { ColorAnimation { duration: 1000 } }
 
@@ -1033,8 +1565,166 @@ Item {
 
                     Item { Layout.fillHeight: true }
 
+                    Item {
+                        id: dayStrip
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: window.vertical ? window.s(58) : window.s(70)
+
+                        Rectangle {
+                            id: dayHighlight
+                            readonly property Item currentItem: dayRepeater.count > 0 ? dayRepeater.itemAt(Math.min(window.targetWeatherView, dayRepeater.count - 1)) : null
+                            property real targetLeft: currentItem ? currentItem.x : 0
+                            property real targetRight: currentItem ? currentItem.x + currentItem.width : 0
+                            property real actualLeft: targetLeft
+                            property real actualRight: targetRight
+                            property int prevIdx: 0
+                            property int curIdx: window.targetWeatherView
+
+                            onCurIdxChanged: {
+                                if (curIdx > prevIdx) { dayRightAnim.duration = 200; dayLeftAnim.duration = 350; }
+                                else if (curIdx < prevIdx) { dayLeftAnim.duration = 200; dayRightAnim.duration = 350; }
+                                prevIdx = curIdx;
+                            }
+
+                            Behavior on actualLeft { NumberAnimation { id: dayLeftAnim; duration: 250; easing.type: Easing.OutExpo } }
+                            Behavior on actualRight { NumberAnimation { id: dayRightAnim; duration: 250; easing.type: Easing.OutExpo } }
+
+                            readonly property bool isMoving: Math.abs(actualLeft - targetLeft) > 0.5 || Math.abs(actualRight - targetRight) > 0.5
+                            property real lift: (dayHighlightGlass.active && isMoving) ? 1.0 : 0.0
+                            Behavior on lift { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                            x: actualLeft
+                            width: Math.max(0, actualRight - actualLeft)
+                            height: parent.height
+                            radius: window.s(9)
+                            scale: 1.0 + 0.1 * lift
+                            transformOrigin: Item.Center
+                            visible: dayRepeater.count > 0
+                            color: dayHighlightGlass.active ? "transparent" : Qt.alpha(window.textAccent, 0.2)
+                            Behavior on color { ColorAnimation { duration: 150 } }
+
+                            GlassFill {
+                                id: dayHighlightGlass
+                                anchors.fill: parent
+                                radius: parent.radius
+                                tintColor: window.textAccent
+                                tintAmount: 0.4
+                                shadow: 1
+                                press: 0.35 + 0.65 * dayHighlight.lift
+                            }
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            spacing: window.s(4)
+                            layoutDirection: I18n.layoutDirection
+
+                            Repeater {
+                                id: dayRepeater
+                                model: window.forecastList.slice(0, 5)
+
+                                Rectangle {
+                                    id: dayCell
+                                    required property var modelData
+                                    required property int index
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    Layout.preferredWidth: 1
+
+                                    readonly property bool selected: index === window.targetWeatherView
+                                    readonly property real dMin: Number(modelData.min)
+                                    readonly property real dMax: Number(modelData.max)
+                                    readonly property bool hasRange: !window.weatherOffline && !isNaN(dMin) && !isNaN(dMax) && isFinite(window.rangeMin) && isFinite(window.rangeMax)
+                                    readonly property real span: Math.max(0.0001, window.rangeMax - window.rangeMin)
+
+                                    radius: window.s(9)
+                                    color: (selected || dayGlass.active) ? "transparent" : (dayMa.containsMouse ? Qt.alpha(ThemeBackend.surface0, 0.6) : "transparent")
+                                    Behavior on color { ColorAnimation { duration: 150 } }
+
+                                    GlassFill {
+                                        id: dayGlass
+                                        anchors.fill: parent
+                                        radius: parent.radius
+                                        forceClear: true
+                                        allowed: dayMa.containsMouse && !dayCell.selected
+                                        tintColor: ThemeBackend.surface0
+                                        tintAmount: 0.2
+                                        tintStrength: 1.0
+                                        press: dayMa.pressed ? 0.8 : 0.25
+                                    }
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: window.s(4)
+                                        spacing: window.s(2)
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: dayCell.modelData.day || ""
+                                            font.family: ThemeBackend.fontFamily
+                                            font.weight: Font.Black
+                                            font.pixelSize: window.s(10.5)
+                                            color: dayCell.selected ? ThemeBackend.text : ThemeBackend.overlay1
+                                            horizontalAlignment: Text.AlignHCenter
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: dayCell.modelData.icon || ""
+                                            font.family: ThemeBackend.fontFamily
+                                            font.pixelSize: window.s(15)
+                                            color: dayCell.modelData.hex || ThemeBackend.text
+                                            horizontalAlignment: Text.AlignHCenter
+                                        }
+
+                                        Item {
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: window.s(4)
+                                            Layout.leftMargin: window.s(4)
+                                            Layout.rightMargin: window.s(4)
+
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: height / 2
+                                                color: Qt.alpha(ThemeBackend.overlay0, 0.3)
+                                            }
+
+                                            Rectangle {
+                                                visible: dayCell.hasRange
+                                                height: parent.height
+                                                radius: height / 2
+                                                x: (dayCell.dMin - window.rangeMin) / dayCell.span * (parent.width - width)
+                                                width: Math.max(parent.height, (dayCell.dMax - dayCell.dMin) / dayCell.span * parent.width)
+                                                color: dayCell.modelData.hex || window.textAccent
+                                            }
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: dayCell.hasRange ? Math.round(dayCell.dMax) + "°" : "--"
+                                            font.family: ThemeBackend.fontFamily
+                                            font.weight: Font.Bold
+                                            font.pixelSize: window.s(10.5)
+                                            color: ThemeBackend.text
+                                            horizontalAlignment: Text.AlignHCenter
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: dayMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: window.setWeatherView(dayCell.index)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     GridLayout {
-                        Layout.alignment: Qt.AlignRight | Qt.AlignBottom
+                        Layout.fillWidth: true
                         columns: 2
                         rowSpacing: window.s(8)
                         columnSpacing: window.s(8)
@@ -1044,8 +1734,9 @@ Item {
                             model: 4
 
                             ClickButton {
-                                Layout.preferredWidth: window.s(118)
-                                Layout.preferredHeight: window.s(42)
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
+                                Layout.preferredHeight: window.vertical ? window.s(38) : window.s(40)
                                 cornerRadius: window.s(9)
                                 horizontalPadding: window.s(8)
 

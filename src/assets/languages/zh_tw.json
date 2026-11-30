@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "切換鍵盤配置時顯示"
+      },
+      "note_reminder_duration": {
+        "title": "筆記提醒",
+        "desc": "筆記提醒在頂部保持顯示的秒數"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "取消配對",
       "scan": "掃描",
       "sign_in": "登入"
+    },
+    "bt": {
+      "on": "開啟",
+      "off": "關閉",
+      "headphones": "耳機",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "通話耳機 (HFP)",
+      "profile_none": "無"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "編輯筆記",
       "preview_note": "預覽 Markdown",
       "no_notes": "尚無任何筆記。按一下「新增筆記」即可建立。",
+      "no_notes_for_date": "此日期尚無筆記。按一下「新增筆記」即可建立。",
       "title_placeholder": "筆記標題...",
       "content_placeholder": "在此以 Markdown 撰寫您的筆記...",
       "back": "返回",
@@ -1884,7 +1897,11 @@
       "delete_selected": "刪除所選項目 ({count})",
       "search_placeholder": "搜尋筆記...",
       "select_all": "全選",
-      "deselect_all": "取消全選"
+      "deselect_all": "取消全選",
+      "reminder_title": "提醒",
+      "reminder_time_label": "時間",
+      "reminder_banner_label": "筆記提醒",
+      "test_reminder_banner": "測試提醒橫幅 — 將於 {seconds} 秒後關閉"
     },
     "calculator": {
       "history": "歷史記錄",
@@ -2632,7 +2649,9 @@
     "full_date": "MMMM d日 dddd",
     "just_now": "剛剛",
     "minutes_ago": "{mins} 分鐘前",
-    "yesterday": "昨天 {time}"
+    "yesterday": "昨天 {time}",
+    "short_month_day": "MMMd日",
+    "short_month_day_year": "yyyy年MMMd日"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "立即檢查",
     "no_alerts": "目前沒有生效中的警報",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "預計將出現危險天氣狀況。",
+      "rain": "預計將出現強降雨與豪雨天氣。",
+      "flood": "此地區已發布洪水警報。",
+      "snow": "預計將出現大雪與暴風雪天氣。",
+      "ice": "預計將出現道路結冰與凍雨天氣。",
+      "storm": "預計將出現雷暴與強陣風天氣。",
+      "wind": "預計將出現具破壞力的強風。",
+      "fog": "預計將出現濃霧，能見度降低。",
+      "heat": "預計將出現極端酷熱天氣。",
+      "cold": "預計將出現極端嚴寒天氣。",
+      "fire": "火災風險升高警報。",
+      "dust": "揚塵與沙塵暴警報。",
+      "marine": "預計海上將出現危險天氣狀況。"
     }
   },
   "weather_alerts": {

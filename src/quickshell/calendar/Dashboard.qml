@@ -22,6 +22,12 @@ ShellOverlayWindow {
     onOutsideClicked: dashboardWindow.closeDashboard()
     onEscapeDismissed: dashboardWindow.closeDashboard()
 
+    function handleEscape() {
+        return (typeof content !== "undefined" && content && typeof content.handleEscape === "function")
+            ? content.handleEscape()
+            : false;
+    }
+
     readonly property bool isOpen: DashboardController.isVisible
 
     SpringProgress {
@@ -52,6 +58,9 @@ ShellOverlayWindow {
     }
 
     onIsOpenChanged: {
+        if (!isOpen && typeof content !== "undefined" && content && typeof content.flushNotesBeforeClose === "function") {
+            content.flushNotesBeforeClose();
+        }
         if (mountedReady) applyOpenState();
     }
 

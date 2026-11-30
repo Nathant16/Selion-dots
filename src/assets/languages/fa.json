@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "نمایش هنگام تغییر چیدمان صفحه‌کلید"
+      },
+      "note_reminder_duration": {
+        "title": "یادآوری یادداشت‌ها",
+        "desc": "تعداد ثانیه‌هایی که یادآوری یادداشت‌ها در بالا نمایش داده می‌شود"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "لغو جفت‌سازی",
       "scan": "پویش",
       "sign_in": "ورود"
+    },
+    "bt": {
+      "on": "روشن",
+      "off": "خاموش",
+      "headphones": "هدفون",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "هدست (HFP)",
+      "profile_none": "هیچ‌کدام"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "ویرایش یادداشت",
       "preview_note": "پیش‌نمایش مارک‌داون",
       "no_notes": "هنوز یادداشتی وجود ندارد. برای ایجاد، روی «افزودن یادداشت» کلیک کنید.",
+      "no_notes_for_date": "هیچ یادداشتی برای این تاریخ وجود ندارد. برای ایجاد، روی «افزودن یادداشت» کلیک کنید.",
       "title_placeholder": "عنوان یادداشت...",
       "content_placeholder": "یادداشت خود را اینجا با فرمت مارک‌داون بنویسید...",
       "back": "بازگشت",
@@ -1884,7 +1897,11 @@
       "delete_selected": "حذف موارد انتخاب‌شده ({count})",
       "search_placeholder": "جست‌وجوی یادداشت‌ها...",
       "select_all": "انتخاب همه",
-      "deselect_all": "لغو انتخاب"
+      "deselect_all": "لغو انتخاب",
+      "reminder_title": "یادآوری",
+      "reminder_time_label": "زمان",
+      "reminder_banner_label": "یادآوری یادداشت",
+      "test_reminder_banner": "نوار یادآوری آزمایشی — تا {seconds} ثانیه دیگر بسته می‌شود"
     },
     "calculator": {
       "history": "تاریخچه",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd، dd MMMM",
     "just_now": "هم‌اکنون",
     "minutes_ago": "{mins} دقیقه پیش",
-    "yesterday": "دیروز {time}"
+    "yesterday": "دیروز {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "بررسی اکنون",
     "no_alerts": "هشدار فعالی وجود ندارد",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "شرایط جوی نامساعد و خطرناک پیش‌بینی می‌شود.",
+      "rain": "بارش شدید باران و رگبار پیش‌بینی می‌شود.",
+      "flood": "هشدار سیلاب در این منطقه برقرار است.",
+      "snow": "بارش سنگین برف و کولاک پیش‌بینی می‌شود.",
+      "ice": "یخ‌زدگی جاده‌ها و باران منجمد پیش‌بینی می‌شود.",
+      "storm": "رعد و برق و تندبادهای شدید پیش‌بینی می‌شود.",
+      "wind": "وزش بادهای شدید و خسارت‌بار پیش‌بینی می‌شود.",
+      "fog": "مه غلیظ و کاهش شدید دید پیش‌بینی می‌شود.",
+      "heat": "گرمای شدید و طاقت‌فرسا پیش‌بینی می‌شود.",
+      "cold": "سرمای شدید پیش‌بینی می‌شود.",
+      "fire": "هشدار افزایش خطر آتش‌سوزی صادر شده است.",
+      "dust": "هشدار گرد و غبار و طوفان شن صادر شده است.",
+      "marine": "شرایط دریایی خطرناک پیش‌بینی می‌شود."
     }
   },
   "weather_alerts": {

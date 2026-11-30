@@ -6,6 +6,7 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import "../"
 import "../reusables"
+import "./BtDeviceIcons.js" as BtIcons
 
 HostedPanel {
     id: popupWindowRoot
@@ -334,6 +335,16 @@ HostedPanel {
 
     Item {
         visible: false
+        Connections {
+            target: typeof I18n !== "undefined" ? I18n : null
+            ignoreUnknownSignals: true
+            function onLanguageChanged() {
+                popupWindowRoot.rebuildEthData();
+                popupWindowRoot.rebuildWifiData();
+                popupWindowRoot.rebuildBtData();
+                popupWindowRoot.updateInfoNodes();
+            }
+        }
         Connections {
             target: Networking
             enabled: popupWindowRoot.visible
@@ -1046,7 +1057,8 @@ HostedPanel {
                 } else if (obj.mac) {
                     nodes.push({ id: "bat_" + obj.mac, name: (obj.battery || "0") + "%", icon: "󰥉", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     if (obj.profile) {
-                        nodes.push({ id: "prof_" + obj.mac, name: obj.profile, icon: (obj.profile === "Hi-Fi (A2DP)" ? "󰓃" : "󰋎"), action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
+                        let profInfo = BtIcons.profileNode(obj.profile, obj.icon, function(k, fb) { return typeof I18n !== "undefined" ? (I18n.t(k) || fb) : fb; });
+                        nodes.push({ id: "prof_" + obj.mac, name: profInfo.name, icon: profInfo.icon, action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     }
                     nodes.push({ id: "mac_" + obj.mac, name: obj.mac || I18n.t("network.status.unknown") || "Unknown", icon: "󰒋", action: "", isInfoNode: true, isActionable: false, parentIndex: cIndex });
                     nodes.push({ id: "forget_" + obj.mac, name: I18n.t("network.actions.unpair") || "Unpair", icon: "󰆴", action: "", isInfoNode: true, isActionable: true, cmdStr: "BT_FORGET_" + obj.mac, parentIndex: cIndex });
@@ -1282,16 +1294,7 @@ HostedPanel {
             let connected = d.connected;
             let battery = d.batteryAvailable ? Math.round(d.battery * 100) : 0;
             let iconType = d.icon || "";
-
-            let icon = "";
-            let typeLower = iconType.toLowerCase();
-            let nameLower = name.toLowerCase();
-            if (typeLower.indexOf("headset") !== -1 || typeLower.indexOf("headphone") !== -1 || nameLower.indexOf("headphone") !== -1 || nameLower.indexOf("buds") !== -1 || nameLower.indexOf("pods") !== -1) icon = "🎧";
-            else if (typeLower.indexOf("audio") !== -1 || typeLower.indexOf("speaker") !== -1 || typeLower.indexOf("card") !== -1 || nameLower.indexOf("speaker") !== -1) icon = "📻";
-            else if (typeLower.indexOf("phone") !== -1 || nameLower.indexOf("phone") !== -1 || nameLower.indexOf("iphone") !== -1 || nameLower.indexOf("android") !== -1) icon = "📱";
-            else if (typeLower.indexOf("mouse") !== -1 || nameLower.indexOf("mouse") !== -1) icon = "󰍽";
-            else if (typeLower.indexOf("keyboard") !== -1 || nameLower.indexOf("keyboard") !== -1) icon = "⌨️";
-            else if (typeLower.indexOf("controller") !== -1 || nameLower.indexOf("controller") !== -1) icon = "🎮";
+            let icon = BtIcons.deviceIcon(iconType, name, "󰂯");
 
             if (connected) {
                 newBtConnected.push({

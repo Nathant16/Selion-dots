@@ -251,7 +251,7 @@ FocusScope {
         layoutDirection: I18n.layoutDirection
         anchors.fill: parent
         anchors.leftMargin: root.horizontalPadding
-        anchors.rightMargin: root.horizontalPadding
+        anchors.rightMargin: (root.multiLine && multiScrollBar.visible) ? Math.max(2, root.horizontalPadding - 5) : root.horizontalPadding
         spacing: 8
 
         Text {
@@ -336,7 +336,17 @@ FocusScope {
                     }
                 }
 
-                ScrollBar.vertical: StyledScrollBar {}
+                readonly property real scrollbarReserve: multiScrollBar.visible ? (multiScrollBar.width + Scaler.s(6)) : 0
+
+                HoverHandler {
+                    id: multiHover
+                }
+
+                ScrollBar.vertical: StyledScrollBar {
+                    id: multiScrollBar
+                    hoveredActive: multiHover.hovered
+                    overflowPolicy: ScrollBar.AlwaysOn
+                }
 
                 Text {
                     id: multiPlaceholder
@@ -352,7 +362,7 @@ FocusScope {
 
                 TextEdit {
                     id: innerTextEdit
-                    width: multiFlickable.width
+                    width: Math.max(0, multiFlickable.width - multiFlickable.scrollbarReserve)
                     height: Math.max(multiFlickable.height, contentHeight)
                     focus: root.multiLine
                     color: root.textColor

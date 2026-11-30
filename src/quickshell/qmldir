@@ -23,6 +23,7 @@ Start 1.0 serp/Start.qml
 Serpantinum 1.0 serp/Serpantinum.qml
 
 Osd 1.0 popouts/Osd.qml
+NoteReminderPopup 1.0 popouts/NoteReminderPopup.qml
 PopoutManager 1.0 popouts/PopoutManager.qml
 SideMusicPopout 1.0 popouts/SideMusicPopout.qml
 TrayBase 1.0 popouts/TrayBase.qml
@@ -76,6 +77,7 @@ singleton NiriState 1.0 singletons/system/NiriState.qml
 singleton SwayState 1.0 singletons/system/SwayState.qml
 singleton DriftState 1.0 singletons/system/DriftState.qml
 singleton RecordingState 1.0 singletons/system/RecordingState.qml
+singleton NoteReminders 1.0 singletons/system/NoteReminders.qml
 singleton SysNotif 1.0 singletons/system/SysNotif.qml
 singleton TimerState 1.0 singletons/system/TimerState.qml
 singleton FocusTimer 1.0 singletons/system/FocusTimer.qml

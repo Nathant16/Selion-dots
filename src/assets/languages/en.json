@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Show on keyboard layout"
+      },
+      "note_reminder_duration": {
+        "title": "Note reminders",
+        "desc": "How many seconds note reminders stay visible at the top"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Unpair",
       "scan": "Scan",
       "sign_in": "Sign in"
+    },
+    "bt": {
+      "on": "On",
+      "off": "Off",
+      "headphones": "Headphones",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Headset (HFP)",
+      "profile_none": "None"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Edit note",
       "preview_note": "Preview markdown",
       "no_notes": "No notes yet. Click \"Add note\" to create one.",
+      "no_notes_for_date": "No notes for this date. Click \"Add note\" to create one.",
       "title_placeholder": "Note title...",
       "content_placeholder": "Write your note here in markdown...",
       "back": "Back",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Delete selected ({count})",
       "search_placeholder": "Search notes...",
       "select_all": "Select all",
-      "deselect_all": "Deselect"
+      "deselect_all": "Deselect",
+      "reminder_title": "Reminder",
+      "reminder_time_label": "Time",
+      "reminder_banner_label": "Note reminder",
+      "test_reminder_banner": "Test reminder banner — closes in {seconds}s"
     },
     "calculator": {
       "history": "History",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, MMMM dd",
     "just_now": "Just now",
     "minutes_ago": "{mins} min ago",
-    "yesterday": "Yesterday {time}"
+    "yesterday": "Yesterday {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "common": {
     "select": "Select..."

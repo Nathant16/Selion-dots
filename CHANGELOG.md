@@ -1,3 +1,18 @@
+### 2.9.1.32
+
+- **Notes & Reminders / Scheduled Alerts & Popout Notifications** (`NoteReminders.qml`, `NoteReminderPicker.qml`, `NoteReminderPopup.qml`, `Notes.qml`, `NotesFace.qml`, `NotesFormat.js`):
+  - Implemented persistent scheduled note reminders with interactive datetime picker, automatic timer monitoring, and rich native notification popups.
+  - Clicking a reminder notification focuses the time dashboard and opens the associated note in read/preview mode.
+  - Fixed control bar selection button flicker and opacity transitions when opening date filter.
+  - Added subtle dimming styling for adjacent-month dates in calendar picker dropdowns.
+- **Alerts / Government Warnings Localization** (`GovAlerts.qml`, `GovAlertsLib.js`, language JSON files):
+  - Added full multi-language localization for national security and weather alerts across 27 supported languages with verified translation fallbacks.
+- **GPU Driver Detection / Nouveau & NVK Open Stack Support** (`install/modules/pm/pacman.sh`, `gpu_env_test.py`):
+  - Added automatic detection for active `nouveau` kernel module in Arch Linux installer module.
+  - Dynamically provisions open-source `vulkan-nouveau` and `lib32-vulkan-nouveau` (NVK) when running on Nouveau, avoiding proprietary `nvidia-utils` collisions.
+- **Bluetooth / Device Type Icon Matching** (`BtDeviceIcons.js`, `BtFace.qml`):
+  - Enhanced peripheral icon detection across Bluetooth audio and input devices.
+
 ### 2.9.1.31
 
 - **Screenshot / Fix QR Scan Toolbar Icon** (`ScreenshotOverlay.qml`):

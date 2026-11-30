@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "कीबोर्ड लेआउट बदलने पर दिखाएं"
+      },
+      "note_reminder_duration": {
+        "title": "नोट रिमाइंडर",
+        "desc": "नोट रिमाइंडर ऊपर कितने सेकंड तक दिखाई दें"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "अनपेयर करें",
       "scan": "स्कैन करें",
       "sign_in": "साइन इन करें"
+    },
+    "bt": {
+      "on": "चालू",
+      "off": "बंद",
+      "headphones": "हेडफ़ोन",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "हेडसेट (HFP)",
+      "profile_none": "कोई नहीं"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "नोट संपादित करें",
       "preview_note": "मार्कडाउन पूर्वावलोकन",
       "no_notes": "अभी कोई नोट नहीं है। नया बनाने के लिए \"नोट जोड़ें\" पर क्लिक करें।",
+      "no_notes_for_date": "इस तारीख के लिए कोई नोट नहीं है। नया बनाने के लिए \"नोट जोड़ें\" पर क्लिक करें।",
       "title_placeholder": "नोट का शीर्षक...",
       "content_placeholder": "यहाँ मार्कडाउन में अपना नोट लिखें...",
       "back": "पीछे",
@@ -1884,7 +1897,11 @@
       "delete_selected": "चयनित हटाएं ({count})",
       "search_placeholder": "नोट्स खोजें...",
       "select_all": "सभी चुनें",
-      "deselect_all": "चयन हटाएं"
+      "deselect_all": "चयन हटाएं",
+      "reminder_title": "रिमाइंडर",
+      "reminder_time_label": "समय",
+      "reminder_banner_label": "नोट रिमाइंडर",
+      "test_reminder_banner": "परीक्षण रिमाइंडर बैनर — {seconds} सेकंड में बंद होगा"
     },
     "calculator": {
       "history": "इतिहास",
@@ -2629,10 +2646,12 @@
     }
   },
   "datetime": {
-    "full_date": "dddd, MMMM dd",
+    "full_date": "dddd, d MMMM",
     "just_now": "अभी-अभी",
     "minutes_ago": "{mins} मिनट पहले",
-    "yesterday": "कल {time}"
+    "yesterday": "कल {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "अभी जाँचें",
     "no_alerts": "कोई सक्रिय चेतावनी नहीं",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "खतरनाक मौसम की स्थिति की संभावना है।",
+      "rain": "भारी बारिश और मूसलाधार वर्षा की संभावना है।",
+      "flood": "इस क्षेत्र में बाढ़ की चेतावनी लागू है।",
+      "snow": "भारी बर्फ़बारी और बर्फ़ीले तूफ़ान की संभावना है।",
+      "ice": "सड़कों पर बर्फ़ जमने और जमा देने वाली बारिश की संभावना है।",
+      "storm": "आंधी-तूफ़ान और तेज़ झोंकों की संभावना है।",
+      "wind": "तेज़ और नुकसानदायक हवाएँ चलने की संभावना है।",
+      "fog": "घना कोहरा छाने और दृश्यता कम रहने की संभावना है।",
+      "heat": "अत्यधिक गर्मी और लू की स्थिति की संभावना है।",
+      "cold": "भीषण ठंड और शीतलहर की संभावना है।",
+      "fire": "आग लगने के बढ़े हुए ख़तरे की चेतावनी।",
+      "dust": "धूल उड़ने और धूल भरी आंधी की चेतावनी।",
+      "marine": "समुद्र में खतरनाक मौसम की स्थिति की संभावना है।"
     }
   },
   "weather_alerts": {

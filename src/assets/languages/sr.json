@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Прикажи при промени распореда тастатуре"
+      },
+      "note_reminder_duration": {
+        "title": "Подсетници за белешке",
+        "desc": "Колико секунди се подсетници приказују на врху"
       }
     },
     "common": {
@@ -1621,9 +1625,9 @@
       "sa": "Суб",
       "su": "Нед"
     },
-    "loading_schedule": "Loading schedule...",
-    "no_events": "No scheduled events.",
-    "open_web": "Open web"
+    "loading_schedule": "Учитавање распореда...",
+    "no_events": "Нема заказаних догађаја.",
+    "open_web": "Отвори веб"
   },
   "clipboard": {
     "search": "Претражи",
@@ -1780,6 +1784,14 @@
       "unpair": "Уклони упаривање",
       "scan": "Скенирај",
       "sign_in": "Пријави се"
+    },
+    "bt": {
+      "on": "Укључено",
+      "off": "Искључено",
+      "headphones": "Слушалице",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Слушалице са микрофоном (HFP)",
+      "profile_none": "Нема"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Измени белешку",
       "preview_note": "Преглед Markdown-а",
       "no_notes": "Још нема белешки. Кликните на „Додај белешку“ да бисте је направили.",
+      "no_notes_for_date": "Нема белешки за овај датум. Кликните на „Додај белешку“ да бисте је направили.",
       "title_placeholder": "Наслов белешке...",
       "content_placeholder": "Овде напишите белешку у Markdown формату...",
       "back": "Натраг",
@@ -1881,10 +1894,14 @@
       "recent": "Недавно",
       "pin": "Приквачи",
       "unpin": "Отквачи",
-      "delete_selected": "Delete selected ({count})",
-      "search_placeholder": "Search notes...",
-      "select_all": "Select all",
-      "deselect_all": "Deselect"
+      "delete_selected": "Избриши изабрано ({count})",
+      "search_placeholder": "Претражи белешке...",
+      "select_all": "Изабери све",
+      "deselect_all": "Поништи избор",
+      "reminder_title": "Подсетник",
+      "reminder_time_label": "Време",
+      "reminder_banner_label": "Подсетник за белешку",
+      "test_reminder_banner": "Тестни банер подсетника — затвара се за {seconds} с"
     },
     "calculator": {
       "history": "Историја",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, dd. MMMM",
     "just_now": "Управо сада",
     "minutes_ago": "Пре {mins} мин.",
-    "yesterday": "Јуче у {time}"
+    "yesterday": "Јуче у {time}",
+    "short_month_day": "d. MMM",
+    "short_month_day_year": "d. MMM yyyy"
   },
   "common": {
     "select": "Изабери..."
@@ -2684,19 +2703,19 @@
     "refresh": "Провери сада",
     "no_alerts": "Нема активних упозорења",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Очекују се опасни временски услови.",
+      "rain": "Очекује се обилна киша и пљускови.",
+      "flood": "На снази је упозорење на поплаве за ово подручје.",
+      "snow": "Очекује се обилан снег и мећава.",
+      "ice": "Очекује се поледица на путевима и ледена киша.",
+      "storm": "Очекују се грмљавинске непогоде и олујни удари.",
+      "wind": "Очекује се јак и олујни ветар.",
+      "fog": "Очекује се густа магла и смањена видљивост.",
+      "heat": "Очекују се екстремно високе температуре.",
+      "cold": "Очекују се екстремно ниске температуре.",
+      "fire": "Упозорење на повећану опасност од пожара.",
+      "dust": "Упозорење на подизање прашине и пешчану олују.",
+      "marine": "Очекују се опасни поморски временски услови."
     }
   },
   "weather_alerts": {

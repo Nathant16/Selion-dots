@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "키보드 레이아웃 전환 시 표시"
+      },
+      "note_reminder_duration": {
+        "title": "메모 알림",
+        "desc": "메모 알림이 상단에 표시되는 시간(초)"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "페어링 해제",
       "scan": "검색",
       "sign_in": "로그인"
+    },
+    "bt": {
+      "on": "켬",
+      "off": "끔",
+      "headphones": "헤드폰",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "헤드셋 (HFP)",
+      "profile_none": "없음"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "편집",
       "preview_note": "마크다운 미리보기",
       "no_notes": "메모가 없습니다. «메모 추가»를 클릭하세요.",
+      "no_notes_for_date": "이 날짜의 메모가 없습니다. «메모 추가»를 클릭하세요.",
       "title_placeholder": "메모 제목...",
       "content_placeholder": "마크다운으로 작성하세요...",
       "back": "뒤로",
@@ -1884,7 +1897,11 @@
       "delete_selected": "선택 삭제 ({count})",
       "search_placeholder": "메모 검색...",
       "select_all": "모두 선택",
-      "deselect_all": "선택 해제"
+      "deselect_all": "선택 해제",
+      "reminder_title": "알림",
+      "reminder_time_label": "시간",
+      "reminder_banner_label": "메모 알림",
+      "test_reminder_banner": "테스트 알림 배너 — {seconds}초 후 닫힙니다"
     },
     "calculator": {
       "history": "기록",
@@ -2632,7 +2649,9 @@
     "full_date": "MMMM d일 dddd",
     "just_now": "방금 전",
     "minutes_ago": "{mins}분 전",
-    "yesterday": "어제 {time}"
+    "yesterday": "어제 {time}",
+    "short_month_day": "MMM d일",
+    "short_month_day_year": "yyyy년 MMM d일"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "지금 확인",
     "no_alerts": "활성 경보 없음",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "위험한 기상 상황이 예상됩니다.",
+      "rain": "폭우와 집중호우가 예상됩니다.",
+      "flood": "이 지역에 홍수 경보가 발령되었습니다.",
+      "snow": "폭설과 눈보라가 예상됩니다.",
+      "ice": "도로 결빙 및 어는 비가 예상됩니다.",
+      "storm": "천둥번개와 돌풍이 예상됩니다.",
+      "wind": "피해가 우려되는 강풍이 예상됩니다.",
+      "fog": "짙은 안개와 시정 악화가 예상됩니다.",
+      "heat": "극심한 폭염이 예상됩니다.",
+      "cold": "매우 추운 한파가 예상됩니다.",
+      "fire": "화재 위험 증가 경보입니다.",
+      "dust": "먼지 바람 및 모래 폭풍 경보입니다.",
+      "marine": "해상에 위험한 기상 상황이 예상됩니다."
     }
   },
   "weather_alerts": {

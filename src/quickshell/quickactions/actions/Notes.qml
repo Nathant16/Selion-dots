@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
-import Quickshell.Io
 import "../../reusables"
 import "../../"
 import "NotesFormat.js" as NotesFormat
@@ -14,11 +13,23 @@ Item {
     property string nerdFont: ThemeBackend.iconFont
     property string safeActiveEdge: typeof activeEdge !== "undefined" ? activeEdge : "left"
 
-    property bool stateLoaded: false
+    property var customScaleFunc: null
+    property bool dateFilterEnabled: false
+    property bool showReminderButton: !dateFilterEnabled
+    property int filterYear: 0
+    property int filterMonth: 0
+    property int filterDay: 0
+    property bool allowSideDrawerExpansion: true
+    property real compactEditorWidth: 0
+    property real compactDrawerWidth: 0
+    property string emptyStateTextOverride: ""
+
+    readonly property bool stateLoaded: NoteReminders.stateLoaded
     property var interceptedShortcuts: isEditing ? ["Return", "Enter", "Left", "Right", "Up", "Down"] : []
     readonly property var contentField: (typeof contentLoader !== "undefined" && contentLoader) ? contentLoader.item : null
     property string editorSeed: ""
-    readonly property bool hasInputFocus: (typeof nameInput !== "undefined" && nameInput.hasFocus) || (!!root.contentField && root.contentField.hasFocus)
+    readonly property bool hasTextInputFocus: (typeof nameInput !== "undefined" && nameInput.hasFocus) || (!!root.contentField && root.contentField.hasFocus)
+    readonly property bool hasInputFocus: root.hasTextInputFocus || (root.showReminderButton && root.reminderPickerOpen && typeof reminderPicker !== "undefined" && reminderPicker.isTimeEditing)
 
     function unfocusInputs() {
         if (typeof nameInput !== "undefined" && typeof nameInput.releaseFocus === "function") {
@@ -31,6 +42,10 @@ Item {
 
     function handleEscape() {
         if (root.isEditing) {
+            if (root.reminderPickerOpen && typeof reminderPicker !== "undefined" && !reminderPicker.isTimeEditing) {
+                root.reminderPickerOpen = false;
+                return true;
+            }
             root.saveCurrentNote();
             return true;
         }
@@ -49,14 +64,33 @@ Item {
     }
 
     function s(val) {
-        return typeof scaleFunc === "function" ? scaleFunc(val) : val;
+        if (typeof customScaleFunc === "function") return customScaleFunc(val);
+        if (typeof scaleFunc === "function") return scaleFunc(val);
+        return (typeof Scaler !== "undefined" && Scaler.s) ? Scaler.s(val) : val;
     }
 
     property real baseW: s(460)
     property real baseL: s(430)
+    property real reminderDrawerWidth: s(310)
+    property real reminderDrawerGap: s(8)
+    readonly property bool overlayDrawerMode: !root.allowSideDrawerExpansion && root.width > 0 && root.width < root.s(520)
+    readonly property real effectiveDrawerWidth: (root.compactDrawerWidth > 0 && !root.overlayDrawerMode) ? root.compactDrawerWidth : root.reminderDrawerWidth
+    readonly property real baseEditorWidth: Math.max(0, root.baseW - root.s(20))
+    readonly property real editorFixedWidth: {
+        if (!root.allowSideDrawerExpansion) {
+            if (!root.reminderPickerOpen || root.overlayDrawerMode) {
+                return Math.max(0, (root.width > 0 ? root.width : root.baseW) - root.s(16));
+            }
+            if (root.compactEditorWidth > 0) {
+                return root.compactEditorWidth;
+            }
+        }
+        return root.baseEditorWidth;
+    }
+    readonly property real reminderExpansionAmount: (root.allowSideDrawerExpansion && root.isEditing && root.reminderPickerOpen) ? (root.effectiveDrawerWidth + root.reminderDrawerGap) : 0
 
-    property real preferredWidth: (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top") ? baseL + 50 : baseW
-    property real preferredExtraLength: (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top") ? baseW : baseL
+    property real preferredWidth: (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top") ? baseL + 50 : (baseW + reminderExpansionAmount)
+    property real preferredExtraLength: (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top") ? (baseW + reminderExpansionAmount) : baseL
 
     property real counterRotation: {
         if (root.safeActiveEdge === "right") return 180;
@@ -71,7 +105,7 @@ Item {
         return Caching.getStateDir("quickactions");
     }
 
-    property var notesList: []
+    readonly property var notesList: NoteReminders.notesList
     property var selectedIds: ({})
     property int selectedCount: 0
 
@@ -79,7 +113,46 @@ Item {
     property string editingNoteId: ""
     property real editingUpdatedAt: 0
     property bool editingNotePinned: false
+    property real editingRemindAt: 0
+    property bool editingReminded: false
+    property bool editingReminderDirty: false
+    property bool _autoAnchoredNewDraft: false
+    property bool reminderPickerOpen: false
     property bool isMarkdownPreview: false
+    onIsMarkdownPreviewChanged: {
+        if (isMarkdownPreview && typeof previewFlickable !== "undefined" && previewFlickable) {
+            previewFlickable.contentY = 0;
+        }
+    }
+
+    Connections {
+        target: NoteReminders
+        function onNotesChanged() {
+            if (!root.isEditing || root.editingReminderDirty || !root.editingNoteId) return;
+            let list = NoteReminders.notesList || [];
+            for (let i = 0; i < list.length; i++) {
+                let n = list[i];
+                if (n && n.id === root.editingNoteId) {
+                    if (Number(n.remindAt || 0) === Number(root.editingRemindAt || 0)) {
+                        root.editingReminded = Boolean(n.reminded);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    onIsActiveTabChanged: {
+        if (!isActiveTab && root.reminderPickerOpen) {
+            root.reminderPickerOpen = false;
+        }
+    }
+
+    onReminderPickerOpenChanged: {
+        if (!root.showReminderButton && root.reminderPickerOpen) {
+            root.reminderPickerOpen = false;
+        }
+    }
 
     readonly property bool areSelectedNotesPinned: {
         let keys = Object.keys(root.selectedIds);
@@ -96,6 +169,16 @@ Item {
     readonly property var displayNotesList: {
         let dummy = (typeof I18n !== "undefined" ? I18n.currentLang : "");
         let raw = root.notesList || [];
+        if (root.dateFilterEnabled) {
+            let filtered = NotesFormat.notesForDate(raw, root.filterYear, root.filterMonth, root.filterDay);
+            let out = [];
+            for (let i = 0; i < filtered.length; i++) {
+                let copy = Object.assign({}, filtered[i]);
+                copy.sectionCategory = "";
+                out.push(copy);
+            }
+            return out;
+        }
         let hasPinned = false;
         for (let i = 0; i < raw.length; i++) {
             if (raw[i].pinned) {
@@ -139,8 +222,14 @@ Item {
     onExpandProgressChanged: {
         if (expandProgress <= 0.001 && isEditing && !isDraggingV) {
             isEditing = false;
+            isMarkdownPreview = false;
             editingNoteId = "";
             editorSeed = "";
+            reminderPickerOpen = false;
+            editingRemindAt = 0;
+            editingReminded = false;
+            editingReminderDirty = false;
+            _autoAnchoredNewDraft = false;
         }
     }
 
@@ -162,30 +251,12 @@ Item {
         return NotesFormat.formatPreciseTime(timestamp);
     }
 
-    FileView {
-        id: notesStore
-        printErrors: false
-        path: root.getStorageDir() + "/notes.json"
-        onLoaded: root.restoreNotes(text())
-        onLoadFailed: root.restoreNotes("")
-    }
-
-    function restoreNotes(rawText) {
-        let txt = (rawText || "").trim();
-        if (txt !== "") {
-            try {
-                let data = JSON.parse(txt);
-                if (Array.isArray(data)) {
-                    root.notesList = data;
-                }
-            } catch (e) {}
-        }
-        root.stateLoaded = true;
-    }
-
-    function saveNotes() {
-        if (!root.stateLoaded) return;
-        notesStore.setText(JSON.stringify(root.notesList));
+    function formatReminderSchedule(timestamp) {
+        let _lang = typeof I18n !== "undefined" ? I18n.currentLang : "";
+        let fmt = (typeof DateTime !== "undefined" && DateTime.timeFormat)
+            ? DateTime.timeFormat
+            : ((typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm");
+        return NotesFormat.formatReminderSchedule(timestamp, I18n, fmt, new Date(root.currentTimeTicker || Date.now()));
     }
 
     function isSelected(id) {
@@ -209,32 +280,13 @@ Item {
     }
 
     function deleteSelectedNotes() {
-        let remaining = [];
-        for (let i = 0; i < root.notesList.length; i++) {
-            let item = root.notesList[i];
-            if (!root.selectedIds[item.id]) {
-                remaining.push(item);
-            }
-        }
-        root.notesList = remaining;
+        NoteReminders.deleteNotesByIds(root.selectedIds);
         root.clearSelection();
-        root.saveNotes();
     }
 
     function togglePinSelectedNotes() {
-        let allPinned = root.areSelectedNotesPinned;
-        let targetPinned = !allPinned;
-        let list = root.notesList.map(n => {
-            if (root.selectedIds[n.id]) {
-                let copy = Object.assign({}, n);
-                copy.pinned = targetPinned;
-                return copy;
-            }
-            return n;
-        });
-        root.notesList = list;
+        NoteReminders.togglePinByIds(root.selectedIds, !root.areSelectedNotesPinned);
         root.clearSelection();
-        root.saveNotes();
     }
 
     function createNewNote() {
@@ -243,6 +295,21 @@ Item {
         root.editingNoteId = newId;
         root.editingUpdatedAt = Date.now();
         root.editingNotePinned = false;
+        if (root.dateFilterEnabled && root.filterYear > 0) {
+            let step = (typeof reminderPicker !== "undefined" && reminderPicker.reminderMinuteStep) ? reminderPicker.reminderMinuteStep : 5;
+            let def = NotesFormat.defaultRemindAtForDate(root.filterYear, root.filterMonth, root.filterDay, new Date(), step);
+            root.editingRemindAt = def.remindAt;
+            root.editingReminded = def.reminded;
+            root.editingReminderDirty = true;
+            root._autoAnchoredNewDraft = true;
+        } else {
+            root.editingRemindAt = 0;
+            root.editingReminded = false;
+            root.editingReminderDirty = false;
+            root._autoAnchoredNewDraft = false;
+        }
+        root.reminderPickerOpen = false;
+        if (typeof reminderPicker !== "undefined") reminderPicker.syncFromRemindAt(root.editingRemindAt);
         nameInput.text = "";
         root.setEditorContent("");
         root.isMarkdownPreview = false;
@@ -250,30 +317,117 @@ Item {
         root.expandProgress = 1.0;
     }
 
+    function loadNoteIntoEditor(noteItem) {
+        root.editingNoteId = noteItem.id;
+        root.editingUpdatedAt = noteItem.updatedAt || Date.now();
+        root.editingNotePinned = Boolean(noteItem.pinned);
+        root.editingRemindAt = Number(noteItem.remindAt || 0);
+        root.editingReminded = Boolean(noteItem.reminded);
+        root.editingReminderDirty = false;
+        root._autoAnchoredNewDraft = false;
+        root.reminderPickerOpen = false;
+        if (typeof reminderPicker !== "undefined") reminderPicker.syncFromRemindAt(root.editingRemindAt);
+        nameInput.text = noteItem.title || "";
+        root.setEditorContent(noteItem.content || "");
+        root.isMarkdownPreview = false;
+        root.isEditing = true;
+    }
+
+    function flushPendingEdit() {
+        if (root.isEditing) {
+            root.saveCurrentNote();
+        }
+    }
+
+    function resetViewImmediate() {
+        root.clearSelection();
+        root.unfocusInputs();
+        root.isDraggingV = true;
+        root.expandProgress = 0.0;
+        root.isDraggingV = false;
+        root.isEditing = false;
+        root.isMarkdownPreview = false;
+        root.editingNoteId = "";
+        root.editorSeed = "";
+        root.reminderPickerOpen = false;
+        root.editingRemindAt = 0;
+        root.editingReminded = false;
+        root.editingReminderDirty = false;
+        root._autoAnchoredNewDraft = false;
+    }
+
     function openNote(noteItem) {
         if (root.selectedCount > 0) {
             root.toggleSelection(noteItem.id);
             return;
         }
-        root.editingNoteId = noteItem.id;
-        root.editingUpdatedAt = noteItem.updatedAt || Date.now();
-        root.editingNotePinned = Boolean(noteItem.pinned);
-        nameInput.text = noteItem.title || "";
-        root.setEditorContent(noteItem.content || "");
-        root.isMarkdownPreview = false;
-        root.isEditing = true;
+        root.loadNoteIntoEditor(noteItem);
         root.expandProgress = 1.0;
     }
 
+    function openNoteInPreview(noteItem) {
+        if (!noteItem) return;
+        root.clearSelection();
+        root.loadNoteIntoEditor(noteItem);
+        root.isMarkdownPreview = true;
+        root.expandProgress = 1.0;
+        if (typeof previewFlickable !== "undefined" && previewFlickable) {
+            previewFlickable.contentY = 0;
+        }
+    }
+
+    function setEditingDate(year, month, day) {
+        if (year <= 0 || day <= 0) return;
+        root.filterYear = year;
+        root.filterMonth = month;
+        root.filterDay = day;
+
+        let hours = 12;
+        let minutes = 0;
+        let hadExistingTime = false;
+
+        if (root.editingRemindAt > 0) {
+            let prevDate = new Date(root.editingRemindAt);
+            if (!isNaN(prevDate.getTime())) {
+                hours = prevDate.getHours();
+                minutes = prevDate.getMinutes();
+                hadExistingTime = true;
+            }
+        }
+
+        if (!hadExistingTime || root._autoAnchoredNewDraft) {
+            let step = (typeof reminderPicker !== "undefined" && reminderPicker.reminderMinuteStep) ? reminderPicker.reminderMinuteStep : 5;
+            let def = NotesFormat.defaultRemindAtForDate(year, month, day, new Date(), step);
+            root.editingRemindAt = def.remindAt;
+            root.editingReminded = def.reminded;
+        } else {
+            let targetDate = new Date(year, month, day, hours, minutes, 0, 0);
+            let targetMs = targetDate.getTime();
+            root.editingRemindAt = targetMs;
+            root.editingReminded = (targetMs <= Date.now());
+        }
+
+        root._autoAnchoredNewDraft = false;
+        root.editingReminderDirty = true;
+        if (typeof reminderPicker !== "undefined") {
+            reminderPicker.syncFromRemindAt(root.editingRemindAt);
+        }
+    }
+
     function saveCurrentNote() {
-        if (!root.isEditing || !root.contentField) return;
+        if (!root.isEditing) return;
+        if (typeof reminderPicker !== "undefined") {
+            reminderPicker.commitPendingTime();
+        }
+        root.reminderPickerOpen = false;
         let t = nameInput.text.trim();
-        let c = root.contentField.text;
+        let c = (root.contentField && root.contentField.text !== "") ? root.contentField.text : root.editorSeed;
         let id = root.editingNoteId;
 
-        if (t === "" && c.trim() === "") {
-            root.notesList = root.notesList.filter(n => n.id !== id);
-            root.saveNotes();
+        if (t === "" && c.trim() === "" && (root.editingRemindAt <= 0 || root._autoAnchoredNewDraft || root.dateFilterEnabled)) {
+            let del = {};
+            del[id] = true;
+            NoteReminders.deleteNotesByIds(del);
             root.expandProgress = 0.0;
             return;
         }
@@ -284,38 +438,34 @@ Item {
             if (t === "") t = I18n.t("quickactions.notes.new_note_title");
         }
 
-        let list = root.notesList.slice();
-        let idx = -1;
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].id === id) {
-                idx = i;
+        let existingCreatedAt = 0;
+        let existingRemindAt = 0;
+        let existingReminded = false;
+        for (let i = 0; i < root.notesList.length; i++) {
+            if (root.notesList[i].id === id) {
+                existingCreatedAt = root.notesList[i].createdAt || 0;
+                existingRemindAt = Number(root.notesList[i].remindAt || 0);
+                existingReminded = Boolean(root.notesList[i].reminded);
                 break;
             }
         }
 
         let now = Date.now();
-        if (idx !== -1) {
-            list[idx] = {
-                id: id,
-                title: t,
-                content: c,
-                pinned: root.editingNotePinned,
-                updatedAt: now,
-                createdAt: list[idx].createdAt || now
-            };
-        } else {
-            list.unshift({
-                id: id,
-                title: t,
-                content: c,
-                pinned: root.editingNotePinned,
-                updatedAt: now,
-                createdAt: now
-            });
-        }
+        let finalRemindAt = root.editingRemindAt > 0 ? root.editingRemindAt : 0;
+        let finalReminded = finalRemindAt > 0
+            ? (root.editingReminded || (!root.editingReminderDirty && finalRemindAt === existingRemindAt && existingReminded))
+            : false;
+        NoteReminders.upsertNote({
+            id: id,
+            title: t,
+            content: c,
+            pinned: root.editingNotePinned,
+            remindAt: finalRemindAt,
+            reminded: finalReminded,
+            updatedAt: now,
+            createdAt: existingCreatedAt || now
+        });
 
-        root.notesList = list;
-        root.saveNotes();
         root.expandProgress = 0.0;
     }
 
@@ -338,7 +488,11 @@ Item {
 
             Item {
                 id: mainListView
-                anchors.fill: parent
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.left: root.safeActiveEdge === "right" ? undefined : parent.left
+                anchors.right: root.safeActiveEdge === "right" ? parent.right : undefined
+                width: root.allowSideDrawerExpansion ? Math.max(0, Math.min(parent.width, root.baseW)) : parent.width
                 opacity: Math.max(0.0, 1.0 - root.expandProgress * 1.5)
                 visible: opacity > 0.001
 
@@ -347,7 +501,16 @@ Item {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    height: root.s(42)
+                    height: (root.dateFilterEnabled && root.selectedCount > 0) ? 0 : root.s(42)
+                    visible: height > 0
+                    clip: true
+                    opacity: (root.dateFilterEnabled && root.selectedCount > 0) ? 0.0 : 1.0
+                    Behavior on height {
+                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+                    }
 
                     RowLayout {
                         anchors.fill: parent
@@ -372,7 +535,7 @@ Item {
                         }
 
                         Text {
-                            visible: root.selectedCount > 0
+                            visible: !root.dateFilterEnabled && root.selectedCount > 0
                             text: {
                                 let t = I18n.t("quickactions.notes.selected_count", { count: root.selectedCount });
                                 return (t !== "quickactions.notes.selected_count") ? t : (root.selectedCount + " selected");
@@ -387,7 +550,7 @@ Item {
                         }
 
                         IconButton {
-                            visible: root.selectedCount > 0
+                            visible: !root.dateFilterEnabled && root.selectedCount > 0
                             size: root.s(32)
                             cornerRadius: root.s(8)
                             iconFont: root.nerdFont
@@ -401,7 +564,7 @@ Item {
                         }
 
                         CloseButton {
-                            visible: root.selectedCount > 0
+                            visible: !root.dateFilterEnabled && root.selectedCount > 0
                             size: root.s(32)
                             cornerRadius: root.s(8)
                             iconFont: root.nerdFont
@@ -414,7 +577,7 @@ Item {
                         }
 
                         IconButton {
-                            visible: root.selectedCount > 0
+                            visible: !root.dateFilterEnabled && root.selectedCount > 0
                             size: root.s(32)
                             cornerRadius: root.s(8)
                             iconFont: root.nerdFont
@@ -438,11 +601,13 @@ Item {
                     anchors.topMargin: root.s(4)
                     anchors.bottomMargin: root.s(6)
                     anchors.leftMargin: root.s(8)
-                    anchors.rightMargin: root.s(8)
+                    anchors.rightMargin: root.s(2)
                     spacing: root.s(6)
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: root.displayNotesList
+
+                    readonly property real cardRightInset: notesScrollBar.visible ? (notesScrollBar.width + root.s(4)) : root.s(6)
 
                     section.property: "sectionCategory"
                     section.criteria: ViewSection.FullString
@@ -464,15 +629,15 @@ Item {
                         }
                     }
 
-                    ScrollBar.vertical: ScrollBar {
-                        active: notesListView.moving || notesListView.movingVertically
-                        width: root.s(4)
-                        policy: ScrollBar.AsNeeded
-                        contentItem: Rectangle {
-                            implicitWidth: root.s(4)
-                            radius: root.s(2)
-                            color: ThemeBackend.surface2
-                        }
+                    HoverHandler {
+                        id: listHover
+                    }
+
+                    ScrollBar.vertical: StyledScrollBar {
+                        id: notesScrollBar
+                        rootObj: root
+                        hoveredActive: listHover.hovered
+                        overflowPolicy: ScrollBar.AlwaysOn
                     }
 
                     delegate: Item {
@@ -481,16 +646,27 @@ Item {
 
                         readonly property bool isSelected: root && modelData ? root.isSelected(modelData.id) : false
                         readonly property bool isTargetNote: root.editingNoteId === modelData.id
+                        readonly property real remindAtMs: Number((modelData && modelData.remindAt) || 0)
+                        readonly property bool hasReminder: remindAtMs > 0
+                        readonly property bool isReminderFired: hasReminder && Boolean(modelData && modelData.reminded)
+                        readonly property string snippetText: NotesFormat.listSnippet(modelData ? modelData.content : "")
+                        readonly property bool hasContent: snippetText.length > 0
+                        readonly property real baseRowHeight: hasReminder ? root.s(70) : root.s(54)
                         property real relativeUpdateTracker: root.currentTimeTicker
 
-                        height: isTargetNote ? (root.s(54) + (root.s(130) - root.s(54)) * root.expandProgress) : root.s(54)
+                        height: isTargetNote ? (baseRowHeight + (root.s(130) - baseRowHeight) * root.expandProgress) : baseRowHeight
 
                         scale: itemMouseArea.pressed ? 0.98 : 1.0
                         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
 
                         Rectangle {
                             id: noteItemCard
-                            anchors.fill: parent
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.rightMargin: notesListView.cardRightInset
+                            Behavior on anchors.rightMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                             radius: ThemeBackend.borderRadius
                             readonly property color legacyColor: {
                                 if (noteDelegateWrapper.isSelected) {
@@ -549,7 +725,7 @@ Item {
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignVCenter
-                                    spacing: root.s(1)
+                                    spacing: noteDelegateWrapper.hasReminder ? root.s(2) : root.s(1)
 
                                     Text {
                                         text: modelData.title || I18n.t("quickactions.notes.new_note_title")
@@ -564,7 +740,8 @@ Item {
                                     }
 
                                     Text {
-                                        text: NotesFormat.listSnippet(modelData.content)
+                                        visible: noteDelegateWrapper.hasContent
+                                        text: noteDelegateWrapper.snippetText
                                         color: (noteDelegateWrapper.isSelected && !noteGlass.active) ? ThemeBackend.crust : (noteDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.subtext0)
                                         opacity: noteDelegateWrapper.isSelected ? 0.9 : 0.85
                                         font.family: ThemeBackend.fontFamily
@@ -575,11 +752,43 @@ Item {
 
                                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                     }
+
+                                    Text {
+                                        visible: noteDelegateWrapper.hasReminder
+                                        text: {
+                                            let _tick = noteDelegateWrapper.relativeUpdateTracker;
+                                            return root.formatReminderSchedule(noteDelegateWrapper.remindAtMs);
+                                        }
+                                        color: {
+                                            if (noteDelegateWrapper.isSelected && !noteGlass.active) return ThemeBackend.crust;
+                                            if (noteDelegateWrapper.isSelected) return ThemeBackend.text;
+                                            return noteDelegateWrapper.isReminderFired ? ThemeBackend.overlay0 : ThemeBackend.mauve;
+                                        }
+                                        opacity: noteDelegateWrapper.isReminderFired ? 0.72 : 0.95
+                                        font.family: ThemeBackend.fontFamily
+                                        font.pixelSize: root.s(10.5)
+                                        font.weight: Font.Medium
+                                        font.strikeout: noteDelegateWrapper.isReminderFired
+                                        Layout.fillWidth: true
+                                        elide: Text.ElideRight
+
+                                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                                    }
                                 }
 
                                 RowLayout {
                                     Layout.alignment: Qt.AlignVCenter
                                     spacing: root.s(6)
+
+                                    Text {
+                                        visible: root.dateFilterEnabled && Boolean(modelData && modelData.pinned)
+                                        text: "󰐃"
+                                        font.family: root.nerdFont
+                                        font.pixelSize: root.s(11.5)
+                                        color: (noteDelegateWrapper.isSelected && !noteGlass.active)
+                                            ? ThemeBackend.crust
+                                            : (noteDelegateWrapper.isSelected ? ThemeBackend.text : ThemeBackend.mauve)
+                                    }
 
                                     Text {
                                         text: root.formatRelativeTime(modelData.updatedAt)
@@ -628,13 +837,7 @@ Item {
                                             draggingV = true;
                                             root.isDraggingV = true;
                                             preventStealing = true;
-                                            root.editingNoteId = modelData.id;
-                                            root.editingUpdatedAt = modelData.updatedAt || Date.now();
-                                            root.editingNotePinned = Boolean(modelData.pinned);
-                                            nameInput.text = modelData.title || "";
-                                            root.setEditorContent(modelData.content || "");
-                                            root.isMarkdownPreview = false;
-                                            root.isEditing = true;
+                                            root.loadNoteIntoEditor(modelData);
                                         }
                                     }
 
@@ -688,7 +891,7 @@ Item {
 
                 Item {
                     anchors.centerIn: parent
-                    visible: root.notesList.length === 0
+                    visible: root.displayNotesList.length === 0
                     width: parent.width - root.s(40)
                     height: emptyCol.implicitHeight
 
@@ -698,7 +901,7 @@ Item {
                         spacing: root.s(10)
 
                         Text {
-                            text: "󰈙"
+                            text: root.dateFilterEnabled ? "󰃭" : "󰈙"
                             font.family: root.nerdFont
                             font.pixelSize: root.s(36)
                             color: ThemeBackend.surface2
@@ -706,7 +909,7 @@ Item {
                         }
 
                         Text {
-                            text: I18n.t("quickactions.notes.no_notes")
+                            text: root.emptyStateTextOverride !== "" ? root.emptyStateTextOverride : I18n.t("quickactions.notes.no_notes")
                             color: ThemeBackend.subtext0
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: root.s(12)
@@ -727,10 +930,23 @@ Item {
                 scale: 0.96 + 0.04 * root.expandProgress
                 transform: Translate { y: root.s(25) * (1.0 - root.expandProgress) }
 
+                readonly property bool expandLeftwards: root.safeActiveEdge === "right"
+
                 Rectangle {
                     id: editorCard
-                    anchors.fill: parent
-                    anchors.margins: root.s(8)
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.topMargin: root.s(8)
+                    anchors.bottomMargin: root.s(8)
+                    anchors.left: editorView.expandLeftwards ? undefined : parent.left
+                    anchors.leftMargin: editorView.expandLeftwards ? 0 : root.s(8)
+                    anchors.right: editorView.expandLeftwards ? parent.right : undefined
+                    anchors.rightMargin: editorView.expandLeftwards ? root.s(8) : 0
+                    width: Math.min(Math.max(0, parent.width - root.s(16)), root.editorFixedWidth)
+                    Behavior on width {
+                        enabled: !root.allowSideDrawerExpansion
+                        NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+                    }
                     color: editorGlass.active ? "transparent" : Qt.alpha(ThemeBackend.surface1, ThemeBackend.elementOpacity)
                     radius: ThemeBackend.borderRadius
                     clip: true
@@ -755,7 +971,7 @@ Item {
 
                             RowLayout {
                                 anchors.fill: parent
-                                spacing: root.s(8)
+                                spacing: editorCard.width < root.s(370) ? root.s(5) : root.s(8)
 
                                 CloseButton {
                                     id: closeBtn
@@ -773,6 +989,7 @@ Item {
                                 Item {
                                     id: headerTitleArea
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: root.s(40)
                                     Layout.fillHeight: true
 
                                     ColumnLayout {
@@ -869,7 +1086,27 @@ Item {
                                     accentColor: root.editingNotePinned ? root.alpha(ThemeBackend.mauve, 0.2) : ThemeBackend.surface2
                                     bgOpacity: ThemeBackend.elementOpacity
                                     Layout.alignment: Qt.AlignVCenter
-                                    onClicked: root.editingNotePinned = !root.editingNotePinned
+                                    onClicked: {
+                                        root.editingNotePinned = !root.editingNotePinned;
+                                        root._autoAnchoredNewDraft = false;
+                                    }
+                                }
+
+                                IconButton {
+                                    id: reminderBtn
+                                    visible: root.showReminderButton
+                                    size: root.s(32)
+                                    cornerRadius: root.s(8)
+                                    iconFont: root.nerdFont
+                                    iconFontSize: root.s(15)
+                                    buttonIcon: "󰃭"
+                                    textColor: (root.reminderPickerOpen || root.editingRemindAt > 0) ? ThemeBackend.mauve : ThemeBackend.subtext0
+                                    accentColor: (root.reminderPickerOpen || root.editingRemindAt > 0) ? root.alpha(ThemeBackend.mauve, 0.2) : ThemeBackend.surface2
+                                    bgOpacity: ThemeBackend.elementOpacity
+                                    Layout.alignment: Qt.AlignVCenter
+                                    onClicked: {
+                                        root.reminderPickerOpen = !root.reminderPickerOpen;
+                                    }
                                 }
 
                                 IconButton {
@@ -993,30 +1230,37 @@ Item {
 
                                 Flickable {
                                     id: previewFlickable
-                                    anchors.fill: parent
-                                    anchors.margins: root.s(10)
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.topMargin: root.s(10)
+                                    anchors.bottomMargin: root.s(10)
+                                    anchors.leftMargin: root.s(10)
+                                    anchors.rightMargin: previewScrollBar.visible ? root.s(3) : root.s(10)
+                                    readonly property real scrollbarReserve: previewScrollBar.visible ? (previewScrollBar.width + root.s(6)) : 0
                                     contentWidth: width
                                     contentHeight: previewText.height
                                     boundsBehavior: Flickable.StopAtBounds
                                     clip: true
 
-                                    ScrollBar.vertical: ScrollBar {
-                                        active: previewFlickable.moving || previewFlickable.movingVertically
-                                        width: root.s(4)
-                                        policy: ScrollBar.AsNeeded
-                                        contentItem: Rectangle {
-                                            implicitWidth: root.s(4)
-                                            radius: root.s(2)
-                                            color: ThemeBackend.surface2
-                                        }
+                                    HoverHandler {
+                                        id: previewHover
+                                    }
+
+                                    ScrollBar.vertical: StyledScrollBar {
+                                        id: previewScrollBar
+                                        rootObj: root
+                                        hoveredActive: previewHover.hovered
+                                        overflowPolicy: ScrollBar.AlwaysOn
                                     }
 
                                     Text {
                                         id: previewText
-                                        width: previewFlickable.width
+                                        width: Math.max(0, previewFlickable.width - previewFlickable.scrollbarReserve)
                                         visible: root.isMarkdownPreview
                                         textFormat: Text.RichText
-                                        text: (root.isMarkdownPreview && root.contentField) ? root.markdownToHtml(root.contentField.text) : ""
+                                        text: root.isMarkdownPreview ? root.markdownToHtml((root.contentField && root.contentField.text !== "") ? root.contentField.text : root.editorSeed) : ""
                                         color: ThemeBackend.text
                                         font.family: ThemeBackend.fontFamily
                                         font.pixelSize: root.s(12)
@@ -1025,6 +1269,57 @@ Item {
                                 }
                             }
                         }
+                    }
+                }
+
+                Item {
+                    id: reminderDrawerClip
+                    y: root.overlayDrawerMode ? editorCard.y : root.s(8)
+                    height: root.overlayDrawerMode ? editorCard.height : Math.max(0, parent.height - root.s(16))
+                    x: {
+                        if (root.overlayDrawerMode) return editorCard.x;
+                        return editorView.expandLeftwards ? root.s(8) : (editorCard.x + editorCard.width + root.s(8));
+                    }
+                    width: {
+                        if (root.overlayDrawerMode) return editorCard.width;
+                        return Math.max(0, editorView.expandLeftwards
+                            ? (editorCard.x - root.s(16))
+                            : (parent.width - (editorCard.x + editorCard.width) - root.s(16)));
+                    }
+                    property real overlayReveal: (root.overlayDrawerMode && root.reminderPickerOpen) ? 1.0 : 0.0
+                    Behavior on overlayReveal {
+                        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                    }
+                    z: root.overlayDrawerMode ? 20 : 1
+                    clip: true
+                    visible: root.showReminderButton && (root.overlayDrawerMode ? (overlayReveal > 0.01) : (width > root.s(6)))
+                    opacity: root.overlayDrawerMode
+                        ? overlayReveal
+                        : Math.max(0.0, Math.min(1.0, width / Math.max(1, root.effectiveDrawerWidth * 0.65)))
+                    transform: Translate {
+                        y: root.overlayDrawerMode ? root.s(16) * (1.0 - reminderDrawerClip.overlayReveal) : 0
+                    }
+
+                    NoteReminderPicker {
+                        id: reminderPicker
+                        width: root.overlayDrawerMode ? parent.width : root.effectiveDrawerWidth
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: editorView.expandLeftwards ? parent.left : undefined
+                        anchors.right: editorView.expandLeftwards ? undefined : parent.right
+                        scaleFunc: root.s
+                        nerdFont: root.nerdFont
+                        compactOverlayMode: root.overlayDrawerMode
+                        drawerOpen: root.isEditing && root.reminderPickerOpen
+                        remindAtMs: root.editingRemindAt
+                        textInputFocused: root.hasTextInputFocus
+                        onReminderChanged: function(newMs) {
+                            root._autoAnchoredNewDraft = false;
+                            root.editingReminderDirty = true;
+                            root.editingRemindAt = newMs;
+                            root.editingReminded = false;
+                        }
+                        onRequestCloseDrawer: root.reminderPickerOpen = false
                     }
                 }
             }

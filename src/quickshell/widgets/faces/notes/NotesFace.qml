@@ -89,6 +89,14 @@ Item {
         return NotesFormat.formatRelativeTime(timestamp, I18n, fmt);
     }
 
+    function formatReminderSchedule(timestamp) {
+        let _lang = typeof I18n !== "undefined" ? I18n.currentLang : "";
+        let fmt = (typeof DateTime !== "undefined" && DateTime.timeFormat)
+            ? DateTime.timeFormat
+            : ((Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm");
+        return NotesFormat.formatReminderSchedule(timestamp, I18n, fmt, new Date(root.currentTimeTicker || Date.now()));
+    }
+
     function parseNotes(rawText) {
         let txt = (rawText || "").trim();
         if (txt === "") return;
@@ -230,11 +238,13 @@ Item {
                 anchors.topMargin: Scaler.s(4)
                 anchors.bottomMargin: Scaler.s(6)
                 anchors.leftMargin: Scaler.s(8)
-                anchors.rightMargin: Scaler.s(8)
+                anchors.rightMargin: Scaler.s(2)
                 spacing: Scaler.s(6)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: root.displayNotesList
+
+                readonly property real cardRightInset: notesFaceScrollBar.visible ? (notesFaceScrollBar.width + Scaler.s(4)) : Scaler.s(6)
 
                 section.property: "sectionCategory"
                 section.criteria: ViewSection.FullString
@@ -260,15 +270,10 @@ Item {
                     id: listHover
                 }
 
-                ScrollBar.vertical: ScrollBar {
-                    active: listHover.hovered
-                    width: Scaler.s(4)
-                    policy: listHover.hovered ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-                    contentItem: Rectangle {
-                        implicitWidth: Scaler.s(4)
-                        radius: Scaler.s(2)
-                        color: ThemeBackend.surface2
-                    }
+                ScrollBar.vertical: StyledScrollBar {
+                    id: notesFaceScrollBar
+                    hoveredActive: listHover.hovered
+                    overflowPolicy: ScrollBar.AlwaysOn
                 }
 
                 delegate: Item {
@@ -276,16 +281,27 @@ Item {
                     width: notesListView.width
 
                     readonly property bool isTargetNote: root.viewingNoteId === modelData.id
+                    readonly property real remindAtMs: Number((modelData && modelData.remindAt) || 0)
+                    readonly property bool hasReminder: remindAtMs > 0
+                    readonly property bool isReminderFired: hasReminder && Boolean(modelData && modelData.reminded)
+                    readonly property string snippetText: NotesFormat.listSnippet(modelData ? modelData.content : "")
+                    readonly property bool hasContent: snippetText.length > 0
+                    readonly property real baseRowHeight: hasReminder ? Scaler.s(70) : Scaler.s(54)
                     property real relativeUpdateTracker: root.currentTimeTicker
 
-                    height: isTargetNote ? (Scaler.s(54) + (Scaler.s(130) - Scaler.s(54)) * root.expandProgress) : Scaler.s(54)
+                    height: isTargetNote ? (baseRowHeight + (Scaler.s(130) - baseRowHeight) * root.expandProgress) : baseRowHeight
 
                     scale: itemMouseArea.pressed ? 0.98 : 1.0
                     Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
 
                     Rectangle {
                         id: noteItemCard
-                        anchors.fill: parent
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.rightMargin: notesListView.cardRightInset
+                        Behavior on anchors.rightMargin { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                         radius: ThemeBackend.borderRadius
                         color: noteGlass.active ? "transparent" : Qt.alpha(itemMouseArea.containsMouse ? Qt.lighter(ThemeBackend.surface1, 1.04) : ThemeBackend.surface1, ThemeBackend.elementOpacity)
                         clip: true
@@ -331,7 +347,7 @@ Item {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.alignment: Qt.AlignVCenter
-                                spacing: Scaler.s(1)
+                                spacing: noteDelegateWrapper.hasReminder ? Scaler.s(2) : Scaler.s(1)
 
                                 Text {
                                     text: modelData.title || I18n.t("quickactions.notes.new_note_title")
@@ -344,15 +360,29 @@ Item {
                                 }
 
                                 Text {
-                                    text: {
-                                        let c = (modelData.content || "").replace(/\n/g, " ").trim();
-                                        return c.length > 0 ? c : "...";
-                                    }
+                                    visible: noteDelegateWrapper.hasContent
+                                    text: noteDelegateWrapper.snippetText
                                     color: ThemeBackend.subtext0
                                     opacity: 0.85
                                     font.family: ThemeBackend.fontFamily
                                     font.pixelSize: Scaler.s(10)
                                     font.weight: Font.Normal
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                }
+
+                                Text {
+                                    visible: noteDelegateWrapper.hasReminder
+                                    text: {
+                                        let tick = noteDelegateWrapper.relativeUpdateTracker;
+                                        return root.formatReminderSchedule(noteDelegateWrapper.remindAtMs);
+                                    }
+                                    color: noteDelegateWrapper.isReminderFired ? ThemeBackend.overlay0 : ThemeBackend.mauve
+                                    opacity: noteDelegateWrapper.isReminderFired ? 0.72 : 0.95
+                                    font.family: ThemeBackend.fontFamily
+                                    font.pixelSize: Scaler.s(10.5)
+                                    font.weight: Font.Medium
+                                    font.strikeout: noteDelegateWrapper.isReminderFired
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
                                 }
@@ -612,8 +642,15 @@ Item {
 
                         Flickable {
                             id: previewFlickable
-                            anchors.fill: parent
-                            anchors.margins: Scaler.s(10)
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.topMargin: Scaler.s(10)
+                            anchors.bottomMargin: Scaler.s(10)
+                            anchors.leftMargin: Scaler.s(10)
+                            anchors.rightMargin: previewFaceScrollBar.visible ? Scaler.s(3) : Scaler.s(10)
+                            readonly property real scrollbarReserve: previewFaceScrollBar.visible ? (previewFaceScrollBar.width + Scaler.s(6)) : 0
                             contentWidth: width
                             contentHeight: previewText.height
                             boundsBehavior: Flickable.StopAtBounds
@@ -623,20 +660,15 @@ Item {
                                 id: previewHover
                             }
 
-                            ScrollBar.vertical: ScrollBar {
-                                active: previewHover.hovered
-                                width: Scaler.s(4)
-                                policy: previewHover.hovered ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
-                                contentItem: Rectangle {
-                                    implicitWidth: Scaler.s(4)
-                                    radius: Scaler.s(2)
-                                    color: ThemeBackend.surface2
-                                }
+                            ScrollBar.vertical: StyledScrollBar {
+                                id: previewFaceScrollBar
+                                hoveredActive: previewHover.hovered
+                                overflowPolicy: ScrollBar.AlwaysOn
                             }
 
                             Text {
                                 id: previewText
-                                width: previewFlickable.width
+                                width: Math.max(0, previewFlickable.width - previewFlickable.scrollbarReserve)
                                 textFormat: Text.RichText
                                 text: NotesFormat.markdownToHtml(root.viewingContent)
                                 color: ThemeBackend.text

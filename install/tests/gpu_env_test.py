@@ -5,6 +5,7 @@ import importlib
 import importlib.util
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -119,6 +120,43 @@ class TestGpuEnv(unittest.TestCase):
                     os.environ.pop("GPU_SETUP", None)
                 else:
                     os.environ["GPU_SETUP"] = old_override
+
+    def test_pacman_gpu_vulkan_packages_nouveau_and_nvidia(self):
+        """Verifies that pacman.sh dynamically switches between vulkan-nouveau and nvidia-utils."""
+        pacman_sh = REPO_ROOT / "install/modules/pm/pacman.sh"
+        self.assertTrue(pacman_sh.is_file())
+
+        script = f"""
+source "{pacman_sh}"
+get_gpu_vulkan_pkgs
+"""
+        # 1. Force nouveau via GPU_DRIVER
+        res_nouveau = subprocess.run(
+            ["bash", "-c", script],
+            capture_output=True,
+            text=True,
+            env=dict(os.environ, GPU_DRIVER="nouveau"),
+        )
+        self.assertEqual(0, res_nouveau.returncode)
+        pkgs_nouveau = res_nouveau.stdout.split()
+        self.assertIn("vulkan-nouveau", pkgs_nouveau)
+        self.assertIn("lib32-vulkan-nouveau", pkgs_nouveau)
+        self.assertNotIn("nvidia-utils", pkgs_nouveau)
+        self.assertNotIn("libva-nvidia-driver", pkgs_nouveau)
+
+        # 2. Force proprietary nvidia via GPU_DRIVER
+        res_nvidia = subprocess.run(
+            ["bash", "-c", script],
+            capture_output=True,
+            text=True,
+            env=dict(os.environ, GPU_DRIVER="nvidia"),
+        )
+        self.assertEqual(0, res_nvidia.returncode)
+        pkgs_nvidia = res_nvidia.stdout.split()
+        self.assertIn("nvidia-utils", pkgs_nvidia)
+        self.assertIn("lib32-nvidia-utils", pkgs_nvidia)
+        self.assertIn("libva-nvidia-driver", pkgs_nvidia)
+        self.assertNotIn("vulkan-nouveau", pkgs_nvidia)
 
 
 if __name__ == "__main__":

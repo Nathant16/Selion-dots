@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Ցուցադրել դասավորությունը փոխելիս"
+      },
+      "note_reminder_duration": {
+        "title": "Նշումների հիշեցումներ",
+        "desc": "Քանի վայրկյան նշումների հիշեցումները մնան տեսանելի վերևում"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Ապազուգակցել",
       "scan": "Որոնել",
       "sign_in": "Մուտք գործել"
+    },
+    "bt": {
+      "on": "Միացված",
+      "off": "Անջատված",
+      "headphones": "Ականջակալներ",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Ականջակալ խոսափողով (HFP)",
+      "profile_none": "Չկա"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Խմբագրել",
       "preview_note": "Markdown նախադիտում",
       "no_notes": "Նշումներ չկան: Սեղմեք «Ավելացնել նշում»:",
+      "no_notes_for_date": "Այս ամսաթվի համար նշումներ չկան: Սեղմեք «Ավելացնել նշում»:",
       "title_placeholder": "Նշման վերնագիր...",
       "content_placeholder": "Նշման բովանդակություն markdown ձևաչափով...",
       "back": "Հետ",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Ջնջել ընտրվածները ({count})",
       "search_placeholder": "Որոնել նշումներ...",
       "select_all": "Ընտրել բոլորը",
-      "deselect_all": "Հանել ընտրությունը"
+      "deselect_all": "Հանել ընտրությունը",
+      "reminder_title": "Հիշեցում",
+      "reminder_time_label": "Ժամ",
+      "reminder_banner_label": "Նշման հիշեցում",
+      "test_reminder_banner": "Փորձնական հիշեցման վահանակ — կփակվի {seconds} վ-ից"
     },
     "calculator": {
       "history": "Պատմություն",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Հենց նոր",
     "minutes_ago": "{mins} ր առաջ",
-    "yesterday": "Երեկ {time}"
+    "yesterday": "Երեկ {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Ստուգել հիմա",
     "no_alerts": "Ակտիվ զգուշացումներ չկան",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Սպասվում են վտանգավոր եղանակային պայմաններ։",
+      "rain": "Սպասվում են ուժեղ անձրևներ և հորդառատ տեղումներ։",
+      "flood": "Այս տարածքում գործում է ջրհեղեղի նախազգուշացում։",
+      "snow": "Սպասվում է առատ ձյուն և բուք։",
+      "ice": "Սպասվում է ճանապարհների մերկասառույց և սառցակալում։",
+      "storm": "Սպասվում են ամպրոպներ և ուժգին պոռթկումներ։",
+      "wind": "Սպասվում է ուժեղ և վտանգավոր քամի։",
+      "fog": "Սպասվում է խիտ մառախուղ և տեսանելիության նվազում։",
+      "heat": "Սպասվում է ծայրահեղ շոգ։",
+      "cold": "Սպասվում է ուժեղ սառնամանիք։",
+      "fire": "Բարձր հրդեհավտանգության նախազգուշացում։",
+      "dust": "Փոշու և ավազային փոթորկի նախազգուշացում։",
+      "marine": "Սպասվում են վտանգավոր ծովային պայմաններ։"
     }
   },
   "weather_alerts": {

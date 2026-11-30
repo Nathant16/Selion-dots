@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Afficher au changement de disposition"
+      },
+      "note_reminder_duration": {
+        "title": "Rappels de notes",
+        "desc": "Nombre de secondes pendant lesquelles les rappels restent visibles en haut"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Dissocier",
       "scan": "Analyser",
       "sign_in": "Se connecter"
+    },
+    "bt": {
+      "on": "Activé",
+      "off": "Désactivé",
+      "headphones": "Écouteurs",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Micro-casque (HFP)",
+      "profile_none": "Aucun"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Modifier la note",
       "preview_note": "Aperçu markdown",
       "no_notes": "Aucune note pour le moment. Cliquez sur \"Ajouter une note\" pour en créer une.",
+      "no_notes_for_date": "Aucune note pour cette date. Cliquez sur \"Ajouter une note\" pour en créer une.",
       "title_placeholder": "Titre de la note...",
       "content_placeholder": "Écrivez votre note ici en markdown...",
       "back": "Retour",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Supprimer la sélection ({count})",
       "search_placeholder": "Rechercher des notes...",
       "select_all": "Tout sélectionner",
-      "deselect_all": "Désélectionner"
+      "deselect_all": "Désélectionner",
+      "reminder_title": "Rappel",
+      "reminder_time_label": "Heure",
+      "reminder_banner_label": "Rappel de note",
+      "test_reminder_banner": "Bannière de rappel de test — fermeture dans {seconds} s"
     },
     "calculator": {
       "history": "Historique",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "À l'instant",
     "minutes_ago": "Il y a {mins} min",
-    "yesterday": "Hier {time}"
+    "yesterday": "Hier {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {

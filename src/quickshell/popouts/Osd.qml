@@ -316,10 +316,22 @@ PanelWindow {
         property real animProgress: osdWindow.isVisible ? 1.0 : 0.0
         Behavior on animProgress {
             NumberAnimation {
+                id: osdAnim
                 duration: osdWindow.isVisible ? 450 : 300
                 easing.type: osdWindow.isVisible ? Easing.OutQuint : Easing.InCubic
+                onRunningChanged: osdContainer.syncVisualState()
             }
         }
+
+        function syncVisualState() {
+            if (typeof OsdController === "undefined") return;
+            OsdController.hasVisualHost = true;
+            OsdController.visualProgress = animProgress;
+            OsdController.visualAnimating = osdAnim.running;
+        }
+
+        onAnimProgressChanged: syncVisualState()
+        Component.onCompleted: syncVisualState()
 
         property real dynamicCornerRadius: osdWindow.isAttached ? Math.max(0, Math.min(osdWindow.cornerRadius, (osdWindow.isSideBar ? width : height))) : 0
 

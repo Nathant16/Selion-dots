@@ -220,6 +220,14 @@
       "unpair": "ペアリング解除",
       "scan": "スキャン",
       "sign_in": "サインイン"
+    },
+    "bt": {
+      "on": "オン",
+      "off": "オフ",
+      "headphones": "ヘッドホン",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "ヘッドセット (HFP)",
+      "profile_none": "なし"
     }
   },
   "notifications": {
@@ -310,6 +318,7 @@
       "edit_note": "メモを編集",
       "preview_note": "Markdownプレビュー",
       "no_notes": "メモがありません。「メモを追加」をクリックして作成してください。",
+      "no_notes_for_date": "この日付のメモはありません。「メモを追加」をクリックして作成してください。",
       "title_placeholder": "メモのタイトル...",
       "content_placeholder": "Markdownでメモを入力...",
       "back": "戻る",
@@ -324,7 +333,11 @@
       "delete_selected": "選択項目を削除 ({count})",
       "search_placeholder": "メモを検索...",
       "select_all": "すべて選択",
-      "deselect_all": "選択解除"
+      "deselect_all": "選択解除",
+      "reminder_title": "リマインダー",
+      "reminder_time_label": "時刻",
+      "reminder_banner_label": "メモのリマインダー",
+      "test_reminder_banner": "テスト用リマインダーバナー — {seconds}秒後に閉じます"
     },
     "calculator": {
       "history": "履歴",
@@ -1072,7 +1085,9 @@
     "full_date": "MMMM d日 dddd",
     "just_now": "たった今",
     "minutes_ago": "{mins}分前",
-    "yesterday": "昨日 {time}"
+    "yesterday": "昨日 {time}",
+    "short_month_day": "MMMd日",
+    "short_month_day_year": "yyyy年MMMd日"
   },
   "guide": {
     "about": {
@@ -2184,6 +2199,10 @@
       },
       "keyboard_layout": {
         "title": "キーボード配列の切替時に表示"
+      },
+      "note_reminder_duration": {
+        "title": "メモのリマインダー",
+        "desc": "メモのリマインダーを上部に表示する秒数"
       }
     },
     "common": {
@@ -2681,19 +2700,19 @@
     "refresh": "今すぐ確認",
     "no_alerts": "有効な警報はありません",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "危険な気象状況が予想されます。",
+      "rain": "大雨や激しい雨が予想されます。",
+      "flood": "この地域に洪水警報が発令されています。",
+      "snow": "大雪や吹雪が予想されます。",
+      "ice": "路面の凍結や着氷性の雨が予想されます。",
+      "storm": "雷雨や突風が予想されます。",
+      "wind": "被害をもたらす強い風が予想されます。",
+      "fog": "濃霧による視界不良が予想されます。",
+      "heat": "厳しい猛暑が予想されます。",
+      "cold": "厳しい寒さが予想されます。",
+      "fire": "火災の危険性が高まっています。",
+      "dust": "砂塵や砂嵐に警戒してください。",
+      "marine": "海上で危険な気象状況が予想されます。"
     }
   },
   "weather_alerts": {

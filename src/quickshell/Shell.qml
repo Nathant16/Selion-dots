@@ -143,6 +143,7 @@ ShellRoot {
         Qt.application.name = "serpantinum";
         FirstLaunch.checkFirstLaunch();
         SysNotif.checkBattery();
+        NoteReminders.ensureActive();
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();
     }

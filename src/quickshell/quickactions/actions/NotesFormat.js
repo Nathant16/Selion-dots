@@ -63,11 +63,11 @@ function markdownToHtml(md) {
 var SNIPPET_LENGTH = 256;
 
 function listSnippet(content) {
-    if (!content) return "...";
+    if (!content) return "";
     var start = content.search(/\S/);
-    if (start < 0) return "...";
+    if (start < 0) return "";
     var snippet = content.substring(start, start + SNIPPET_LENGTH).replace(/\n/g, " ").trim();
-    return snippet.length > 0 ? snippet : "...";
+    return snippet.length > 0 ? snippet : "";
 }
 
 function formatRelativeTime(timestamp, i18n, timeFormat) {
@@ -106,4 +106,129 @@ function formatRelativeTime(timestamp, i18n, timeFormat) {
 function formatPreciseTime(timestamp) {
     if (!timestamp) return "";
     return Qt.formatDateTime(new Date(timestamp), "yyyy-MM-dd HH:mm:ss");
+}
+
+function formatReminderTimeOnly(timestamp, timeFormat) {
+    if (!timestamp) return "";
+    var d = new Date(timestamp);
+    return (timeFormat || "HH:mm").indexOf("hh:") !== -1
+        ? Qt.formatDateTime(d, "hh:mm AP")
+        : Qt.formatDateTime(d, "HH:mm");
+}
+
+function formatReminderDate(timestamp, i18n, referenceDate) {
+    if (!timestamp) return "";
+    var d = new Date(timestamp);
+    var ref = referenceDate ? new Date(referenceDate) : new Date();
+    var sameYear = d.getFullYear() === ref.getFullYear();
+
+    var pat = "d MMM";
+    if (!sameYear) pat = "d MMM yyyy";
+
+    if (i18n && typeof i18n.t === "function") {
+        var key = sameYear ? "datetime.short_month_day" : "datetime.short_month_day_year";
+        var localizedPat = i18n.t(key);
+        if (localizedPat && localizedPat !== key) {
+            pat = localizedPat;
+        }
+    }
+
+    var locName = (i18n && i18n.qtLocaleName) ? i18n.qtLocaleName : "";
+    try {
+        var out = locName ? d.toLocaleDateString(Qt.locale(locName), pat) : Qt.formatDateTime(d, pat);
+        if (out && out.trim() !== "") return out.trim();
+    } catch (e) {}
+    return Qt.formatDateTime(d, pat);
+}
+
+function formatReminderSchedule(timestamp, i18n, timeFormat, referenceDate) {
+    if (!timestamp) return "";
+    var datePart = formatReminderDate(timestamp, i18n, referenceDate);
+    var timePart = formatReminderTimeOnly(timestamp, timeFormat);
+    return datePart !== "" ? (datePart + " " + timePart) : timePart;
+}
+
+function computeTodayReminderMinutes(nowDate, stepMinutes) {
+    var step = Math.max(1, stepMinutes || 5);
+    var maxSlot = Math.floor(1439 / step) * step; // 1435 (23:55) when step=5
+    var now = nowDate ? new Date(nowDate) : new Date();
+    var nowMins = now.getHours() * 60 + now.getMinutes();
+
+    var minSlot = Math.ceil((nowMins + 1) / step) * step;
+    if (minSlot > maxSlot) {
+        return {
+            rolledTomorrow: true,
+            minMinutes: 0,
+            defaultMinutes: Math.ceil(15 / step) * step
+        };
+    }
+
+    var defSlot = Math.ceil((nowMins + 15) / step) * step;
+    if (defSlot > maxSlot) defSlot = maxSlot;
+    if (defSlot < minSlot) defSlot = minSlot;
+
+    return {
+        rolledTomorrow: false,
+        minMinutes: minSlot,
+        defaultMinutes: defSlot
+    };
+}
+
+function notesForDate(notesList, year, month, day) {
+    if (!Array.isArray(notesList) || year <= 0 || day <= 0) return [];
+    var out = [];
+    for (var i = 0; i < notesList.length; i++) {
+        var n = notesList[i];
+        var rAt = Number((n && n.remindAt) || 0);
+        if (rAt <= 0) continue;
+        var d = new Date(rAt);
+        if (d.getFullYear() === year && d.getMonth() === month && d.getDate() === day) {
+            out.push(n);
+        }
+    }
+    out.sort(function(a, b) {
+        var diff = Number(a.remindAt || 0) - Number(b.remindAt || 0);
+        if (diff !== 0) return diff;
+        var pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+        if (pinDiff !== 0) return pinDiff;
+        return Number(a.createdAt || 0) - Number(b.createdAt || 0);
+    });
+    return out;
+}
+
+function defaultRemindAtForDate(year, month, day, nowDate, stepMinutes) {
+    var step = Math.max(1, stepMinutes || 5);
+    var maxSlot = Math.floor(1439 / step) * step;
+    var now = nowDate ? new Date(nowDate) : new Date();
+    var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var targetStart = new Date(year, month, day).getTime();
+
+    if (targetStart === todayStart) {
+        var calc = computeTodayReminderMinutes(now, step);
+        if (!calc.rolledTomorrow) {
+            return {
+                remindAt: new Date(year, month, day, Math.floor(calc.defaultMinutes / 60), calc.defaultMinutes % 60, 0, 0).getTime(),
+                reminded: false
+            };
+        }
+        return {
+            remindAt: new Date(year, month, day, 23, 59, 0, 0).getTime(),
+            reminded: true
+        };
+    }
+
+    if (targetStart > todayStart) {
+        var future = new Date(now.getTime() + 15 * 60000);
+        var totalM = Math.ceil((future.getHours() * 60 + future.getMinutes()) / step) * step;
+        if (totalM >= 1440) totalM = maxSlot;
+        return {
+            remindAt: new Date(year, month, day, Math.floor(totalM / 60), totalM % 60, 0, 0).getTime(),
+            reminded: false
+        };
+    }
+
+    return {
+        remindAt: new Date(year, month, day, 12, 0, 0, 0).getTime(),
+        reminded: true
+    };
 }

@@ -376,33 +376,18 @@ Item {
     function _deliver() {
         if (!root._enabled || !root._deliverable) return;
         if (typeof WeatherAlerts === "undefined" || typeof WeatherAlerts.enqueue !== "function") return;
+        if (typeof I18n !== "undefined" && !I18n.isReady) return;
         let now = Date.now();
         let preferredLang = typeof I18n !== "undefined" ? I18n.currentLang : "en";
-        let prefNorm = String(preferredLang || "en").split(/[-_]/)[0].toLowerCase();
+        let translate = typeof I18n !== "undefined"
+            ? function(k, fb) { return I18n.t(k, fb); }
+            : function(k, fb) { return fb !== undefined ? fb : k; };
         for (let i = 0; i < root._active.length; i++) {
             let a = root._active[i];
             if (a.expires <= now) continue;
-            let title = a.title;
-            let body = a.body;
-            let aLangNorm = String(a.lang || "").split(/[-_]/)[0].toLowerCase();
-            if (prefNorm !== "en" && aLangNorm !== prefNorm && typeof I18n !== "undefined") {
-                let localizedHazard = I18n.t("gov_alerts.hazard." + a.hazard, "");
-                if (localizedHazard && localizedHazard !== ("gov_alerts.hazard." + a.hazard)) {
-                    let localizedSev = I18n.t("gov_alerts.severity." + a.severity, "");
-                    if (a.severity === "extreme" || a.severity === "severe") {
-                        title = localizedHazard + (localizedSev ? " (" + localizedSev + ")" : "");
-                    } else {
-                        title = localizedHazard;
-                    }
-                }
-                let localizedBody = I18n.t("gov_alerts.hazard_body." + a.hazard, "");
-                if (localizedBody && localizedBody !== ("gov_alerts.hazard_body." + a.hazard)) {
-                    let agency = a.senderName ? String(a.senderName).trim() : "";
-                    body = localizedBody + (agency ? "\n" + agency : "");
-                }
-            }
+            let loc = Lib.localizeDelivery(a, preferredLang, translate);
             WeatherAlerts.enqueue({
-                id: a.id, kind: a.kind, title: title, body: body,
+                id: a.id, kind: loc.kind, title: loc.title, body: loc.body,
                 urgency: a.urgency, bypassQuiet: a.bypassQuiet, expires: a.expires
             });
         }

@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Показване при смяна на подредбата"
+      },
+      "note_reminder_duration": {
+        "title": "Напомняния за бележки",
+        "desc": "Колко секунди напомнянията остават видими отгоре"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Премахване на сдвояването",
       "scan": "Сканиране",
       "sign_in": "Вход"
+    },
+    "bt": {
+      "on": "Вкл.",
+      "off": "Изкл.",
+      "headphones": "Слушалки",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Слушалки с микрофон (HFP)",
+      "profile_none": "Няма"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Редактиране на бележка",
       "preview_note": "Преглед на markdown",
       "no_notes": "Все още няма бележки. Щракнете върху \"Добавяне на бележка\", за да създадете такава.",
+      "no_notes_for_date": "Няма бележки за тази дата. Щракнете върху \"Добавяне на бележка\", за да създадете такава.",
       "title_placeholder": "Заглавие на бележката...",
       "content_placeholder": "Напишете бележката си тук в markdown формат...",
       "back": "Назад",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Изтриване на избраните ({count})",
       "search_placeholder": "Търсене на бележки...",
       "select_all": "Избиране на всички",
-      "deselect_all": "Отмяна на избора"
+      "deselect_all": "Отмяна на избора",
+      "reminder_title": "Напомняне",
+      "reminder_time_label": "Време",
+      "reminder_banner_label": "Напомняне за бележка",
+      "test_reminder_banner": "Тестов банер за напомняне — ще се затвори след {seconds} с"
     },
     "calculator": {
       "history": "История",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Току-що",
     "minutes_ago": "преди {mins} мин",
-    "yesterday": "Вчера {time}"
+    "yesterday": "Вчера {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Провери сега",
     "no_alerts": "Няма активни предупреждения",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Очакват се опасни метеорологични условия.",
+      "rain": "Очакват се обилни валежи и проливни дъждове.",
+      "flood": "Предупреждение за наводнения в този район.",
+      "snow": "Очакват се обилен снеговалеж и виелици.",
+      "ice": "Очакват се заледявания по пътищата и леден дъжд.",
+      "storm": "Очакват се гръмотевични бури и шквалове.",
+      "wind": "Очакват се силни и опасни пориви на вятъра.",
+      "fog": "Очаква се гъста мъгла и намалена видимост.",
+      "heat": "Очакват се екстремно високи температури.",
+      "cold": "Очакват се екстремно ниски температури.",
+      "fire": "Предупреждение за повишена опасност от пожари.",
+      "dust": "Предупреждение за запрашаване и пясъчна буря.",
+      "marine": "Очакват се опасни морски метеорологични условия."
     }
   },
   "weather_alerts": {

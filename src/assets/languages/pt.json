@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Exibir ao trocar o layout do teclado"
+      },
+      "note_reminder_duration": {
+        "title": "Lembretes de notas",
+        "desc": "Segundos que os lembretes de notas permanecem visíveis no topo"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Desemparelhar",
       "scan": "Escanear",
       "sign_in": "Iniciar sessão"
+    },
+    "bt": {
+      "on": "Ligado",
+      "off": "Desligado",
+      "headphones": "Fones de ouvido",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Headset (HFP)",
+      "profile_none": "Nenhum"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Editar",
       "preview_note": "Pré-visualizar markdown",
       "no_notes": "Nenhuma nota ainda. Clique em «Adicionar nota».",
+      "no_notes_for_date": "Nenhuma nota para esta data. Clique em «Adicionar nota».",
       "title_placeholder": "Título da nota...",
       "content_placeholder": "Conteúdo da nota em markdown...",
       "back": "Voltar",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Eliminar selecionadas ({count})",
       "search_placeholder": "Pesquisar notas...",
       "select_all": "Selecionar tudo",
-      "deselect_all": "Desmarcar tudo"
+      "deselect_all": "Desmarcar tudo",
+      "reminder_title": "Lembrete",
+      "reminder_time_label": "Hora",
+      "reminder_banner_label": "Lembrete de nota",
+      "test_reminder_banner": "Banner de lembrete de teste — fecha em {seconds} s"
     },
     "calculator": {
       "history": "Histórico",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d 'de' MMMM",
     "just_now": "Agora mesmo",
     "minutes_ago": "Há {mins} min",
-    "yesterday": "Ontem {time}"
+    "yesterday": "Ontem {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Verificar agora",
     "no_alerts": "Nenhum aviso ativo",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Condições meteorológicas perigosas previstas.",
+      "rain": "Chuvas fortes e aguaceiros previstos.",
+      "flood": "Aviso de enchente em vigor para esta área.",
+      "snow": "Neve intensa e nevascas previstas.",
+      "ice": "Gelo nas estradas e chuva congelante previstos.",
+      "storm": "Trovoadas e rajadas fortes previstas.",
+      "wind": "Ventos fortes com risco de danos previstos.",
+      "fog": "Neblina densa e visibilidade reduzida previstas.",
+      "heat": "Condições de calor extremo previstas.",
+      "cold": "Condições de frio intenso previstas.",
+      "fire": "Aviso de risco elevado de incêndio.",
+      "dust": "Aviso de poeira em suspensão e tempestade de areia.",
+      "marine": "Condições marítimas perigosas previstas."
     }
   },
   "weather_alerts": {

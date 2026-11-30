@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Tampilkan saat tata letak papan ketik berubah"
+      },
+      "note_reminder_duration": {
+        "title": "Pengingat catatan",
+        "desc": "Berapa detik pengingat catatan tetap terlihat di bagian atas"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Putuskan pasangan",
       "scan": "Pindai",
       "sign_in": "Masuk"
+    },
+    "bt": {
+      "on": "Nyala",
+      "off": "Mati",
+      "headphones": "Headphone",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Headset (HFP)",
+      "profile_none": "Tidak ada"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Edit catatan",
       "preview_note": "Pratinjau markdown",
       "no_notes": "Belum ada catatan. Klik \"Tambah catatan\" untuk membuatnya.",
+      "no_notes_for_date": "Belum ada catatan untuk tanggal ini. Klik \"Tambah catatan\" untuk membuatnya.",
       "title_placeholder": "Judul catatan...",
       "content_placeholder": "Tulis catatan Anda di sini dalam format markdown...",
       "back": "Kembali",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Hapus yang dipilih ({count})",
       "search_placeholder": "Cari catatan...",
       "select_all": "Pilih semua",
-      "deselect_all": "Batal pilih"
+      "deselect_all": "Batal pilih",
+      "reminder_title": "Pengingat",
+      "reminder_time_label": "Waktu",
+      "reminder_banner_label": "Pengingat catatan",
+      "test_reminder_banner": "Spanduk pengingat uji — ditutup dalam {seconds} dtk"
     },
     "calculator": {
       "history": "Riwayat",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Baru saja",
     "minutes_ago": "{mins} mnt yang lalu",
-    "yesterday": "Kemarin {time}"
+    "yesterday": "Kemarin {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Periksa sekarang",
     "no_alerts": "Tidak ada peringatan aktif",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Diperkirakan terjadi kondisi cuaca berbahaya.",
+      "rain": "Diperkirakan terjadi hujan lebat dan hujan deras.",
+      "flood": "Peringatan banjir berlaku untuk wilayah ini.",
+      "snow": "Diperkirakan terjadi hujan salju lebat dan badai salju.",
+      "ice": "Diperkirakan jalanan licin akibat es dan hujan beku.",
+      "storm": "Diperkirakan terjadi badai petir dan angin kencang.",
+      "wind": "Diperkirakan bertiup angin kencang yang merusak.",
+      "fog": "Diperkirakan kabut tebal dan jarak pandang terbatas.",
+      "heat": "Diperkirakan terjadi kondisi panas ekstrem.",
+      "cold": "Diperkirakan terjadi kondisi dingin ekstrem.",
+      "fire": "Peringatan peningkatan risiko kebakaran.",
+      "dust": "Peringatan badai debu dan pasir.",
+      "marine": "Diperkirakan kondisi cuaca laut berbahaya."
     }
   },
   "weather_alerts": {

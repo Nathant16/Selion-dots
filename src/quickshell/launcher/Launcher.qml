@@ -2001,8 +2001,10 @@ ShellOverlayWindow {
                             spacing: launcherWindow.s(6)
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: "🔍"
+                                text: "󰍉"
+                                font.family: ThemeBackend.iconFont
                                 font.pixelSize: launcherWindow.s(24)
+                                color: ThemeBackend.subtext0
                             }
                             Text {
                                 Layout.alignment: Qt.AlignHCenter

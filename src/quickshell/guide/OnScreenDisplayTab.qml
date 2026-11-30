@@ -22,6 +22,7 @@ GuideTab {
             "showNumLock": true,
             "showAirplane": true,
             "showKeyboardLayout": false,
+            "noteReminderDuration": 7,
             "attachToBar": true
         })
     }
@@ -34,6 +35,10 @@ GuideTab {
     readonly property bool showNumLock: Boolean(osdCfg.values.showNumLock !== undefined ? osdCfg.values.showNumLock : true)
     readonly property bool showAirplane: Boolean(osdCfg.values.showAirplane !== undefined ? osdCfg.values.showAirplane : true)
     readonly property bool showKeyboardLayout: Boolean(osdCfg.values.showKeyboardLayout !== undefined ? osdCfg.values.showKeyboardLayout : false)
+    readonly property int noteReminderDuration: {
+        let raw = Number(osdCfg.values.noteReminderDuration !== undefined ? osdCfg.values.noteReminderDuration : 7);
+        return isFinite(raw) ? Math.max(2, Math.min(300, Math.round(raw))) : 7;
+    }
     readonly property bool attachToBar: Boolean(osdCfg.values.attachToBar !== undefined ? osdCfg.values.attachToBar : true)
 
     readonly property bool isCustomPos: {
@@ -691,6 +696,47 @@ GuideTab {
                 }
             }
 
+            SettingsBlob {
+                SettingsRow {
+                    rootObj: osdTabRoot.rootObj
+                    settingId: "osd_note_reminder_duration"
+                    searchKeywords: "osd note reminder duration timeout seconds display time top banner alarm"
+                    icon: "󰀠"
+                    title: I18n.t("guide.osd.note_reminder_duration.title", "Note reminders")
+                    description: I18n.t("guide.osd.note_reminder_duration.desc", "How many seconds note reminders stay visible at the top")
+                    wrapText: true
+
+                    NumberSelector {
+                        id: reminderDurationSelector
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        implicitWidth: rootObj.s(130)
+                        implicitHeight: rootObj.s(32)
+                        from: 2
+                        to: 300
+                        stepSize: 1
+                        decimals: 0
+                        suffix: "s"
+                        value: osdTabRoot.noteReminderDuration
+                        baseColor: ThemeBackend.surface0
+                        accentColor: ThemeBackend.mauve
+                        buttonColor: ThemeBackend.surface1
+                        buttonTextColor: ThemeBackend.text
+                        textColor: ThemeBackend.text
+                        subTextColor: ThemeBackend.subtext0
+                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
+                        cornerRadius: ThemeBackend.borderRadius
+                        fontFamily: ThemeBackend.fontFamily
+                        fontPixelSize: rootObj.s(11)
+                        onValueChanged: {
+                            let secs = Math.round(value);
+                            if (secs >= 2 && secs <= 300 && secs !== osdTabRoot.noteReminderDuration) {
+                                osdTabRoot.updateOsdSetting("noteReminderDuration", secs);
+                            }
+                        }
+                    }
+                }
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: rootObj.s(4)
@@ -711,9 +757,7 @@ GuideTab {
                     accentColor: ThemeBackend.mauve
                     textColor: ThemeBackend.crust
                     cornerRadius: ThemeBackend.borderRadius
-                    onClicked: {
-                        OsdController.show("volume");
-                    }
+                    onClicked: NoteReminders.triggerOsdTest()
                 }
             }
         }

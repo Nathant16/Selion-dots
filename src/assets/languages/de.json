@@ -1110,6 +1110,10 @@
       },
       "keyboard_layout": {
         "title": "Bei Tastaturlayout-Wechsel anzeigen"
+      },
+      "note_reminder_duration": {
+        "title": "Notizerinnerungen",
+        "desc": "Wie viele Sekunden Notizerinnerungen oben sichtbar bleiben"
       }
     },
     "common": {
@@ -1781,6 +1785,14 @@
       "unpair": "Entkoppeln",
       "scan": "Suchen",
       "sign_in": "Anmelden"
+    },
+    "bt": {
+      "on": "Ein",
+      "off": "Aus",
+      "headphones": "Kopfhörer",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Headset (HFP)",
+      "profile_none": "Keines"
     }
   },
   "notifications": {
@@ -1871,6 +1883,7 @@
       "edit_note": "Bearbeiten",
       "preview_note": "Markdown-Vorschau",
       "no_notes": "Noch keine Notizen. Klicken Sie auf „Notiz hinzufügen“.",
+      "no_notes_for_date": "Keine Notizen für dieses Datum. Klicken Sie auf „Notiz hinzufügen“.",
       "title_placeholder": "Notiztitel...",
       "content_placeholder": "Notizinhalt in Markdown...",
       "back": "Zurück",
@@ -1885,7 +1898,11 @@
       "delete_selected": "Ausgewählte löschen ({count})",
       "search_placeholder": "Notizen suchen...",
       "select_all": "Alle auswählen",
-      "deselect_all": "Auswahl aufheben"
+      "deselect_all": "Auswahl aufheben",
+      "reminder_title": "Erinnerung",
+      "reminder_time_label": "Uhrzeit",
+      "reminder_banner_label": "Notiz-Erinnerung",
+      "test_reminder_banner": "Test-Erinnerungsbanner — schließt in {seconds} s"
     },
     "calculator": {
       "history": "Verlauf",
@@ -2633,7 +2650,9 @@
     "full_date": "dddd, d. MMMM",
     "just_now": "Gerade eben",
     "minutes_ago": "vor {mins} Min.",
-    "yesterday": "Gestern {time}"
+    "yesterday": "Gestern {time}",
+    "short_month_day": "d. MMM",
+    "short_month_day_year": "d. MMM yyyy"
   },
   "gov_alerts": {
     "status": {

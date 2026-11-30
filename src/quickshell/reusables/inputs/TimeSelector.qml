@@ -13,6 +13,10 @@ Item {
     property bool isActive: false
     property bool isWidgetVisible: true
     property bool showSeconds: true
+    property int minuteStep: 1
+    property int maxHours: 99
+    property int minTotalMinutes: 0
+    property int maxTotalMinutes: -1
     property bool isEditing: hoursSeg.isEditing || minsSeg.isEditing || secsSeg.isEditing
 
     property string iconFont: ThemeBackend.iconFont
@@ -35,11 +39,19 @@ Item {
     property string tickSound: "reusables/timeselector/tick.wav"
 
     signal valueChanged(int newMs)
+    signal valueEditedImmediate(int newMs)
     signal segmentChanged(int segment)
 
     onValueMsChanged: {
         if (!debounceTimer.running) {
             _internalValueMs = valueMs;
+        }
+    }
+
+    function commitPending() {
+        if (debounceTimer.running) {
+            debounceTimer.stop();
+            root.valueChanged(root._internalValueMs);
         }
     }
 
@@ -54,21 +66,67 @@ Item {
     function s(val) { return Math.round(val * root.scaleMultiplier); }
     function alpha(color, a) { return Qt.rgba(color.r, color.g, color.b, a); }
 
+    function applyConstrainedTime(h, m, sec, ceilMin) {
+        let step = Math.max(1, root.minuteStep);
+        let effMaxHours = Math.max(0, root.maxHours);
+        if (step > 1) {
+            m = Math.round(m / step) * step;
+            while (m >= 60) {
+                m -= 60;
+                h++;
+            }
+        }
+        h = Math.max(0, Math.min(effMaxHours, h));
+        m = Math.max(0, Math.min(step > 1 ? Math.floor(59 / step) * step : 60, m));
+        sec = root.showSeconds ? Math.max(0, Math.min(m >= 60 ? 0 : 60, sec)) : 0;
+
+        let minMins = Math.max(0, root.minTotalMinutes);
+        let maxMins = root.maxTotalMinutes >= 0
+            ? root.maxTotalMinutes
+            : (effMaxHours * 60 + (step > 1 ? Math.floor(59 / step) * step : 59));
+        if (maxMins < minMins) maxMins = minMins;
+
+        if (!root.showSeconds && (minMins > 0 || root.maxTotalMinutes >= 0)) {
+            let tot = h * 60 + m;
+            if (tot < minMins) {
+                tot = step > 1 && ceilMin ? Math.ceil(minMins / step) * step : minMins;
+            }
+            if (tot > maxMins) {
+                tot = step > 1 ? Math.floor(maxMins / step) * step : maxMins;
+            }
+            tot = Math.max(0, tot);
+            h = Math.floor(tot / 60);
+            m = tot % 60;
+        }
+
+        let total = (h * 3600 + m * 60 + sec) * 1000;
+        root._internalValueMs = total;
+        root.valueEditedImmediate(total);
+        debounceTimer.restart();
+    }
+
     function setSegmentValue(seg, newVal) {
         let h = Math.floor(root._internalValueMs / 3600000);
         let m = Math.floor((root._internalValueMs % 3600000) / 60000);
         let sec = root.showSeconds ? Math.floor((root._internalValueMs % 60000) / 1000) : 0;
 
         if (seg === 0) {
-            h = Math.max(0, Math.min(99, newVal));
+            h = Math.max(0, Math.min(root.maxHours, newVal));
         } else if (seg === 1) {
-            m = Math.max(0, newVal > 59 ? 60 : newVal);
+            let maxM = (root.maxTotalMinutes >= 0 || root.minuteStep > 1 || root.maxHours <= 23) ? 59 : 60;
+            m = Math.max(0, Math.min(maxM, newVal));
         } else if (seg === 2 && root.showSeconds) {
             sec = Math.max(0, newVal > 59 ? 60 : newVal);
         }
 
+        if (root.minuteStep > 1 || root.minTotalMinutes > 0 || root.maxTotalMinutes >= 0 || root.maxHours !== 99) {
+            root.applyConstrainedTime(h, m, sec, true);
+            return;
+        }
+
         let total = (h * 3600 + m * 60 + sec) * 1000;
         root._internalValueMs = total;
+        root.valueEditedImmediate(total);
         debounceTimer.restart();
     }
 
@@ -76,16 +134,23 @@ Item {
         let maxSeg = root.showSeconds ? 2 : 1;
         if (root.activeSegment > maxSeg) root.activeSegment = maxSeg;
 
+        let step = Math.max(1, root.minuteStep);
         let h = Math.floor(root._internalValueMs / 3600000);
         let m = Math.floor((root._internalValueMs % 3600000) / 60000);
         let sec = root.showSeconds ? Math.floor((root._internalValueMs % 60000) / 1000) : 0;
 
         if (root.activeSegment === 0) {
-            h = Math.max(0, Math.min(99, h + dir));
+            h = Math.max(0, Math.min(root.maxHours, h + dir));
         } else if (root.activeSegment === 1) {
-            m += dir;
-            if (m > 59) { m = 0; h++; }
-            else if (m < 0) { if (h > 0) { m = 59; h--; } else { m = 0; } }
+            m += dir * step;
+            let maxValidMin = step > 1 ? Math.floor(59 / step) * step : 59;
+            if (m > 59) {
+                if (h < root.maxHours) { m = 0; h++; }
+                else { m = maxValidMin; }
+            } else if (m < 0) {
+                if (h > 0) { m = maxValidMin; h--; }
+                else { m = 0; }
+            }
         } else if (root.activeSegment === 2 && root.showSeconds) {
             sec += dir;
             if (sec > 59) { 
@@ -98,8 +163,14 @@ Item {
             }
         }
 
+        if (step > 1 || root.minTotalMinutes > 0 || root.maxTotalMinutes >= 0 || root.maxHours !== 99) {
+            root.applyConstrainedTime(h, m, sec, true);
+            return;
+        }
+
         let total = (h * 3600 + m * 60 + sec) * 1000;
         root._internalValueMs = total;
+        root.valueEditedImmediate(total);
         debounceTimer.restart();
     }
 

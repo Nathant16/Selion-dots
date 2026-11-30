@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Klaviatura düzümü dəyişəndə göstər"
+      },
+      "note_reminder_duration": {
+        "title": "Qeyd xatırlatmaları",
+        "desc": "Qeyd xatırlatmalarının yuxarıda neçə saniyə görünəcəyi"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Cütləşdirməni ləğv et",
       "scan": "Axtar",
       "sign_in": "Daxil ol"
+    },
+    "bt": {
+      "on": "Yanılı",
+      "off": "Sönülü",
+      "headphones": "Qulaqlıqlar",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Qulaqlıq və mikrofon (HFP)",
+      "profile_none": "Yoxdur"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Redaktə et",
       "preview_note": "Markdown baxışı",
       "no_notes": "Hələ qeyd yoxdur. «Qeyd əlavə et» düyməsinə basın.",
+      "no_notes_for_date": "Bu tarix üçün qeyd yoxdur. «Qeyd əlavə et» düyməsinə basın.",
       "title_placeholder": "Qeydin başlığı...",
       "content_placeholder": "Qeydin məzmununu markdown ilə yazın...",
       "back": "Geri",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Seçilənləri sil ({count})",
       "search_placeholder": "Qeydləri axtarın...",
       "select_all": "Hamısını seç",
-      "deselect_all": "Seçimi ləğv et"
+      "deselect_all": "Seçimi ləğv et",
+      "reminder_title": "Xatırlatma",
+      "reminder_time_label": "Vaxt",
+      "reminder_banner_label": "Qeyd xatırlatması",
+      "test_reminder_banner": "Test xatırlatma banneri — {seconds} s sonra bağlanacaq"
     },
     "calculator": {
       "history": "Tarixçə",
@@ -2629,10 +2646,12 @@
     }
   },
   "datetime": {
-    "full_date": "dddd, MMMM dd",
+    "full_date": "dddd, d MMMM",
     "just_now": "İndicə",
     "minutes_ago": "{mins} dəq əvvəl",
-    "yesterday": "Dünən {time}"
+    "yesterday": "Dünən {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "İndi yoxla",
     "no_alerts": "Aktiv xəbərdarlıq yoxdur",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Təhlükəli hava şəraiti gözlənilir.",
+      "rain": "Güclü yağış və leysan gözlənilir.",
+      "flood": "Bu ərazidə daşqın xəbərdarlığı qüvvədədir.",
+      "snow": "Güclü qar və çovğun gözlənilir.",
+      "ice": "Yollarda buzlaşma və donan yağış gözlənilir.",
+      "storm": "Şimşək və güclü külək qasırğaları gözlənilir.",
+      "wind": "Güclü və zərərli küləklər gözlənilir.",
+      "fog": "Qatı duman və görmə məsafəsinin azalması gözlənilir.",
+      "heat": "Həddindən artıq isti hava şəraiti gözlənilir.",
+      "cold": "Şiddətli soyuq hava şəraiti gözlənilir.",
+      "fire": "Yüksək yanğın təhlükəsi xəbərdarlığı.",
+      "dust": "Toz qopması və qum fırtınası xəbərdarlığı.",
+      "marine": "Təhlükəli dəniz hava şəraiti gözlənilir."
     }
   },
   "weather_alerts": {

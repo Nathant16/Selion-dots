@@ -24,11 +24,11 @@ var HAZARD_TABLE = [
     ["fire", /wild ?fire|forest[ -]?fire|bush ?fire|\bfire\b|red flag|waldbrand|brandgefahr|feux? de for|incendie|incendio|inc[eê]ndio|natuurbrand|bosbrand|skogbrann|skogsbrand|mets[aä]palo|po[zż]ar|po[zž][aá]r|t[uű]z|incendiu|пожар|пожеж|yang[ıi]n|שריפ|حريق/],
     ["flood", /flood|[uü]berschwemm|hochwasser|inondation|\bcrue\b|inondazione|alluvion|inundaci|inunda[cç][aã]o|\bcheia|overstrom|hoogwater|[oö]versv[aä]mning|oversv[oø]mmelse|\bflom|tulva|powód[zź]|z[aá]plav|[aá]rv[ií]z|inunda[tț]ii|наводн|повін|повен|ta[sş]k[ıi]n|שיטפון|فيضان|dam break|idrogeologic|idraulic/],
     ["marine", /storm surge|coastal|costero|costier|marine|tsunami|rip current|\bsurf\b|swell|high seas|\bwaves?\b|sturmflut|k[uü]sten|mar[eé]e|submersion|marejada|mareggiata|kuststorm|stormflod|stormflo|b[oø]lge|aallokko|\bfala\b|sea state|\bsea\b|\bseas\b|wasserstand|vågor|bølger|морск|прибереж|kıyı|ים|بحر/],
-    ["ice", /\bice\b|\bicy\b|freezing rain|\bglaze|black ice|glatteis|eisregen|verglas|hielo|ghiaccio|gelicidio|ijzel|isslag|underkj[oø]lt|j[aä][aä]t[aä]v|поледиц|ожеледиц|buzlanma|קרח|جليد|ice storm/],
-    ["snow", /snow|blizzard|avalanche|sleet|winter (weather|storm)|wintry|schnee|neige|nieve|nevada|\bneve\b|sneeuw|sn[oö]fall|\bsn[oö]\b|\blumi|[sś]nie[gz]|sn[ií]h|havaz|z[aă]pad|ninsoare|снег|сніг|sneg|kar ya[gğ]|שלג|ثلج|lawine|lavina|valanga|aludes|lumes/],
+    ["ice", /\bice\b|\bicy\b|freezing rain|\bglaze|black ice|glatteis|eisregen|verglas|hielo|ghiaccio|gelicidio|ijzel|isslag|underkj[oø]lt|j[aä][aä]t[aä]v|поледиц|ожеледиц|голол[её]д|buzlanma|קרח|جليد|ice storm/],
+    ["snow", /snow|blizzard|avalanche|sleet|winter (weather|storm)|wintry|schnee|neige|nieve|nevada|\bneve\b|sneeuw|sn[oö]fall|\bsn[oö]\b|\blumi|[sś]nie[gz]|sn[ií]h|havaz|z[aă]pad|ninsoare|снег|сніг|метел|вьюг|пург|sneg|kar ya[gğ]|שלג|ثلج|lawine|lavina|valanga|aludes|lumes/],
     ["dust", /dust|\bsand|smoke|\bhaze\b|\bash\b|staub|poussi[eè]re|polvo|calima|sabbia|\bstof\b|\bdamm|\bp[oö]ly|\bkurz|пыл|пил|\btoz\b|אבק|غبار|khamsin|sharav|polvo en susp/],
     ["storm", /thunder|tornado|hurricane|typhoon|cyclone|tropical (storm|depression)|severe storm|squall|\bhail|gewitter|unwetter|orage|tormenta|temporal|trovoada|onweer|[aå]ska|tordenv[aæ]r|torden|ukkos|burz|bou[rř]|zivatar|furtun|гроз|шторм|f[ıi]rt[ıi]na|g[oö]k g[uü]r|סופת רעמים|رعد|lightning|waterspout|\bstorm\b/],
-    ["rain", /rain|precipitation|shower|downpour|deluge|regen|niederschlag|pluie|lluvia|precipitaci|pioggia|chuva|precipita|neerslag|\bregn|nedb[oø]r|\bsade\b|deszcz|opady|d[eé]š[tť]|sr[aá]žk|eső|csapad[eé]k|ploaie|дожд|дощ|ya[gğ]mur|ya[gğ][ıi][sş]|גשם|أمطار/],
+    ["rain", /rain|precipitation|shower|downpour|deluge|regen|niederschlag|pluie|lluvia|precipitaci|pioggia|chuva|precipita|neerslag|\bregn|nedb[oø]r|\bsade\b|deszcz|opady|d[eé]š[tť]|sr[aá]žk|eső|csapad[eé]k|ploaie|дожд|дощ|ливен|ливн|ya[gğ]mur|ya[gğ][ıi][sş]|גשם|أمطار/],
     ["cold", /wind ?chill|extreme cold|hard freeze|grand froid|windchill/],
     ["wind", /wind|gale|gust|\bsturm|b[oö]e\b|b[oö]en|\bvent\b|viento|vento|burrasca|raffica|stormachtig|\bvind|bl[aå]st|kuling|tuuli|myrsky|wiatr|wichur|v[ií]tr|vich[rř]ice|sz[eé]l|vihar|v[aâ]nt|vijelie|ветер|ветр|вітер|вітр|r[uü]zg|רוח|رياح|mistral|f[oö]hn|\bbora\b|tempête|rafale/],
     ["fog", /\bfog|\bmist\b|visibility|nebel|sichtweite|brouillard|niebla|nebbia|nevoeiro|dimma|t[aå]ke|\bsumu|mg[lł]a|mlha|k[oö]d\b|ce[aă][tț][aă]|туман|\bsis\b|ערפל|ضباب/],
@@ -372,17 +372,20 @@ function matchHazard(text) {
 
 var NON_MET = /landslide|mudslide|rockslide|debris flow|skred|erdrutsch|glissement|frana\b|deslizamiento/i;
 
-function classify(event, headline, awareness) {
+function classify(event, headline, awareness, description) {
     if (NON_MET.test(str(event))) return "generic";
     var aw = /^\s*(\d+)/.exec(str(awareness));
     var text = (str(event) + " " + str(headline).substring(0, 160)).toLowerCase();
     if (aw && AWARENESS_HAZARD[aw[1]]) {
         var h = AWARENESS_HAZARD[aw[1]];
-        if (h === "snow" && /ice|glatteis|verglas|hielo|ghiaccio|ijzel|glaze/.test(text)) return "ice";
+        if (h === "snow" && /ice|glatteis|verglas|hielo|ghiaccio|ijzel|glaze|голол[её]д/.test(text)) return "ice";
         return h;
     }
     var found = matchHazard(str(event).toLowerCase());
-    return found !== "generic" ? found : matchHazard(str(headline).substring(0, 160).toLowerCase());
+    if (found !== "generic") return found;
+    found = matchHazard(str(headline).substring(0, 160).toLowerCase());
+    if (found !== "generic") return found;
+    return description ? matchHazard(str(description).substring(0, 240).toLowerCase()) : "generic";
 }
 
 function normSeverity(s) {
@@ -489,7 +492,7 @@ function evalCap(cap, opts) {
             return;
         }
         var aw = (info.params.awareness_type || [])[0];
-        var hazard = classify(info.event, info.headline, aw);
+        var hazard = classify(info.event, info.headline, aw, info.description);
         if (!categoryOk(info, hazard, info.senderName)) return;
         res.alerts.push({
             identifier: cap.identifier + (groups.length > 1 ? "#" + gi : ""),
@@ -1015,13 +1018,115 @@ function computeStatus(health) {
     return { status: status, sourcesOk: ok, sourcesTotal: total, coverage: coverage };
 }
 
+var CYRILLIC_RE = /[\u0400-\u04FF]/;
+var ARABIC_RE = /[\u0600-\u06FF]/;
+var DEVANAGARI_RE = /[\u0900-\u097F]/;
+var ARMENIAN_RE = /[\u0530-\u058F]/;
+var KANA_RE = /[\u3040-\u30FF]/;
+var HANGUL_RE = /[\uAC00-\uD7AF\u1100-\u11FF]/;
+var CJK_RE = /[\u4E00-\u9FFF]/;
+var HEBREW_RE = /[\u0590-\u05FF]/;
+var GREEK_RE = /[\u0370-\u03FF]/;
+var GENERIC_TITLE_RE = /^(other dangers?|miscellaneous|general warning|прочие опасности|інші небезпеки)$/i;
+
+var SCRIPT_SPECS = [
+    { re: CYRILLIC_RE, langs: ["ru", "uk", "bg", "sr", "be", "kk", "mk"] },
+    { re: ARABIC_RE, langs: ["ar", "fa", "ur", "ps"] },
+    { re: DEVANAGARI_RE, langs: ["hi", "mr", "ne"] },
+    { re: ARMENIAN_RE, langs: ["hy"] },
+    { re: KANA_RE, langs: ["ja"] },
+    { re: HANGUL_RE, langs: ["ko"] },
+    { re: CJK_RE, langs: ["zh", "ja"] },
+    { re: HEBREW_RE, langs: ["he"] },
+    { re: GREEK_RE, langs: ["el"] }
+];
+
+function targetScriptRegex(langNorm) {
+    if (langNorm === "ru" || langNorm === "uk" || langNorm === "bg") return CYRILLIC_RE;
+    if (langNorm === "ar" || langNorm === "fa") return ARABIC_RE;
+    if (langNorm === "hi") return DEVANAGARI_RE;
+    if (langNorm === "hy") return ARMENIAN_RE;
+    if (langNorm === "ja") return /[\u3040-\u30FF\u4E00-\u9FFF]/;
+    if (langNorm === "ko") return HANGUL_RE;
+    if (langNorm === "zh") return CJK_RE;
+    return null;
+}
+
+function hasForeignScript(text, targetLang) {
+    var s = str(text);
+    if (!s) return false;
+    for (var i = 0; i < SCRIPT_SPECS.length; i++) {
+        if (SCRIPT_SPECS[i].re.test(s) && SCRIPT_SPECS[i].langs.indexOf(targetLang) < 0) return true;
+    }
+    var own = targetScriptRegex(targetLang);
+    if (own && !own.test(s) && /[A-Za-z]{3,}/.test(s)) return true;
+    return false;
+}
+
+function needsFieldTranslation(rawText, alertLang, targetLang) {
+    if (hasForeignScript(str(rawText).trim(), targetLang)) return true;
+    return !alertLang || alertLang !== targetLang;
+}
+
+function localizeDelivery(a, preferredLang, translate) {
+    var targetLang = langPrefix(preferredLang || "en");
+    var alertLang = langPrefix(a.lang || "");
+    var hazard = str(a.hazard || "generic");
+    if (hazard === "generic") {
+        var reclassified = classify(a.event || a.title || "", a.headline || "", "", a.description || "");
+        if (reclassified !== "generic") hazard = reclassified;
+    }
+    var severity = str(a.severity || "moderate");
+    var kind = "gov_" + severity + "_" + hazard;
+    var title = str(a.title);
+    var body = str(a.body);
+
+    var rawTitle = str(a.headline || a.event || a.title);
+    if (needsFieldTranslation(rawTitle, alertLang, targetLang) || (hazard !== "generic" && GENERIC_TITLE_RE.test(rawTitle.trim()))) {
+        var hk = "gov_alerts.hazard." + hazard;
+        var localizedHazard = translate(hk, "");
+        if (localizedHazard && localizedHazard !== hk) {
+            if (severity === "extreme" || severity === "severe") {
+                var sk = "gov_alerts.severity." + severity;
+                var localizedSev = translate(sk, "");
+                title = (localizedSev && localizedSev !== sk)
+                    ? localizedHazard + " (" + localizedSev + ")"
+                    : localizedHazard;
+            } else {
+                title = localizedHazard;
+            }
+        }
+    }
+
+    var rawBody = str(a.description || a.instruction);
+    var rawBodyCheck = rawBody;
+    if (!rawBodyCheck && body) {
+        var agencyStr = str(a.senderName).trim();
+        rawBodyCheck = (agencyStr && body === agencyStr) ? "" : body;
+    }
+    if (needsFieldTranslation(rawBodyCheck, alertLang, targetLang) || (!rawBody && alertLang !== targetLang)) {
+        var bk = "gov_alerts.hazard_body." + hazard;
+        var localizedBody = translate(bk, "");
+        if (localizedBody && localizedBody !== bk) {
+            var agency = str(a.senderName).trim();
+            var keepAgency = agency && !hasForeignScript(agency, targetLang)
+                && (alertLang === targetLang || !/[^\x00-\x7F]/.test(agency));
+            body = keepAgency ? localizedBody + "\n" + agency : localizedBody;
+        }
+    }
+
+    return { hazard: hazard, kind: kind, title: title, body: body };
+}
+
 var exportsObj = {
     parseXml: parseXml, parseCap: parseCap, capFromJson: capFromJson, parsePolygon: parsePolygon, parseCircle: parseCircle,
     pointInPolygon: pointInPolygon, shapesContain: shapesContain, geoJsonShapes: geoJsonShapes, classify: classify,
     evalCap: evalCap, planSources: planSources, handleResult: handleResult, handleCap: handleCap, feedEntries: feedEntries,
     selectFeedLinks: selectFeedLinks, mergeAlerts: mergeAlerts, buildDelivery: buildDelivery, computeStatus: computeStatus,
     nwsToCap: nwsToCap, canadaToCap: canadaToCap, brightskyToCap: brightskyToCap, metnoToCap: metnoToCap,
-    similar: similar, feedJobs: feedJobs, truncate: truncate, pickInfo: pickInfo, parseTime: parseTime, LEAD_MS: LEAD_MS
+    similar: similar, feedJobs: feedJobs, truncate: truncate, pickInfo: pickInfo, parseTime: parseTime,
+    hasForeignScript: hasForeignScript, needsFieldTranslation: needsFieldTranslation, localizeDelivery: localizeDelivery,
+    LEAD_MS: LEAD_MS
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = exportsObj;

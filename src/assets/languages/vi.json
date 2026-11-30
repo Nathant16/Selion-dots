@@ -1109,6 +1109,10 @@
       },
       "keyboard_layout": {
         "title": "Hiện khi đổi bố cục bàn phím"
+      },
+      "note_reminder_duration": {
+        "title": "Nhắc nhở ghi chú",
+        "desc": "Số giây nhắc nhở ghi chú hiển thị ở phía trên"
       }
     },
     "common": {
@@ -1780,6 +1784,14 @@
       "unpair": "Hủy ghép nối",
       "scan": "Quét",
       "sign_in": "Đăng nhập"
+    },
+    "bt": {
+      "on": "Bật",
+      "off": "Tắt",
+      "headphones": "Tai nghe",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Tai nghe có mic (HFP)",
+      "profile_none": "Không có"
     }
   },
   "notifications": {
@@ -1870,6 +1882,7 @@
       "edit_note": "Chỉnh sửa",
       "preview_note": "Xem trước markdown",
       "no_notes": "Chưa có ghi chú nào. Nhấn «Thêm ghi chú».",
+      "no_notes_for_date": "Không có ghi chú nào cho ngày này. Nhấn «Thêm ghi chú».",
       "title_placeholder": "Tiêu đề ghi chú...",
       "content_placeholder": "Nội dung ghi chú dạng markdown...",
       "back": "Quay lại",
@@ -1884,7 +1897,11 @@
       "delete_selected": "Xóa đã chọn ({count})",
       "search_placeholder": "Tìm kiếm ghi chú...",
       "select_all": "Chọn tất cả",
-      "deselect_all": "Bỏ chọn"
+      "deselect_all": "Bỏ chọn",
+      "reminder_title": "Nhắc nhở",
+      "reminder_time_label": "Giờ",
+      "reminder_banner_label": "Nhắc nhở ghi chú",
+      "test_reminder_banner": "Biểu ngữ nhắc nhở thử nghiệm — đóng sau {seconds} giây"
     },
     "calculator": {
       "history": "Lịch sử",
@@ -2632,7 +2649,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Vừa xong",
     "minutes_ago": "{mins} phút trước",
-    "yesterday": "Hôm qua {time}"
+    "yesterday": "Hôm qua {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
@@ -2681,19 +2700,19 @@
     "refresh": "Kiểm tra ngay",
     "no_alerts": "Không có cảnh báo đang hoạt động",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "Dự báo có điều kiện thời tiết nguy hiểm.",
+      "rain": "Dự báo có mưa lớn và mưa rào xối xả.",
+      "flood": "Cảnh báo lũ lụt đang có hiệu lực tại khu vực này.",
+      "snow": "Dự báo có tuyết rơi dày và bão tuyết.",
+      "ice": "Dự báo có băng giá trên đường và mưa đóng băng.",
+      "storm": "Dự báo có giông bão và gió giật mạnh.",
+      "wind": "Dự báo có gió mạnh gây thiệt hại.",
+      "fog": "Dự báo có sương mù dày đặc và tầm nhìn giảm.",
+      "heat": "Dự báo có nắng nóng gay gắt.",
+      "cold": "Dự báo có rét đậm rét hại.",
+      "fire": "Cảnh báo nguy cơ cháy tăng cao.",
+      "dust": "Cảnh báo bụi mù và bão cát.",
+      "marine": "Dự báo có thời tiết nguy hiểm trên biển."
     }
   },
   "weather_alerts": {

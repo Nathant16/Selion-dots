@@ -155,7 +155,9 @@
     "full_date": "dddd، MMMM dd",
     "just_now": "الآن",
     "minutes_ago": "منذ {mins} د",
-    "yesterday": "أمس {time}"
+    "yesterday": "أمس {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "guide": {
     "about": {
@@ -1053,6 +1055,10 @@
       "test": "اختبار مؤشر OSD",
       "keyboard_layout": {
         "title": "عرض عند تبديل لغة لوحة المفاتيح"
+      },
+      "note_reminder_duration": {
+        "title": "تذكيرات الملاحظات",
+        "desc": "عدد الثواني التي تظل فيها تذكيرات الملاحظات ظاهرة في الأعلى"
       }
     },
     "position": {
@@ -2147,6 +2153,14 @@
       "bluetooth": "بلوتوث",
       "ethernet": "إيثرنت",
       "wifi": "واي فاي"
+    },
+    "bt": {
+      "on": "مفعل",
+      "off": "معطل",
+      "headphones": "سماعات الرأس",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "سماعة مع ميكروفون (HFP)",
+      "profile_none": "لا يوجد"
     }
   },
   "notifications": {
@@ -2205,6 +2219,7 @@
       "edit_note": "تعديل الملاحظة",
       "new_note_title": "ملاحظة جديدة",
       "no_notes": "لا توجد ملاحظات بعد. انقر على \"إضافة ملاحظة\" للإنشاء.",
+      "no_notes_for_date": "لا توجد ملاحظات لهذا التاريخ. انقر على \"إضافة ملاحظة\" للإنشاء.",
       "pin": "تثبيت",
       "pinned": "المثبتة",
       "preview_note": "معاينة Markdown",
@@ -2217,7 +2232,11 @@
       "delete_selected": "حذف المحدد ({count})",
       "search_placeholder": "ابحث في الملاحظات...",
       "select_all": "تحديد الكل",
-      "deselect_all": "إلغاء التحديد"
+      "deselect_all": "إلغاء التحديد",
+      "reminder_title": "تذكير",
+      "reminder_time_label": "الوقت",
+      "reminder_banner_label": "تذكير بالملاحظة",
+      "test_reminder_banner": "شريط تذكير تجريبي — سيُغلق خلال {seconds} ث"
     },
     "systemusage": {
       "cpu": "المعالج",
@@ -2682,19 +2701,19 @@
     "refresh": "فحص الآن",
     "no_alerts": "لا توجد تحذيرات نشطة",
     "hazard_body": {
-      "generic": "Hazardous weather conditions expected.",
-      "rain": "Heavy rain and downpours expected.",
-      "flood": "Flood warning in effect for this area.",
-      "snow": "Heavy snow and blizzard conditions expected.",
-      "ice": "Icy roads and freezing rain expected.",
-      "storm": "Thunderstorms and squalls expected.",
-      "wind": "Strong damaging winds expected.",
-      "fog": "Dense fog and reduced visibility expected.",
-      "heat": "Extreme heat conditions expected.",
-      "cold": "Severe cold conditions expected.",
-      "fire": "Elevated fire danger warning.",
-      "dust": "Blowing dust and sandstorm warning.",
-      "marine": "Hazardous marine weather conditions expected."
+      "generic": "من المتوقع حدوث أحوال جوية خطرة.",
+      "rain": "من المتوقع هطول أمطار غزيرة وسيول.",
+      "flood": "تحذير من فيضانات ساري المفعول في هذه المنطقة.",
+      "snow": "من المتوقع تساقط ثلوج كثيفة وعواصف ثلجية.",
+      "ice": "من المتوقع تشكّل الجليد على الطرق وهطول أمطار متجمدة.",
+      "storm": "من المتوقع حدوث عواصف رعدية ورياح عاتية.",
+      "wind": "من المتوقع هبوب رياح قوية مدمّرة.",
+      "fog": "من المتوقع تشكّل ضباب كثيف وتدني مدى الرؤية.",
+      "heat": "من المتوقع موجة حر شديدة.",
+      "cold": "من المتوقع موجة برد قارس.",
+      "fire": "تحذير من ارتفاع خطر اندلاع الحرائق.",
+      "dust": "تحذير من إثارة الغبار وعواصف رملية.",
+      "marine": "من المتوقع أحوال بحرية خطرة."
     }
   },
   "weather_alerts": {

@@ -1110,6 +1110,10 @@
       },
       "keyboard_layout": {
         "title": "Показывать при смене раскладки"
+      },
+      "note_reminder_duration": {
+        "title": "Напоминания о заметках",
+        "desc": "Сколько секунд напоминания отображаются сверху"
       }
     },
     "common": {
@@ -1781,6 +1785,14 @@
       "unpair": "Забыть",
       "scan": "Сканировать",
       "sign_in": "Войти"
+    },
+    "bt": {
+      "on": "Вкл",
+      "off": "Выкл",
+      "headphones": "Наушники",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Гарнитура (HFP)",
+      "profile_none": "Нет"
     }
   },
   "notifications": {
@@ -1871,6 +1883,7 @@
       "edit_note": "Редактировать",
       "preview_note": "Просмотр markdown",
       "no_notes": "Заметок пока нет. Нажмите «Добавить заметку».",
+      "no_notes_for_date": "На эту дату заметок нет. Нажмите «Добавить заметку».",
       "title_placeholder": "Заголовок заметки...",
       "content_placeholder": "Текст заметки в формате markdown...",
       "back": "Назад",
@@ -1885,7 +1898,11 @@
       "delete_selected": "Удалить выбранные ({count})",
       "search_placeholder": "Поиск заметок...",
       "select_all": "Выбрать все",
-      "deselect_all": "Снять выбор"
+      "deselect_all": "Снять выбор",
+      "reminder_title": "Напоминание",
+      "reminder_time_label": "Время",
+      "reminder_banner_label": "Напоминание о заметке",
+      "test_reminder_banner": "Тестовая плашка напоминания — закроется через {seconds} с"
     },
     "calculator": {
       "history": "История",
@@ -2633,7 +2650,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Только что",
     "minutes_ago": "{mins} мин назад",
-    "yesterday": "Вчера {time}"
+    "yesterday": "Вчера {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {

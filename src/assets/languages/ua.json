@@ -1110,6 +1110,10 @@
       },
       "keyboard_layout": {
         "title": "Показувати при зміні розкладки"
+      },
+      "note_reminder_duration": {
+        "title": "Нагадування про нотатки",
+        "desc": "Скільки секунд нагадування відображаються зверху"
       }
     },
     "common": {
@@ -1781,6 +1785,14 @@
       "unpair": "Забути",
       "scan": "Сканувати",
       "sign_in": "Увійти"
+    },
+    "bt": {
+      "on": "Увімк",
+      "off": "Вимк",
+      "headphones": "Навушники",
+      "profile_a2dp": "Hi-Fi (A2DP)",
+      "profile_hfp": "Гарнітура (HFP)",
+      "profile_none": "Немає"
     }
   },
   "notifications": {
@@ -1871,6 +1883,7 @@
       "edit_note": "Редагувати",
       "preview_note": "Перегляд markdown",
       "no_notes": "Нотаток поки немає. Натисніть «Додати нотатку».",
+      "no_notes_for_date": "На цю дату нотаток немає. Натисніть «Додати нотатку».",
       "title_placeholder": "Заголовок нотатки...",
       "content_placeholder": "Текст нотатки у форматі markdown...",
       "back": "Назад",
@@ -1885,7 +1898,11 @@
       "delete_selected": "Видалити вибрані ({count})",
       "search_placeholder": "Пошук нотаток...",
       "select_all": "Вибрати всі",
-      "deselect_all": "Зняти вибір"
+      "deselect_all": "Зняти вибір",
+      "reminder_title": "Нагадування",
+      "reminder_time_label": "Час",
+      "reminder_banner_label": "Нагадування про нотатку",
+      "test_reminder_banner": "Тестовий банер нагадування — закриється через {seconds} с"
     },
     "calculator": {
       "history": "Історія",
@@ -2633,7 +2650,9 @@
     "full_date": "dddd, d MMMM",
     "just_now": "Щойно",
     "minutes_ago": "{mins} хв тому",
-    "yesterday": "Учора {time}"
+    "yesterday": "Учора {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
   },
   "gov_alerts": {
     "status": {
