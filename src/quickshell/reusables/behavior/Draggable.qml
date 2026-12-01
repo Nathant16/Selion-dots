@@ -468,6 +468,13 @@ Item {
             handleFlashAnim.start();
         }
 
+        onCanceled: {
+            if (root.isDragging) {
+                root.isDragging = false;
+                root.dragFinished();
+            }
+        }
+
         onDoubleClicked: {
             if (!root.enabled) return;
             root.setValue(root.defaultValue, false);

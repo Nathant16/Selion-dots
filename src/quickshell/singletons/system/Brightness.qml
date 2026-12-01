@@ -1,6 +1,5 @@
 pragma Singleton
 import QtQuick
-import Quickshell
 import Quickshell.Io
 import "../../"
 
@@ -13,45 +12,64 @@ Item {
     readonly property bool isDdc: backend === "ddc"
 
     property int _pendingPercent: -1
+    property bool suppressNextOsd: false
+    property bool _silentRefreshPending: false
 
-    function _commitPending() {
-        if (root._pendingPercent < 0) return;
+    function _dispatchPending() {
+        if (root._pendingPercent < 0 || setProc.running) return;
         let pct = root._pendingPercent;
         root._pendingPercent = -1;
-        Quickshell.execDetached(["serpantinum-core", "brightness", "set", String(pct)]);
+        setProc.command = ["serpantinum-core", "brightness", "set", String(pct)];
+        setProc.running = true;
     }
 
     function set(percent) {
         let pct = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
         root.value = pct;
         root._pendingPercent = pct;
-        if (!throttleTimer.running) throttleTimer.start();
+        if (!throttleTimer.running && !setProc.running) throttleTimer.start();
     }
 
     function flush() {
         if (root._pendingPercent >= 0) {
             throttleTimer.stop();
-            root._commitPending();
+            root._dispatchPending();
         }
     }
 
     function toggle() {
         throttleTimer.stop();
-        root._pendingPercent = -1;
         let target = root.value > 0 ? 0 : 100;
         root.value = target;
-        Quickshell.execDetached(["serpantinum-core", "brightness", "set", String(target)]);
+        root._pendingPercent = target;
+        root._dispatchPending();
     }
 
-    function refresh() {
-        if (!refreshProc.running) refreshProc.running = true;
+    function refresh(silent) {
+        if (throttleTimer.running || setProc.running || root._pendingPercent >= 0) return;
+        if (!refreshProc.running) {
+            root._silentRefreshPending = Boolean(silent);
+            refreshProc.running = true;
+        } else if (silent) {
+            root._silentRefreshPending = true;
+        }
     }
 
     Timer {
         id: throttleTimer
         interval: 120
         repeat: false
-        onTriggered: root._commitPending()
+        onTriggered: root._dispatchPending()
+    }
+
+    Process {
+        id: setProc
+        running: false
+        onRunningChanged: {
+            if (!running && root._pendingPercent >= 0) {
+                Qt.callLater(root._dispatchPending);
+            }
+        }
     }
 
     JsonStreamProcess {
@@ -63,7 +81,9 @@ Item {
             let val = state.percent;
             if (typeof val !== "number" || val < 0) return;
             if (!root.initialized) root.initialized = true;
-            root.value = val;
+            if (!throttleTimer.running && !setProc.running && root._pendingPercent < 0) {
+                root.value = val;
+            }
         }
     }
 
@@ -73,10 +93,16 @@ Item {
         command: ["serpantinum-core", "brightness", "get"]
         stdout: StdioCollector {
             onStreamFinished: {
+                let wasSilent = root._silentRefreshPending;
+                root._silentRefreshPending = false;
                 let val = parseInt(this.text.trim());
                 if (!isNaN(val) && val >= 0) {
-                    if (!root.initialized) root.initialized = true;
-                    root.value = val;
+                    if (!throttleTimer.running && !setProc.running && root._pendingPercent < 0) {
+                        if (wasSilent) root.suppressNextOsd = true;
+                        if (!root.initialized) root.initialized = true;
+                        root.value = val;
+                        root.suppressNextOsd = false;
+                    }
                 }
             }
         }

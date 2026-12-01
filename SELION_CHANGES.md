@@ -51,8 +51,9 @@
    - Единый детектор `hardware_profile()` (`desktop` vs `laptop`): агрессивные ноутбучные оптимизации (ASPM, PCI/USB PM, VM/NMI watchdog, автояркость, герцовка панели) жёстко заблокированы на десктопах; для ноутбуков добавлена фильтрация опасных PCI-классов (`0x0600`, `0x0604`, `0x03xx`, `0x0108`, `0x0106`, `0x0c03`), защита дочерних USB HID и откат по runtime-снимку.
    - Минимальные права в `sudoers` (`только /usr/local/bin/apply-power-profile.sh`) и атомарная блокируемая запись `settings.json` (`flock` + `.bak`) в `config.sh`, `monitor_manager.py` и `Config.qml`.
    - Адаптивный селектор частоты процессора под текущее железо.
-2. **Определение дисплеев (Display Detection)**:
+2. **Определение дисплеев и DDC-яркость (Display Detection & Brightness)**:
    - `src/quickshell/guide/display/DisplayMainState.qml`: добавлена функция `loadFallbackScreens()`. Если детектор мониторов возвращает пустой список или работает под нестандартным Wayland-композитором, настройки не падают с пустым экраном, а считывают свойства экранов напрямую из `Quickshell.screens`.
+   - `Brightness.qml` / `SystemPanel.qml` / `OsdController.qml` / `Draggable.qml`: сериализована запись DDC-яркости через одиночный `Process` с коалесценцией значений, фоновое чтение яркости при открытии `SystemPanel` переведено в тихий режим (`refresh(true)` без всплытия OSD), добавлен сброс `isDragging` по `onCanceled`.
 3. **Сканер отпечатков пальцев (Polkit & Fingerprint)**:
    - В диалоге аутентификации Polkit добавлено визуальное ожидание сканирования пальца, когда задействован PAM-модуль `fprintd`.
 

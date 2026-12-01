@@ -158,7 +158,7 @@ HostedPanel {
             }
 
             if (root.usesDdcBrightness) {
-                Brightness.refresh();
+                Brightness.refresh(true);
                 briPollerTimer.interval = 10000;
                 briPollerTimer.restart();
             }
@@ -177,7 +177,7 @@ HostedPanel {
             resetAndPlayIntro();
             root.scheduleFocus();
             if (root.usesDdcBrightness) {
-                Brightness.refresh();
+                Brightness.refresh(true);
                 briPollerTimer.interval = 10000;
                 briPollerTimer.restart();
             }
@@ -196,7 +196,7 @@ HostedPanel {
         repeat: true
         onTriggered: {
             if (root.visible && root.usesDdcBrightness && !root.isDraggingBri) {
-                Brightness.refresh();
+                Brightness.refresh(true);
             }
         }
     }

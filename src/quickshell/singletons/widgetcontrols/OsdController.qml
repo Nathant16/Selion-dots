@@ -261,7 +261,7 @@ Item {
 
     onSysBrightnessChanged: {
         controller.briVal = controller.sysBrightness;
-        if (!controller.isInitialized || !controller.brightnessInitialized || !controller.brightnessSupported) {
+        if (!controller.isInitialized || !controller.brightnessInitialized || !controller.brightnessSupported || Brightness.suppressNextOsd) {
             controller.lastBrightness = controller.sysBrightness;
             return;
         }

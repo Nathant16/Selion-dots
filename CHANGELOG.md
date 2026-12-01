@@ -1,3 +1,11 @@
+### 2.9.1.34
+
+- **Display / Brightness DDC Serialization & OSD Fixes** (`Brightness.qml`, `SystemPanel.qml`, `OsdController.qml`, `Draggable.qml`, `brightness_osd_test.py`):
+  - Serialized `serpantinum-core brightness set` calls through a single `Process` (`setProc`) with `_pendingPercent` coalescing instead of spawning overlapping `Quickshell.execDetached` DDC writes every `120ms`, and guarded `watcher`/`refreshProc` against stale intermediate readbacks while a write is active.
+  - Added silent refresh support (`Brightness.refresh(true)` and `suppressNextOsd`) so opening `SystemPanel` or polling DDC brightness every 10s syncs the slider quietly without popping up the brightness OSD.
+  - Added `onCanceled` drag reset in `Draggable.qml` so canceled pointer grabs release `isDragging` and notify `dragFinished()` cleanly.
+  - Added static QML and `qmllint` regression checks (`install/tests/brightness_osd_test.py`).
+
 ### 2.9.1.33
 
 - **Power Management / Fix Desktop Freeze on `power-saver`** (`apply-power-profile.sh`, `battery`, `PowerTab.qml`, `SystemPanel.qml`, `Shell.qml`, `serpantinumd`, `99-serpantinum-power`, `deploy.sh`):
