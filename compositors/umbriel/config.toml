@@ -10,6 +10,7 @@ files = [
 [include.optional]
 files = [
   "config/monitors.toml",
+  "gpu-env-auto.toml",
   "userprefs.toml",
   "~/.local/state/serpantinum/theme_umbriel.toml",
 ]

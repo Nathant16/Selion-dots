@@ -5,7 +5,7 @@
 -- GPU Auto-detection
 local function detect_gpu_setup()
     local override = os.getenv("GPU_SETUP")
-    if override and override ~= "" then
+    if override and override ~= "" and override ~= "unknown" then
         return override
     end
 
@@ -42,15 +42,15 @@ local function detect_gpu_setup()
             elif [ "$has_amd" -eq 1 ]; then echo "hybrid-amd-nvidia"
             else echo "nvidia-only"
             fi
-        elif [ "$has_amd" -eq 1 ] && [ "$has_intel" -eq 1 ]; then
-            echo "hybrid-amd-intel"
-        elif [ "$has_amd" -eq 1 ]; then
-            echo "amd-only"
         elif [ "$has_nouveau" -eq 1 ]; then
             if [ "$has_intel" -eq 1 ]; then echo "hybrid-intel-nouveau"
             elif [ "$has_amd" -eq 1 ]; then echo "hybrid-amd-nouveau"
             else echo "nouveau-only"
             fi
+        elif [ "$has_amd" -eq 1 ] && [ "$has_intel" -eq 1 ]; then
+            echo "hybrid-amd-intel"
+        elif [ "$has_amd" -eq 1 ]; then
+            echo "amd-only"
         elif [ "$has_intel" -eq 1 ]; then
             echo "intel-only"
         else
@@ -106,6 +106,14 @@ elseif gpu_setup == "hybrid-intel-nvidia" or gpu_setup == "hybrid-amd-nvidia" th
     if has_nvidia_vaapi() then
         table.insert(env_vars, { "NVD_BACKEND", "direct" })
     end
+    _G.SELION_GPU_NO_HW_CURSOR = true
+elseif gpu_setup == "nouveau-only"
+    or gpu_setup == "hybrid-intel-nouveau"
+    or gpu_setup == "hybrid-amd-nouveau"
+    or gpu_setup == "nouveau"
+then
+    -- Open-source Nouveau suffers from blinking/vanishing DRM hardware cursor planes;
+    -- force software cursors in general.lua while keeping Mesa env clean.
     _G.SELION_GPU_NO_HW_CURSOR = true
 end
 

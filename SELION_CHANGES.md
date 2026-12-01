@@ -59,6 +59,9 @@
 4. **Шрифты и Wayland-порталы захвата экрана (Fonts & XDG Desktop Portals)**:
    - Установщик (`deps.sh`, `tui.py`, `pm/*.sh`) ставит `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji`, `ttf-dejavu`, `ttf-liberation`, `ttf-jetbrains-mono`, системные символы Nerd Font (`ttf-nerd-fonts-symbols-mono` / bundled `SymbolsNerdFontMono-Regular.ttf`), а `deploy.sh` разворачивает `66-selion-fallbacks.conf` и обновлённый `75-twemoji.conf` с сохранением fallback на `Noto Color Emoji`.
    - `compositor_portal_packages()` подключает ScreenCast-порталы под выбранные композиторы (`xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gnome`, `xdg-desktop-portal-wlr` + `slurp`), а `ski.sh` прописывает per-compositor `*-portals.conf`, не перекрывая ScreenCast общим `portals.conf`.
+5. **Аппаратный/программный курсор на Nouveau и гибридных GPU (`gpu-env.lua`, `gpu_env.py`)**:
+   - Исправлен приоритет определения `hybrid-amd-nouveau` и фильтрация `GPU_SETUP=unknown` в `gpu-env.lua` и `gpu_env.py`.
+   - Для всех `nouveau`-профилей включается программный курсор без подмешивания проприетарных NVIDIA env-переменных: в Hyprland (`no_hardware_cursors = true`, `use_cpu_buffer = 2`), Sway/Mango/Umbriel (`WLR_NO_HARDWARE_CURSORS=1`), Niri (`debug { disable-cursor-plane }`), DriftWM (`disable_hardware_cursor = true` в `[backend]`) и Umbriel (`hardware_cursor = false` через `gpu-env-auto.toml`).
 
 ### 2.4. Локализация (23 языка)
 - **Канонический эталон**: `src/assets/languages/en.json`.

@@ -33,6 +33,7 @@ hl.config({
     },
     cursor = {
         no_hardware_cursors = (_G.SELION_GPU_NO_HW_CURSOR == true),
+        use_cpu_buffer = 2,
         enable_hyprcursor = false,
         warp_on_change_workspace = true,
     },

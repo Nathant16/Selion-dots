@@ -1,3 +1,10 @@
+### 2.9.1.38
+
+- **GPU / Fix Blinking & Disappearing Cursor on `nouveau` Across All Compositors** (`gpu-env.lua`, `general.lua`, `gpu_env.py`, `umbriel/config.toml`, `umbriel/gpu-env-auto.toml`, `gpu_env_test.py`):
+  - Fixed unreachable `hybrid-amd-nouveau` detection branch (evaluated `has_amd` before `has_nouveau`) and ignored `GPU_SETUP=unknown` env overrides in both `compositors/hyprland/default/gpu-env.lua` and `src/scripts/system/gpu_env.py`.
+  - Enabled software cursors for `nouveau-only`, `hybrid-intel-nouveau`, and `hybrid-amd-nouveau` (without injecting proprietary NVIDIA environment variables): set `_G.SELION_GPU_NO_HW_CURSOR = true` in `gpu-env.lua` with `use_cpu_buffer = 2` in `general.lua` for Hyprland, and set `no_hardware_cursors = True` + `WLR_NO_HARDWARE_CURSORS=1` in `gpu_env.py`.
+  - Extended `apply_gpu_env()` to enforce software cursors natively across non-wlroots / Wayland compositors alongside Sway (`environment.d`) and MangoWC (`gpu-env-auto.conf`): Niri (`debug { disable-cursor-plane }` in `gpu-env-auto.kdl`), DriftWM (`[backend] disable_hardware_cursor = true` in `driftwm/config.toml`), and Umbriel (`[input.cursor] hardware_cursor = false` in `gpu-env-auto.toml`), verified with real compositor config validators, Lua runtime checks, and expanded unit tests in `install/tests/gpu_env_test.py`.
+
 ### 2.9.1.37
 
 - **Fonts / Technical & Window Symbols Fallback (`⎯`, `❐`, `⤬`), Coding Monospace Mapping & Stale Rule Cleanup** (`59-selion-fallbacks.conf`, `deploy.sh`, `dnf.sh`, `fonts_install_test.py`):
