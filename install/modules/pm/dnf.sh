@@ -12,7 +12,8 @@ PM_EXTRA_PKGS=(
     google-noto-sans-mono-fonts google-noto-sans-arabic-fonts
     google-noto-sans-armenian-fonts google-noto-sans-devanagari-fonts
     google-noto-sans-hebrew-fonts google-noto-sans-thai-fonts
-    google-noto-sans-georgian-fonts
+    google-noto-sans-georgian-fonts google-noto-sans-symbols-fonts
+    google-noto-sans-symbols2 google-noto-sans-math-fonts
     xdg-user-dirs xwayland-satellite pipewire-utils
 )
 PM_SDDM_EXTRA_PKGS=(sddm-wayland-generic adwaita-cursor-theme)
@@ -68,6 +69,7 @@ declare -A PM_PKG_MAP=(
     [noto-fonts]="google-noto-sans-fonts"
     [noto-fonts-cjk]="google-noto-sans-cjk-vf-fonts|google-noto-sans-cjk-fonts"
     [noto-fonts-emoji]="google-noto-color-emoji-fonts"
+    [google-noto-sans-symbols2]="google-noto-sans-symbols-2-fonts|google-noto-sans-symbols2-fonts"
     [hyprland]="hyprland"
     [niri]="niri"
     [sway]="sway"

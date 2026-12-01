@@ -1,3 +1,10 @@
+### 2.9.1.37
+
+- **Fonts / Technical & Window Symbols Fallback (`⎯`, `❐`, `⤬`), Coding Monospace Mapping & Stale Rule Cleanup** (`59-selion-fallbacks.conf`, `deploy.sh`, `dnf.sh`, `fonts_install_test.py`):
+  - Added `Noto Sans Symbols 2`, `Noto Sans Math`, and `Noto Sans Symbols` to `59-selion-fallbacks.conf` across `sans-serif`, `system-ui`, `serif`, and `monospace`, mapped coding families (`Adwaita Mono`, `JetBrains Mono`, `JetBrainsMono Nerd Font`, `Iosevka Nerd Font`) to `monospace` before `60-latin.conf`, and bound base/regional/symbol fallback lists strongly so `DejaVu` `lang=en` and `FreeMono` `spacing=mono` do not shadow `Noto Sans Math` (`⎯` `U+23AF`, `⤬` `U+292C`), `Noto Sans Symbols 2` (`❐` `U+2750`), or regional scripts (`Noto Sans Arabic`).
+  - Fixed `deploy.sh` fontconfig deployment to also remove stale `66-selion-fallbacks.conf` inside `$TARGET_BASE/src/assets/fontconfig` before linking system-wide rules.
+  - Added Fedora Noto symbol/math packages (`google-noto-sans-symbols-fonts`, `google-noto-sans-symbols-2-fonts|google-noto-sans-symbols2-fonts`, `google-noto-sans-math-fonts`) to `pm/dnf.sh` and live `fc-match` regression assertions in `fonts_install_test.py`.
+
 ### 2.9.1.36
 
 - **Installer / Fix `set -e` Step 11 Failure, GitHub API 403 Fallback & Arabic Font Priority** (`ski.sh`, `deps.sh`, `audio.sh`, `gamma.sh`, `core.sh`, `dnf.sh`, `void.sh`, `deploy.sh`, `59-selion-fallbacks.conf`):

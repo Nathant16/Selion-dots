@@ -105,8 +105,15 @@ class TestInstallerFonts(unittest.TestCase):
                     "google-noto-sans-thai-fonts",
                     "google-noto-sans-georgian-fonts",
                     "google-noto-sans-mono-fonts",
+                    "google-noto-sans-symbols-fonts",
+                    "google-noto-sans-symbols2",
+                    "google-noto-sans-math-fonts",
                 ):
                     self.assertIn(subpkg, resolved)
+                self.assertEqual(
+                    resolved["google-noto-sans-symbols2"],
+                    "google-noto-sans-symbols-2-fonts|google-noto-sans-symbols2-fonts",
+                )
             if pm_name == "portage.sh":
                 for atom in resolved.values():
                     self.assertRegex(atom, r"^[a-z0-9-]+/[a-zA-Z0-9+_.-]+(:[0-9]+)?$")
@@ -119,6 +126,7 @@ class TestInstallerFonts(unittest.TestCase):
 
         fb_root = ET.parse(fallbacks).getroot()
         fb_families = {el.text.strip() for el in fb_root.findall(".//family") if el.text}
+        fb_strings = {el.text.strip() for el in fb_root.findall(".//match//edit/string") if el.text}
         for fam in (
             "Noto Sans",
             "Noto Sans Mono",
@@ -129,10 +137,22 @@ class TestInstallerFonts(unittest.TestCase):
             "Noto Sans CJK TC",
             "Noto Sans CJK JP",
             "Noto Sans CJK KR",
+            "Noto Sans Symbols",
+            "Noto Sans Symbols 2",
+            "Noto Sans Math",
             "Symbols Nerd Font Mono",
             "DejaVu Sans",
         ):
             self.assertIn(fam, fb_families)
+        for strong_fam in (
+            "Noto Sans",
+            "Noto Sans Mono",
+            "Noto Sans Arabic",
+            "Noto Sans Symbols",
+            "Noto Sans Symbols 2",
+            "Noto Sans Math",
+        ):
+            self.assertIn(strong_fam, fb_strings)
 
         tw_root = ET.parse(twemoji).getroot()
         tw_text = twemoji.read_text(encoding="utf-8")
@@ -150,6 +170,7 @@ class TestInstallerFonts(unittest.TestCase):
 
         deploy_text = DEPLOY_SH.read_text(encoding="utf-8")
         self.assertIn('for fc_conf in "$fontconfig_dir"/*.conf', deploy_text)
+        self.assertIn('rm -f "$fontconfig_dir/66-selion-fallbacks.conf"', deploy_text)
 
     def test_install_fonts_deploys_bundled_symbols_when_missing(self):
         with tempfile.TemporaryDirectory() as td:
@@ -191,6 +212,71 @@ class TestInstallerFonts(unittest.TestCase):
                 deployed_sym.stat().st_size,
                 (REPO_ROOT / "src" / "assets" / "fonts" / "SymbolsNerdFontMono-Regular.ttf").stat().st_size,
             )
+
+    def test_fontconfig_fallback_resolves_symbols_and_scripts_when_installed(self):
+        import shutil
+        if not shutil.which("fc-match") or not shutil.which("fc-list"):
+            self.skipTest("fontconfig tools not installed")
+        installed = subprocess.check_output(["fc-list", ":", "family"], text=True)
+        for needed in ("Noto Sans Math", "Noto Sans Symbols 2", "Noto Sans Arabic", "Noto Sans"):
+            if needed not in installed:
+                self.skipTest(f"{needed} not installed on test host")
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            conf_d = td_path / "conf.d"
+            conf_d.mkdir()
+            sys_conf_d = Path("/etc/fonts/conf.d")
+            if sys_conf_d.is_dir():
+                for entry in sys_conf_d.iterdir():
+                    if entry.name in ("59-selion-fallbacks.conf", "66-selion-fallbacks.conf", "75-twemoji.conf"):
+                        continue
+                    if entry.suffix == ".conf":
+                        (conf_d / entry.name).symlink_to(entry)
+            (conf_d / "59-selion-fallbacks.conf").symlink_to(FONTCONFIG_DIR / "59-selion-fallbacks.conf")
+            (conf_d / "75-twemoji.conf").symlink_to(FONTCONFIG_DIR / "75-twemoji.conf")
+
+            root_conf = td_path / "fonts.conf"
+            root_conf.write_text(
+                f'''<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+    <dir>/usr/share/fonts</dir>
+    <dir prefix="xdg">fonts</dir>
+    <cachedir>/var/cache/fontconfig</cachedir>
+    <cachedir prefix="xdg">fontconfig</cachedir>
+    <include ignore_missing="yes">{conf_d}</include>
+</fontconfig>
+''',
+                encoding="utf-8",
+            )
+            env = dict(os.environ)
+            env["FONTCONFIG_FILE"] = str(root_conf)
+
+            checks = [
+                ("Adwaita Mono:charset=23af", "Noto Sans Math"),
+                ("Adwaita Mono:charset=2750", "Noto Sans Symbols 2"),
+                ("Adwaita Mono:charset=292c", "Noto Sans Math"),
+                ("Adwaita Mono:charset=639", "Noto Sans Arabic"),
+                ("sans-serif:charset=23af", "Noto Sans Math"),
+                ("sans-serif:charset=2750", "Noto Sans Symbols 2"),
+                ("sans-serif:charset=292c", "Noto Sans Math"),
+                ("sans-serif:charset=639", "Noto Sans Arabic"),
+                ("sans-serif:charset=30ab", "Noto Sans CJK SC"),
+                ("sans-serif:lang=ar", "Noto Sans Arabic"),
+                ("sans-serif:lang=ja", "Noto Sans CJK JP"),
+                ("sans-serif:lang=ko", "Noto Sans CJK KR"),
+                ("sans-serif:lang=zh-tw", "Noto Sans CJK TC"),
+                ("sans-serif:lang=hi", "Noto Sans Devanagari"),
+                ("sans-serif:lang=ru", "Noto Sans"),
+            ]
+            for query, expected_family in checks:
+                got = subprocess.check_output(
+                    ["fc-match", query, "-f", "%{family[0]}"],
+                    env=env,
+                    text=True,
+                ).strip()
+                self.assertEqual(got, expected_family, f"query {query!r} resolved to {got!r}")
 
 
 if __name__ == "__main__":

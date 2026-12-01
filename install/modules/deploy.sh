@@ -1158,6 +1158,7 @@ deploy_package() {
         local fontconfig_avail="/usr/share/fontconfig/conf.avail"
         [ -d "$fontconfig_avail" ] || fontconfig_avail="/etc/fonts/conf.avail"
         sudo mkdir -p "$fontconfig_avail" /etc/fonts/conf.d 2>/dev/null || true
+        rm -f "$fontconfig_dir/66-selion-fallbacks.conf" 2>/dev/null || true
         sudo rm -f /etc/fonts/conf.d/66-selion-fallbacks.conf "$fontconfig_avail/66-selion-fallbacks.conf" 2>/dev/null || true
         local fc_conf
         for fc_conf in "$fontconfig_dir"/*.conf; do
