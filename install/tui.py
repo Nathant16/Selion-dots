@@ -103,9 +103,11 @@ DEFAULT_REQUIRED_PKGS = (
     "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "libpulse", "python", "python-pillow", "fprintd",
     "imagemagick", "file",
     "ffmpeg", "fastfetch", "quickshell", "loupe",
-    "grim", "playerctl", "satty", "xdg-desktop-portal-gtk", "power-profiles-daemon", "qt6-wayland", "wlr-randr",
+    "grim", "playerctl", "satty", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "power-profiles-daemon", "qt6-wayland", "wlr-randr",
     "qt6ct", "adwaita-icon-theme", "gpu-screen-recorder", "wf-recorder", "adw-gtk-theme",
-    "fish", "starship", "bat", "eza", "zoxide", "ttf-jetbrains-mono-nerd",
+    "fish", "starship", "bat", "eza", "zoxide",
+    "ttf-jetbrains-mono", "ttf-jetbrains-mono-nerd", "ttf-dejavu", "ttf-liberation",
+    "noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji",
 )
 
 DEFAULT_ADDITIONAL_CATEGORIES = (
@@ -912,12 +914,21 @@ class InstallerState:
 
     def active_packages(self):
         pkgs = list(self.required_pkgs)
+        portal_map = {
+            "hyprland": ("xdg-desktop-portal-hyprland",),
+            "niri": ("xdg-desktop-portal-gnome",),
+            "sway": ("xdg-desktop-portal-wlr", "slurp"),
+            "mango": ("xdg-desktop-portal-wlr", "slurp"),
+            "driftwm": ("xdg-desktop-portal-wlr", "slurp"),
+        }
         for comp in self.selected_compositors:
-            if comp == "driftwm" and self.compositor_installed.get("driftwm"):
-                continue
-            pkg = "mangowm" if comp == "mango" else ("driftwm-bin" if comp == "driftwm" else comp)
-            if pkg not in pkgs:
-                pkgs.append(pkg)
+            if not (comp == "driftwm" and self.compositor_installed.get("driftwm")):
+                pkg = "mangowm" if comp == "mango" else ("driftwm-bin" if comp == "driftwm" else comp)
+                if pkg not in pkgs:
+                    pkgs.append(pkg)
+            for portal_pkg in portal_map.get(comp, ()):
+                if portal_pkg not in pkgs:
+                    pkgs.append(portal_pkg)
         if self.opt_sddm:
             for pkg in self.sddm_pkgs:
                 if pkg not in pkgs:

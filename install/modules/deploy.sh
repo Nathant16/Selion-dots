@@ -1152,13 +1152,19 @@ deploy_package() {
         sudo rm -f /etc/systemd/logind.conf.d/99-serpantinum-clamshell.conf 2>/dev/null || true
     fi
 
-    # Deploy Twemoji fontconfig and ensure emoji font availability
-    if [ -f "$TARGET_BASE/src/assets/fontconfig/75-twemoji.conf" ]; then
+    # Deploy Selion fontconfig rules and ensure Twemoji fallback availability
+    local fontconfig_dir="$TARGET_BASE/src/assets/fontconfig"
+    if [ -d "$fontconfig_dir" ]; then
         local fontconfig_avail="/usr/share/fontconfig/conf.avail"
         [ -d "$fontconfig_avail" ] || fontconfig_avail="/etc/fonts/conf.avail"
         sudo mkdir -p "$fontconfig_avail" /etc/fonts/conf.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/fontconfig/75-twemoji.conf" "$fontconfig_avail/75-twemoji.conf" 2>/dev/null || true
-        sudo ln -sf "$fontconfig_avail/75-twemoji.conf" /etc/fonts/conf.d/75-twemoji.conf 2>/dev/null || true
+        local fc_conf
+        for fc_conf in "$fontconfig_dir"/*.conf; do
+            [ -f "$fc_conf" ] || continue
+            local fc_name="${fc_conf##*/}"
+            sudo cp "$fc_conf" "$fontconfig_avail/$fc_name" 2>/dev/null || true
+            sudo ln -sf "$fontconfig_avail/$fc_name" "/etc/fonts/conf.d/$fc_name" 2>/dev/null || true
+        done
     fi
     if ! fc-list : family 2>/dev/null | grep -qi "Twitter Color Emoji"; then
         sudo mkdir -p /usr/share/fonts/twemoji 2>/dev/null || true

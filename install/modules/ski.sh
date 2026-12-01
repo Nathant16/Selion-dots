@@ -101,21 +101,55 @@ install_ski() {
     command -v gtk-update-icon-cache >/dev/null 2>&1 && sudo gtk-update-icon-cache -qf "$SKI_PREFIX/share/icons/hicolor" >/dev/null 2>&1 || true
 }
 
+_ski_upsert_portal_kv() {
+    local conf="$1" key="$2" val="$3" overwrite="${4:-false}"
+    mkdir -p "$(dirname "$conf")"
+    if [ ! -f "$conf" ]; then
+        printf '[preferred]\n%s=%s\n' "$key" "$val" > "$conf"
+    elif grep -q "^${key}=" "$conf"; then
+        [ "$overwrite" = true ] && sed -i "s|^${key}=.*|${key}=${val}|" "$conf"
+    elif grep -q '^\[preferred\]' "$conf"; then
+        sed -i "/^\[preferred\]/a ${key}=${val}" "$conf"
+    else
+        printf '\n[preferred]\n%s=%s\n' "$key" "$val" >> "$conf"
+    fi
+}
+
 ski_set_portal_preference() {
     local conf_dir="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-desktop-portal"
-    local conf="$conf_dir/portals.conf"
-    local key="org.freedesktop.impl.portal.FileChooser"
-
+    local file_chooser="org.freedesktop.impl.portal.FileChooser"
     mkdir -p "$conf_dir"
-    if [ ! -f "$conf" ]; then
-        printf '[preferred]\n%s=ski\n' "$key" > "$conf"
-    elif grep -q "^$key=" "$conf"; then
-        sed -i "s|^$key=.*|$key=ski|" "$conf"
-    elif grep -q '^\[preferred\]' "$conf"; then
-        sed -i "/^\[preferred\]/a $key=ski" "$conf"
-    else
-        printf '\n[preferred]\n%s=ski\n' "$key" >> "$conf"
-    fi
+
+    # Generic fallback must keep default=gtk alongside ski FileChooser so unknown sessions still resolve portals.
+    _ski_upsert_portal_kv "$conf_dir/portals.conf" "default" "gtk" false
+    _ski_upsert_portal_kv "$conf_dir/portals.conf" "$file_chooser" "ski;gtk" true
+
+    # Per-compositor configs prevent generic portals.conf from shadowing vendor ScreenCast backends.
+    _ski_upsert_portal_kv "$conf_dir/hyprland-portals.conf" "default" "hyprland;gtk" false
+    _ski_upsert_portal_kv "$conf_dir/hyprland-portals.conf" "$file_chooser" "ski;gtk" true
+
+    _ski_upsert_portal_kv "$conf_dir/niri-portals.conf" "default" "gnome;gtk" false
+    _ski_upsert_portal_kv "$conf_dir/niri-portals.conf" "org.freedesktop.impl.portal.Access" "gtk" false
+    _ski_upsert_portal_kv "$conf_dir/niri-portals.conf" "org.freedesktop.impl.portal.Notification" "gtk" false
+    _ski_upsert_portal_kv "$conf_dir/niri-portals.conf" "org.freedesktop.impl.portal.Secret" "gnome-keyring" false
+    _ski_upsert_portal_kv "$conf_dir/niri-portals.conf" "$file_chooser" "ski;gtk" true
+
+    local wlr_comp
+    for wlr_comp in sway mango driftwm; do
+        _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "default" "gtk" false
+        if [ "$wlr_comp" = "driftwm" ]; then
+            _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "org.freedesktop.impl.portal.ScreenCast" "wlr;cosmic" false
+            _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "org.freedesktop.impl.portal.Secret" "gnome-keyring" false
+        else
+            _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "org.freedesktop.impl.portal.ScreenCast" "wlr" false
+        fi
+        _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "org.freedesktop.impl.portal.Screenshot" "wlr" false
+        _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "org.freedesktop.impl.portal.Inhibit" "none" false
+        _ski_upsert_portal_kv "$conf_dir/${wlr_comp}-portals.conf" "$file_chooser" "ski;gtk" true
+    done
+
+    _ski_upsert_portal_kv "$conf_dir/umbriel-portals.conf" "default" "umbriel;gtk" false
+    _ski_upsert_portal_kv "$conf_dir/umbriel-portals.conf" "$file_chooser" "ski;luciole;gtk" true
 }
 
 ski_set_dock_entry() {

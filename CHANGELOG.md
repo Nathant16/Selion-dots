@@ -1,3 +1,12 @@
+### 2.9.1.35
+
+- **Fonts / Multi-Script, CJK, Nerd Symbols & Emoji Fallback** (`deps.sh`, `tui.py`, `pacman.sh`, `dnf.sh`, `void.sh`, `portage.sh`, `deploy.sh`, `66-selion-fallbacks.conf`, `75-twemoji.conf`, `fonts_install_test.py`):
+  - Added core cross-distro font packages (`noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji`, `ttf-dejavu`, `ttf-liberation`, `ttf-jetbrains-mono`) across `REQUIRED_PKGS`, `DEFAULT_REQUIRED_PKGS`, and all four package manager backends (`pacman`, `dnf`, `xbps`, `portage`), plus Arch `ttf-nerd-fonts-symbols-mono`, Fedora script subpackages (`arabic`, `armenian`, `devanagari`, `hebrew`, `thai`, `georgian`, `mono`), Void `JetBrainsMono` Nerd Font release install, and Gentoo `media-fonts/symbols-nerd-font`.
+  - Eliminated tofu boxes (`□`) in Settings -> Language (`한국어`, `日本語`, `简体中文`, `繁體中文`), broken Arabic/Persian `FreeMono` fallbacks, and blank regional flag/emoji rendering by adding `66-selion-fallbacks.conf`, preserving `Noto Color Emoji` fallback behind `Twitter Color Emoji` in `75-twemoji.conf`, and deploying bundled `SymbolsNerdFontMono-Regular.ttf` system-wide in `install_fonts()`.
+- **Portals / Wayland ScreenCast & Window Picker Support** (`deps.sh`, `ui.sh`, `tui.py`, `dnf.sh`, `void.sh`, `portage.sh`, `ski.sh`, `portals_install_test.py`):
+  - Added explicit `xdg-desktop-portal` plus automatic per-compositor ScreenCast backends via `compositor_portal_packages()` (`xdg-desktop-portal-hyprland` for Hyprland, `xdg-desktop-portal-gnome` for Niri, `xdg-desktop-portal-wlr` + `slurp` for Sway/MangoWC/DriftWM) across `deps.sh`, `ui.sh`, `tui.py`, and all PM backends.
+  - Fixed `ski_set_portal_preference()` in `ski.sh` to write `default=gtk` in `portals.conf` and per-compositor `*-portals.conf` files so enabling `ski` as `FileChooser` never shadows compositor `ScreenCast` routing.
+
 ### 2.9.1.34
 
 - **Display / Brightness DDC Serialization & OSD Fixes** (`Brightness.qml`, `SystemPanel.qml`, `OsdController.qml`, `Draggable.qml`, `brightness_osd_test.py`):

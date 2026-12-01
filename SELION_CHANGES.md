@@ -56,6 +56,9 @@
    - `Brightness.qml` / `SystemPanel.qml` / `OsdController.qml` / `Draggable.qml`: сериализована запись DDC-яркости через одиночный `Process` с коалесценцией значений, фоновое чтение яркости при открытии `SystemPanel` переведено в тихий режим (`refresh(true)` без всплытия OSD), добавлен сброс `isDragging` по `onCanceled`.
 3. **Сканер отпечатков пальцев (Polkit & Fingerprint)**:
    - В диалоге аутентификации Polkit добавлено визуальное ожидание сканирования пальца, когда задействован PAM-модуль `fprintd`.
+4. **Шрифты и Wayland-порталы захвата экрана (Fonts & XDG Desktop Portals)**:
+   - Установщик (`deps.sh`, `tui.py`, `pm/*.sh`) ставит `noto-fonts`, `noto-fonts-cjk`, `noto-fonts-emoji`, `ttf-dejavu`, `ttf-liberation`, `ttf-jetbrains-mono`, системные символы Nerd Font (`ttf-nerd-fonts-symbols-mono` / bundled `SymbolsNerdFontMono-Regular.ttf`), а `deploy.sh` разворачивает `66-selion-fallbacks.conf` и обновлённый `75-twemoji.conf` с сохранением fallback на `Noto Color Emoji`.
+   - `compositor_portal_packages()` подключает ScreenCast-порталы под выбранные композиторы (`xdg-desktop-portal-hyprland`, `xdg-desktop-portal-gnome`, `xdg-desktop-portal-wlr` + `slurp`), а `ski.sh` прописывает per-compositor `*-portals.conf`, не перекрывая ScreenCast общим `portals.conf`.
 
 ### 2.4. Локализация (23 языка)
 - **Канонический эталон**: `src/assets/languages/en.json`.

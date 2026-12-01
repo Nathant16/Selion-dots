@@ -6,7 +6,15 @@ fi
 
 PM_BOOTSTRAP_TOOLS=(python3 jq curl git pciutils unzip fontconfig)
 
-PM_EXTRA_PKGS=(jetbrains-mono-fonts fontawesome-6-free-fonts xdg-user-dirs xwayland-satellite pipewire-utils)
+PM_EXTRA_PKGS=(
+    fontawesome-6-free-fonts
+    dejavu-sans-mono-fonts dejavu-serif-fonts
+    google-noto-sans-mono-fonts google-noto-sans-arabic-fonts
+    google-noto-sans-armenian-fonts google-noto-sans-devanagari-fonts
+    google-noto-sans-hebrew-fonts google-noto-sans-thai-fonts
+    google-noto-sans-georgian-fonts
+    xdg-user-dirs xwayland-satellite pipewire-utils
+)
 PM_SDDM_EXTRA_PKGS=(sddm-wayland-generic adwaita-cursor-theme)
 PM_SDDM_WAYLAND_DEFAULT=true
 PM_SDDM_CURSOR_FIX=true
@@ -40,7 +48,12 @@ declare -A PM_PKG_MAP=(
     [grim]="grim"
     [playerctl]="playerctl"
     [satty]="satty"
+    [xdg-desktop-portal]="xdg-desktop-portal"
     [xdg-desktop-portal-gtk]="xdg-desktop-portal-gtk"
+    [xdg-desktop-portal-hyprland]="xdg-desktop-portal-hyprland"
+    [xdg-desktop-portal-gnome]="xdg-desktop-portal-gnome"
+    [xdg-desktop-portal-wlr]="xdg-desktop-portal-wlr"
+    [slurp]="slurp"
     [power-profiles-daemon]="ppd-service"
     [qt6-wayland]="qt6-qtwayland"
     [qt6ct]="qt6ct"
@@ -48,6 +61,13 @@ declare -A PM_PKG_MAP=(
     [gpu-screen-recorder]="gpu-screen-recorder"
     [wf-recorder]="wf-recorder"
     [adw-gtk-theme]="adw-gtk3-theme"
+    [ttf-jetbrains-mono]="jetbrains-mono-fonts"
+    [ttf-jetbrains-mono-nerd]="jetbrains-mono-fonts"
+    [ttf-dejavu]="dejavu-sans-fonts"
+    [ttf-liberation]="liberation-fonts"
+    [noto-fonts]="google-noto-sans-fonts"
+    [noto-fonts-cjk]="google-noto-sans-cjk-vf-fonts|google-noto-sans-cjk-fonts"
+    [noto-fonts-emoji]="google-noto-color-emoji-fonts"
     [hyprland]="hyprland"
     [niri]="niri"
     [sway]="sway"
@@ -61,6 +81,7 @@ declare -A PM_PKG_MAP=(
 declare -A PM_COPR_MAP=(
     [quickshell]="errornointernet/quickshell"
     [hyprland]="mineiro/hyprland"
+    [xdg-desktop-portal-hyprland]="mineiro/hyprland"
     [cliphist]="mecattaf/duoRPM"
     [gpu-screen-recorder]="arabianq/gpu-screen-recorder"
 )
@@ -217,13 +238,14 @@ pm_install_release_binary() {
 
 pm_install_batch() {
     PM_BATCH_LEFT=("$@")
-    local batch=() names=() rest=() pkg
+    local batch=() names=() rest=() pkg spec
     for pkg in "$@"; do
-        if [ -n "${PM_RELEASE_MAP[$pkg]:-}" ] || [ -n "${PM_COPR_MAP[$pkg]:-}" ] || [ -n "${PM_TERRA_MAP[$pkg]:-}" ]; then
+        spec="$(pm_resolve_name "$pkg")"
+        if [ -n "${PM_RELEASE_MAP[$pkg]:-}" ] || [ -n "${PM_COPR_MAP[$pkg]:-}" ] || [ -n "${PM_TERRA_MAP[$pkg]:-}" ] || [[ "$spec" == *"|"* ]]; then
             rest+=("$pkg")
         else
             batch+=("$pkg")
-            names+=("$(pm_resolve_name "$pkg" | cut -d'|' -f1)")
+            names+=("$spec")
         fi
     done
     [ ${#batch[@]} -gt 0 ] || return 0
@@ -237,7 +259,7 @@ pm_install_batch() {
 
 pm_install_pkg() {
     local pkg="$1"
-    local spec target
+    local spec target alt
 
     if [ "$pkg" = "matugen" ]; then
         pm_install_matugen
@@ -249,6 +271,14 @@ pm_install_pkg() {
     fi
     spec="$(pm_resolve_name "$pkg")"
     target="${spec%%|*}"
+    if [[ "$spec" == *"|"* ]]; then
+        while IFS= read -r alt; do
+            if [ -n "$(dnf repoquery --available --quiet "$alt" 2>/dev/null | head -n 1)" ]; then
+                target="$alt"
+                break
+            fi
+        done < <(tr '|' '\n' <<< "$spec")
+    fi
 
     if [ -z "$(dnf repoquery --available --quiet "$target" 2>/dev/null | head -n 1)" ]; then
         if [ -n "${PM_TERRA_MAP[$pkg]:-}" ]; then

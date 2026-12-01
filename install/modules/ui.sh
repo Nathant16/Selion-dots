@@ -284,8 +284,12 @@ run_installer_ui() {
     fi
 
     local all_candidates=("${REQUIRED_PKGS[@]}" "${base_sddm_pkgs[@]}" "${PM_EXTRA_PKGS[@]}" "weston")
+    local portal_pkg
     for comp in hyprland driftwm niri sway mango umbriel; do
         all_candidates+=("$(compositor_package_name "$comp")")
+        while IFS= read -r portal_pkg; do
+            [ -n "$portal_pkg" ] && all_candidates+=("$portal_pkg")
+        done < <(compositor_portal_packages "$comp")
     done
     local entry
     for entry in "${AVAILABLE_ADDITIONAL_PKGS[@]}"; do

@@ -57,9 +57,11 @@ REQUIRED_PKGS=(
     "pipewire" "wireplumber" "pipewire-pulse" "pipewire-alsa" "libpulse" "python" "python-pillow" "fprintd"
     "imagemagick" "file"
     "ffmpeg" "fastfetch" "quickshell" "loupe"
-    "grim" "playerctl" "satty" "xdg-desktop-portal-gtk" "power-profiles-daemon" "qt6-wayland" "wlr-randr"
+    "grim" "playerctl" "satty" "xdg-desktop-portal" "xdg-desktop-portal-gtk" "power-profiles-daemon" "qt6-wayland" "wlr-randr"
     "qt6ct" "adwaita-icon-theme" "gpu-screen-recorder" "wf-recorder" "adw-gtk-theme"
-    "fish" "starship" "bat" "eza" "zoxide" "ttf-jetbrains-mono-nerd"
+    "fish" "starship" "bat" "eza" "zoxide"
+    "ttf-jetbrains-mono" "ttf-jetbrains-mono-nerd" "ttf-dejavu" "ttf-liberation"
+    "noto-fonts" "noto-fonts-cjk" "noto-fonts-emoji"
 )
 
 FAILED_PKGS=()
@@ -151,11 +153,24 @@ install_fonts() {
         rm -rf "$font_cache"
     fi
 
+    local symbols_src="${PROJECT_ROOT:-"$HOME/.local/share/serpantinum"}/src/assets/fonts/SymbolsNerdFontMono-Regular.ttf"
+    if [ ! -f "$symbols_src" ]; then
+        symbols_src="$HOME/.local/share/serpantinum/src/assets/fonts/SymbolsNerdFontMono-Regular.ttf"
+    fi
+    if [ -f "$symbols_src" ] && ! fc-list : family 2>/dev/null | grep -qiF "Symbols Nerd Font"; then
+        local symbols_dir="$HOME/.local/share/fonts/NerdFontsSymbols"
+        mkdir -p "$symbols_dir"
+        cp -f "$symbols_src" "$symbols_dir/SymbolsNerdFontMono-Regular.ttf" 2>/dev/null || true
+        sudo mkdir -p /usr/share/fonts/NerdFontsSymbols 2>/dev/null || true
+        sudo install -m 0644 "$symbols_src" /usr/share/fonts/NerdFontsSymbols/SymbolsNerdFontMono-Regular.ttf 2>/dev/null || true
+    fi
+
     find "$HOME/.local/share/fonts" -type f -exec chmod 644 {} \; 2>/dev/null || true
     find "$HOME/.local/share/fonts" -type d -exec chmod 755 {} \; 2>/dev/null || true
 
     if command -v fc-cache &>/dev/null; then
         fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+        sudo fc-cache -f /usr/share/fonts >/dev/null 2>&1 || true
     fi
 }
 
@@ -193,6 +208,17 @@ compositor_package_name() {
         mango) echo "mangowm" ;;
         driftwm) echo "driftwm-bin" ;;
         *) echo "$1" ;;
+    esac
+}
+
+compositor_portal_packages() {
+    case "$1" in
+        hyprland) echo "xdg-desktop-portal-hyprland" ;;
+        niri) echo "xdg-desktop-portal-gnome" ;;
+        sway|mango|driftwm)
+            echo "xdg-desktop-portal-wlr"
+            echo "slurp"
+            ;;
     esac
 }
 
@@ -256,11 +282,26 @@ install_dependencies() {
     pm_remove_conflicting_pkg "quickshell-git"
 
     local target_list=("${REQUIRED_PKGS[@]}")
+    declare -A seen_pkgs=()
+    local _existing
+    for _existing in "${target_list[@]}"; do
+        seen_pkgs["$_existing"]=1
+    done
+    local portal_pkg
     for comp in "${compositors[@]}"; do
-        if [[ "$comp" == "driftwm" ]] && command -v driftwm &>/dev/null; then
-            continue
+        if ! { [[ "$comp" == "driftwm" ]] && command -v driftwm &>/dev/null; }; then
+            local comp_pkg
+            comp_pkg="$(compositor_package_name "$comp")"
+            if [[ -z "${seen_pkgs[$comp_pkg]:-}" ]]; then
+                target_list+=("$comp_pkg")
+                seen_pkgs["$comp_pkg"]=1
+            fi
         fi
-        target_list+=("$(compositor_package_name "$comp")")
+        while IFS= read -r portal_pkg; do
+            [[ -n "$portal_pkg" && -z "${seen_pkgs[$portal_pkg]:-}" ]] || continue
+            target_list+=("$portal_pkg")
+            seen_pkgs["$portal_pkg"]=1
+        done < <(compositor_portal_packages "$comp")
     done
 
     if [ "$OPT_SDDM" = true ]; then

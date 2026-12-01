@@ -47,7 +47,7 @@ get_gpu_vulkan_pkgs() {
     printf '%s\n' "${pkgs[@]}"
 }
 
-PM_EXTRA_PKGS=(pam-fprint-grosshack)
+PM_EXTRA_PKGS=(pam-fprint-grosshack ttf-nerd-fonts-symbols-mono)
 for _p in $(get_gpu_vulkan_pkgs 2>/dev/null); do
     PM_EXTRA_PKGS+=("$_p")
 done

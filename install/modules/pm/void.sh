@@ -7,8 +7,8 @@ fi
 PM_BOOTSTRAP_TOOLS=(python3 jq curl git pciutils unzip fontconfig xz)
 
 PM_EXTRA_PKGS=(
-    font-awesome6 ttf-jetbrains-mono xdg-user-dirs xdg-utils xwayland-satellite xorg-server-xwayland
-    libspa-bluetooth dbus elogind polkit xdg-desktop-portal
+    font-awesome6 xdg-user-dirs xdg-utils xwayland-satellite xorg-server-xwayland
+    libspa-bluetooth dbus elogind polkit
 )
 PM_SDDM_EXTRA_PKGS=()
 PM_SDDM_WAYLAND_DEFAULT=true
@@ -33,16 +33,23 @@ declare -A PM_PKG_MAP=(
     [imagemagick]="ImageMagick"
     [ffmpeg]="ffmpeg|ffmpeg6"
     [mangowm]="mangowc"
+    [ttf-dejavu]="dejavu-fonts-ttf"
+    [ttf-liberation]="liberation-fonts-ttf"
+    [noto-fonts]="noto-fonts-ttf"
+    [noto-fonts-cjk]="noto-fonts-cjk"
+    [noto-fonts-emoji]="noto-fonts-emoji"
 )
 
 declare -A PM_EXTERNAL_REPO_MAP=(
     [hyprland]=hyprland
+    [xdg-desktop-portal-hyprland]=hyprland
     [umbriel]=universal
 )
 
 declare -A PM_RELEASE_MAP=(
     [adw-gtk-theme]="lassekongo83/adw-gtk3"
     [ttf-jetbrains-mono]="JetBrains/JetBrainsMono"
+    [ttf-jetbrains-mono-nerd]="ryanoasis/nerd-fonts"
 )
 
 pm_supports_os() {
@@ -91,6 +98,9 @@ pm_release_installed() {
             ;;
         ttf-jetbrains-mono)
             command -v fc-list &>/dev/null && fc-list : family 2>/dev/null | grep -qiF "JetBrains Mono"
+            ;;
+        ttf-jetbrains-mono-nerd)
+            command -v fc-list &>/dev/null && fc-list : family 2>/dev/null | grep -qiF "JetBrainsMono Nerd Font"
             ;;
         *)
             return 1
@@ -155,6 +165,7 @@ pm_install_release() {
     case "$pkg" in
         adw-gtk-theme) url="$(pm_github_asset_url "$repo" '\.tar\.xz$')" ;;
         ttf-jetbrains-mono) url="$(pm_github_asset_url "$repo" '\.zip$')" ;;
+        ttf-jetbrains-mono-nerd) url="https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" ;;
     esac
     [ -n "$url" ] || return 1
 
@@ -176,6 +187,16 @@ pm_install_release() {
                         && sudo install -m 0644 "$tmp/out/fonts/ttf/"*.ttf /usr/share/fonts/JetBrainsMono/ \
                         && status=0
                     fc-cache -f /usr/share/fonts/JetBrainsMono >/dev/null 2>&1 || true
+                fi
+                ;;
+            ttf-jetbrains-mono-nerd)
+                mkdir -p "$tmp/out"
+                if unzip -qo "$tmp/${url##*/}" '*.ttf' -d "$tmp/out" && compgen -G "$tmp/out/*.ttf" >/dev/null; then
+                    rm -f "$tmp/out/"*Windows* 2>/dev/null || true
+                    sudo mkdir -p /usr/share/fonts/JetBrainsMonoNerdFont \
+                        && sudo install -m 0644 "$tmp/out/"*.ttf /usr/share/fonts/JetBrainsMonoNerdFont/ \
+                        && status=0
+                    fc-cache -f /usr/share/fonts/JetBrainsMonoNerdFont >/dev/null 2>&1 || true
                 fi
                 ;;
         esac

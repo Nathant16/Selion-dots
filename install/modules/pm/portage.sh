@@ -26,8 +26,8 @@ portage_is_systemd() {
 PM_BOOTSTRAP_TOOLS=(python3 jq curl git lspci unzip fc-cache xz)
 
 PM_EXTRA_PKGS=(
-    jetbrains-mono fontawesome xdg-user-dirs xdg-utils
-    xwayland-satellite xwayland dbus polkit xdg-desktop-portal
+    fontawesome symbols-nerd-font xdg-user-dirs xdg-utils
+    xwayland-satellite xwayland dbus polkit
 )
 if ! portage_is_systemd; then
     PM_EXTRA_PKGS+=(elogind)
@@ -76,6 +76,10 @@ declare -A PM_PKG_MAP=(
     [playerctl]="media-sound/playerctl"
     [satty]="gui-apps/satty"
     [xdg-desktop-portal-gtk]="sys-apps/xdg-desktop-portal-gtk"
+    [xdg-desktop-portal-hyprland]="gui-libs/xdg-desktop-portal-hyprland"
+    [xdg-desktop-portal-wlr]="gui-libs/xdg-desktop-portal-wlr"
+    [xdg-desktop-portal-gnome]="sys-apps/xdg-desktop-portal-gnome"
+    [slurp]="gui-apps/slurp"
     [power-profiles-daemon]="sys-power/power-profiles-daemon"
     [qt6-wayland]="dev-qt/qtwayland:6"
     [wlr-randr]="gui-apps/wlr-randr"
@@ -89,7 +93,14 @@ declare -A PM_PKG_MAP=(
     [bat]="sys-apps/bat"
     [eza]="sys-apps/eza"
     [zoxide]="app-shells/zoxide"
+    [ttf-jetbrains-mono]="media-fonts/jetbrains-mono"
     [ttf-jetbrains-mono-nerd]="media-fonts/jetbrains-mono"
+    [ttf-dejavu]="media-fonts/dejavu"
+    [ttf-liberation]="media-fonts/liberation-fonts"
+    [noto-fonts]="media-fonts/noto"
+    [noto-fonts-cjk]="media-fonts/noto-cjk"
+    [noto-fonts-emoji]="media-fonts/noto-emoji"
+    [symbols-nerd-font]="media-fonts/symbols-nerd-font"
     [hyprland]="gui-wm/hyprland"
     [niri]="gui-wm/niri"
     [sway]="gui-wm/sway"
@@ -144,6 +155,7 @@ declare -A PM_OVERLAY_MAP=(
     [umbriel]="guru"
     [xwayland-satellite]="guru"
     [hyprland]="hyproverlay"
+    [xdg-desktop-portal-hyprland]="hyproverlay"
 )
 
 declare -A PORTAGE_SYNCED_OVERLAYS=()
