@@ -18,6 +18,9 @@ HostedPanel {
     readonly property real rowSlideDistance: root.s(36)
 
     readonly property bool isDesktop: SysData.isDesktop
+    readonly property string batteryScriptPath: (typeof Caching !== "undefined" && Caching.serpantinumDir)
+        ? (Caching.serpantinumDir + "/scripts/system/battery")
+        : "/usr/local/bin/battery"
 
     readonly property real boxRadius: Math.min(ThemeBackend.borderRadius, root.s(20))
     readonly property real cardRadius: Math.min(ThemeBackend.borderRadius, root.s(14))
@@ -612,14 +615,14 @@ HostedPanel {
                             onValueChanged: (idx, val) => {
                                 let prof = "balanced";
                                 if (PowerProfiles.hasPerformanceProfile) {
-                                    if (idx === 0) { PowerProfiles.profile = PowerProfile.PowerSaver; prof = "power-saver"; }
-                                    else if (idx === 1) { PowerProfiles.profile = PowerProfile.Balanced; prof = "balanced"; }
-                                    else { PowerProfiles.profile = PowerProfile.Performance; prof = "performance"; }
+                                    if (idx === 0) prof = "power-saver";
+                                    else if (idx === 1) prof = "balanced";
+                                    else prof = "performance";
                                 } else {
-                                    if (idx === 0) { PowerProfiles.profile = PowerProfile.PowerSaver; prof = "power-saver"; }
-                                    else { PowerProfiles.profile = PowerProfile.Balanced; prof = "balanced"; }
+                                    if (idx === 0) prof = "power-saver";
+                                    else prof = "balanced";
                                 }
-                                Quickshell.execDetached(["/usr/local/bin/battery", "profile", prof]);
+                                Quickshell.execDetached([root.batteryScriptPath, "profile", prof]);
                             }
                         }
                     }

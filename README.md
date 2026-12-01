@@ -66,7 +66,7 @@ Hyprland, DriftWM, Niri, Sway, Mango and Umbriel. The installer detects the runn
 - Laptop and Power Management:
   - Battery charge threshold support (Conservation mode: 80% or custom limit).
   - Power profiles (Power Saver, Balanced, Performance) with automated CPU frequency controls and boost management.
-- Curated Wallpapers: Includes a built-in collection of 130+ UHD/QHD wallpapers with recursive indexing and live preview.
+- Curated Wallpapers: Includes a built-in collection of 143 UHD/QHD/FHD wallpapers with recursive indexing and live preview.
 
 ---
 

@@ -11,6 +11,7 @@ GuideTab {
     id: powerTabRoot
 
     property bool hasBattery: false
+    property bool isDesktop: typeof SysData !== "undefined" ? SysData.isDesktop : false
     property bool hasBacklight: SystemInfo.hasBacklight
     property int capacity: 0
     property string status: "Unknown"
@@ -176,6 +177,11 @@ GuideTab {
                 try {
                     let d = JSON.parse(this.text);
                     powerTabRoot.hasBattery = Boolean(d.has_battery);
+                    if (d.hardware_profile !== undefined) {
+                        powerTabRoot.isDesktop = (String(d.hardware_profile) === "desktop");
+                    } else {
+                        powerTabRoot.isDesktop = !powerTabRoot.hasBattery;
+                    }
                     if (d.has_backlight !== undefined) {
                         powerTabRoot.hasBacklight = Boolean(d.has_backlight);
                     }
@@ -335,9 +341,9 @@ GuideTab {
             }
 
             readonly property bool showCpuFreqOption: powerTabRoot.cpuFreqSupported && powerTabRoot.cpuFreqLabels.length > 0
-            readonly property bool showAutoBrightnessOption: powerTabRoot.hasBattery && powerTabRoot.hasBacklight
-            readonly property bool showDisplayRefreshOption: powerTabRoot.displayRefreshSupported && powerTabRoot.displayRefreshLabels.length > 0
-            readonly property bool hasPowerSaverOptions: showCpuFreqOption || showAutoBrightnessOption || showDisplayRefreshOption || powerTabRoot.optimizationsModel.length > 0
+            readonly property bool showAutoBrightnessOption: !powerTabRoot.isDesktop && powerTabRoot.hasBattery && powerTabRoot.hasBacklight
+            readonly property bool showDisplayRefreshOption: !powerTabRoot.isDesktop && powerTabRoot.displayRefreshSupported && powerTabRoot.displayRefreshLabels.length > 0
+            readonly property bool hasPowerSaverOptions: showCpuFreqOption || showAutoBrightnessOption || showDisplayRefreshOption || (!powerTabRoot.isDesktop && powerTabRoot.optimizationsModel.length > 0)
 
             // 2. Power Saver Settings Section (smoothly expands ONLY when Power Saver profile is active)
             CollapsibleSection {
@@ -552,7 +558,7 @@ GuideTab {
 
                     // Power saving optimizations repeater
                     Repeater {
-                        model: powerTabRoot.optimizationsModel
+                        model: powerTabRoot.isDesktop ? [] : powerTabRoot.optimizationsModel
 
                         delegate: SettingsRow {
                             id: optRow

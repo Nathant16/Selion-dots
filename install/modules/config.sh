@@ -15,9 +15,12 @@ init_serpantinum_config() {
             local cur_wp
             cur_wp="$(jq -r '.wallpaperDir // .wallpaper_dir // empty' "$CONFIG_FILE" 2>/dev/null || true)"
             if [ -z "$cur_wp" ] && [ -n "$wallpaper_dir" ]; then
-                local updated
+                local updated tmp_cfg
                 updated="$(jq --arg wp "$wallpaper_dir" '. + {wallpaperDir: $wp}' "$CONFIG_FILE" 2>/dev/null || true)"
-                [ -n "$updated" ] && echo "$updated" > "$CONFIG_FILE"
+                if [ -n "$updated" ]; then
+                    tmp_cfg="$(mktemp "$CONFIG_DIR/.settings_tmp.XXXXXX")"
+                    printf '%s\n' "$updated" > "$tmp_cfg" && chmod 644 "$tmp_cfg" 2>/dev/null && mv -f "$tmp_cfg" "$CONFIG_FILE" || rm -f "$tmp_cfg"
+                fi
             fi
         fi
         return 0
@@ -37,7 +40,9 @@ init_serpantinum_config() {
                 * (if (.[1].general.language // null) == null then {general: {language: $lang}} else {} end)
             ' "$template_json" "$CONFIG_FILE" 2>/dev/null)
             if [ -n "$merged_json" ]; then
-                echo "$merged_json" > "$CONFIG_FILE"
+                local tmp_cfg
+                tmp_cfg="$(mktemp "$CONFIG_DIR/.settings_tmp.XXXXXX")"
+                printf '%s\n' "$merged_json" > "$tmp_cfg" && chmod 644 "$tmp_cfg" 2>/dev/null && mv -f "$tmp_cfg" "$CONFIG_FILE" || rm -f "$tmp_cfg"
             fi
         else
             local initial_json
@@ -46,7 +51,9 @@ init_serpantinum_config() {
                   * {general: {language: $lang}}
             ' "$template_json" 2>/dev/null)
             if [ -n "$initial_json" ]; then
-                echo "$initial_json" > "$CONFIG_FILE"
+                local tmp_cfg
+                tmp_cfg="$(mktemp "$CONFIG_DIR/.settings_tmp.XXXXXX")"
+                printf '%s\n' "$initial_json" > "$tmp_cfg" && chmod 644 "$tmp_cfg" 2>/dev/null && mv -f "$tmp_cfg" "$CONFIG_FILE" || rm -f "$tmp_cfg"
             else
                 cp "$template_json" "$CONFIG_FILE"
             fi

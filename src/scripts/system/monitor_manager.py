@@ -13,11 +13,13 @@ across supported Wayland compositors:
 """
 
 import argparse
+import fcntl
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
@@ -113,43 +115,93 @@ def _live_monitors_map(env):
         return {}
 
 
+def _read_settings_with_backup(settings_path: Path) -> dict:
+    for candidate in (settings_path, Path(f"{settings_path}.bak")):
+        if not candidate.exists():
+            continue
+        try:
+            raw = candidate.read_text(encoding="utf-8").strip()
+            if not raw:
+                continue
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            continue
+    return {}
+
+
 def update_serpantinum_settings_batch(entries):
     try:
-        settings_path = Path.home() / ".config" / "serpantinum" / "settings.json"
-        data = {}
-        if settings_path.exists():
-            with open(settings_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-
-        if "display" not in data or not isinstance(data["display"], dict):
-            data["display"] = {"monitors": {}}
-        if "monitors" not in data["display"] or not isinstance(data["display"]["monitors"], dict):
-            data["display"]["monitors"] = {}
-
-        for item in entries:
-            name = item.get("name")
-            if not name:
-                continue
-            mon_entry = data["display"]["monitors"].get(name, {})
-            if not isinstance(mon_entry, dict):
-                mon_entry = {}
-            if item.get("resolution"):
-                mon_entry["resolution"] = str(item["resolution"])
-            if item.get("framerate"):
-                mon_entry["framerate"] = str(item["framerate"])
-            if item.get("scale") is not None:
-                mon_entry["scale"] = float(item["scale"])
-            if item.get("x") is not None:
-                mon_entry["x"] = int(round(item["x"]))
-            if item.get("y") is not None:
-                mon_entry["y"] = int(round(item["y"]))
-            if item.get("powerEnabled") is not None:
-                mon_entry["powerEnabled"] = bool(item["powerEnabled"])
-            data["display"]["monitors"][name] = mon_entry
-
+        settings_env = os.environ.get("QS_SETTINGS")
+        settings_path = Path(settings_env) if settings_env else (Path.home() / ".config" / "serpantinum" / "settings.json")
         settings_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(settings_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2)
+        lock_path = Path(f"{settings_path}.lock")
+
+        with open(lock_path, "w", encoding="utf-8") as lock_file:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            try:
+                data = _read_settings_with_backup(settings_path)
+
+                if "display" not in data or not isinstance(data["display"], dict):
+                    data["display"] = {"monitors": {}}
+                if "monitors" not in data["display"] or not isinstance(data["display"]["monitors"], dict):
+                    data["display"]["monitors"] = {}
+
+                for item in entries:
+                    name = item.get("name")
+                    if not name:
+                        continue
+                    mon_entry = data["display"]["monitors"].get(name, {})
+                    if not isinstance(mon_entry, dict):
+                        mon_entry = {}
+                    if item.get("resolution"):
+                        mon_entry["resolution"] = str(item["resolution"])
+                    if item.get("framerate"):
+                        mon_entry["framerate"] = str(item["framerate"])
+                    if item.get("scale") is not None:
+                        mon_entry["scale"] = float(item["scale"])
+                    if item.get("x") is not None:
+                        mon_entry["x"] = int(round(item["x"]))
+                    if item.get("y") is not None:
+                        mon_entry["y"] = int(round(item["y"]))
+                    if item.get("powerEnabled") is not None:
+                        mon_entry["powerEnabled"] = bool(item["powerEnabled"])
+                    data["display"]["monitors"][name] = mon_entry
+
+                if settings_path.exists():
+                    try:
+                        prev_raw = settings_path.read_text(encoding="utf-8")
+                        if prev_raw.strip() and isinstance(json.loads(prev_raw), dict):
+                            bak_fd, bak_tmp = tempfile.mkstemp(prefix=".settings_bak_", suffix=".json", dir=settings_path.parent)
+                            try:
+                                with os.fdopen(bak_fd, "w", encoding="utf-8") as bf:
+                                    bf.write(prev_raw)
+                                    bf.flush()
+                                    os.fsync(bf.fileno())
+                                os.chmod(bak_tmp, 0o644)
+                                os.replace(bak_tmp, f"{settings_path}.bak")
+                            except Exception:
+                                if os.path.exists(bak_tmp):
+                                    os.unlink(bak_tmp)
+                    except Exception:
+                        pass
+
+                tmp_fd, tmp_path = tempfile.mkstemp(prefix=".settings_tmp_", suffix=".json", dir=settings_path.parent)
+                try:
+                    with os.fdopen(tmp_fd, "w", encoding="utf-8") as tf:
+                        json.dump(data, tf, indent=2)
+                        tf.write("\n")
+                        tf.flush()
+                        os.fsync(tf.fileno())
+                    os.chmod(tmp_path, 0o644)
+                    os.replace(tmp_path, settings_path)
+                except Exception:
+                    if os.path.exists(tmp_path):
+                        os.unlink(tmp_path)
+                    raise
+            finally:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
     except Exception as e:
         sys.stderr.write(f"Warning: Failed to update serpantinum settings: {e}\n")
 

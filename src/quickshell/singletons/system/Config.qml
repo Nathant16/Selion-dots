@@ -31,13 +31,32 @@ Item {
         'content="$2"\n' +
         'dir="$(dirname "$target")"\n' +
         'mkdir -p "$dir" || exit 1\n' +
-        'tmp="$dir/.settings_tmp_$$\"\n' +
+        'lock="${target}.lock"\n' +
+        'exec 200>"$lock" || exit 1\n' +
+        'if command -v flock >/dev/null 2>&1; then\n' +
+        '  flock -x 200 || exit 1\n' +
+        'fi\n' +
+        'tmp="$(mktemp "$dir/.settings_tmp.XXXXXX")" || exit 1\n' +
         'trap \'rm -f "$tmp"\' EXIT INT TERM HUP\n' +
         'printf "%s\\n" "$content" > "$tmp" || exit 1\n' +
-        'if [ -s "$tmp" ]; then\n' +
-        '  chmod 644 "$tmp" 2>/dev/null || true\n' +
-        '  mv "$tmp" "$target"\n' +
-        'fi\n'
+        'if [ ! -s "$tmp" ]; then exit 1; fi\n' +
+        'if command -v jq >/dev/null 2>&1; then\n' +
+        '  jq -e "type == \\"object\\"" "$tmp" >/dev/null 2>&1 || exit 1\n' +
+        '  if [ -s "$target" ] && jq -e "type == \\"object\\"" "$target" >/dev/null 2>&1; then\n' +
+        '    bak_tmp="$(mktemp "$dir/.settings_bak.XXXXXX")" || true\n' +
+        '    if [ -n "$bak_tmp" ] && cp "$target" "$bak_tmp" 2>/dev/null; then\n' +
+        '      chmod 644 "$bak_tmp" 2>/dev/null || true\n' +
+        '      mv -f "$bak_tmp" "${target}.bak" 2>/dev/null || rm -f "$bak_tmp"\n' +
+        '    else\n' +
+        '      rm -f "$bak_tmp" 2>/dev/null || true\n' +
+        '    fi\n' +
+        '  fi\n' +
+        'elif [ -s "$target" ]; then\n' +
+        '  cp "$target" "${target}.bak" 2>/dev/null || true\n' +
+        'fi\n' +
+        'chmod 644 "$tmp" 2>/dev/null || true\n' +
+        'mv -f "$tmp" "$target" || exit 1\n' +
+        'trap - EXIT\n'
 
     signal settingsLoaded()
 
@@ -227,7 +246,9 @@ Item {
     }
 
     Component.onDestruction: {
+        if (!dataReady || (!isWriting && pendingPayload === null)) return;
         let targetObj = pendingPayload !== null ? pendingPayload : rawSettings;
+        if (!targetObj || typeof targetObj !== "object" || Object.keys(targetObj).length === 0) return;
         let str = JSON.stringify(targetObj, null, 2);
         lastWrittenContent = str;
         Quickshell.execDetached(["bash", "-c", writerScript, "_", settingsJsonPath, str + "\n"]);

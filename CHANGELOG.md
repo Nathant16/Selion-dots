@@ -1,3 +1,17 @@
+### 2.9.1.33
+
+- **Power Management / Fix Desktop Freeze on `power-saver`** (`apply-power-profile.sh`, `battery`, `PowerTab.qml`, `SystemPanel.qml`, `Shell.qml`, `serpantinumd`, `99-serpantinum-power`, `deploy.sh`):
+  - Added unified `hardware_profile()` detection (`laptop` vs `desktop`, checking `BAT*`/`macsmc-battery`/`scope != Device`, DMI `chassis_type`, and `/proc/acpi/button/lid`) in both `battery` and `apply-power-profile.sh`.
+  - Strictly blocked laptop-only power optimizations (PCIe ASPM `powersupersave`, PCI runtime PM `auto`, USB autosuspend, `vm.laptop_mode`, `vm.dirty_writeback_centisecs`, `nmi_watchdog=0`, audio/Wi-Fi/Bluetooth power saving, `ryzenadj` 10W cap, backlight fading, and refresh rate downclocking) on desktop hardware and desktop monitors.
+  - Changed aggressive laptop defaults (`bus_device_pm`, `storage_kernel_pm`, `bluetooth_sleep`) to `false` opt-in, added unsafe PCI device class/downstream-child/`d3cold_allowed=0` exclusions and child `*/bInterfaceClass` USB HID protection, added runtime pre-saver state snapshot/restore + `flock` serialization, and restricted DriftWM background shader toggling to `[background]` only when saver disabled it.
+  - Tightened `/etc/sudoers.d/99-serpantinum-power` exclusively to `/usr/local/bin/apply-power-profile.sh` with `visudo -cf` validation in `deploy.sh`, and removed redundant D-Bus race in `SystemPanel.qml`/`Shell.qml`.
+- **Config / Atomic `settings.json` Locking & Backup Recovery** (`config.sh`, `caching.sh`, `monitor_manager.py`, `Config.qml`, `install/modules/config.sh`):
+  - Added shared `flock` (`settings.json.lock`), atomic temp+rename writes, automatic `.bak` backup/recovery across shell, Python, and Quickshell writers, and fixed `Config.qml` `Component.onDestruction` not to overwrite `settings.json` before `dataReady` or when idle.
+- **Wallpapers / Updated Collection (143 Wallpapers)** (`wallpapers` branch, `README.md`, `SELION_CHANGES.md`):
+  - Added 13 new curated wallpapers processed through `wallpapers.sh` (downscaled >4K, lossless optimized, renumbered 1..143) and updated the rice wallpaper catalog (`README.md`).
+- **Tests** (`power_profile_test.py`, `settings_atomic_test.py`, `deploy.sh`):
+  - Added fake-sysfs desktop/laptop power regression tests and multi-writer `settings.json` concurrency/recovery tests, plus explicit executable permissions for `battery` across differential updates.
+
 ### 2.9.1.32
 
 - **Notes & Reminders / Scheduled Alerts & Popout Notifications** (`NoteReminders.qml`, `NoteReminderPicker.qml`, `NoteReminderPopup.qml`, `Notes.qml`, `NotesFace.qml`, `NotesFormat.js`):

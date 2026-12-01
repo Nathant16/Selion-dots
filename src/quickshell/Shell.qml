@@ -42,7 +42,10 @@ ShellRoot {
                 case PowerProfile.PowerSaver: prof = "power-saver"; break;
                 default: prof = "balanced"; break;
             }
-            Quickshell.execDetached(["battery", "apply-profile-hooks", prof]);
+            let batteryBin = (typeof Caching !== "undefined" && Caching.serpantinumDir)
+                ? (Caching.serpantinumDir + "/scripts/system/battery")
+                : "/usr/local/bin/battery";
+            Quickshell.execDetached([batteryBin, "apply-profile-hooks", prof]);
         }
     }
 

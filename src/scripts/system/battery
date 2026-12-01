@@ -1,41 +1,308 @@
 #!/usr/bin/env python3
-import sys
-import os
+import fcntl
 import glob
-import time
-import subprocess
 import json
-import shutil
 import math
+import os
+import re
+import shutil
 import signal
+import subprocess
+import sys
+import syslog
+import tempfile
+import time
+from contextlib import contextmanager
+
+KNOWN_HW_OPTS = (
+    "bus_device_pm",
+    "network_powersave",
+    "bluetooth_sleep",
+    "storage_kernel_pm",
+    "audio_powersave",
+    "ryzen_tdp",
+)
+
+LAPTOP_CHASSIS_TYPES = {"8", "9", "10", "11", "14", "30", "31", "32"}
+
+DRY_RUN = os.environ.get("SERP_POWER_DRY_RUN") == "1"
+VERBOSE = os.environ.get("SERP_POWER_VERBOSE") == "1"
+
+
+def _sys_root():
+    return os.environ.get("SERP_SYS_ROOT", "").rstrip("/")
+
+
+def _sys_path(rel_path):
+    root = _sys_root()
+    if root:
+        return os.path.join(root, rel_path.lstrip("/"))
+    return rel_path
+
+
+def _power_supply_dir():
+    override = os.environ.get("SERP_SYS_POWER_SUPPLY")
+    return override if override else _sys_path("/sys/class/power_supply")
+
+
+def _chassis_file():
+    override = os.environ.get("SERP_SYS_CHASSIS")
+    return override if override else _sys_path("/sys/class/dmi/id/chassis_type")
+
+
+def _lid_dir():
+    override = os.environ.get("SERP_SYS_LID") or os.environ.get("SERP_PROC_LID")
+    return override if override else _sys_path("/proc/acpi/button/lid")
+
+
+def _opts_config_path():
+    return os.path.expanduser(
+        os.environ.get("SERP_POWER_OPTS", "~/.config/serpantinum/power_optimizations.json")
+    )
+
+
+def _driftwm_config_path():
+    return os.path.expanduser(
+        os.environ.get("SERP_DRIFTWM_CONFIG", "~/.config/driftwm/config.toml")
+    )
+
+
+def _runtime_state_dir():
+    base = (
+        os.environ.get("SERP_POWER_STATE_DIR")
+        or os.environ.get("XDG_RUNTIME_DIR")
+        or f"/tmp/serpantinum-runtime-{os.getuid()}"
+    )
+    d = os.path.join(base, "serpantinum")
+    try:
+        os.makedirs(d, exist_ok=True)
+        return d
+    except Exception:
+        fallback = f"/tmp/serpantinum-power-{os.getuid()}"
+        os.makedirs(fallback, exist_ok=True)
+        return fallback
+
+
+def _state_file_path():
+    return os.path.join(_runtime_state_dir(), "power_saved_state.json")
+
+
+def _hook_stamp_path():
+    return os.path.join(_runtime_state_dir(), "last_profile_hook")
+
+
+def _bri_pid_path():
+    return os.path.join(_runtime_state_dir(), "bri_fade.pid")
+
+
+def _lock_file_path():
+    return os.path.join(_runtime_state_dir(), "power.lock")
+
+
+def log_power(msg):
+    if not _sys_root():
+        try:
+            syslog.openlog("serpantinum-power")
+            syslog.syslog(syslog.LOG_INFO, msg)
+        except Exception:
+            pass
+    if VERBOSE or DRY_RUN:
+        print(f"[serpantinum-power] {msg}", file=sys.stderr)
+
+
+@contextmanager
+def with_power_lock():
+    lock_path = _lock_file_path()
+    f = None
+    try:
+        os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+        f = open(lock_path, "w")
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+        yield
+    except Exception:
+        yield
+    finally:
+        if f is not None:
+            try:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                f.close()
+            except Exception:
+                pass
+
+
+def _atomic_write_json(path, data, keep_backup=False):
+    if DRY_RUN:
+        log_power(f"DRY-RUN write JSON {path}")
+        return True
+    parent = os.path.dirname(path)
+    os.makedirs(parent, exist_ok=True)
+    if keep_backup and os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as old_f:
+                old_raw = old_f.read()
+            if old_raw.strip():
+                json.loads(old_raw)
+                tmp_bak = f"{path}.bak.tmp.{os.getpid()}"
+                with open(tmp_bak, "w", encoding="utf-8") as bf:
+                    bf.write(old_raw)
+                    bf.flush()
+                    os.fsync(bf.fileno())
+                os.replace(tmp_bak, f"{path}.bak")
+        except Exception:
+            pass
+
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as tf:
+            json.dump(data, tf, indent=2)
+            tf.write("\n")
+            tf.flush()
+            os.fsync(tf.fileno())
+        os.chmod(tmp_path, 0o644)
+        os.replace(tmp_path, path)
+        return True
+    except Exception as e:
+        try:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+        except Exception:
+            pass
+        print(f"Failed to save JSON {path}: {e}", file=sys.stderr)
+        return False
+
+
+def _read_json_with_backup(path):
+    for candidate in (path, f"{path}.bak"):
+        if not os.path.exists(candidate):
+            continue
+        try:
+            with open(candidate, "r", encoding="utf-8") as f:
+                raw = f.read().strip()
+            if not raw:
+                continue
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            continue
+    return None
+
 
 def read_val(path, default=""):
     try:
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             return f.read().strip()
     except Exception:
         return default
 
+
 def write_val(path, val):
+    if DRY_RUN:
+        prev = read_val(path, "?")
+        log_power(f"DRY-RUN write {path}: '{prev}' -> '{val}'")
+        return True
     try:
-        with open(path, "w") as f:
+        prev = read_val(path, "?")
+        with open(path, "w", encoding="utf-8") as f:
             f.write(str(val) + "\n")
+        log_power(f"write {path}: '{prev}' -> '{val}'")
         return True
     except Exception:
-        try:
-            res = subprocess.run(["sudo", "-n", "tee", path], input=f"{val}\n", capture_output=True, text=True, timeout=1.5)
-            return res.returncode == 0
-        except Exception:
-            return False
+        return False
+
+
+def hardware_profile():
+    ps_dir = _power_supply_dir()
+    if os.path.isdir(ps_dir):
+        if glob.glob(os.path.join(ps_dir, "BAT*")) or os.path.exists(
+            os.path.join(ps_dir, "macsmc-battery", "charge_control_limit_max")
+        ):
+            return "laptop"
+        for p in sorted(glob.glob(os.path.join(ps_dir, "*"))):
+            if read_val(os.path.join(p, "type")).lower() == "battery":
+                if read_val(os.path.join(p, "scope"), "").lower() != "device":
+                    return "laptop"
+
+    chassis = read_val(_chassis_file(), "").strip()
+    if chassis in LAPTOP_CHASSIS_TYPES:
+        return "laptop"
+
+    if glob.glob(os.path.join(_lid_dir(), "*")):
+        return "laptop"
+
+    return "desktop"
+
+
+def find_power_helper():
+    candidates = [
+        os.environ.get("SERP_APPLY_PROFILE_HELPER", ""),
+        "/usr/local/bin/apply-power-profile.sh",
+        os.path.expanduser("~/.local/share/serpantinum/src/scripts/system/apply-power-profile.sh"),
+        os.path.join(os.path.dirname(os.path.realpath(__file__)), "apply-power-profile.sh"),
+    ]
+    for script in candidates:
+        if script and os.path.isfile(script):
+            return script
+    return None
+
+
+def run_power_helper(action, *args):
+    script = find_power_helper()
+    if not script:
+        return False
+
+    flags = []
+    if DRY_RUN:
+        flags.append("--dry-run")
+    if VERBOSE:
+        flags.append("--verbose")
+
+    use_direct = (
+        os.geteuid() == 0
+        or bool(_sys_root())
+        or os.environ.get("SERP_POWER_USE_SUDO") == "0"
+    )
+    if use_direct:
+        cmd = [script, *flags, "--helper", action, *(str(a) for a in args)]
+    else:
+        cmd = ["sudo", "-n", script, *flags, "--helper", action, *(str(a) for a in args)]
+
+    env = dict(os.environ)
+    if DRY_RUN:
+        env["SERP_POWER_DRY_RUN"] = "1"
+    if VERBOSE:
+        env["SERP_POWER_VERBOSE"] = "1"
+
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=5, env=env)
+        if VERBOSE and res.stderr:
+            print(res.stderr.rstrip(), file=sys.stderr)
+        return res.returncode == 0
+    except Exception:
+        return False
+
+
+def write_privileged_threshold(path, val):
+    if DRY_RUN or _sys_root() or os.geteuid() == 0:
+        if write_val(path, val):
+            return True
+    if os.access(path, os.W_OK):
+        if write_val(path, val):
+            return True
+    return run_power_helper("bat-threshold", path, str(val))
+
 
 def get_battery_dir():
-    candidates = sorted(glob.glob("/sys/class/power_supply/BAT*"))
-    if candidates:
-        return candidates[0]
-    for p in glob.glob("/sys/class/power_supply/*"):
+    ps_dir = _power_supply_dir()
+    for candidate in sorted(glob.glob(os.path.join(ps_dir, "BAT*"))):
+        if read_val(os.path.join(candidate, "scope"), "").lower() != "device":
+            return candidate
+    for p in sorted(glob.glob(os.path.join(ps_dir, "*"))):
         if read_val(os.path.join(p, "type")).lower() == "battery":
-            return p
+            if read_val(os.path.join(p, "scope"), "").lower() != "device":
+                return p
     return None
+
 
 def get_battery_info():
     bat_dir = get_battery_dir()
@@ -44,12 +311,13 @@ def get_battery_info():
     uevent_path = os.path.join(bat_dir, "uevent")
     info = {}
     if os.path.exists(uevent_path):
-        with open(uevent_path, "r") as f:
+        with open(uevent_path, "r", encoding="utf-8") as f:
             for line in f:
                 if "=" in line:
                     k, v = line.strip().split("=", 1)
                     info[k] = v
     return info
+
 
 def format_time(seconds):
     if seconds <= 0 or seconds > 86400 * 2:
@@ -58,7 +326,12 @@ def format_time(seconds):
     m = int((seconds % 3600) // 60)
     return f"{h}h {m:02d}m"
 
+
 def get_threshold_hardware():
+    if hardware_profile() != "laptop":
+        return None
+
+    ps_dir = _power_supply_dir()
     bat_dir = get_battery_dir()
     if bat_dir:
         end = os.path.join(bat_dir, "charge_control_end_threshold")
@@ -87,39 +360,40 @@ def get_threshold_hardware():
 
     # Lenovo IdeaPad / Legion / Yoga conservation mode
     ideapad = (
-        glob.glob("/sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode") +
-        glob.glob("/sys/devices/platform/ideapad_acpi/conservation_mode") +
-        glob.glob("/sys/bus/platform/drivers/ideapad_laptop/*/conservation_mode")
+        glob.glob(_sys_path("/sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode"))
+        + glob.glob(_sys_path("/sys/devices/platform/ideapad_acpi/conservation_mode"))
+        + glob.glob(_sys_path("/sys/bus/platform/drivers/ideapad_laptop/*/conservation_mode"))
     )
     if ideapad and os.path.exists(ideapad[0]):
         return {"kind": "ideapad_conservation", "file": ideapad[0]}
 
     # ASUS WMI
-    asus = glob.glob("/sys/devices/platform/asus-nb-wmi/charge_control_end_threshold")
+    asus = glob.glob(_sys_path("/sys/devices/platform/asus-nb-wmi/charge_control_end_threshold"))
     if asus and os.path.exists(asus[0]):
         return {"kind": "charge_control", "end": asus[0], "start": None, "end_legacy": None, "start_legacy": None}
 
     # LG Gram
-    lg = glob.glob("/sys/devices/platform/lg-laptop/battery_care_limit")
+    lg = glob.glob(_sys_path("/sys/devices/platform/lg-laptop/battery_care_limit"))
     if lg and os.path.exists(lg[0]):
         return {"kind": "lg_care", "file": lg[0]}
 
     # Samsung
-    samsung = glob.glob("/sys/devices/platform/samsung/battery_life_extender")
+    samsung = glob.glob(_sys_path("/sys/devices/platform/samsung/battery_life_extender"))
     if samsung and os.path.exists(samsung[0]):
         return {"kind": "samsung_extender", "file": samsung[0]}
 
     # Huawei
-    huawei = glob.glob("/sys/devices/platform/huawei-wmi/charge_thresholds")
+    huawei = glob.glob(_sys_path("/sys/devices/platform/huawei-wmi/charge_thresholds"))
     if huawei and os.path.exists(huawei[0]):
         return {"kind": "huawei", "file": huawei[0]}
 
     # Apple Silicon
-    apple = glob.glob("/sys/class/power_supply/macsmc-battery/charge_control_limit_max")
-    if apple and os.path.exists(apple[0]):
-        return {"kind": "charge_control", "end": apple[0], "start": None, "end_legacy": None, "start_legacy": None}
+    apple_path = os.path.join(ps_dir, "macsmc-battery", "charge_control_limit_max")
+    if os.path.exists(apple_path):
+        return {"kind": "charge_control", "end": apple_path, "start": None, "end_legacy": None, "start_legacy": None}
 
     return None
+
 
 def read_threshold_info():
     hw = get_threshold_hardware()
@@ -182,26 +456,30 @@ def read_threshold_info():
 
     return {"supported": False, "start": 0, "end": 100, "is_conservation": False}
 
+
 def get_json_data():
+    hw = hardware_profile()
     bat_dir = get_battery_dir()
     b = get_battery_info()
     has_bat = bool(b and bat_dir and os.path.exists(bat_dir))
 
-    platform_profile = read_val("/sys/firmware/acpi/platform_profile", "")
-    if not platform_profile or platform_profile == "unknown":
+    platform_profile = read_val(_sys_path("/sys/firmware/acpi/platform_profile"), "")
+    if (not platform_profile or platform_profile == "unknown") and not _sys_root():
         try:
             res = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True, timeout=1)
-            if res.returncode == 0:
+            if res.returncode == 0 and res.stdout.strip():
                 platform_profile = res.stdout.strip()
         except Exception:
-            platform_profile = "balanced"
+            pass
+    if not platform_profile or platform_profile == "unknown":
+        platform_profile = "balanced"
 
-    governor = read_val("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", "powersave")
-    boost = read_val("/sys/devices/system/cpu/cpufreq/boost", "1") != "0"
-    dpm_files = glob.glob("/sys/class/drm/card*/device/power_dpm_force_performance_level")
+    governor = read_val(_sys_path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"), "powersave")
+    boost = read_val(_sys_path("/sys/devices/system/cpu/cpufreq/boost"), "1") != "0"
+    dpm_files = glob.glob(_sys_path("/sys/class/drm/card*/device/power_dpm_force_performance_level"))
     gpu_dpm = read_val(dpm_files[0], "auto") if dpm_files else "auto"
 
-    bl_dirs = glob.glob("/sys/class/backlight/*")
+    bl_dirs = glob.glob(_sys_path("/sys/class/backlight/*")) if hw == "laptop" else []
     if bl_dirs:
         bl_act = read_val(f"{bl_dirs[0]}/actual_brightness", "0")
         bl_max = read_val(f"{bl_dirs[0]}/max_brightness", "65535")
@@ -215,8 +493,11 @@ def get_json_data():
     th_end = th_info["end"]
     is_conservation = th_info["is_conservation"]
 
+    saved_opts = load_opts_config()
+
     if not has_bat:
         return {
+            "hardware_profile": hw,
             "has_battery": False,
             "has_backlight": bool(bl_dirs),
             "capacity": 0,
@@ -239,28 +520,27 @@ def get_json_data():
             "cycles": 0,
             "has_threshold_support": False,
             "cpu_freq": get_cpu_freq_info(),
-            "auto_brightness": bool(load_opts_config().get("auto_brightness", True)),
-            "power_saver_brightness": int(load_opts_config().get("power_saver_brightness", 60)),
-            "display_refresh": get_display_refresh_info()
+            "auto_brightness": bool(saved_opts.get("auto_brightness", True)),
+            "power_saver_brightness": int(saved_opts.get("power_saver_brightness", 60)),
+            "display_refresh": get_display_refresh_info(),
         }
 
     status = b.get("POWER_SUPPLY_STATUS", "Unknown")
     try:
-        capacity = int(b.get("POWER_SUPPLY_CAPACITY", "0"))
+        capacity = int(b.get("POWER_SUPPLY_CAPACITY", "0") or 0)
     except ValueError:
         capacity = 0
 
-    energy_now_uw = float(b.get("POWER_SUPPLY_ENERGY_NOW", "0"))
-    energy_full_uw = float(b.get("POWER_SUPPLY_ENERGY_FULL", "0"))
-    energy_design_uw = float(b.get("POWER_SUPPLY_ENERGY_FULL_DESIGN", "0"))
-    power_now_uw = float(b.get("POWER_SUPPLY_POWER_NOW", "0"))
+    energy_now_uw = float(b.get("POWER_SUPPLY_ENERGY_NOW", "0") or 0)
+    energy_full_uw = float(b.get("POWER_SUPPLY_ENERGY_FULL", "0") or 0)
+    energy_design_uw = float(b.get("POWER_SUPPLY_ENERGY_FULL_DESIGN", "0") or 0)
+    power_now_uw = float(b.get("POWER_SUPPLY_POWER_NOW", "0") or 0)
 
     energy_now_wh = energy_now_uw / 1e6
     energy_full_wh = energy_full_uw / 1e6
     energy_design_wh = energy_design_uw / 1e6
     power_now_w = power_now_uw / 1e6
 
-    time_str = ""
     time_seconds = 0
     if status == "Discharging" and power_now_w > 0.1:
         hours = energy_now_wh / power_now_w
@@ -276,13 +556,13 @@ def get_json_data():
         time_str = "AC Connected"
 
     health_pct = round((energy_full_wh / energy_design_wh * 100.0) if energy_design_wh > 0 else 100.0, 1)
-    cycles = b.get("POWER_SUPPLY_CYCLE_COUNT", "0")
     try:
-        cycles = int(cycles)
+        cycles = int(b.get("POWER_SUPPLY_CYCLE_COUNT", "0") or 0)
     except Exception:
         cycles = 0
 
     return {
+        "hardware_profile": hw,
         "has_battery": True,
         "has_backlight": bool(bl_dirs),
         "capacity": capacity,
@@ -305,16 +585,17 @@ def get_json_data():
         "cycles": cycles,
         "has_threshold_support": has_threshold_support,
         "cpu_freq": get_cpu_freq_info(),
-        "auto_brightness": bool(load_opts_config().get("auto_brightness", True)),
-        "power_saver_brightness": int(load_opts_config().get("power_saver_brightness", 60)),
-        "display_refresh": get_display_refresh_info()
+        "auto_brightness": bool(saved_opts.get("auto_brightness", True)),
+        "power_saver_brightness": int(saved_opts.get("power_saver_brightness", 60)),
+        "display_refresh": get_display_refresh_info(),
     }
+
 
 def show_status():
     d = get_json_data()
     if not d["has_battery"]:
         print("\033[1;33mВнимание: батарея не найдена (ПК или питание от сети).\033[0m")
-        print(f"Текущий профиль питания: \033[1;32m{d['profile']}\033[0m (Gov: {d['governor']})")
+        print(f"Текущий профиль питания: \033[1;32m{d['profile']}\033[0m (Gov: {d['governor']}, Режим: {d['hardware_profile']})")
         return
 
     capacity = d["capacity"]
@@ -337,14 +618,14 @@ def show_status():
 
     bar_len = 24
     filled = int(capacity / 100.0 * bar_len)
-    
+
     if capacity > 50:
         bar_color = "\033[38;2;112;212;148m"
     elif capacity > 20:
         bar_color = "\033[38;2;232;194;102m"
     else:
         bar_color = "\033[38;2;242;115;115m"
-    
+
     bar = bar_color + "█" * filled + "\033[38;2;80;80;90m" + "─" * (bar_len - filled) + "\033[0m"
 
     if status == "Charging":
@@ -365,57 +646,81 @@ def show_status():
 
     print("")
     print("\033[1;36m╭─ ThinkPad Power & Battery Monitor ─────────────────────────────╮\033[0m")
-    print(f"\033[1;36m│\033[0m {icon}  \033[1mЗаряд батареи: [0m   [{bar}] \033[1m{capacity}%\033[0m ({status})")
-    print(f"\033[1;36m│\033[0m ⚡ \033[1mПотребление: [0m     \033[1;33m{power_now_w:.2f} W\033[0m  \033[2m({time_str})\033[0m")
-    print(f"\033[1;36m│\033[0m 🌿 \033[1mПрофиль питания: [0m \033[1;32m{platform_profile}\033[0m (Gov: {governor}, Boost: {boost_state}, GPU: {gpu_dpm})")
-    print(f"\033[1;36m│\033[0m ☀️  \033[1mЯркость экрана: [0m  {bl_pct}% (снижение до ~35-40% экономит до 2 Вт)")
-    print(f"\033[1;36m│\033[0m 🛡️  \033[1mПорог зарядки: [0m   {threshold_desc}")
-    print(f"\033[1;36m│\033[0m 📊 \033[1mЗдоровье батареи: [0m {health_pct:.1f}% ({energy_full_wh:.2f} / {energy_design_wh:.2f} Wh, {cycles} циклов)")
+    print(f"\033[1;36m│\033[0m {icon}  \033[1mЗаряд батареи:\033[0m   [{bar}] \033[1m{capacity}%\033[0m ({status})")
+    print(f"\033[1;36m│\033[0m ⚡ \033[1mПотребление:\033[0m     \033[1;33m{power_now_w:.2f} W\033[0m  \033[2m({time_str})\033[0m")
+    print(f"\033[1;36m│\033[0m 🌿 \033[1mПрофиль питания:\033[0m \033[1;32m{platform_profile}\033[0m (Gov: {governor}, Boost: {boost_state}, GPU: {gpu_dpm})")
+    print(f"\033[1;36m│\033[0m ☀️  \033[1mЯркость экрана:\033[0m  {bl_pct}% (снижение до ~35-40% экономит до 2 Вт)")
+    print(f"\033[1;36m│\033[0m 🛡️  \033[1mПорог зарядки:\033[0m   {threshold_desc}")
+    print(f"\033[1;36m│\033[0m 📊 \033[1mЗдоровье батареи:\033[0m {health_pct:.1f}% ({energy_full_wh:.2f} / {energy_design_wh:.2f} Wh, {cycles} циклов)")
     print("\033[1;36m╰────────────────────────────────────────────────────────────────╯\033[0m")
     print("\033[2mБыстрые команды: battery save | battery bal | battery perf | battery limit 80 | battery limit 100 | battery conservation [on|off]\033[0m\n")
 
-BRI_PID_FILE = "/tmp/serpantinum_bri_fade.pid"
-HOOK_STAMP_FILE = "/tmp/serpantinum_last_profile_hook"
+
+def _canonical_profile(prof):
+    p = str(prof).strip().lower()
+    if p in ("save", "eco", "low-power", "power-saver"):
+        return "power-saver"
+    if p in ("bal", "normal", "balanced"):
+        return "balanced"
+    if p in ("perf", "max", "performance"):
+        return "performance"
+    return p
+
 
 def get_current_profile():
-    p = read_val("/sys/firmware/acpi/platform_profile", "").lower().strip()
+    p = read_val(_sys_path("/sys/firmware/acpi/platform_profile"), "").lower().strip()
     if p:
         return "power-saver" if p in ("low-power", "power-saver") else p
-    try:
-        res = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True, timeout=1)
-        if res.returncode == 0:
-            p_out = res.stdout.strip().lower()
-            return "power-saver" if p_out in ("low-power", "power-saver") else p_out
-    except Exception:
-        pass
+    if not _sys_root():
+        try:
+            res = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True, timeout=1)
+            if res.returncode == 0 and res.stdout.strip():
+                p_out = res.stdout.strip().lower()
+                return "power-saver" if p_out in ("low-power", "power-saver") else p_out
+        except Exception:
+            pass
     return "balanced"
 
-def should_skip_hook(prof):
+
+def _write_hook_stamp(prof):
+    if DRY_RUN:
+        return
+    stamp_file = _hook_stamp_path()
     try:
-        if os.path.exists(HOOK_STAMP_FILE):
-            with open(HOOK_STAMP_FILE, "r") as f:
-                data = f.read().strip().split()
-                if len(data) == 2:
-                    last_prof, last_time = data[0], float(data[1])
-                    if last_prof == prof and (time.time() - last_time) < 1.5:
-                        return True
-    except Exception:
-        pass
-    try:
-        with open(HOOK_STAMP_FILE, "w") as f:
+        os.makedirs(os.path.dirname(stamp_file), exist_ok=True)
+        with open(stamp_file, "w", encoding="utf-8") as f:
             f.write(f"{prof} {time.time()}")
     except Exception:
         pass
+
+
+def should_skip_hook(prof):
+    stamp_file = _hook_stamp_path()
+    try:
+        if os.path.exists(stamp_file):
+            with open(stamp_file, "r", encoding="utf-8") as f:
+                data = f.read().strip().split()
+                if len(data) == 2:
+                    last_prof, last_time = data[0], float(data[1])
+                    if last_prof == prof and (time.time() - last_time) < 2.5:
+                        return True
+    except Exception:
+        pass
+    _write_hook_stamp(prof)
     return False
 
+
 def fade_brightness_worker(target_pct, duration=5.0):
+    if hardware_profile() != "laptop":
+        return
     try:
         target_pct = max(1, min(100, int(target_pct)))
     except (ValueError, TypeError):
         return
 
+    pid_file = _bri_pid_path()
     try:
-        with open(BRI_PID_FILE, "w") as f:
+        with open(pid_file, "w", encoding="utf-8") as f:
             f.write(str(os.getpid()))
     except Exception:
         pass
@@ -441,17 +746,21 @@ def fade_brightness_worker(target_pct, duration=5.0):
         set_brightness(target_pct)
     finally:
         try:
-            if os.path.exists(BRI_PID_FILE):
-                with open(BRI_PID_FILE, "r") as f:
+            if os.path.exists(pid_file):
+                with open(pid_file, "r", encoding="utf-8") as f:
                     if f.read().strip() == str(os.getpid()):
-                        os.remove(BRI_PID_FILE)
+                        os.remove(pid_file)
         except Exception:
             pass
 
+
 def start_fade_brightness_bg(target_pct, duration=5.0):
-    if os.path.exists(BRI_PID_FILE):
+    if hardware_profile() != "laptop" or DRY_RUN:
+        return
+    pid_file = _bri_pid_path()
+    if os.path.exists(pid_file):
         try:
-            with open(BRI_PID_FILE, "r") as f:
+            with open(pid_file, "r", encoding="utf-8") as f:
                 old_pid = int(f.read().strip())
             os.kill(old_pid, signal.SIGTERM)
         except Exception:
@@ -463,52 +772,225 @@ def start_fade_brightness_bg(target_pct, duration=5.0):
     cmd = [battery_bin, "fade-brightness", str(target_pct), str(duration)]
     subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
+
+def _extract_active_aspm():
+    raw = read_val(_sys_path("/sys/module/pcie_aspm/parameters/policy"), "")
+    m = re.search(r"\[([a-zA-Z0-9_-]+)\]", raw)
+    if m:
+        return m.group(1)
+    tokens = raw.split()
+    return tokens[0] if len(tokens) == 1 else ""
+
+
+def _read_driftwm_bg_type(cfg_path):
+    if not os.path.isfile(cfg_path):
+        return None
+    try:
+        in_bg = False
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            for line in f:
+                stripped = line.strip()
+                if stripped.startswith("[") and not stripped.startswith("[["):
+                    in_bg = (stripped == "[background]")
+                    continue
+                if in_bg:
+                    m = re.match(r'^type\s*=\s*"([^"]*)"', stripped)
+                    if m:
+                        return m.group(1)
+    except Exception:
+        pass
+    return None
+
+
+def _set_driftwm_bg_type(cfg_path, new_type):
+    if not os.path.isfile(cfg_path):
+        return False
+    if DRY_RUN:
+        log_power(f"DRY-RUN driftwm [background] type -> {new_type}")
+        return True
+    try:
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        in_bg = False
+        changed = False
+        out_lines = []
+        for line in lines:
+            stripped = line.strip()
+            if stripped.startswith("[") and not stripped.startswith("[["):
+                in_bg = (stripped == "[background]")
+            elif in_bg and re.match(r'^\s*type\s*=\s*"[^"]*"', line):
+                line = re.sub(r'^(\s*type\s*=\s*)"[^"]*"', rf'\1"{new_type}"', line)
+                changed = True
+            out_lines.append(line)
+        if not changed:
+            return False
+        parent = os.path.dirname(cfg_path)
+        fd, tmp_path = tempfile.mkstemp(prefix=".driftwm_", suffix=".toml", dir=parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as tf:
+                tf.writelines(out_lines)
+                tf.flush()
+                os.fsync(tf.fileno())
+            os.replace(tmp_path, cfg_path)
+            return True
+        except Exception:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+            return False
+    except Exception:
+        return False
+
+
+def _snapshot_pre_saver_state():
+    state_path = _state_file_path()
+    existing = _read_json_with_backup(state_path)
+    if isinstance(existing, dict) and existing.get("active_profile") == "power-saver":
+        return existing
+
+    snapshot = {
+        "active_profile": "power-saver",
+        "aspm_policy": _extract_active_aspm() or "default",
+        "audio_power_save": read_val(_sys_path("/sys/module/snd_hda_intel/parameters/power_save"), "0") or "0",
+        "audio_power_save_controller": read_val(_sys_path("/sys/module/snd_hda_intel/parameters/power_save_controller"), "N") or "N",
+        "dirty_writeback_centisecs": read_val(_sys_path("/proc/sys/vm/dirty_writeback_centisecs"), "500") or "500",
+        "laptop_mode": read_val(_sys_path("/proc/sys/vm/laptop_mode"), "0") or "0",
+        "dirty_expire_centisecs": read_val(_sys_path("/proc/sys/vm/dirty_expire_centisecs"), "3000") or "3000",
+        "nmi_watchdog": read_val(_sys_path("/proc/sys/kernel/nmi_watchdog"), "1") or "1",
+        "driftwm_shader_disabled": False,
+        "applied_opts": [],
+    }
+    _atomic_write_json(state_path, snapshot, keep_backup=False)
+    return snapshot
+
+
+def _update_runtime_state(**updates):
+    if DRY_RUN:
+        return
+    state_path = _state_file_path()
+    cur = _read_json_with_backup(state_path) or {}
+    cur.update(updates)
+    _atomic_write_json(state_path, cur, keep_backup=False)
+
+
+def _clear_runtime_state():
+    if DRY_RUN:
+        return
+    for p in (_state_file_path(), f"{_state_file_path()}.bak"):
+        try:
+            if os.path.exists(p):
+                os.unlink(p)
+        except Exception:
+            pass
+
+
+def _apply_cpu_max_freq_value(khz):
+    try:
+        khz_int = int(khz)
+    except (TypeError, ValueError):
+        return False
+    if khz_int <= 0:
+        return False
+    if run_power_helper("cpu-max-freq", khz_int):
+        return True
+    wrote = False
+    for p in sorted(glob.glob(_sys_path("/sys/devices/system/cpu/cpufreq/policy*"))):
+        f = os.path.join(p, "scaling_max_freq")
+        if os.path.exists(f):
+            wrote = write_val(f, khz_int) or wrote
+    for p in sorted(glob.glob(_sys_path("/sys/devices/system/cpu/cpu*/cpufreq"))):
+        f = os.path.join(p, "scaling_max_freq")
+        if os.path.exists(f):
+            wrote = write_val(f, khz_int) or wrote
+    return wrote
+
+
+def _restore_cpu_max_freq_all():
+    policies = sorted(glob.glob(_sys_path("/sys/devices/system/cpu/cpufreq/policy*")))
+    if not policies:
+        policies = sorted(glob.glob(_sys_path("/sys/devices/system/cpu/cpu*/cpufreq")))
+    if not policies:
+        return
+    try:
+        max_f = int(read_val(os.path.join(policies[0], "cpuinfo_max_freq"), "0"))
+    except ValueError:
+        max_f = 0
+    if max_f > 0:
+        _apply_cpu_max_freq_value(max_f)
+
+
 def apply_profile_optimizations(prof):
-    if prof in ("save", "eco", "low-power"):
-        prof = "power-saver"
-    elif prof in ("bal", "normal"):
-        prof = "balanced"
-    elif prof in ("perf", "max"):
-        prof = "performance"
+    prof = _canonical_profile(prof)
+    if prof not in ("power-saver", "balanced", "performance"):
+        log_power(f"Ignoring unknown power profile: {prof}")
+        return False
 
-    # 1. Run apply-power-profile.sh via sudo -n for base deep hardware tuning (governor, boost, gpu)
-    candidates = [
-        "/usr/local/bin/apply-power-profile.sh",
-        os.path.expanduser("~/.local/share/serpantinum/src/scripts/system/apply-power-profile.sh"),
-        os.path.join(os.path.dirname(os.path.realpath(__file__)), "apply-power-profile.sh")
-    ]
-    for script in candidates:
-        if os.path.exists(script):
-            subprocess.run(["sudo", "-n", script, prof], capture_output=True)
-            break
-
+    hw = hardware_profile()
     saved = load_opts_config()
 
+    # 1. Safe CPU/GPU governor & boost tuning on both desktop and laptop
+    run_power_helper("cpu-base", prof)
+
+    if hw != "laptop":
+        if prof == "power-saver":
+            cpu_mode = saved.get("cpu_freq_mode", "auto")
+            target_khz = int(saved.get("cpu_max_freq", 0) or 0)
+            if cpu_mode == "manual" and target_khz > 0:
+                _apply_cpu_max_freq_value(target_khz)
+            else:
+                _restore_cpu_max_freq_all()
+            log_power("Applied desktop-safe power-saver settings (PCIe/ASPM/USB/VM/storage/display skipped)")
+        else:
+            _restore_cpu_max_freq_all()
+            log_power(f"Applied desktop-safe {prof} settings")
+        return True
+
+    # Laptop path
     if prof in ("balanced", "performance"):
-        # Reset CPU max freq back to base/max clock
-        policies = sorted(glob.glob("/sys/devices/system/cpu/cpufreq/policy*"))
-        if not policies:
-            policies = sorted(glob.glob("/sys/devices/system/cpu/cpu*/cpufreq"))
-        for p in policies:
-            try:
-                max_f = int(read_val(os.path.join(p, "cpuinfo_max_freq"), "0"))
-                if max_f > 0:
-                    write_val(os.path.join(p, "scaling_max_freq"), max_f)
-            except Exception:
-                pass
+        state = _read_json_with_backup(_state_file_path()) or {}
 
-        # Revert VM laptop mode & dirty buffers & watchdog
-        write_val("/proc/sys/vm/laptop_mode", "0")
-        subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", "vm.laptop_mode=0"], capture_output=True)
-        subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", "vm.dirty_expire_centisecs=3000"], capture_output=True)
-        subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", "vm.dirty_writeback_centisecs=500"], capture_output=True)
-        write_val("/proc/sys/kernel/nmi_watchdog", "1")
-        subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", "kernel.nmi_watchdog=1"], capture_output=True)
+        _restore_cpu_max_freq_all()
 
-        # Revert Ryzen TDP
-        ryzenadj_bin = shutil.which("ryzenadj") or ("/usr/local/bin/ryzenadj" if os.path.exists("/usr/local/bin/ryzenadj") else None)
-        if ryzenadj_bin:
-            subprocess.run(["sudo", "-n", ryzenadj_bin, "--stapm-limit=25000", "--fast-limit=25000", "--slow-limit=20000"], capture_output=True)
+        # Restore ASPM / PCI / USB if power-saver modified them (or upgrading out of legacy powersupersave)
+        cur_aspm = _extract_active_aspm()
+        if "bus_device_pm" in state.get("applied_opts", []) or state.get("active_profile") == "power-saver" or (not state and cur_aspm == "powersupersave"):
+            prev_aspm = state.get("aspm_policy") or "default"
+            if prev_aspm not in ("default", "performance", "powersave", "powersupersave"):
+                prev_aspm = "default"
+            run_power_helper("aspm", prev_aspm)
+            if "bus_device_pm" in state.get("applied_opts", []) or (not state and cur_aspm == "powersupersave"):
+                run_power_helper("pci-pm", "on")
+                run_power_helper("usb-pm", "on")
+
+        # Restore VM / NMI watchdog cleanly
+        cur_lm = read_val(_sys_path("/proc/sys/vm/laptop_mode"), "0")
+        cur_nmi = read_val(_sys_path("/proc/sys/kernel/nmi_watchdog"), "1")
+        if "storage_kernel_pm" in state.get("applied_opts", []) or state.get("active_profile") == "power-saver" or (not state and (cur_lm != "0" or cur_nmi == "0")):
+            run_power_helper(
+                "vm-pm",
+                state.get("dirty_writeback_centisecs", "500"),
+                state.get("laptop_mode", "0"),
+                state.get("dirty_expire_centisecs", "3000"),
+                state.get("nmi_watchdog", "1"),
+            )
+
+        if "audio_powersave" in state.get("applied_opts", []):
+            run_power_helper(
+                "audio-pm",
+                state.get("audio_power_save", "0"),
+                state.get("audio_power_save_controller", "N"),
+            )
+
+        if "network_powersave" in state.get("applied_opts", []):
+            run_power_helper("wifi-pm", "off")
+
+        if "ryzen_tdp" in state.get("applied_opts", []):
+            run_power_helper("ryzen-tdp", "25000", "25000", "20000")
+
+        # Restore DriftWM background shader ONLY if power-saver switched it off
+        if state.get("driftwm_shader_disabled"):
+            dw_cfg = _driftwm_config_path()
+            if _read_driftwm_bg_type(dw_cfg) == "default":
+                _set_driftwm_bg_type(dw_cfg, "shader")
 
         # Smoothly restore brightness if pre_saver_brightness was stored
         pre_b = saved.get("pre_saver_brightness")
@@ -518,12 +1000,24 @@ def apply_profile_optimizations(prof):
             save_opts_config(saved)
             start_fade_brightness_bg(restore_val, duration=5.0)
 
-        # Revert display refresh rate to normal/max
-        restore_display_refresh_rate()
+        # Revert internal laptop display refresh rate if saver lowered it
+        if saved.get("display_refresh_save", True):
+            restore_display_refresh_rate()
+
+        _clear_runtime_state()
+        return True
 
     elif prof == "power-saver":
-        # 1. Smoothly fade brightness to power_saver_brightness over 5s on laptops with backlight
-        if saved.get("auto_brightness", True) and get_battery_dir() and glob.glob("/sys/class/backlight/*"):
+        state = _snapshot_pre_saver_state()
+
+        # Disable DriftWM shader ONLY if currently configured to 'shader'
+        dw_cfg = _driftwm_config_path()
+        if _read_driftwm_bg_type(dw_cfg) == "shader":
+            if _set_driftwm_bg_type(dw_cfg, "default"):
+                _update_runtime_state(driftwm_shader_disabled=True)
+
+        # Smoothly fade brightness to power_saver_brightness over 5s on laptops with backlight
+        if saved.get("auto_brightness", True) and glob.glob(_sys_path("/sys/class/backlight/*")):
             cur_b = get_brightness()
             existing_pre = saved.get("pre_saver_brightness", 0)
             if not existing_pre or int(existing_pre) <= 0:
@@ -532,45 +1026,54 @@ def apply_profile_optimizations(prof):
             target_b = int(saved.get("power_saver_brightness", 60))
             start_fade_brightness_bg(target_b, duration=5.0)
 
-        # 2. Apply CPU frequency limit
+        # CPU frequency limit
         cpu_mode = saved.get("cpu_freq_mode", "auto")
-        target_khz = int(saved.get("cpu_max_freq", 0))
+        target_khz = int(saved.get("cpu_max_freq", 0) or 0)
         if cpu_mode == "manual" and target_khz > 0:
             set_cpu_freq_limit(target_khz)
+        else:
+            _restore_cpu_max_freq_all()
 
-        # 3. Apply display refresh rate reduction if enabled
+        # Internal laptop display refresh rate reduction
         if saved.get("display_refresh_save", True):
             apply_saver_display_refresh_rate()
 
-        # 4. Apply individual optimizations from JSON config
-        for opt_id, val in saved.items():
-            if opt_id not in ("cpu_max_freq", "cpu_freq_mode", "auto_brightness", "power_saver_brightness", "pre_saver_brightness", "power_saver_display_rate", "display_refresh_save"):
-                apply_single_opt(opt_id, bool(val))
+        # Apply ONLY explicitly enabled laptop hardware optimizations from KNOWN_HW_OPTS
+        applied_opts = list(state.get("applied_opts", []))
+        for opt_id in KNOWN_HW_OPTS:
+            if bool(saved.get(opt_id, False)):
+                if apply_single_opt(opt_id, True) and opt_id not in applied_opts:
+                    applied_opts.append(opt_id)
+        _update_runtime_state(applied_opts=applied_opts)
+        return True
+
+    return False
+
 
 def set_profile(prof, set_dbus=True):
-    if prof in ("save", "eco", "low-power"):
-        prof = "power-saver"
-    elif prof in ("bal", "normal"):
-        prof = "balanced"
-    elif prof in ("perf", "max"):
-        prof = "performance"
+    prof = _canonical_profile(prof)
+    if prof not in ("power-saver", "balanced", "performance"):
+        print(f"Неизвестный профиль: {prof}", file=sys.stderr)
+        return False
 
-    # Mark hook stamp to avoid redundant loop from Quickshell D-Bus listener
-    try:
-        with open(HOOK_STAMP_FILE, "w") as f:
-            f.write(f"{prof} {time.time()}")
-    except Exception:
-        pass
+    with with_power_lock():
+        _write_hook_stamp(prof)
 
-    if set_dbus:
-        try:
-            subprocess.run(["powerprofilesctl", "set", prof], capture_output=True, text=True, timeout=2)
-            time.sleep(0.2)
-        except Exception:
-            pass
+        if set_dbus and not _sys_root():
+            if DRY_RUN:
+                log_power(f"DRY-RUN powerprofilesctl set {prof}")
+            else:
+                try:
+                    subprocess.run(["powerprofilesctl", "set", prof], capture_output=True, text=True, timeout=2)
+                    time.sleep(0.15)
+                except Exception:
+                    pass
 
-    apply_profile_optimizations(prof)
+        apply_profile_optimizations(prof)
+
     print(f"\033[1;32m✔ Установлен профиль энергопотребления:\033[0m \033[1m{prof}\033[0m")
+    return True
+
 
 def set_limit(limit_val):
     hw = get_threshold_hardware()
@@ -621,42 +1124,41 @@ def set_limit(limit_val):
         has_start = bool(start_path and os.path.exists(start_path))
         if has_start:
             if target_end > current_end:
-                w1 = write_val(end_path, target_end)
-                w2 = write_val(start_path, target_start)
+                w1 = write_privileged_threshold(end_path, target_end)
+                w2 = write_privileged_threshold(start_path, target_start)
             else:
-                w1 = write_val(start_path, target_start)
-                w2 = write_val(end_path, target_end)
+                w1 = write_privileged_threshold(start_path, target_start)
+                w2 = write_privileged_threshold(end_path, target_end)
             ok = w1 or w2
         else:
-            ok = write_val(end_path, target_end)
+            ok = write_privileged_threshold(end_path, target_end)
 
-        # Sync legacy ThinkPad nodes if present
         if hw.get("end_legacy"):
-            write_val(hw["end_legacy"], target_end)
+            write_privileged_threshold(hw["end_legacy"], target_end)
         if hw.get("start_legacy"):
-            write_val(hw["start_legacy"], target_start)
+            write_privileged_threshold(hw["start_legacy"], target_start)
 
     elif kind == "ideapad_conservation":
-        ok = write_val(hw["file"], "1" if enable_conservation else "0")
+        ok = write_privileged_threshold(hw["file"], "1" if enable_conservation else "0")
 
     elif kind == "lg_care":
-        ok = write_val(hw["file"], str(target_end))
+        ok = write_privileged_threshold(hw["file"], str(target_end))
 
     elif kind == "samsung_extender":
-        ok = write_val(hw["file"], "1" if enable_conservation else "0")
+        ok = write_privileged_threshold(hw["file"], "1" if enable_conservation else "0")
 
     elif kind == "huawei":
-        ok = write_val(hw["file"], f"{target_start} {target_end}")
+        ok = write_privileged_threshold(hw["file"], f"{target_start} {target_end}")
 
-    # Persist setting in power_optimizations.json
-    try:
-        cfg = load_opts_config()
-        cfg["battery_threshold_end"] = target_end
-        cfg["battery_threshold_start"] = target_start
-        cfg["conservation_mode"] = enable_conservation
-        save_opts_config(cfg)
-    except Exception:
-        pass
+    if not DRY_RUN:
+        try:
+            cfg = load_opts_config()
+            cfg["battery_threshold_end"] = target_end
+            cfg["battery_threshold_start"] = target_start
+            cfg["conservation_mode"] = enable_conservation
+            save_opts_config(cfg)
+        except Exception:
+            pass
 
     if ok:
         print(f"\033[1;32m✔ Режим защиты аккумулятора:\033[0m {desc}")
@@ -664,59 +1166,62 @@ def set_limit(limit_val):
         print(f"\033[1;33m⚠ Запрос отправлен, но запись в sysfs не удалась (требуются права root/sudo):\033[0m {desc}")
     return ok
 
-OPTS_CONFIG_PATH = os.path.expanduser("~/.config/serpantinum/power_optimizations.json")
 
 def load_opts_config():
     defaults = {
-        "bus_device_pm": True,
+        "bus_device_pm": False,
         "network_powersave": True,
-        "bluetooth_sleep": True,
-        "storage_kernel_pm": True,
+        "bluetooth_sleep": False,
+        "storage_kernel_pm": False,
         "audio_powersave": True,
         "display_refresh_save": True,
         "cpu_max_freq": 0,
         "auto_brightness": True,
         "power_saver_brightness": 60,
     }
-    if os.path.exists(OPTS_CONFIG_PATH):
-        try:
-            with open(OPTS_CONFIG_PATH, "r") as f:
-                saved = json.load(f)
-                # Transparent migration for legacy keys
-                if "device_pm" in saved and "bus_device_pm" not in saved:
-                    saved["bus_device_pm"] = saved["device_pm"]
-                if "wifi_powersave" in saved and "network_powersave" not in saved:
-                    saved["network_powersave"] = saved["wifi_powersave"]
-                if ("disk_writeback" in saved or "nmi_watchdog" in saved) and "storage_kernel_pm" not in saved:
-                    saved["storage_kernel_pm"] = saved.get("disk_writeback", True) and saved.get("nmi_watchdog", True)
-                defaults.update(saved)
-        except Exception:
-            pass
+    saved = _read_json_with_backup(_opts_config_path())
+    if saved:
+        if "device_pm" in saved and "bus_device_pm" not in saved:
+            saved["bus_device_pm"] = bool(saved["device_pm"])
+        if "wifi_powersave" in saved and "network_powersave" not in saved:
+            saved["network_powersave"] = bool(saved["wifi_powersave"])
+        if ("disk_writeback" in saved or "nmi_watchdog" in saved) and "storage_kernel_pm" not in saved:
+            saved["storage_kernel_pm"] = bool(saved.get("disk_writeback", False)) and bool(
+                saved.get("nmi_watchdog", False)
+            )
+        defaults.update(saved)
     return defaults
 
+
 def get_brightness():
-    try:
-        res = subprocess.run(["serpantinum-core", "brightness", "get"], capture_output=True, text=True, timeout=1.5)
-        if res.returncode == 0:
-            return int(float(res.stdout.strip()))
-    except Exception:
-        pass
-    bl_dirs = glob.glob("/sys/class/backlight/*")
+    if not _sys_root():
+        try:
+            res = subprocess.run(["serpantinum-core", "brightness", "get"], capture_output=True, text=True, timeout=1.5)
+            if res.returncode == 0:
+                return int(float(res.stdout.strip()))
+        except Exception:
+            pass
+    bl_dirs = glob.glob(_sys_path("/sys/class/backlight/*"))
     if bl_dirs:
         bl_act = read_val(f"{bl_dirs[0]}/actual_brightness", "0")
         bl_max = read_val(f"{bl_dirs[0]}/max_brightness", "65535")
         return int(float(bl_act) / float(bl_max) * 100) if bl_max and float(bl_max) > 0 else 100
     return 100
 
+
 def set_brightness(pct):
     pct = max(1, min(100, int(pct)))
-    try:
-        res = subprocess.run(["serpantinum-core", "brightness", "set", str(pct)], capture_output=True, timeout=1.5)
-        if res.returncode == 0:
-            return True
-    except Exception:
-        pass
-    bl_dirs = glob.glob("/sys/class/backlight/*")
+    if DRY_RUN:
+        log_power(f"DRY-RUN set_brightness {pct}%")
+        return True
+    if not _sys_root():
+        try:
+            res = subprocess.run(["serpantinum-core", "brightness", "set", str(pct)], capture_output=True, timeout=1.5)
+            if res.returncode == 0:
+                return True
+        except Exception:
+            pass
+    bl_dirs = glob.glob(_sys_path("/sys/class/backlight/*"))
     if bl_dirs:
         bl_max = read_val(f"{bl_dirs[0]}/max_brightness", "255")
         try:
@@ -727,10 +1232,14 @@ def set_brightness(pct):
             pass
     return False
 
+
 def set_auto_brightness(enabled):
     saved = load_opts_config()
     saved["auto_brightness"] = bool(enabled)
     save_opts_config(saved)
+
+    if hardware_profile() != "laptop" or not glob.glob(_sys_path("/sys/class/backlight/*")):
+        return True
 
     prof = get_current_profile()
     if prof in ("power-saver", "low-power"):
@@ -749,6 +1258,7 @@ def set_auto_brightness(enabled):
                 start_fade_brightness_bg(int(pre_b), duration=5.0)
     return True
 
+
 def set_saver_brightness(val):
     try:
         val = int(val)
@@ -759,15 +1269,17 @@ def set_saver_brightness(val):
     saved["power_saver_brightness"] = val
     save_opts_config(saved)
 
-    prof = get_current_profile()
-    if prof in ("power-saver", "low-power") and saved.get("auto_brightness", True):
-        start_fade_brightness_bg(val, duration=5.0)
+    if hardware_profile() == "laptop" and glob.glob(_sys_path("/sys/class/backlight/*")):
+        prof = get_current_profile()
+        if prof in ("power-saver", "low-power") and saved.get("auto_brightness", True):
+            start_fade_brightness_bg(val, duration=5.0)
     return True
 
+
 def get_cpu_freq_info():
-    policies = sorted(glob.glob("/sys/devices/system/cpu/cpufreq/policy*"))
+    policies = sorted(glob.glob(_sys_path("/sys/devices/system/cpu/cpufreq/policy*")))
     if not policies:
-        policies = sorted(glob.glob("/sys/devices/system/cpu/cpu*/cpufreq"))
+        policies = sorted(glob.glob(_sys_path("/sys/devices/system/cpu/cpu*/cpufreq")))
     if not policies:
         return {"supported": False, "mode": "auto", "options": [], "current_khz": 0, "current_index": 0}
 
@@ -784,7 +1296,7 @@ def get_cpu_freq_info():
         avail_file = os.path.join(p0, "scaling_available_frequencies")
         if os.path.exists(avail_file):
             try:
-                with open(avail_file, "r") as f:
+                with open(avail_file, "r", encoding="utf-8") as f:
                     avail = sorted(list(set(int(x) for x in f.read().split() if x.strip())))
                     if avail:
                         base_khz = max(avail)
@@ -805,7 +1317,6 @@ def get_cpu_freq_info():
     except ValueError:
         cur_max = base_khz
 
-    # Range: adaptive to hardware P-states or continuous frequency drivers
     hw_min = 0
     try:
         hw_min = int(read_val(os.path.join(p0, "cpuinfo_min_freq"), "0"))
@@ -815,12 +1326,11 @@ def get_cpu_freq_info():
     min_floor = max(hw_min, 1_000_000)
 
     opts = []
-    # 1. If driver provides discrete scaling_available_frequencies (e.g. acpi-cpufreq)
     avail_file = os.path.join(p0, "scaling_available_frequencies")
     avail = []
     if os.path.exists(avail_file):
         try:
-            with open(avail_file, "r") as f:
+            with open(avail_file, "r", encoding="utf-8") as f:
                 avail = sorted(list(set(int(x) for x in f.read().split() if x.strip())), reverse=True)
         except Exception:
             pass
@@ -834,7 +1344,6 @@ def get_cpu_freq_info():
             lbl = f"{ghz:.1f} GHz" if abs(ghz * 10 - round(ghz * 10)) < 1e-4 else f"{ghz:.2f} GHz"
             opts.append({"khz": f, "label": lbl})
 
-    # 2. Fallback for continuous drivers (e.g. intel_pstate, amd_pstate-epp)
     if not opts:
         freq_span = base_khz - min_floor
         if freq_span <= 0:
@@ -860,7 +1369,7 @@ def get_cpu_freq_info():
 
     saved_cfg = load_opts_config()
     saved_mode = saved_cfg.get("cpu_freq_mode", "auto")
-    saved_khz = int(saved_cfg.get("cpu_max_freq", 0))
+    saved_khz = int(saved_cfg.get("cpu_max_freq", 0) or 0)
 
     current_index = 0
     if saved_khz > 0:
@@ -887,8 +1396,9 @@ def get_cpu_freq_info():
         "base_khz": base_khz,
         "options": opts,
         "current_khz": selected_khz,
-        "current_index": current_index
+        "current_index": current_index,
     }
+
 
 def set_cpu_freq_mode(mode):
     mode = "manual" if str(mode).lower() in ("manual", "man", "1", "true") else "auto"
@@ -898,36 +1408,24 @@ def set_cpu_freq_mode(mode):
 
     platform_profile = get_current_profile()
     if platform_profile in ("low-power", "power-saver"):
-        policies = sorted(glob.glob("/sys/devices/system/cpu/cpufreq/policy*"))
-        if not policies:
-            policies = sorted(glob.glob("/sys/devices/system/cpu/cpu*/cpufreq"))
         if mode == "auto":
-            for p in policies:
-                max_f = read_val(os.path.join(p, "cpuinfo_max_freq"), "")
-                if max_f:
-                    write_val(os.path.join(p, "scaling_max_freq"), max_f)
+            _restore_cpu_max_freq_all()
         else:
-            target_khz = int(saved.get("cpu_max_freq", 0))
+            target_khz = int(saved.get("cpu_max_freq", 0) or 0)
             if target_khz <= 0:
                 info = get_cpu_freq_info()
                 target_khz = info.get("current_khz", 0)
                 saved["cpu_max_freq"] = target_khz
                 save_opts_config(saved)
             if target_khz > 0:
-                for p in policies:
-                    write_val(os.path.join(p, "scaling_max_freq"), str(target_khz))
+                _apply_cpu_max_freq_value(target_khz)
     return True
 
-def set_cpu_freq_limit(target_khz):
-    policies = sorted(glob.glob("/sys/devices/system/cpu/cpufreq/policy*"))
-    if not policies:
-        policies = sorted(glob.glob("/sys/devices/system/cpu/cpu*/cpufreq"))
-    if not policies:
-        return False
 
+def set_cpu_freq_limit(target_khz):
     try:
         target_khz = int(target_khz)
-    except ValueError:
+    except (TypeError, ValueError):
         target_khz = 0
 
     saved = load_opts_config()
@@ -937,19 +1435,13 @@ def set_cpu_freq_limit(target_khz):
 
     platform_profile = get_current_profile()
     if platform_profile in ("low-power", "power-saver"):
-        p0 = policies[0]
-        try:
-            max_freq = int(read_val(os.path.join(p0, "cpuinfo_max_freq"), "0"))
-        except ValueError:
-            max_freq = 0
-
-        write_val_khz = max_freq if target_khz <= 0 else target_khz
-        for p in policies:
-            scaling_max = os.path.join(p, "scaling_max_freq")
-            if os.path.exists(scaling_max):
-                write_val(scaling_max, write_val_khz)
+        if target_khz <= 0:
+            _restore_cpu_max_freq_all()
+        else:
+            _apply_cpu_max_freq_value(target_khz)
 
     return True
+
 
 def get_wayland_env():
     env = dict(os.environ)
@@ -973,17 +1465,35 @@ def get_wayland_env():
             env["SWAYSOCK"] = max(sw_socks, key=os.path.getmtime)
     return env
 
+
+def _is_internal_panel_name(name):
+    return any(str(name).startswith(prefix) for prefix in ("eDP", "LVDS", "DSI"))
+
+
 def get_display_refresh_info():
+    if hardware_profile() != "laptop" or _sys_root():
+        return {
+            "supported": False,
+            "monitor": "",
+            "resolution": "",
+            "current_rate": 60,
+            "max_rate": 60,
+            "enabled": False,
+            "target_rate": 60,
+            "options": [],
+            "current_index": 0,
+        }
+
     env = get_wayland_env()
     wlr_data = None
     try:
-        proc = subprocess.run(['wlr-randr', '--json'], capture_output=True, text=True, timeout=2, env=env)
+        proc = subprocess.run(["wlr-randr", "--json"], capture_output=True, text=True, timeout=2, env=env)
         if proc.returncode == 0 and proc.stdout.strip():
             wlr_data = json.loads(proc.stdout)
     except Exception:
         pass
 
-    internal_name = "eDP-1"
+    internal_name = ""
     cur_res = "1920x1080"
     cur_rate = 60
     modes_rates = []
@@ -992,14 +1502,12 @@ def get_display_refresh_info():
         target_out = None
         for out in wlr_data:
             oname = out.get("name", "")
-            if any(oname.startswith(prefix) for prefix in ("eDP", "LVDS", "DSI")):
+            if _is_internal_panel_name(oname):
                 target_out = out
                 break
-        if not target_out and wlr_data:
-            target_out = wlr_data[0]
 
         if target_out:
-            internal_name = target_out.get("name", "eDP-1")
+            internal_name = target_out.get("name", "")
             cur_mode = next((m for m in target_out.get("modes", []) if m.get("current")), None)
             if not cur_mode and target_out.get("modes"):
                 cur_mode = target_out["modes"][0]
@@ -1015,19 +1523,17 @@ def get_display_refresh_info():
 
     if not modes_rates:
         try:
-            hproc = subprocess.run(['hyprctl', 'monitors', '-j'], capture_output=True, text=True, timeout=2, env=env)
+            hproc = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True, timeout=2, env=env)
             if hproc.returncode == 0 and hproc.stdout.strip():
                 hdata = json.loads(hproc.stdout)
                 target_out = None
                 for out in hdata:
                     oname = out.get("name", "")
-                    if any(oname.startswith(prefix) for prefix in ("eDP", "LVDS", "DSI")):
+                    if _is_internal_panel_name(oname):
                         target_out = out
                         break
-                if not target_out and hdata:
-                    target_out = hdata[0]
                 if target_out:
-                    internal_name = target_out.get("name", "eDP-1")
+                    internal_name = target_out.get("name", "")
                     cur_res = f"{target_out.get('width', 1920)}x{target_out.get('height', 1080)}"
                     cur_rate = int(round(target_out.get("refreshRate", 60.0)))
                     for m_str in target_out.get("availableModes", []):
@@ -1042,8 +1548,18 @@ def get_display_refresh_info():
         except Exception:
             pass
 
-    if not modes_rates:
-        modes_rates = [60]
+    if not internal_name or not modes_rates:
+        return {
+            "supported": False,
+            "monitor": "",
+            "resolution": "",
+            "current_rate": 60,
+            "max_rate": 60,
+            "enabled": False,
+            "target_rate": 60,
+            "options": [],
+            "current_index": 0,
+        }
 
     modes_rates.sort()
     max_rate = max(modes_rates)
@@ -1080,22 +1596,33 @@ def get_display_refresh_info():
         "enabled": enabled,
         "target_rate": target_rate,
         "options": opts,
-        "current_index": current_index
+        "current_index": current_index,
     }
 
+
 def apply_display_refresh_rate(target_rate, mon_name=None, res_str=None):
+    if hardware_profile() != "laptop" or _sys_root() or DRY_RUN:
+        if DRY_RUN and hardware_profile() == "laptop":
+            log_power(f"DRY-RUN display refresh -> {mon_name or 'internal'} {target_rate}Hz")
+        return
+
     env = get_wayland_env()
     if not mon_name or not res_str:
         info = get_display_refresh_info()
-        mon_name = mon_name or info.get("monitor", "eDP-1")
-        res_str = res_str or info.get("resolution", "1920x1080")
+        if not info.get("supported"):
+            return
+        mon_name = mon_name or info.get("monitor", "")
+        res_str = res_str or info.get("resolution", "")
+
+    if not mon_name or not _is_internal_panel_name(mon_name) or not res_str:
+        return
 
     rate_str = str(int(target_rate))
     scale_val = 1.0
     try:
         s_file = os.path.expanduser("~/.config/serpantinum/settings.json")
         if os.path.exists(s_file):
-            with open(s_file, "r") as f:
+            with open(s_file, "r", encoding="utf-8") as f:
                 s_data = json.load(f)
                 scale_val = float(s_data.get("display", {}).get("monitors", {}).get(mon_name, {}).get("scale", 1.0))
     except Exception:
@@ -1117,7 +1644,7 @@ def apply_display_refresh_rate(target_rate, mon_name=None, res_str=None):
     wlr_cmds.extend([
         ["wlr-randr", "--output", mon_name, "--custom-mode", f"{res_str}@{rate_str}Hz", "--scale", str(scale_val)],
         ["wlr-randr", "--output", mon_name, "--mode", f"{res_str}@{rate_str}Hz", "--scale", str(scale_val)],
-        ["wlr-randr", "--output", mon_name, "--mode", str(res_str), "--scale", str(scale_val)]
+        ["wlr-randr", "--output", mon_name, "--mode", str(res_str), "--scale", str(scale_val)],
     ])
     for cmd in wlr_cmds:
         try:
@@ -1127,7 +1654,8 @@ def apply_display_refresh_rate(target_rate, mon_name=None, res_str=None):
         except Exception:
             pass
 
-    for hypr_dir in glob.glob("/run/user/*/hypr"):
+    runtime_dir = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    for hypr_dir in glob.glob(f"{runtime_dir}/hypr"):
         hypr_socks = glob.glob(f"{hypr_dir}/*/.socket.sock")
         if hypr_socks:
             sig = os.path.basename(os.path.dirname(hypr_socks[0]))
@@ -1135,19 +1663,24 @@ def apply_display_refresh_rate(target_rate, mon_name=None, res_str=None):
             henv["HYPRLAND_INSTANCE_SIGNATURE"] = sig
             subprocess.run(["hyprctl", "keyword", "monitor", f"{mon_name},{res_str}@{rate_str},auto,{scale_val}"], env=henv, capture_output=True)
 
-    for sway_sock in glob.glob("/run/user/*/sway-ipc.*.sock"):
+    for sway_sock in glob.glob(f"{runtime_dir}/sway-ipc.*.sock"):
         senv = env.copy()
         senv["SWAYSOCK"] = sway_sock
         subprocess.run(["swaymsg", "output", mon_name, "mode", f"{res_str}@{rate_str}Hz"], env=senv, capture_output=True)
 
+
 def restore_display_refresh_rate():
+    if hardware_profile() != "laptop":
+        return
     info = get_display_refresh_info()
-    mon_name = info.get("monitor", "eDP-1")
+    if not info.get("supported"):
+        return
+    mon_name = info.get("monitor", "")
     normal_rate = info.get("max_rate", 60)
     try:
         s_file = os.path.expanduser("~/.config/serpantinum/settings.json")
         if os.path.exists(s_file):
-            with open(s_file, "r") as f:
+            with open(s_file, "r", encoding="utf-8") as f:
                 s_data = json.load(f)
                 saved_rate = s_data.get("display", {}).get("monitors", {}).get(mon_name, {}).get("framerate")
                 if saved_rate:
@@ -1156,7 +1689,10 @@ def restore_display_refresh_rate():
         pass
     apply_display_refresh_rate(normal_rate, mon_name=mon_name, res_str=info.get("resolution"))
 
+
 def apply_saver_display_refresh_rate():
+    if hardware_profile() != "laptop":
+        return
     saved = load_opts_config()
     if not saved.get("display_refresh_save", True):
         return
@@ -1165,10 +1701,14 @@ def apply_saver_display_refresh_rate():
         target_r = int(saved.get("power_saver_display_rate", info.get("target_rate", 48)))
         apply_display_refresh_rate(target_r, mon_name=info.get("monitor"), res_str=info.get("resolution"))
 
+
 def set_display_rate_enabled(enabled):
     saved = load_opts_config()
     saved["display_refresh_save"] = bool(enabled)
     save_opts_config(saved)
+
+    if hardware_profile() != "laptop":
+        return True
 
     platform_profile = get_current_profile()
     if platform_profile in ("low-power", "power-saver"):
@@ -1177,6 +1717,7 @@ def set_display_rate_enabled(enabled):
         else:
             restore_display_refresh_rate()
     return True
+
 
 def set_display_rate(rate):
     try:
@@ -1187,34 +1728,29 @@ def set_display_rate(rate):
     saved["power_saver_display_rate"] = rate
     save_opts_config(saved)
 
+    if hardware_profile() != "laptop":
+        return True
+
     platform_profile = get_current_profile()
     if platform_profile in ("low-power", "power-saver") and saved.get("display_refresh_save", True):
         apply_saver_display_refresh_rate()
     return True
 
+
 def save_opts_config(cfg):
-    try:
-        os.makedirs(os.path.dirname(OPTS_CONFIG_PATH), exist_ok=True)
-        with open(OPTS_CONFIG_PATH, "w") as f:
-            json.dump(cfg, f, indent=2)
-    except Exception as e:
-        print(f"Failed to save opts config: {e}", file=sys.stderr)
+    _atomic_write_json(_opts_config_path(), cfg, keep_backup=True)
+
 
 def get_hw_opt_state(opt_id, saved_val):
+    if hardware_profile() != "laptop":
+        return False
     if opt_id in ("bus_device_pm", "device_pm"):
-        aspm = read_val("/sys/module/pcie_aspm/parameters/policy", "")
-        if "powersupersave" in aspm or "powersave" in aspm:
+        aspm = _extract_active_aspm()
+        if aspm in ("powersupersave", "powersave"):
             return True
-        pci_ctrls = glob.glob("/sys/bus/pci/devices/*/power/control")
-        if pci_ctrls:
-            states = [read_val(c, "") for c in pci_ctrls[:10]]
-            if "auto" in states:
-                return True
-            if "on" in states:
-                return False
         return saved_val
     elif opt_id in ("network_powersave", "wifi_powersave"):
-        for w in glob.glob("/sys/class/net/*/wireless"):
+        for w in glob.glob(_sys_path("/sys/class/net/*/wireless")):
             dev = os.path.basename(os.path.dirname(w))
             try:
                 res = subprocess.run(["iw", "dev", dev, "get", "power_save"], capture_output=True, text=True, timeout=1)
@@ -1226,150 +1762,112 @@ def get_hw_opt_state(opt_id, saved_val):
                 pass
         return saved_val
     elif opt_id == "audio_powersave":
-        v = read_val("/sys/module/snd_hda_intel/parameters/power_save", "")
+        v = read_val(_sys_path("/sys/module/snd_hda_intel/parameters/power_save"), "")
         if v:
             return v == "1"
         return saved_val
     elif opt_id in ("storage_kernel_pm", "disk_writeback", "nmi_watchdog"):
-        v = read_val("/proc/sys/vm/dirty_writeback_centisecs", "")
+        v = read_val(_sys_path("/proc/sys/vm/dirty_writeback_centisecs"), "")
         try:
             if v and int(v) >= 1500:
                 return True
         except ValueError:
             pass
         return saved_val
-    elif opt_id == "bluetooth_sleep":
-        return saved_val
-    elif opt_id == "display_refresh_save":
+    elif opt_id in ("bluetooth_sleep", "display_refresh_save"):
         return saved_val
     return saved_val
 
+
 def apply_single_opt(opt_id, enabled):
+    hw = hardware_profile()
+    if hw != "laptop":
+        log_power(f"Blocked laptop-only optimization '{opt_id}' on desktop profile")
+        return False
+
     if opt_id in ("bus_device_pm", "device_pm"):
-        aspm_path = "/sys/module/pcie_aspm/parameters/policy"
-        if os.path.exists(aspm_path):
-            write_val(aspm_path, "powersupersave" if enabled else "default")
+        state = _read_json_with_backup(_state_file_path()) or {}
         if enabled:
-            for ctrl in glob.glob("/sys/bus/pci/devices/*/power/control"):
-                pci_dir = os.path.dirname(ctrl)
-                pci_class = read_val(os.path.join(pci_dir, "class"), "")
-                if pci_class.startswith("0x0c03"):
-                    write_val(ctrl, "on")
-                    continue
-                write_val(ctrl, "auto")
-            for uctrl in glob.glob("/sys/bus/usb/devices/*/power/control"):
-                udev_dir = os.path.dirname(uctrl)
-                prod = read_val(os.path.join(udev_dir, "product"), "") + read_val(os.path.join(udev_dir, "..", "product"), "")
-                vendor = read_val(os.path.join(udev_dir, "idVendor"), "") + read_val(os.path.join(udev_dir, "..", "idVendor"), "")
-                b_class = read_val(os.path.join(udev_dir, "bInterfaceClass"), "")
-                # Strictly protect all Mice, Keyboards, RF Receivers from autosuspend
-                if any(x in prod for x in ("Receiver", "Mouse", "Keyboard", "Touchpad", "TrackPoint", "Pointer")) or vendor == "046d" or "03" in b_class:
-                    write_val(uctrl, "on")
-                    delay_ms = os.path.join(udev_dir, "autosuspend_delay_ms")
-                    if os.path.exists(delay_ms):
-                        write_val(delay_ms, "-1")
-                    wakeup = os.path.join(udev_dir, "power/wakeup")
-                    if os.path.exists(wakeup):
-                        write_val(wakeup, "enabled")
-                else:
-                    write_val(uctrl, "auto")
+            aspm_ok = run_power_helper("aspm", "powersupersave")
+            pci_ok = run_power_helper("pci-pm", "auto")
+            usb_ok = run_power_helper("usb-pm", "auto")
+            return aspm_ok or pci_ok or usb_ok
         else:
-            for ctrl in glob.glob("/sys/bus/pci/devices/*/power/control"):
-                write_val(ctrl, "on")
-            for uctrl in glob.glob("/sys/bus/usb/devices/*/power/control"):
-                write_val(uctrl, "on")
+            prev_aspm = state.get("aspm_policy") or "default"
+            if prev_aspm not in ("default", "performance", "powersave", "powersupersave"):
+                prev_aspm = "default"
+            aspm_ok = run_power_helper("aspm", prev_aspm)
+            pci_ok = run_power_helper("pci-pm", "on")
+            usb_ok = run_power_helper("usb-pm", "on")
+            return aspm_ok or pci_ok or usb_ok
 
     elif opt_id in ("network_powersave", "wifi_powersave"):
-        mode = "on" if enabled else "off"
-        if shutil.which("iw"):
-            for w in glob.glob("/sys/class/net/*/wireless"):
-                dev = os.path.basename(os.path.dirname(w))
-                try:
-                    res = subprocess.run(["iw", "dev", dev, "set", "power_save", mode], capture_output=True)
-                    if res.returncode != 0:
-                        subprocess.run(["sudo", "-n", "iw", "dev", dev, "set", "power_save", mode], capture_output=True)
-                except Exception:
-                    pass
-        # Power down disconnected Ethernet ports to eliminate PHY link search drain
-        for eth in glob.glob("/sys/class/net/*"):
-            if not os.path.exists(os.path.join(eth, "device")) or os.path.exists(os.path.join(eth, "wireless")):
-                continue
-            iface = os.path.basename(eth)
-            carrier = read_val(os.path.join(eth, "carrier"), "0")
-            operstate = read_val(os.path.join(eth, "operstate"), "down")
-            if carrier == "0" or operstate == "down":
-                target_state = "down" if enabled else "up"
-                try:
-                    subprocess.run(["sudo", "-n", "ip", "link", "set", iface, target_state], capture_output=True)
-                except Exception:
-                    pass
+        return run_power_helper("wifi-pm", "on" if enabled else "off")
 
     elif opt_id == "audio_powersave":
-        val = "1" if enabled else "0"
-        if os.path.exists("/sys/module/snd_hda_intel/parameters/power_save"):
-            write_val("/sys/module/snd_hda_intel/parameters/power_save", val)
-        if os.path.exists("/sys/module/snd_hda_intel/parameters/power_save_controller"):
-            write_val("/sys/module/snd_hda_intel/parameters/power_save_controller", "Y" if enabled else "N")
+        if enabled:
+            return run_power_helper("audio-pm", "1", "Y")
+        state = _read_json_with_backup(_state_file_path()) or {}
+        prev_val = state.get("audio_power_save", "0")
+        prev_ctrl = state.get("audio_power_save_controller", "N")
+        if prev_val not in ("0", "1"):
+            prev_val = "0"
+        if prev_ctrl not in ("N", "Y"):
+            prev_ctrl = "N"
+        return run_power_helper("audio-pm", prev_val, prev_ctrl)
 
     elif opt_id in ("storage_kernel_pm", "disk_writeback", "nmi_watchdog", "laptop_mode"):
-        wb_val = "6000" if enabled else "500"
-        if not write_val("/proc/sys/vm/dirty_writeback_centisecs", wb_val):
-            subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", f"vm.dirty_writeback_centisecs={wb_val}"], capture_output=True)
-        lm_val = "5" if enabled else "0"
-        if not write_val("/proc/sys/vm/laptop_mode", lm_val):
-            subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", f"vm.laptop_mode={lm_val}"], capture_output=True)
-        nmi_val = "0" if enabled else "1"
-        if not write_val("/proc/sys/kernel/nmi_watchdog", nmi_val):
-            subprocess.run(["sudo", "-n", "sysctl", "-q", "-w", f"kernel.nmi_watchdog={nmi_val}"], capture_output=True)
+        if enabled:
+            return run_power_helper("vm-pm", "6000", "5", "6000", "0")
+        state = _read_json_with_backup(_state_file_path()) or {}
+        return run_power_helper(
+            "vm-pm",
+            state.get("dirty_writeback_centisecs", "500"),
+            state.get("laptop_mode", "0"),
+            state.get("dirty_expire_centisecs", "3000"),
+            state.get("nmi_watchdog", "1"),
+        )
 
     elif opt_id == "bluetooth_sleep":
+        if _sys_root() or DRY_RUN:
+            log_power(f"DRY-RUN bluetooth_sleep={enabled}")
+            return True
         if enabled:
             try:
                 res = subprocess.run(["bluetoothctl", "devices", "Connected"], capture_output=True, text=True, timeout=1)
-                if not res.stdout.strip():
+                if res.returncode == 0 and not res.stdout.strip():
                     subprocess.run(["bluetoothctl", "power", "off"], capture_output=True, timeout=1)
+                return True
             except Exception:
-                pass
+                return False
         else:
             try:
                 subprocess.run(["bluetoothctl", "power", "on"], capture_output=True, timeout=1)
+                return True
             except Exception:
-                pass
+                return False
 
     elif opt_id == "display_refresh_save":
-        target_hz = "48.01" if enabled else "60.01"
-        cur_res = "1920x1080"
-        try:
-            with open(os.path.expanduser("~/.config/serpantinum/settings.json"), "r") as f:
-                cfg = json.load(f)
-                cur_res = cfg.get("display", {}).get("monitors", {}).get("eDP-1", {}).get("resolution") or cur_res
-        except Exception:
-            pass
-        # Hyprland
-        for hypr_dir in glob.glob("/run/user/*/hypr"):
-            hypr_socks = glob.glob(f"{hypr_dir}/*/.socket.sock")
-            if hypr_socks:
-                sig = os.path.basename(os.path.dirname(hypr_socks[0]))
-                env = os.environ.copy()
-                env["HYPRLAND_INSTANCE_SIGNATURE"] = sig
-                subprocess.run(["hyprctl", "keyword", "monitor", f"eDP-1,{cur_res}@{target_hz},auto,1"], env=env, capture_output=True)
-        # Sway
-        for sway_sock in glob.glob("/run/user/*/sway-ipc.*.sock"):
-            env = os.environ.copy()
-            env["SWAYSOCK"] = sway_sock
-            subprocess.run(["swaymsg", "output", "eDP-1", "mode", f"{cur_res}@{target_hz}Hz"], env=env, capture_output=True)
+        if enabled:
+            apply_saver_display_refresh_rate()
+        else:
+            restore_display_refresh_rate()
+        return True
 
     elif opt_id == "ryzen_tdp":
-        ryzenadj_bin = shutil.which("ryzenadj") or ("/usr/local/bin/ryzenadj" if os.path.exists("/usr/local/bin/ryzenadj") else None)
-        if ryzenadj_bin:
-            if enabled:
-                subprocess.run(["sudo", "-n", ryzenadj_bin, "--stapm-limit=10000", "--fast-limit=10000", "--slow-limit=10000"], capture_output=True)
-            else:
-                subprocess.run(["sudo", "-n", ryzenadj_bin, "--stapm-limit=25000", "--fast-limit=25000", "--slow-limit=20000"], capture_output=True)
+        if enabled:
+            return run_power_helper("ryzen-tdp", "10000", "10000", "10000")
+        return run_power_helper("ryzen-tdp", "25000", "25000", "20000")
+
+    return False
+
 
 def get_optimizations_list():
+    if hardware_profile() != "laptop":
+        return []
+
     saved = load_opts_config()
-    has_bt = bool(glob.glob("/sys/class/bluetooth/*"))
+    has_bt = bool(glob.glob(_sys_path("/sys/class/bluetooth/*")))
     meta = [
         {
             "id": "bus_device_pm",
@@ -1379,8 +1877,8 @@ def get_optimizations_list():
         },
         {
             "id": "network_powersave",
-            "title": "Network Power Management (Wi-Fi & Ethernet)",
-            "desc": "Power down disconnected Ethernet PHYs and enable stable Wi-Fi sleep",
+            "title": "Network Power Management (Wi-Fi)",
+            "desc": "Enable stable Wi-Fi power saving",
             "icon": "󰤨",
         },
         {
@@ -1394,43 +1892,53 @@ def get_optimizations_list():
             "title": "Audio Codec Power Save",
             "desc": "Power down audio codec when silent",
             "icon": "󰕾",
-        }
+        },
     ]
     if has_bt:
-        meta.insert(2, {
-            "id": "bluetooth_sleep",
-            "title": "Bluetooth Auto Power-Off",
-            "desc": "Turn off Bluetooth radio when no devices connected",
-            "icon": "󰂯",
-        })
+        meta.insert(
+            2,
+            {
+                "id": "bluetooth_sleep",
+                "title": "Bluetooth Auto Power-Off",
+                "desc": "Turn off Bluetooth radio when no devices connected",
+                "icon": "󰂯",
+            },
+        )
     if os.path.exists("/usr/local/bin/ryzenadj") or shutil.which("ryzenadj"):
-        meta.append({
-            "id": "ryzen_tdp",
-            "title": "Hardware APU TDP Limit",
-            "desc": "Cap processor package to 10W via RyzenAdj SMU",
-            "icon": "󰍛",
-        })
+        meta.append(
+            {
+                "id": "ryzen_tdp",
+                "title": "Hardware APU TDP Limit",
+                "desc": "Cap processor package to 10W via RyzenAdj SMU",
+                "icon": "󰍛",
+            }
+        )
     result = []
     for m in meta:
         opt_id = m["id"]
-        saved_val = saved.get(opt_id, True)
+        saved_val = saved.get(opt_id, False)
         item = dict(m)
         item["enabled"] = bool(saved_val)
         result.append(item)
     return result
+
 
 def set_optimization(opt_id, enabled):
     saved = load_opts_config()
     saved[opt_id] = bool(enabled)
     save_opts_config(saved)
 
-    # Only apply to hardware if currently in power-saver
-    platform_profile = get_current_profile()
-    if platform_profile in ("low-power", "power-saver"):
-        apply_single_opt(opt_id, bool(enabled))
+    if hardware_profile() == "laptop":
+        platform_profile = get_current_profile()
+        if platform_profile in ("low-power", "power-saver"):
+            with with_power_lock():
+                apply_single_opt(opt_id, bool(enabled))
     return get_optimizations_list()
 
+
 def apply_saved_battery_threshold():
+    if hardware_profile() != "laptop":
+        return
     saved = load_opts_config()
     saved_end = saved.get("battery_threshold_end")
     if saved_end is not None:
@@ -1445,46 +1953,37 @@ def apply_saved_battery_threshold():
         except Exception:
             pass
 
+
 def apply_all_optimizations():
-    # Always restore battery charge threshold / conservation mode if configured
-    apply_saved_battery_threshold()
+    with with_power_lock():
+        if hardware_profile() == "laptop":
+            apply_saved_battery_threshold()
 
-    # Power-saver profile optimizations
-    platform_profile = get_current_profile()
-    if platform_profile not in ("low-power", "power-saver"):
-        return False
+        platform_profile = get_current_profile()
+        if platform_profile not in ("low-power", "power-saver"):
+            return False
 
-    saved = load_opts_config()
-    for opt_id, val in saved.items():
-        if opt_id not in ("cpu_max_freq", "cpu_freq_mode", "auto_brightness", "power_saver_brightness", "pre_saver_brightness", "power_saver_display_rate", "display_refresh_save"):
-            apply_single_opt(opt_id, bool(val))
-    cpu_mode = saved.get("cpu_freq_mode", "auto")
-    target_khz = int(saved.get("cpu_max_freq", 0))
-    if cpu_mode == "manual" and target_khz > 0:
-        set_cpu_freq_limit(target_khz)
-    else:
-        for p in glob.glob("/sys/devices/system/cpu/cpufreq/policy*"):
-            max_f = read_val(os.path.join(p, "cpuinfo_max_freq"), "")
-            if max_f:
-                write_val(os.path.join(p, "scaling_max_freq"), max_f)
-    if saved.get("display_refresh_save", True):
-        apply_saver_display_refresh_rate()
-    if saved.get("auto_brightness", True) and get_battery_dir() and glob.glob("/sys/class/backlight/*"):
-        cur_b = get_brightness()
-        existing_pre = saved.get("pre_saver_brightness", 0)
-        if not existing_pre or int(existing_pre) <= 0:
-            saved["pre_saver_brightness"] = cur_b
-            save_opts_config(saved)
-        target_b = int(saved.get("power_saver_brightness", 60))
-        start_fade_brightness_bg(target_b, duration=5.0)
-    return True
+        _write_hook_stamp("power-saver")
+        return apply_profile_optimizations("power-saver")
+
 
 def main():
-    if len(sys.argv) < 2:
+    global DRY_RUN, VERBOSE
+
+    positional = []
+    for a in sys.argv[1:]:
+        if a in ("--dry-run", "-n"):
+            DRY_RUN = True
+        elif a in ("--verbose", "-v"):
+            VERBOSE = True
+        else:
+            positional.append(a)
+
+    if not positional:
         show_status()
         return
 
-    arg = sys.argv[1].lower()
+    arg = positional[0].lower()
     if arg in ("json", "--json", "-j"):
         data = get_json_data()
         data["optimizations"] = get_optimizations_list()
@@ -1492,23 +1991,23 @@ def main():
     elif arg in ("opts", "optimizations", "get-opts"):
         print(json.dumps(get_optimizations_list(), indent=2))
     elif arg in ("set-opt", "opt"):
-        if len(sys.argv) > 3:
-            opt_id = sys.argv[2]
-            val = sys.argv[3].lower() in ("true", "1", "on", "yes", "enable")
+        if len(positional) > 2:
+            opt_id = positional[1]
+            val = positional[2].lower() in ("true", "1", "on", "yes", "enable")
             res = set_optimization(opt_id, val)
             print(json.dumps({"success": True, "optimizations": res}))
         else:
             print("Usage: battery set-opt <id> <true|false>")
     elif arg in ("set-freq-mode", "freq-mode"):
-        if len(sys.argv) > 2:
-            mode = sys.argv[2].lower()
+        if len(positional) > 1:
+            mode = positional[1].lower()
             set_cpu_freq_mode(mode)
             print(json.dumps({"success": True, "cpu_freq": get_cpu_freq_info()}))
         else:
             print("Usage: battery set-freq-mode <auto|manual>")
     elif arg in ("set-freq", "freq", "limit-freq"):
-        if len(sys.argv) > 2:
-            target = sys.argv[2].lower()
+        if len(positional) > 1:
+            target = positional[1].lower()
             if target in ("0", "auto", "max", "uncap", "none", "off"):
                 set_cpu_freq_mode("auto")
             else:
@@ -1521,28 +2020,28 @@ def main():
         else:
             print("Usage: battery set-freq <khz|auto>")
     elif arg in ("set-auto-brightness", "auto-brightness"):
-        if len(sys.argv) > 2:
-            val = sys.argv[2].lower() in ("true", "1", "on", "yes", "enable")
+        if len(positional) > 1:
+            val = positional[1].lower() in ("true", "1", "on", "yes", "enable")
             set_auto_brightness(val)
             print(json.dumps({"success": True, "auto_brightness": val}))
         else:
             print("Usage: battery set-auto-brightness <true|false>")
     elif arg in ("set-saver-brightness", "saver-brightness"):
-        if len(sys.argv) > 2:
-            set_saver_brightness(sys.argv[2])
-            print(json.dumps({"success": True, "power_saver_brightness": int(sys.argv[2])}))
+        if len(positional) > 1:
+            set_saver_brightness(positional[1])
+            print(json.dumps({"success": True, "power_saver_brightness": int(load_opts_config().get("power_saver_brightness", 60))}))
         else:
             print("Usage: battery set-saver-brightness <50-95>")
     elif arg in ("set-display-rate-enabled", "display-rate-enabled"):
-        if len(sys.argv) > 2:
-            val = sys.argv[2].lower() in ("true", "1", "on", "yes", "enable")
+        if len(positional) > 1:
+            val = positional[1].lower() in ("true", "1", "on", "yes", "enable")
             set_display_rate_enabled(val)
             print(json.dumps({"success": True, "display_refresh": get_display_refresh_info()}))
         else:
             print("Usage: battery set-display-rate-enabled <true|false>")
     elif arg in ("set-display-rate", "display-rate"):
-        if len(sys.argv) > 2:
-            set_display_rate(sys.argv[2])
+        if len(positional) > 1:
+            set_display_rate(positional[1])
             print(json.dumps({"success": True, "display_refresh": get_display_refresh_info()}))
         else:
             print("Usage: battery set-display-rate <hz>")
@@ -1552,24 +2051,25 @@ def main():
     elif arg in ("fade-brightness", "fade_brightness"):
         target = 60
         dur = 5.0
-        if len(sys.argv) > 2:
+        if len(positional) > 1:
             try:
-                target = int(sys.argv[2])
+                target = int(positional[1])
             except ValueError:
                 pass
-        if len(sys.argv) > 3:
+        if len(positional) > 2:
             try:
-                dur = float(sys.argv[3])
+                dur = float(positional[2])
             except ValueError:
                 pass
         fade_brightness_worker(target, dur)
     elif arg in ("apply-profile-hooks", "profile-hooks", "hook"):
-        prof = sys.argv[2].lower() if len(sys.argv) > 2 else get_current_profile()
-        if not should_skip_hook(prof):
-            apply_profile_optimizations(prof)
+        prof = _canonical_profile(positional[1] if len(positional) > 1 else get_current_profile())
+        with with_power_lock():
+            if not should_skip_hook(prof):
+                apply_profile_optimizations(prof)
         print(f"✔ Hooks applied for profile: {prof}")
     elif arg in ("status", "show", "info", "-s"):
-        if len(sys.argv) > 2 and sys.argv[2].lower() in ("json", "--json"):
+        if len(positional) > 1 and positional[1].lower() in ("json", "--json"):
             print(json.dumps(get_json_data()))
         else:
             show_status()
@@ -1580,18 +2080,18 @@ def main():
     elif arg in ("perf", "performance", "max"):
         set_profile("performance")
     elif arg in ("profile", "set-profile"):
-        if len(sys.argv) > 2:
-            set_profile(sys.argv[2].lower())
+        if len(positional) > 1:
+            set_profile(positional[1].lower())
         else:
             print("Использование: battery profile [power-saver | balanced | performance]")
     elif arg in ("conservation", "conservation-mode", "conservation_mode", "--conservation", "-c"):
-        if len(sys.argv) > 2:
-            set_limit(sys.argv[2])
+        if len(positional) > 1:
+            set_limit(positional[1])
         else:
             set_limit("toggle")
     elif arg in ("limit", "threshold", "cap", "set-limit"):
-        if len(sys.argv) > 2:
-            set_limit(sys.argv[2])
+        if len(positional) > 1:
+            set_limit(positional[1])
         else:
             info = read_threshold_info()
             if info["supported"]:
@@ -1609,7 +2109,7 @@ def main():
     elif arg in ("help", "-h", "--help"):
         print("Battery & Power Manager")
         print("Использование:")
-        print("  battery                              - текущий статус и потребление ватт")
+        print("  battery [--dry-run] [--verbose]      - текущий статус и потребление ватт")
         print("  battery json                         - статус в формате JSON (для GUI и скриптов)")
         print("  battery save                         - включить экономный режим (power-saver)")
         print("  battery bal                          - сбалансированный режим (balanced)")
@@ -1619,6 +2119,7 @@ def main():
         print("  battery watch                        - мониторинг расхода в реальном времени")
     else:
         print(f"Неизвестная команда: {arg}. Запустите 'battery help' для справки.")
+
 
 if __name__ == "__main__":
     main()

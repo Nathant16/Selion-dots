@@ -859,6 +859,7 @@ deploy_package() {
         if [ -d "$REPO_ROOT/src" ] && [ "$(ls -A "$REPO_ROOT/src" 2>/dev/null)" ]; then
             cp -r "$REPO_ROOT/src/." "$TARGET_BASE/src/"
             find "$TARGET_BASE/src/scripts" -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} + 2>/dev/null || true
+            chmod +x "$TARGET_BASE/src/scripts/system/battery" 2>/dev/null || true
         fi
 
         for cfg in "${EXTRA_CONFIGS[@]}"; do
@@ -993,7 +994,7 @@ deploy_package() {
                 elif [[ "$file" == src/* ]]; then
                     mkdir -p "$(dirname "$TARGET_BASE/$file")"
                     cp "$REPO_ROOT/$file" "$TARGET_BASE/$file"
-                    if [[ "$file" == *.sh || "$file" == *.py ]]; then
+                    if [[ "$file" == *.sh || "$file" == *.py || "$file" == "src/scripts/system/battery" ]]; then
                         chmod +x "$TARGET_BASE/$file" 2>/dev/null || true
                     fi
                 elif [[ "$file" == config/* ]]; then
@@ -1071,25 +1072,22 @@ deploy_package() {
         fi
     fi
 
-    # Deploy battery & power optimization tools
+    # Deploy battery & power optimization tools (helper must remain root-owned)
     if [ -f "$TARGET_BASE/src/scripts/system/apply-power-profile.sh" ]; then
         sudo cp "$TARGET_BASE/src/scripts/system/apply-power-profile.sh" /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
+        sudo chown root:root /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
         sudo chmod 755 /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
     fi
     if [ -f "$TARGET_BASE/src/scripts/system/battery" ]; then
         sudo cp "$TARGET_BASE/src/scripts/system/battery" /usr/local/bin/battery 2>/dev/null || true
+        sudo chown root:root /usr/local/bin/battery 2>/dev/null || true
         sudo chmod 755 /usr/local/bin/battery 2>/dev/null || true
         sudo ln -sf /usr/local/bin/battery /usr/local/bin/power 2>/dev/null || true
     fi
     if [ -f "$TARGET_BASE/src/scripts/system/monitor_manager.py" ]; then
         sudo cp "$TARGET_BASE/src/scripts/system/monitor_manager.py" /usr/local/bin/serpantinum-monitor 2>/dev/null || true
+        sudo chown root:root /usr/local/bin/serpantinum-monitor 2>/dev/null || true
         sudo chmod 755 /usr/local/bin/serpantinum-monitor 2>/dev/null || true
-    fi
-
-    # Deploy sudoers rule for hardware power optimizations
-    if [ -d /etc/sudoers.d ]; then
-        echo "%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/apply-power-profile.sh, /usr/bin/sysctl, /usr/bin/iw, /usr/bin/tee" | sudo tee /etc/sudoers.d/99-serpantinum-power >/dev/null 2>&1 || true
-        sudo chmod 0440 /etc/sudoers.d/99-serpantinum-power 2>/dev/null || true
     fi
 
     # Deploy USB mouse power rules (disable autosuspend on mice/receivers)
@@ -1110,11 +1108,23 @@ deploy_package() {
         sudo rm -f /etc/udev/rules.d/51-battery-threshold.rules 2>/dev/null || true
     fi
 
-    # Deploy power & sysfs sudoers rules for battery thresholds and performance tuning
-    if [ -f "$TARGET_BASE/src/assets/sudoers/99-serpantinum-power" ]; then
-        sudo mkdir -p /etc/sudoers.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/sudoers/99-serpantinum-power" /etc/sudoers.d/99-serpantinum-power 2>/dev/null || true
-        sudo chmod 440 /etc/sudoers.d/99-serpantinum-power 2>/dev/null || true
+    # Deploy strict sudoers rule limited solely to /usr/local/bin/apply-power-profile.sh
+    if [ -d /etc/sudoers.d ]; then
+        local sudoers_tmp
+        sudoers_tmp="$(mktemp /tmp/serpantinum-sudoers.XXXXXX)"
+        if [ -f "$TARGET_BASE/src/assets/sudoers/99-serpantinum-power" ]; then
+            cp "$TARGET_BASE/src/assets/sudoers/99-serpantinum-power" "$sudoers_tmp"
+        else
+            printf '%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/apply-power-profile.sh\n' > "$sudoers_tmp"
+        fi
+        if command -v visudo >/dev/null 2>&1; then
+            if sudo visudo -cf "$sudoers_tmp" >/dev/null 2>&1; then
+                sudo install -m 0440 -o root -g root "$sudoers_tmp" /etc/sudoers.d/99-serpantinum-power 2>/dev/null || true
+            fi
+        else
+            sudo install -m 0440 -o root -g root "$sudoers_tmp" /etc/sudoers.d/99-serpantinum-power 2>/dev/null || true
+        fi
+        rm -f "$sudoers_tmp"
     fi
 
     # Deploy polkit rules for reboot/poweroff, powerprofilesctl, and fprintd passwordless management
