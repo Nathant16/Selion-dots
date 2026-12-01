@@ -1158,6 +1158,7 @@ deploy_package() {
         local fontconfig_avail="/usr/share/fontconfig/conf.avail"
         [ -d "$fontconfig_avail" ] || fontconfig_avail="/etc/fonts/conf.avail"
         sudo mkdir -p "$fontconfig_avail" /etc/fonts/conf.d 2>/dev/null || true
+        sudo rm -f /etc/fonts/conf.d/66-selion-fallbacks.conf "$fontconfig_avail/66-selion-fallbacks.conf" 2>/dev/null || true
         local fc_conf
         for fc_conf in "$fontconfig_dir"/*.conf; do
             [ -f "$fc_conf" ] || continue
@@ -1165,6 +1166,7 @@ deploy_package() {
             sudo cp "$fc_conf" "$fontconfig_avail/$fc_name" 2>/dev/null || true
             sudo ln -sf "$fontconfig_avail/$fc_name" "/etc/fonts/conf.d/$fc_name" 2>/dev/null || true
         done
+        sudo fc-cache -f /usr/share/fonts >/dev/null 2>&1 || true
     fi
     if ! fc-list : family 2>/dev/null | grep -qi "Twitter Color Emoji"; then
         sudo mkdir -p /usr/share/fonts/twemoji 2>/dev/null || true

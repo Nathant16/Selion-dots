@@ -155,9 +155,15 @@ pm_matugen_ok() {
 }
 
 pm_matugen_release_url() {
-    local url
-    url="$(curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$PM_MATUGEN_REPO/releases/latest" 2>/dev/null \
-        | jq -r '[.assets[] | select(.name | test("x86_64\\.tar\\.gz$"))][0].browser_download_url // empty' 2>/dev/null)"
+    local url json=""
+    if declare -F github_latest_release_json >/dev/null; then
+        json="$(github_latest_release_json "$PM_MATUGEN_REPO" 2>/dev/null || true)"
+    else
+        json="$(curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$PM_MATUGEN_REPO/releases/latest" 2>/dev/null || true)"
+    fi
+    if [ -n "$json" ]; then
+        url="$(jq -r '[.assets[] | select(.name | test("x86_64\\.tar\\.gz$"))][0].browser_download_url // empty' <<< "$json" 2>/dev/null || true)"
+    fi
     echo "${url:-${PM_RELEASE_MAP[matugen]}}"
 }
 

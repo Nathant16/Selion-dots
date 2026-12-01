@@ -121,7 +121,21 @@ class TestPortalsInstall(unittest.TestCase):
             )
             env = dict(os.environ, XDG_CONFIG_HOME=str(xdg_cfg))
             subprocess.run(
-                ["bash", "-c", f'source "{SKI_SH}"; ski_set_portal_preference'],
+                [
+                    "bash",
+                    "-e",
+                    "-c",
+                    f'''
+                    source "{SKI_SH}"
+                    ski_set_portal_preference
+                    # Second invocation under set -e must succeed cleanly when keys already exist.
+                    ski_set_portal_preference
+                    # Empty jq output on dock settings also must not abort set -e.
+                    mkdir -p "{xdg_cfg}/serpantinum"
+                    : > "{xdg_cfg}/serpantinum/settings.json"
+                    ski_set_dock_entry
+                    ''',
+                ],
                 env=env,
                 check=True,
             )
@@ -146,6 +160,49 @@ class TestPortalsInstall(unittest.TestCase):
             umb = (portal_dir / "umbriel-portals.conf").read_text(encoding="utf-8")
             self.assertIn("default=umbriel;gtk", umb)
             self.assertIn("org.freedesktop.impl.portal.FileChooser=ski;luciole;gtk", umb)
+
+    def test_github_latest_release_json_falls_back_on_api_403(self):
+        with tempfile.TemporaryDirectory() as td:
+            bin_dir = Path(td) / "bin"
+            bin_dir.mkdir()
+            curl_stub = bin_dir / "curl"
+            curl_stub.write_text(
+                """#!/usr/bin/env bash
+url="${@: -1}"
+if [[ "$url" == *"api.github.com"* ]]; then
+    exit 22
+elif [[ "$url" == *"/releases/latest" ]]; then
+    printf "https://github.com/ilyamiro/Ski/releases/tag/v0.7.3"
+    exit 0
+elif [[ "$url" == *"/releases/expanded_assets/v0.7.3" ]]; then
+    cat <<'HTML'
+<a href="/ilyamiro/Ski/releases/download/v0.7.3/ski-0.7.3-x86_64-linux.tar.gz">pkg</a>
+<a href="/ilyamiro/Ski/releases/download/v0.7.3/SHA256SUMS">sums</a>
+HTML
+    exit 0
+fi
+exit 1
+""",
+                encoding="utf-8",
+            )
+            curl_stub.chmod(0o755)
+            env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}")
+            out = subprocess.check_output(
+                [
+                    "bash",
+                    "-e",
+                    "-c",
+                    f'source "{DEPS_SH}"; github_latest_release_json "ilyamiro/Ski"',
+                ],
+                env=env,
+                text=True,
+            )
+            import json
+            data = json.loads(out)
+            self.assertEqual(data["tag_name"], "v0.7.3")
+            names = [a["name"] for a in data["assets"]]
+            self.assertIn("ski-0.7.3-x86_64-linux.tar.gz", names)
+            self.assertIn("SHA256SUMS", names)
 
 
 if __name__ == "__main__":

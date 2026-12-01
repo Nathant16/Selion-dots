@@ -1,3 +1,10 @@
+### 2.9.1.36
+
+- **Installer / Fix `set -e` Step 11 Failure, GitHub API 403 Fallback & Arabic Font Priority** (`ski.sh`, `deps.sh`, `audio.sh`, `gamma.sh`, `core.sh`, `dnf.sh`, `void.sh`, `deploy.sh`, `59-selion-fallbacks.conf`):
+  - Fixed `_ski_upsert_portal_kv()` and `ski_set_dock_entry()` in `ski.sh` returning exit status `1` on existing portal keys or empty dock rewrites under `step_runner.sh`'s `set -e` (`Step 11: Initialize settings and services`).
+  - Added shared `github_latest_release_json()` in `deps.sh` (used across `ski.sh`, `audio.sh`, `gamma.sh`, `core.sh`, `dnf.sh`, `void.sh`) that transparently falls back from `api.github.com` `403` rate limits to `github.com/<repo>/releases/latest` + `expanded_assets/<tag>`.
+  - Moved `selion-fallbacks.conf` priority from `66-` to `59-` (before `60-latin.conf`, cleaning stale `66-selion-fallbacks.conf` in `deploy.sh`) so `Noto Sans Arabic` takes precedence over `DejaVu Sans` for `sans-serif:lang=ar`.
+
 ### 2.9.1.35
 
 - **Fonts / Multi-Script, CJK, Nerd Symbols & Emoji Fallback** (`deps.sh`, `tui.py`, `pacman.sh`, `dnf.sh`, `void.sh`, `portage.sh`, `deploy.sh`, `66-selion-fallbacks.conf`, `75-twemoji.conf`, `fonts_install_test.py`):

@@ -4,7 +4,11 @@ GAMMA_REPO="ilyamiro/serpantinum-gamma"
 GAMMA_PREFIX="/usr/local"
 
 gamma_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$GAMMA_REPO/releases/latest"
+    if declare -F github_latest_release_json >/dev/null; then
+        github_latest_release_json "$GAMMA_REPO"
+    else
+        curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$GAMMA_REPO/releases/latest"
+    fi
 }
 
 gamma_installed_version() {

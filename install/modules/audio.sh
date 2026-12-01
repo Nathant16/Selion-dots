@@ -4,7 +4,11 @@ AUDIO_REPO="ilyamiro/serpantinum-audio"
 AUDIO_PREFIX="/usr/local"
 
 audio_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$AUDIO_REPO/releases/latest"
+    if declare -F github_latest_release_json >/dev/null; then
+        github_latest_release_json "$AUDIO_REPO"
+    else
+        curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$AUDIO_REPO/releases/latest"
+    fi
 }
 
 audio_installed_version() {

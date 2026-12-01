@@ -249,6 +249,37 @@ sddm_packages() {
 
 MIN_QUICKSHELL_VERSION="0.3.0"
 
+github_latest_release_json() {
+    local repo="$1"
+    local json=""
+    json="$(curl -fsSL --connect-timeout 15 --retry 2 "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null || true)"
+    if [ -n "$json" ] && jq -e '.tag_name? // empty | length > 0' >/dev/null 2>&1 <<< "$json"; then
+        printf '%s\n' "$json"
+        return 0
+    fi
+
+    local final_url tag html
+    final_url="$(curl -fsSLI -o /dev/null --connect-timeout 15 --retry 2 -w '%{url_effective}' "https://github.com/$repo/releases/latest" 2>/dev/null || true)"
+    tag="${final_url##*/tag/}"
+    if [ -z "$tag" ] || [ "$tag" = "$final_url" ]; then
+        return 1
+    fi
+
+    html="$(curl -fsSL --connect-timeout 15 --retry 2 "https://github.com/$repo/releases/expanded_assets/$tag" 2>/dev/null || true)"
+    jq -n --arg repo "$repo" --arg tag "$tag" --arg html "$html" '
+        {
+            tag_name: $tag,
+            tarball_url: ("https://github.com/" + $repo + "/archive/refs/tags/" + $tag + ".tar.gz"),
+            assets: [
+                ($html | scan("/" + $repo + "/releases/download/[^\"<> ]+"))
+                | {
+                    name: (split("/") | last),
+                    browser_download_url: ("https://github.com" + .)
+                }
+            ]
+        }'
+}
+
 quickshell_version() {
     quickshell --version 2>/dev/null | sed -n 's/^[Qq]uickshell \([0-9][0-9.]*\).*/\1/p' | head -n 1
 }

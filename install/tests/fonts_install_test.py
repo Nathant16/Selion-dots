@@ -112,7 +112,7 @@ class TestInstallerFonts(unittest.TestCase):
                     self.assertRegex(atom, r"^[a-z0-9-]+/[a-zA-Z0-9+_.-]+(:[0-9]+)?$")
 
     def test_fontconfig_xml_valid_and_preserves_noto_fallback(self):
-        fallbacks = FONTCONFIG_DIR / "66-selion-fallbacks.conf"
+        fallbacks = FONTCONFIG_DIR / "59-selion-fallbacks.conf"
         twemoji = FONTCONFIG_DIR / "75-twemoji.conf"
         self.assertTrue(fallbacks.is_file())
         self.assertTrue(twemoji.is_file())

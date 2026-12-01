@@ -4,7 +4,11 @@ SKI_REPO="ilyamiro/Ski"
 SKI_PREFIX="/usr/local"
 
 ski_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$SKI_REPO/releases/latest"
+    if declare -F github_latest_release_json >/dev/null; then
+        github_latest_release_json "$SKI_REPO"
+    else
+        curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$SKI_REPO/releases/latest"
+    fi
 }
 
 ski_version_stamp() {
@@ -107,7 +111,9 @@ _ski_upsert_portal_kv() {
     if [ ! -f "$conf" ]; then
         printf '[preferred]\n%s=%s\n' "$key" "$val" > "$conf"
     elif grep -q "^${key}=" "$conf"; then
-        [ "$overwrite" = true ] && sed -i "s|^${key}=.*|${key}=${val}|" "$conf"
+        if [ "$overwrite" = true ]; then
+            sed -i "s|^${key}=.*|${key}=${val}|" "$conf"
+        fi
     elif grep -q '^\[preferred\]' "$conf"; then
         sed -i "/^\[preferred\]/a ${key}=${val}" "$conf"
     else
@@ -165,7 +171,9 @@ ski_set_dock_entry() {
             then .desktop_id = "ski" | .icon = "ski"
             else . end)
         end' "$settings" 2>/dev/null)"
-    [ -n "$updated" ] && printf '%s\n' "$updated" > "$settings"
+    if [ -n "$updated" ]; then
+        printf '%s\n' "$updated" > "$settings"
+    fi
 }
 
 configure_ski_defaults() {

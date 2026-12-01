@@ -4,7 +4,11 @@ CORE_REPO="ilyamiro/serpantinum-core"
 CORE_PREFIX="/usr/local"
 
 core_release_json() {
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$CORE_REPO/releases/latest"
+    if declare -F github_latest_release_json >/dev/null; then
+        github_latest_release_json "$CORE_REPO"
+    else
+        curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$CORE_REPO/releases/latest"
+    fi
 }
 
 core_installed_version() {

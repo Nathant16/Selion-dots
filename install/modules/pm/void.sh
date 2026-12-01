@@ -153,9 +153,14 @@ pm_enable_external_repo() {
 }
 
 pm_github_asset_url() {
-    local repo="$1" pattern="$2"
-    curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null \
-        | jq -r --arg re "$pattern" '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' 2>/dev/null
+    local repo="$1" pattern="$2" json=""
+    if declare -F github_latest_release_json >/dev/null; then
+        json="$(github_latest_release_json "$repo" 2>/dev/null || true)"
+    else
+        json="$(curl -fsSL --connect-timeout 15 --retry 3 "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null || true)"
+    fi
+    [ -n "$json" ] || return 0
+    jq -r --arg re "$pattern" '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' <<< "$json" 2>/dev/null
 }
 
 pm_install_release() {
