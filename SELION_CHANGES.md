@@ -62,6 +62,8 @@
 5. **Аппаратный/программный курсор на Nouveau и гибридных GPU (`gpu-env.lua`, `gpu_env.py`)**:
    - Исправлен приоритет определения `hybrid-amd-nouveau` и фильтрация `GPU_SETUP=unknown` в `gpu-env.lua` и `gpu_env.py`.
    - Для всех `nouveau`-профилей включается программный курсор без подмешивания проприетарных NVIDIA env-переменных: в Hyprland (`no_hardware_cursors = true`, `use_cpu_buffer = 2`), Sway/Mango/Umbriel (`WLR_NO_HARDWARE_CURSORS=1`), Niri (`debug { disable-cursor-plane }`), DriftWM (`disable_hardware_cursor = true` в `[backend]`) и Umbriel (`hardware_cursor = false` через `gpu-env-auto.toml`).
+6. **Заметки и QuickActions (`Notes.qml`, `NotesFace.qml`, `Floating.qml`)**:
+   - Убраны условные конфликтующие `anchors.left`/`anchors.right` в связке с `width:` у `mainListView`, `editorCard` и `reminderPicker` (переведено на явный `x:`), чтобы переключение краёв `Floating` в свёрнутом виде не разрушало привязку ширины к `-8px`; добавлен clamp положительных размеров `contentLoader` / `orientedRoot`, ограничена ширина `emptyCol` (`width: parent.width`) для корректного переноса заглушки, и скрыт `reminderDrawerClip` при закрытом пикере на верхнем/нижнем краях.
 
 ### 2.4. Локализация (23 языка)
 - **Канонический эталон**: `src/assets/languages/en.json`.

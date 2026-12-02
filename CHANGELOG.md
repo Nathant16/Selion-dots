@@ -1,3 +1,11 @@
+### 2.9.1.39
+
+- **Notes & QuickActions / Fix Collapsed List Width & Left-Edge Clipping Over Time** (`Notes.qml`, `NotesFace.qml`, `Floating.qml`, `note_reminders_test.py`):
+  - Replaced mutually-exclusive conditional `anchors.left`/`anchors.right` bindings combined with explicit `width:` on `mainListView`, `editorCard`, and `reminderPicker` in `Notes.qml` with explicit `x:` alignment, preventing Qt6 `QQuickAnchors` from permanently stripping `width` bindings to `-8px` when `Floating` cycles `activeEdge` while collapsed.
+  - Clamped `contentLoader` geometry (`Math.max(0, ...)`) in `Floating.qml` and `orientedRoot` in `Notes.qml` so warming lazy tabs while collapsed never feeds negative dimensions into child layouts.
+  - Bounded `emptyCol` width (`width: parent.width` inside `Math.max(0, parent.width - s(40))`) in `Notes.qml` and `NotesFace.qml` so empty-state text wraps cleanly inside the panel, and gated `reminderDrawerClip` on `bottom`/`top` edges behind `sideDrawerReveal` when `reminderPickerOpen` is closed.
+  - Added a Qt6 `qml6` edge-cycling regression test (`test_notes_edge_transitions_preserve_width_and_empty_wrapping`) in `install/tests/note_reminders_test.py`.
+
 ### 2.9.1.38
 
 - **GPU / Fix Blinking & Disappearing Cursor on `nouveau` Across All Compositors** (`gpu-env.lua`, `general.lua`, `gpu_env.py`, `umbriel/config.toml`, `umbriel/gpu-env-auto.toml`, `gpu_env_test.py`):

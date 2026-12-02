@@ -471,11 +471,12 @@ Item {
             Item {
                 anchors.centerIn: parent
                 visible: root.notesList.length === 0
-                width: parent.width - Scaler.s(40)
+                width: Math.max(0, parent.width - Scaler.s(40))
                 height: emptyCol.implicitHeight
 
                 ColumnLayout {
                     id: emptyCol
+                    width: parent.width
                     anchors.centerIn: parent
                     spacing: Scaler.s(10)
 

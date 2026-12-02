@@ -601,9 +601,12 @@ Item {
         # 2. Expansion amount includes full drawer + gap (symmetric 8px margins on both sides)
         self.assertIn("reminderExpansionAmount: (root.allowSideDrawerExpansion && root.isEditing && root.reminderPickerOpen) ? (root.effectiveDrawerWidth + root.reminderDrawerGap) : 0", notes_src)
 
-        # 3. Drawer anchors slide with collapsing right edge
-        self.assertIn("anchors.left: editorView.expandLeftwards ? parent.left : undefined", notes_src)
-        self.assertIn("anchors.right: editorView.expandLeftwards ? undefined : parent.right", notes_src)
+        # 3. Drawer alignment slides cleanly with collapsing clip without conditional left/right anchors
+        self.assertIn("x: editorView.expandLeftwards ? 0 : (parent.width - width)", notes_src)
+        self.assertNotIn("anchors.left: root.safeActiveEdge === \"right\" ? undefined : parent.left", notes_src)
+        self.assertNotIn("anchors.right: root.safeActiveEdge === \"right\" ? parent.right : undefined", notes_src)
+        self.assertNotIn("anchors.left: editorView.expandLeftwards ? undefined : parent.left", notes_src)
+        self.assertNotIn("anchors.left: editorView.expandLeftwards ? parent.left : undefined", notes_src)
 
         # 4. Reminder toggle does not erase chosen reminder on drawer close
         self.assertIn("root.reminderPickerOpen = !root.reminderPickerOpen;", notes_src)
@@ -652,6 +655,256 @@ Item {
         self.assertIn("root.expandProgress = 1.0;", notes_src)
         self.assertIn("root.markdownToHtml((root.contentField && root.contentField.text !== \"\") ? root.contentField.text : root.editorSeed)", notes_src)
         self.assertIn("isMarkdownPreview = false;", notes_src)
+
+    def test_notes_edge_transitions_preserve_width_and_empty_wrapping(self):
+        """Verifies in real Qt6 qml6 that warming Notes while collapsed and cycling activeEdge
+        across left/right/bottom/top/left never breaks mainListView/editorCard/reminderPicker
+        width bindings or overflows the empty-state ColumnLayout."""
+        qml_bin = shutil.which("qml6") or shutil.which("qml") or "/usr/lib/qt6/bin/qml"
+        if not qml_bin or not Path(qml_bin).is_file():
+            self.skipTest("Qt6 qml runtime not installed")
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            imp = tmp / "app"
+            imp.mkdir()
+            shutil.copytree(REPO_ROOT / "src/quickshell/reusables", imp / "reusables")
+            shutil.copytree(REPO_ROOT / "src/quickshell/quickactions", imp / "quickactions")
+
+            singletons = [
+                "ThemeBackend", "I18n", "NoteReminders", "Caching", "Config",
+                "DateTime", "Scaler", "Sounds", "SurfaceRegistry",
+                "Compositor", "ShellRouter", "FloatingController",
+            ]
+            (imp / "qmldir").write_text(
+                "\n".join(f"singleton {s} 1.0 {s}.qml" for s in singletons) + "\n",
+                encoding="utf-8",
+            )
+            (imp / "ThemeBackend.qml").write_text(
+                'pragma Singleton\nimport QtQuick\n'
+                'QtObject { property string fontFamily: "Sans"; property string iconFont: "Sans"; '
+                'property int borderRadius: 10; property real elementOpacity: 0.85; '
+                'property color base: "#111"; property color mantle: "#111"; property color crust: "#000"; '
+                'property color surface0: "#222"; property color surface1: "#333"; property color surface2: "#444"; '
+                'property color text: "#fff"; property color subtext0: "#aaa"; property color subtext1: "#bbb"; '
+                'property color overlay0: "#777"; property color overlay1: "#888"; property color mauve: "#a6e3a1"; '
+                'property color red: "#f38ba8"; property bool liquidGlass: false }\n',
+                encoding="utf-8",
+            )
+            (imp / "I18n.qml").write_text(
+                'pragma Singleton\nimport QtQuick\n'
+                'QtObject { property string currentLang: "ru"; property string qtLocaleName: "ru_RU"; '
+                'property int layoutDirection: Qt.LeftToRight; property bool rtl: false; '
+                'signal languageChanged(); '
+                'function t(k) { '
+                'if (k === "quickactions.notes.add_note") return "Добавить заметку"; '
+                'if (k === "quickactions.notes.no_notes") return "Заметок пока нет. Нажмите «Добавить заметку»."; '
+                'return k; } }\n',
+                encoding="utf-8",
+            )
+            (imp / "NoteReminders.qml").write_text(
+                'pragma Singleton\nimport QtQuick\n'
+                'QtObject { property bool stateLoaded: true; property var notesList: []; '
+                'signal notesChanged(); function dayReminderInfo() { return null; } '
+                'function deleteNotesByIds() {} function upsertNote() {} }\n',
+                encoding="utf-8",
+            )
+            (imp / "Caching.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { function getStateDir(x) { return "/tmp"; } }\n',
+                encoding="utf-8",
+            )
+            (imp / "Config.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { property var rawSettings: ({}); function getSetting(k, d) { return d; } }\n',
+                encoding="utf-8",
+            )
+            (imp / "DateTime.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { property string timeFormat: "HH:mm"; property var now: new Date() }\n',
+                encoding="utf-8",
+            )
+            (imp / "Scaler.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { property real baseScale: 1.0; property real uiScale: 1.0; function s(v) { return v; } }\n',
+                encoding="utf-8",
+            )
+            (imp / "Sounds.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { function playSfx() {} function play() {} }\n',
+                encoding="utf-8",
+            )
+            (imp / "SurfaceRegistry.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { function windowOrigin() { return Qt.point(0,0); } function shapesOn() { return ({}); } function withdrawShape() {} }\n',
+                encoding="utf-8",
+            )
+            for name in ("Compositor", "ShellRouter", "FloatingController"):
+                (imp / f"{name}.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject {}\n', encoding="utf-8")
+
+            qsio = tmp / "imports" / "Quickshell" / "Io"
+            qsio.mkdir(parents=True)
+            (tmp / "imports" / "Quickshell" / "qmldir").write_text("module Quickshell\n", encoding="utf-8")
+            (qsio / "qmldir").write_text("module Quickshell.Io\nFileView 1.0 FileView.qml\nProcess 1.0 Process.qml\n", encoding="utf-8")
+            (qsio / "FileView.qml").write_text(
+                'import QtQuick\nQtObject { property string path: ""; property bool printErrors: false; property bool watchChanges: false; signal loaded(); signal loadFailed(); signal fileChanged(); function text() { return ""; } function setText(t) {} function reload() {} }\n',
+                encoding="utf-8",
+            )
+            (qsio / "Process.qml").write_text(
+                'import QtQuick\nQtObject { property var command: []; property bool running: false; property var stdout: null }\n',
+                encoding="utf-8",
+            )
+
+            (imp / "Dummy.qml").write_text(
+                'import QtQuick\nItem { property real preferredWidth: 380; property real preferredExtraLength: 330 }\n',
+                encoding="utf-8",
+            )
+            harness = imp / "test_notes_edges.qml"
+            harness.write_text(
+                '''import QtQuick
+import "."
+
+Item {
+    id: fw
+    width: 1920; height: 1080
+    property string activeEdge: "left"
+    property int activeIndex: 0
+    property bool isExpanded: false
+    property bool modulesWarm: false
+    property real expandedWidth: 340
+    property real expandedExtraLength: 200
+    property real expandProgress: isExpanded ? 1.0 : 0.0
+    property real currentExtraWidth: (expandedWidth + 4) * expandProgress
+    property real currentExtraLength: expandedExtraLength * expandProgress
+    function s(v) { return v; }
+
+    function fail(msg) {
+        console.error(msg);
+        Qt.exit(1);
+    }
+
+    Timer { interval: 5000; running: true; onTriggered: fw.fail("timeout at step " + fw.step) }
+
+    Item {
+        width: 35 + fw.currentExtraWidth
+        height: 290 + fw.currentExtraLength
+        Item {
+            id: expandedContainer
+            x: 35; y: 0
+            height: parent.height
+            width: fw.currentExtraWidth
+            clip: true
+            Repeater {
+                id: rep
+                model: [
+                    { id: "dummy", source: "Dummy.qml", eager: false },
+                    { id: "notes", source: "quickactions/actions/Notes.qml", eager: false }
+                ]
+                delegate: Loader {
+                    id: contentLoader
+                    x: fw.s(4)
+                    y: fw.s(4)
+                    width: Math.max(0, parent.width - fw.s(8))
+                    height: Math.max(0, parent.height - fw.s(8))
+                    visible: index === fw.activeIndex && fw.expandProgress > 0.01
+                    active: fw.modulesWarm || (index === fw.activeIndex && fw.isExpanded)
+                    source: modelData.source
+                    asynchronous: true
+                    property var scaleFunc: fw.s
+                    property string activeEdge: fw.activeEdge
+                    property bool isCurrentTarget: index === fw.activeIndex
+                    property bool isExpandedState: fw.isExpanded
+                    property real modWidth: (status === Loader.Ready && item && item.preferredWidth !== undefined) ? item.preferredWidth : 340
+                    property real modExt: (status === Loader.Ready && item && item.preferredExtraLength !== undefined) ? item.preferredExtraLength : 200
+                    function updateSizes() {
+                        if (isCurrentTarget) {
+                            fw.expandedWidth = modWidth;
+                            fw.expandedExtraLength = modExt;
+                        }
+                    }
+                    onLoaded: updateSizes()
+                    onIsCurrentTargetChanged: updateSizes()
+                    onModWidthChanged: updateSizes()
+                    onModExtChanged: updateSizes()
+                }
+            }
+        }
+    }
+
+    function verifyOpen(label, expectDrawerHiddenOnBottomTop) {
+        let ldr = rep.itemAt(1);
+        if (!ldr || ldr.status !== Loader.Ready || !ldr.item) fail(label + ": Notes loader not ready");
+        if (ldr.width < 400) fail(label + ": expected loader width >= 400, got " + ldr.width);
+        let n = ldr.item;
+        let oroot = n.children[0];
+        let rect = oroot.children[0];
+        let mlv = rect.children[0];
+        let lcb = mlv.children[0];
+        let ew = mlv.children[2];
+        let ec = ew.children[0];
+        let ev = rect.children[1];
+        let ecard = ev.children[0];
+        let clip = ev.children[1];
+        let rp = clip.children[0];
+        if (mlv.width < 440) fail(label + ": mainListView collapsed to " + mlv.width);
+        if (lcb.width < 440) fail(label + ": listControlBar collapsed to " + lcb.width);
+        if (ew.width <= 0 || ec.x < 0 || ec.width > ew.width) {
+            fail(label + ": emptyCol overflow ecX=" + ec.x + " ecW=" + ec.width + " ewW=" + ew.width);
+        }
+        if (ecard.width < 420) fail(label + ": editorCard collapsed to " + ecard.width);
+        if (rp.width < 280) fail(label + ": reminderPicker collapsed to " + rp.width);
+        if (expectDrawerHiddenOnBottomTop && clip.visible) {
+            fail(label + ": reminderDrawerClip should remain hidden on bottom/top when closed, clipW=" + clip.width);
+        }
+    }
+
+    property int step: 0
+    Timer {
+        interval: 80; running: true; repeat: true
+        onTriggered: {
+            step++;
+            if (step === 1) {
+                let ldr = rep.itemAt(1);
+                if (ldr.width < 0 || ldr.height < 0) fw.fail("negative collapsed loader size");
+                fw.modulesWarm = true;
+            } else if (step === 2) {
+                fw.activeIndex = 1; fw.isExpanded = true;
+            } else if (step === 3) {
+                fw.verifyOpen("left initial", false);
+                fw.isExpanded = false;
+            } else if (step === 4) {
+                fw.activeEdge = "right"; fw.isExpanded = true;
+            } else if (step === 5) {
+                fw.verifyOpen("right", false);
+                fw.isExpanded = false;
+            } else if (step === 6) {
+                fw.activeEdge = "bottom"; fw.isExpanded = true;
+            } else if (step === 7) {
+                fw.verifyOpen("bottom", true);
+                fw.isExpanded = false;
+            } else if (step === 8) {
+                fw.activeEdge = "top"; fw.isExpanded = true;
+            } else if (step === 9) {
+                fw.verifyOpen("top", true);
+                fw.isExpanded = false;
+            } else if (step === 10) {
+                fw.activeEdge = "left"; fw.isExpanded = true;
+            } else if (step === 11) {
+                let n = rep.itemAt(1).item;
+                n.createNewNote();
+                n.reminderPickerOpen = true;
+            } else if (step === 12) {
+                fw.verifyOpen("left after cycling all edges", false);
+                Qt.exit(0);
+            }
+        }
+    }
+}
+''',
+                encoding="utf-8",
+            )
+            res = subprocess.run(
+                [qml_bin, "-I", str(tmp / "imports"), "-I", str(imp), str(harness)],
+                env={"QT_QPA_PLATFORM": "offscreen", "PATH": "/usr/bin:/bin"},
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            self.assertEqual(0, res.returncode, res.stdout + res.stderr)
 
 
 if __name__ == "__main__":

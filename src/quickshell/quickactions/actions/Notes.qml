@@ -476,8 +476,8 @@ Item {
     Item {
         id: orientedRoot
         anchors.centerIn: parent
-        width: (root.counterRotation % 180 !== 0) ? parent.height : parent.width
-        height: (root.counterRotation % 180 !== 0) ? parent.width : parent.height
+        width: (root.counterRotation % 180 !== 0) ? Math.max(0, parent.height) : Math.max(0, parent.width)
+        height: (root.counterRotation % 180 !== 0) ? Math.max(0, parent.width) : Math.max(0, parent.height)
         rotation: root.counterRotation
         clip: true
 
@@ -490,8 +490,7 @@ Item {
                 id: mainListView
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                anchors.left: root.safeActiveEdge === "right" ? undefined : parent.left
-                anchors.right: root.safeActiveEdge === "right" ? parent.right : undefined
+                x: root.safeActiveEdge === "right" ? Math.max(0, parent.width - width) : 0
                 width: root.allowSideDrawerExpansion ? Math.max(0, Math.min(parent.width, root.baseW)) : parent.width
                 opacity: Math.max(0.0, 1.0 - root.expandProgress * 1.5)
                 visible: opacity > 0.001
@@ -892,11 +891,12 @@ Item {
                 Item {
                     anchors.centerIn: parent
                     visible: root.displayNotesList.length === 0
-                    width: parent.width - root.s(40)
+                    width: Math.max(0, parent.width - root.s(40))
                     height: emptyCol.implicitHeight
 
                     ColumnLayout {
                         id: emptyCol
+                        width: parent.width
                         anchors.centerIn: parent
                         spacing: root.s(10)
 
@@ -938,10 +938,7 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.topMargin: root.s(8)
                     anchors.bottomMargin: root.s(8)
-                    anchors.left: editorView.expandLeftwards ? undefined : parent.left
-                    anchors.leftMargin: editorView.expandLeftwards ? 0 : root.s(8)
-                    anchors.right: editorView.expandLeftwards ? parent.right : undefined
-                    anchors.rightMargin: editorView.expandLeftwards ? root.s(8) : 0
+                    x: editorView.expandLeftwards ? Math.max(root.s(8), parent.width - width - root.s(8)) : root.s(8)
                     width: Math.min(Math.max(0, parent.width - root.s(16)), root.editorFixedWidth)
                     Behavior on width {
                         enabled: !root.allowSideDrawerExpansion
@@ -1280,11 +1277,16 @@ Item {
                         if (root.overlayDrawerMode) return editorCard.x;
                         return editorView.expandLeftwards ? root.s(8) : (editorCard.x + editorCard.width + root.s(8));
                     }
+                    property real sideDrawerReveal: (!root.overlayDrawerMode && (root.safeActiveEdge === "bottom" || root.safeActiveEdge === "top")) ? (root.reminderPickerOpen ? 1.0 : 0.0) : 1.0
+                    Behavior on sideDrawerReveal {
+                        NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                    }
                     width: {
                         if (root.overlayDrawerMode) return editorCard.width;
-                        return Math.max(0, editorView.expandLeftwards
+                        let avail = Math.max(0, editorView.expandLeftwards
                             ? (editorCard.x - root.s(16))
                             : (parent.width - (editorCard.x + editorCard.width) - root.s(16)));
+                        return Math.min(root.effectiveDrawerWidth, avail) * sideDrawerReveal;
                     }
                     property real overlayReveal: (root.overlayDrawerMode && root.reminderPickerOpen) ? 1.0 : 0.0
                     Behavior on overlayReveal {
@@ -1303,10 +1305,9 @@ Item {
                     NoteReminderPicker {
                         id: reminderPicker
                         width: root.overlayDrawerMode ? parent.width : root.effectiveDrawerWidth
+                        x: editorView.expandLeftwards ? 0 : (parent.width - width)
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
-                        anchors.left: editorView.expandLeftwards ? parent.left : undefined
-                        anchors.right: editorView.expandLeftwards ? undefined : parent.right
                         scaleFunc: root.s
                         nerdFont: root.nerdFont
                         compactOverlayMode: root.overlayDrawerMode

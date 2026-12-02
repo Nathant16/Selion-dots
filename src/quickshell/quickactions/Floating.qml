@@ -1528,11 +1528,10 @@ Variants {
                             delegate: Loader {
                                 id: contentLoader
                                 z: 10
-                                anchors.fill: parent
-                                anchors.topMargin: floatingWidget.s(4)
-                                anchors.bottomMargin: floatingWidget.s(4)
-                                anchors.leftMargin: floatingWidget.s(4)
-                                anchors.rightMargin: floatingWidget.s(4)
+                                x: floatingWidget.s(4)
+                                y: floatingWidget.s(4)
+                                width: Math.max(0, parent.width - floatingWidget.s(8))
+                                height: Math.max(0, parent.height - floatingWidget.s(8))
 
                                 readonly property bool isEager: Boolean(modelData.eager)
 
