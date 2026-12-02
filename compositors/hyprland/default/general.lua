@@ -27,6 +27,8 @@ hl.config({
         force_default_wallpaper = 0,
         anr_missed_pings = 5,
         allow_session_lock_restore = true,
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
     },
     xwayland = {
         force_zero_scaling = true,

@@ -16,6 +16,7 @@ Scope {
     property bool isUnlocking: false
     property int resumeRevision: 0
     property int shownSurfaces: 0
+    property bool _lockSentinelWritten: false
 
     property int connectedScreenCount: 1
     property bool fingerprintAvailable: false
@@ -415,8 +416,11 @@ Scope {
         root.fingerprintAvailable = false;
         fingerprintUnlockTimer.stop();
         root.shownSurfaces = 0;
+        root._lockSentinelWritten = false;
+        lockSentinelFallbackTimer.stop();
         rootLock.locked = true;
         pamActionTimer.start();
+        lockSentinelFallbackTimer.restart();
     }
 
     function surfaceShown() {
@@ -424,10 +428,42 @@ Scope {
         root.markLockedWhenShown();
     }
 
+    function writeLockSentinel() {
+        if (root._lockSentinelWritten) return;
+        root._lockSentinelWritten = true;
+        lockSentinelFallbackTimer.stop();
+        Quickshell.execDetached(["touch", Caching.getRunDir("lock") + "/locked"]);
+    }
+
     function markLockedWhenShown() {
         if (rootLock.secure && root.shownSurfaces >= root.connectedScreenCount) {
-            Quickshell.execDetached(["touch", Caching.getRunDir("lock") + "/locked"]);
+            root.writeLockSentinel();
+        } else if (rootLock.locked && rootLock.secure && !root._lockSentinelWritten && !lockSentinelFallbackTimer.running) {
+            lockSentinelFallbackTimer.restart();
         }
+    }
+
+    Timer {
+        id: lockSentinelFallbackTimer
+        interval: 600
+        repeat: false
+        onTriggered: {
+            if (rootLock.locked && rootLock.secure) {
+                root.writeLockSentinel();
+            }
+        }
+    }
+
+    function wakeRefresh() {
+        SystemInfo.fetch();
+        KeyboardLayout.refresh();
+        root.updateScreenCount();
+        if (rootLock.locked && !root.isUnlocking) {
+            root.staticLock = true;
+            root.markLockedWhenShown();
+            root.restartAuth();
+        }
+        root.resumeRevision++;
     }
 
     function finishUnlock() {
@@ -439,9 +475,11 @@ Scope {
 
     function completeUnlock() {
         if (!rootLock.locked) return;
+        lockSentinelFallbackTimer.stop();
         rootLock.locked = false;
         ShellSurfaces.isLocked = false;
         root.isUnlocking = false;
+        root._lockSentinelWritten = false;
         passwordLockoutTimer.stop();
         root.stopAuth();
         Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
@@ -460,7 +498,7 @@ Scope {
             root.lockStatic();
         }
         function restartAuth(): void {
-            if (rootLock.locked) root.restartAuth();
+            root.wakeRefresh();
         }
     }
 
@@ -541,10 +579,7 @@ Scope {
         id: suspendProcess
         command: ["bash", Caching.serpantinumDir + "/scripts/system/suspend.sh"]
         onExited: {
-            SystemInfo.fetch();
-            KeyboardLayout.refresh();
-            root.resumeRevision++;
-            if (rootLock.locked) root.restartAuth();
+            root.wakeRefresh();
         }
     }
 
@@ -564,7 +599,11 @@ Scope {
         onSecureChanged: root.markLockedWhenShown()
         onLockedChanged: {
             ShellSurfaces.isLocked = locked;
-            if (!locked) Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
+            if (!locked) {
+                lockSentinelFallbackTimer.stop();
+                root._lockSentinelWritten = false;
+                Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
+            }
         }
 
         surface: Component {

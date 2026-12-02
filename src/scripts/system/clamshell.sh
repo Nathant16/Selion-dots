@@ -42,9 +42,8 @@ case "$ACTION" in
                 wlr-randr --output "$INTERNAL_MONITOR" --off >/dev/null 2>&1 || true
             fi
         else
-            # Standalone mode: lock screen and suspend
-            serpantinum lock >/dev/null 2>&1 || true
-            systemctl suspend >/dev/null 2>&1 || true
+            # Standalone mode: lock cleanly (--static) and suspend with wake recovery
+            bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/suspend.sh" >/dev/null 2>&1 || true
         fi
         ;;
     open)

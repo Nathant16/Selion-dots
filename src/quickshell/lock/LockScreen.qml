@@ -495,6 +495,7 @@ FocusScope {
     Component.onCompleted: {
         lockScreenRoot.updateForecastData();
         lockScreenRoot.restoreFocus();
+        if (!lockScreenRoot.isPlayingIntro) return;
         if (freezeWallpaperView.status === Image.Ready) {
             introSequenceAnim.start();
         } else {
@@ -523,7 +524,14 @@ FocusScope {
     Connections {
         target: root
         function onResumeRevisionChanged() {
+            introStartDelayTimerItem.stop();
+            introSequenceAnim.stop();
             if (rootLock.locked && !lockScreenRoot.isUnlocking) {
+                lockScreenRoot.foldScaleX = 1.0;
+                lockScreenRoot.foldScaleY = 1.0;
+                lockScreenRoot.mainOpacity = 1.0;
+                lockScreenRoot.panelReveal = 1.0;
+                lockScreenRoot.contentReveal = 1.0;
                 lockScreenRoot.restoreFocus();
                 if (typeof clockModule !== "undefined") {
                     clockModule.currentTime = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now : new Date();

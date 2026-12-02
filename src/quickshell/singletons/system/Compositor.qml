@@ -598,9 +598,9 @@ Item {
             return enabled ? "umbriel msg dpms-on" : "umbriel msg dpms-off";
         }
         if (root.name === "hyprland") {
-            return enabled
-                ? "[ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })' 2>/dev/null)\" = ok ] || [ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch dpms on"
-                : "[ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })' 2>/dev/null)\" = ok ] || [ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch dpms off";
+            let luaAction = enabled ? "on" : "off";
+            let legacyAction = enabled ? "on" : "off";
+            return "out=$(hyprctl dispatch 'hl.dsp.dpms({ action = \"" + luaAction + "\" })' 2>/dev/null || true); case \"$out\" in ok*) ;; *Invalid*) hyprctl dispatch dpms " + legacyAction + " ;; esac";
         }
         return "";
     }
@@ -610,6 +610,27 @@ Item {
         if (cmd !== "") {
             Quickshell.execDetached(["sh", "-c", cmd]);
         }
+    }
+
+    function wakeDisplays(forceToggleCheck) {
+        if (root.name === "hyprland") {
+            let fallbackCmd = dpmsCommand(true);
+            // Avoid redundant DPMS modeset/atomic commits on active NVIDIA CRTCs if dpmsStatus is already true
+            let script =
+                "if command -v jq >/dev/null 2>&1; then " +
+                "mons=$(hyprctl monitors -j 2>/dev/null || true); " +
+                "if [ -z \"$mons\" ] || echo \"$mons\" | jq -e 'length == 0 or any(.[]; .disabled == false and .dpmsStatus == false)' >/dev/null 2>&1; then " +
+                fallbackCmd + "; " +
+                "elif " + (forceToggleCheck ? "true" : "false") + " && echo \"$mons\" | jq -e 'any(.[]; .disabled == false and (has(\"dpmsStatus\") | not))' >/dev/null 2>&1; then " +
+                fallbackCmd + "; " +
+                "fi; " +
+                "else " +
+                fallbackCmd + "; " +
+                "fi";
+            Quickshell.execDetached(["sh", "-c", script]);
+            return;
+        }
+        setDpms(true);
     }
 
     function outputQueryCommand() {

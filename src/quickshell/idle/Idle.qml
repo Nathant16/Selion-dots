@@ -218,9 +218,7 @@ Item {
         idleRoot.unidlePulse = true;
         unidlePulseTimer.restart();
 
-        if (Compositor.name === "hyprland") {
-            Quickshell.execDetached(["sh", "-c", "hyprctl repl 'return hl.dispatch(hl.dsp.cursor.move({ dx = 0, dy = 0 }))' >/dev/null 2>&1"]);
-        } else if (Compositor.name === "sway") {
+        if (Compositor.name === "sway") {
             Quickshell.execDetached(["sh", "-c", "swaymsg seat - cursor move 0 0 >/dev/null 2>&1 || true"]);
         }
     }
@@ -228,6 +226,8 @@ Item {
     function onSessionUnlocked() {
         frameSettleTimer.stop();
         suspendTimer.stop();
+        suspendTimer.lockWaitAttempts = 0;
+        dpmsWakeRetryTimer.stop();
         idleRoot.isDimmed = false;
         idleRoot.teardownVisualStates();
         idleRoot.resetCompositorIdle();
@@ -262,10 +262,14 @@ Item {
                 let line = data.trim();
                 if (line === "inhibit 1") idleRoot.isAppInhibited = true;
                 else if (line === "inhibit 0") idleRoot.isAppInhibited = false;
-                else if (line === "sleep" && idleRoot.lockOnSleep) idleRoot.lockSession(true);
+                else if (line === "sleep") {
+                    dpmsWakeRetryTimer.stop();
+                    suspendTimer.stop();
+                    suspendTimer.lockWaitAttempts = 0;
+                    if (idleRoot.lockOnSleep) idleRoot.lockSession(true);
+                }
                 else if (line === "wake") {
-                    idleRoot.reauthLockSession();
-                    idleRoot.restoreDpmsAfterWake();
+                    idleRoot.handleSystemWake();
                 }
             }
         }
@@ -354,10 +358,17 @@ Item {
 
     Timer {
         id: suspendTimer
-        interval: 200
+        interval: 150
         repeat: false
+        property int lockWaitAttempts: 0
         onTriggered: {
-            Quickshell.execDetached(["systemctl", "suspend"]);
+            if (!idleRoot.isLocked && lockWaitAttempts < 8) {
+                lockWaitAttempts++;
+                suspendTimer.restart();
+                return;
+            }
+            lockWaitAttempts = 0;
+            Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/system/suspend.sh", "--locked"]);
         }
     }
 
@@ -397,23 +408,44 @@ Item {
         }
     }
 
+    readonly property var _wakeRetryDelays: [700, 1800, 4000]
+
+    function handleSystemWake() {
+        suspendTimer.stop();
+        suspendTimer.lockWaitAttempts = 0;
+        idleRoot.teardownVisualStates();
+        idleRoot.resetCompositorIdle();
+        idleRoot.reauthLockSession();
+        idleRoot.restoreDpmsAfterWake();
+    }
+
     function restoreDpmsAfterWake() {
         let actionObj = idleRoot.dpmsOffAction;
-        if (!actionObj) return;
         idleRoot.dpmsOffAction = null;
-        idleRoot.restoreDpms(actionObj);
-        dpmsWakeRetryTimer.actionObj = actionObj;
+        if (actionObj && actionObj.resumeCommand && actionObj.resumeCommand.trim().length > 0) {
+            idleRoot.runCmd(actionObj.resumeCommand);
+        }
+        Compositor.wakeDisplays(actionObj !== null);
+        dpmsWakeRetryTimer.stageIndex = 0;
+        dpmsWakeRetryTimer.interval = idleRoot._wakeRetryDelays[0];
         dpmsWakeRetryTimer.restart();
     }
 
     Timer {
         id: dpmsWakeRetryTimer
-        interval: 2000
+        interval: 700
         repeat: false
-        property var actionObj: null
+        property int stageIndex: 0
         onTriggered: {
-            if (actionObj) idleRoot.restoreDpms(actionObj);
-            actionObj = null;
+            Compositor.wakeDisplays(false);
+            if (stageIndex >= 1) {
+                Compositor.runEnsureActiveMonitor();
+            }
+            stageIndex++;
+            if (stageIndex < idleRoot._wakeRetryDelays.length) {
+                dpmsWakeRetryTimer.interval = idleRoot._wakeRetryDelays[stageIndex];
+                dpmsWakeRetryTimer.restart();
+            }
         }
     }
 
@@ -455,6 +487,7 @@ Item {
         },
         "dpms": {
             trigger: function(actionObj) {
+                dpmsWakeRetryTimer.stop();
                 idleRoot.teardownVisualStates();
                 idleRoot.runCmd(actionObj.beforeCommand);
                 idleRoot.dpmsOffAction = actionObj;
@@ -470,15 +503,18 @@ Item {
         },
         "suspend": {
             trigger: function(actionObj) {
+                dpmsWakeRetryTimer.stop();
                 idleRoot.teardownVisualStates();
                 if (!idleRoot.isLocked) {
-                    idleRoot.performLock();
+                    idleRoot.lockSession(true);
                 }
                 idleRoot.runCmd(actionObj.command);
+                suspendTimer.lockWaitAttempts = 0;
                 suspendTimer.restart();
             },
             resume: function(actionObj) {
                 suspendTimer.stop();
+                suspendTimer.lockWaitAttempts = 0;
             }
         }
     })
@@ -531,6 +567,7 @@ Item {
         function execute(name: string): void { idleRoot.executeAction(name); }
         function run(name: string): void { idleRoot.executeAction(name); }
         function unlock(): void { idleRoot.onSessionUnlocked(); }
+        function wake(): void { idleRoot.handleSystemWake(); }
         function status(): string { return idleRoot.statusJson(); }
     }
 

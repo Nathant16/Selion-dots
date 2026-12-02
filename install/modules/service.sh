@@ -135,10 +135,238 @@ configure_bluetooth() {
     fi
 }
 
+_selion_privileged_run() {
+    if [ "${SERP_TEST_NO_SUDO:-0}" = "1" ] || [ -n "${SERP_ETC_ROOT:-}" ] || [ "${EUID:-$(id -u)}" -eq 0 ]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
+_selion_write_system_file() {
+    local dest="$1"
+    local content="$2"
+    local mode="${3:-0644}"
+    local parent
+    parent="$(dirname "$dest")"
+
+    if [ -f "$dest" ] && [ "$(cat "$dest" 2>/dev/null)" = "$content" ]; then
+        return 1
+    fi
+
+    local tmp
+    tmp="$(mktemp)" || return 2
+    printf '%s\n' "$content" > "$tmp"
+    _selion_privileged_run mkdir -p "$parent" 2>/dev/null || { rm -f "$tmp"; return 2; }
+    if _selion_privileged_run install -m "$mode" "$tmp" "$dest" 2>/dev/null; then
+        rm -f "$tmp"
+        return 0
+    fi
+    rm -f "$tmp"
+    return 2
+}
+
+has_proprietary_nvidia() {
+    local drv_override="${GPU_DRIVER:-${NVIDIA_DRIVER:-}}"
+    case "${drv_override,,}" in
+        nouveau|amd|intel) return 1 ;;
+        nvidia) return 0 ;;
+    esac
+
+    local sys_root="${SERP_SYS_ROOT:-}"
+    local proc_root="${SERP_PROC_ROOT:-}"
+    local pci_root="${sys_root}/sys/bus/pci/devices"
+    local dev vendor cls drv_link drv_name saw_nouveau=false
+
+    if [ -d "$pci_root" ]; then
+        for dev in "$pci_root"/*; do
+            [ -f "$dev/vendor" ] && [ -f "$dev/class" ] || continue
+            vendor="$(tr '[:upper:]' '[:lower:]' < "$dev/vendor" 2>/dev/null | tr -d '[:space:]')"
+            cls="$(tr '[:upper:]' '[:lower:]' < "$dev/class" 2>/dev/null | tr -d '[:space:]')"
+            case "$cls" in
+                0x0300*|0x0302*|0x0380*) ;;
+                *) continue ;;
+            esac
+            [ "$vendor" = "0x10de" ] || continue
+            if [ -L "$dev/driver" ]; then
+                drv_link="$(readlink -f "$dev/driver" 2>/dev/null || readlink "$dev/driver" 2>/dev/null || true)"
+                drv_name="${drv_link##*/}"
+                if [ "$drv_name" = "nvidia" ]; then
+                    return 0
+                elif [ "$drv_name" = "nouveau" ]; then
+                    saw_nouveau=true
+                fi
+            fi
+        done
+    fi
+
+    if [ "$saw_nouveau" = true ]; then
+        return 1
+    fi
+
+    if [ -f "${proc_root}/proc/driver/nvidia/version" ] || [ -d "${sys_root}/sys/module/nvidia" ]; then
+        return 0
+    fi
+
+    if [ -z "$sys_root" ] && [ -z "$proc_root" ] && command -v lsmod >/dev/null 2>&1; then
+        if lsmod 2>/dev/null | grep -qE '^nvidia(_drm|_modeset)?\b'; then
+            return 0
+        fi
+    fi
+
+    return 1
+}
+
+_nvidia_temp_path_supported() {
+    if [ "${SERP_FORCE_NVIDIA_TMP:-0}" = "1" ]; then
+        return 0
+    fi
+    if [ "${SERP_FORCE_NVIDIA_TMP:-0}" = "0" ] && [ -n "${SERP_SYS_ROOT:-}${SERP_ETC_ROOT:-}" ]; then
+        return 1
+    fi
+    local tmp_path="/var/tmp"
+    [ -d "$tmp_path" ] || return 1
+    local fs_info fs_type avail_mb
+    fs_info="$(df -PT -BM "$tmp_path" 2>/dev/null | awk 'NR==2 {gsub(/M$/, "", $5); print $2 " " $5}')"
+    fs_type="${fs_info%% *}"
+    avail_mb="${fs_info##* }"
+    [ -n "$fs_type" ] && [ "$fs_type" != "tmpfs" ] && [[ "$avail_mb" =~ ^[0-9]+$ ]] && [ "$avail_mb" -ge 4096 ]
+}
+
+_systemd_unit_exists() {
+    local unit="$1"
+    local search_dirs="${SERP_SYSTEMD_UNIT_DIRS:-/etc/systemd/system:/usr/lib/systemd/system:/lib/systemd/system}"
+    local dir
+    local IFS=':'
+    for dir in $search_dirs; do
+        [ -e "$dir/$unit" ] && return 0
+    done
+    if [ -z "${SERP_SYSTEMD_UNIT_DIRS:-}" ] && command -v systemctl >/dev/null 2>&1; then
+        systemctl cat "$unit" >/dev/null 2>&1 && return 0
+    fi
+    return 1
+}
+
+_systemd_freeze_dropin_exists() {
+    local unit="$1"
+    local search_dirs="${SERP_SYSTEMD_UNIT_DIRS:-/etc/systemd/system:/usr/lib/systemd/system:/lib/systemd/system}"
+    local dir f
+    local IFS=':'
+    for dir in $search_dirs; do
+        [ -d "$dir/${unit}.d" ] || continue
+        for f in "$dir/${unit}.d"/*.conf; do
+            [ -f "$f" ] || continue
+            case "${f##*/}" in
+                10-selion-nvidia-no-freeze-session.conf) continue ;;
+            esac
+            if grep -qE 'SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=' "$f" 2>/dev/null; then
+                return 0
+            fi
+        done
+    done
+    return 1
+}
+
+setup_nvidia_power_management() {
+    local init_sys="${1:-$(detect_init_system)}"
+    local etc_root="${SERP_ETC_ROOT:-}"
+    local modprobe_file="${etc_root}/etc/modprobe.d/99-selion-nvidia.conf"
+    local dropin_units=("systemd-suspend.service" "systemd-hibernate.service" "systemd-suspend-then-hibernate.service")
+    local u selion_dropin
+
+    if ! has_proprietary_nvidia; then
+        if [ -f "$modprobe_file" ] && grep -q "Managed by Selion installer" "$modprobe_file" 2>/dev/null; then
+            _selion_privileged_run rm -f "$modprobe_file" 2>/dev/null || true
+        fi
+        for u in "${dropin_units[@]}"; do
+            selion_dropin="${etc_root}/etc/systemd/system/${u}.d/10-selion-nvidia-no-freeze-session.conf"
+            if [ -f "$selion_dropin" ] && grep -q "Managed by Selion installer" "$selion_dropin" 2>/dev/null; then
+                _selion_privileged_run rm -f "$selion_dropin" 2>/dev/null || true
+            fi
+        done
+        return 0
+    fi
+
+    local msg="Configuring NVIDIA suspend/hibernate memory preservation and sleep hooks..."
+    if command -v t &>/dev/null; then
+        msg="$(t "installer.power.nvidia_sleep_setup" "$msg")"
+    fi
+    echo -e "\n\e[36m[ INFO ]\e[0m $msg"
+
+    # Fedora RPM Fusion ships nvidia-{suspend,hibernate,resume}.service in xorg-x11-drv-nvidia-power
+    if [ -z "$etc_root" ] && [ -z "${SERP_SYS_ROOT:-}" ] && command -v rpm >/dev/null 2>&1 && command -v dnf >/dev/null 2>&1; then
+        if rpm -q xorg-x11-drv-nvidia >/dev/null 2>&1 && ! rpm -q xorg-x11-drv-nvidia-power >/dev/null 2>&1; then
+            sudo dnf install -y xorg-x11-drv-nvidia-power >/dev/null 2>&1 || true
+        fi
+    fi
+
+    local nv_opts="NVreg_PreserveVideoMemoryAllocations=1"
+    if _nvidia_temp_path_supported; then
+        nv_opts="${nv_opts} NVreg_TemporaryFilePath=/var/tmp"
+    fi
+
+    local modprobe_content
+    modprobe_content="# Managed by Selion installer for reliable Wayland suspend/hibernate resume
+options nvidia ${nv_opts}
+options nvidia_drm modeset=1 fbdev=1"
+
+    local modprobe_changed=false
+    if _selion_write_system_file "$modprobe_file" "$modprobe_content" 0644; then
+        modprobe_changed=true
+    fi
+
+    if [[ "$init_sys" == "systemd" ]]; then
+        local nv_unit enable_cmd
+        enable_cmd="${SERP_SYSTEMD_ENABLE_CMD:-}"
+        for nv_unit in nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service nvidia-suspend-then-hibernate.service; do
+            _systemd_unit_exists "$nv_unit" || continue
+            if [ -n "$enable_cmd" ]; then
+                "$enable_cmd" "$nv_unit" || true
+            elif [ -z "$etc_root" ]; then
+                # Never pass --now: these are oneshot sleep hooks invoked by systemd sleep targets.
+                sudo systemctl enable "$nv_unit" 2>/dev/null || true
+            fi
+        done
+
+        local dropin_changed=false
+        local dropin_content="# Managed by Selion installer for NVIDIA Wayland sleep/hibernate reliability
+[Service]
+Environment=\"SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=false\""
+        for u in "${dropin_units[@]}"; do
+            selion_dropin="${etc_root}/etc/systemd/system/${u}.d/10-selion-nvidia-no-freeze-session.conf"
+            if ! _systemd_unit_exists "$u" || _systemd_freeze_dropin_exists "$u"; then
+                if [ -f "$selion_dropin" ] && grep -q "Managed by Selion installer" "$selion_dropin" 2>/dev/null; then
+                    _selion_privileged_run rm -f "$selion_dropin" 2>/dev/null || true
+                    dropin_changed=true
+                fi
+                continue
+            fi
+            if _selion_write_system_file "$selion_dropin" "$dropin_content" 0644; then
+                dropin_changed=true
+            fi
+        done
+
+        if [ "$dropin_changed" = true ] && [ -z "$etc_root" ] && command -v systemctl >/dev/null 2>&1; then
+            sudo systemctl daemon-reload 2>/dev/null || true
+        fi
+    fi
+
+    # Rebuild initramfs only if modprobe options changed and NVIDIA modules are baked into early initramfs
+    if [ "$modprobe_changed" = true ] && [ -z "$etc_root" ]; then
+        if [ -f /etc/mkinitcpio.conf ] && grep -qE '^MODULES=.*nvidia' /etc/mkinitcpio.conf 2>/dev/null && command -v mkinitcpio >/dev/null 2>&1; then
+            sudo mkinitcpio -P 2>/dev/null || true
+        elif ls /etc/dracut.conf.d/*.conf >/dev/null 2>&1 && grep -qE 'nvidia' /etc/dracut.conf.d/*.conf 2>/dev/null && command -v dracut >/dev/null 2>&1; then
+            sudo dracut --regenerate-all --force 2>/dev/null || true
+        fi
+    fi
+}
+
 setup_hibernation() {
     local init_sys
     init_sys=$(detect_init_system)
     [[ "$init_sys" == "systemd" ]] || return 0
+
+    setup_nvidia_power_management "$init_sys"
 
     local msg="Configuring system hibernation and swapfile..."
     if command -v t &>/dev/null; then
@@ -228,6 +456,7 @@ setup_services() {
 
     sudo -v 2>/dev/null || true
     configure_bluetooth "$init_sys"
+    setup_nvidia_power_management "$init_sys"
 
     if declare -f pm_setup_services >/dev/null; then
         pm_setup_services "$init_sys"
