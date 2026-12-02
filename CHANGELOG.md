@@ -1,3 +1,9 @@
+### 2.9.1.42
+
+- **Settings / Bar -> Modules (`BarSysmonCard.qml`, `bar_modules_qml_test.py`)**:
+  - Restored the missing `import QtQuick.Layouts` in `src/quickshell/guide/bar/modules/BarSysmonCard.qml` (dropped upstream when `Layout.alignment` was added to `lineThicknessSelector`), which prevented `BarModulesTab.qml` from compiling its inline `BarSysmonCard` slot and left the Settings -> Bar -> Modules tab completely blank.
+  - Added `install/tests/bar_modules_qml_test.py` to verify all `BarModuleRegistry` face files exist, `QtQuick.Layouts` imports match `Layout` usage across `src/quickshell/guide/bar`, and `qmllint` reports zero `[unresolved-type]` errors.
+
 ### 2.9.1.41
 
 - **System / Fix Black Screen After Suspend & Hibernate Wake (`service.sh`, `sleep_common.sh`, `suspend.sh`, `hibernate.sh`, `clamshell.sh`, `Idle.qml`, `Compositor.qml`, `Lock.qml`, `LockScreen.qml`, `general.lua`, `sleep_wake_test.sh`)**:
