@@ -1,18 +1,28 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import Quickshell
 import "../../"
 import "../../reusables"
 import "../"
 
 Notification {
     id: faceRoot
+    styleType: "screenshot"
 
     fullSummary: model ? (model.summary || I18n.t("notifications.types.screenshot.fallback_summary")) : ""
     fullBody: model && model.body !== "" ? model.body : I18n.t("notifications.types.screenshot.click_to_open")
-    accentColor: ThemeBackend.mauve
+    accentColor: isChristmas ? (urgency === 2 ? Festive.red : Festive.green) : ThemeBackend.mauve
+    iconBoxVisible: !isMaterial && !isChristmas
+    decorOverFile: isChristmas ? "ScreenshotChristmasOver.qml" : (isMaterial ? "ScreenshotMaterialOver.qml" : "")
     overrideClick: true
+
+    readonly property string imageSource: {
+        let p = getImagePath();
+        if (!p || p === "") return "";
+        if (p.startsWith("file://") || p.startsWith("http://") || p.startsWith("https://") || p.startsWith("image://")) return p;
+        if (p.startsWith("/")) return "file://" + p;
+        return "image://icon/" + p;
+    }
 
     function getImagePath() {
         var n = (model && model.notif) ? model.notif : (delegateWrapper ? delegateWrapper.realNotif : null);
@@ -34,7 +44,7 @@ Notification {
         if (p !== "" && (p.startsWith("/") || p.startsWith("file://"))) {
             let filePath = p.startsWith("file://") ? p.replace("file://", "") : p;
             let folderPath = filePath.substring(0, filePath.lastIndexOf('/'));
-            Quickshell.execDetached(["xdg-open", folderPath]);
+            AppMatcher.execDetached(["xdg-open", folderPath]);
         } else {
             let n = delegateWrapper ? delegateWrapper.realNotif : null;
             if (n && n.actions) {
@@ -56,7 +66,7 @@ Notification {
             Rectangle {
                 id: bgMask
                 anchors.fill: parent
-                radius: ThemeBackend.borderRadius
+                radius: faceRoot.cardRadius
                 color: "black"
                 antialiasing: true
                 visible: false
@@ -67,13 +77,7 @@ Notification {
             BoundedImage {
                 id: rawBgImg
                 anchors.fill: parent
-                source: {
-                    let p = faceRoot.getImagePath();
-                    if (!p || p === "") return "";
-                    if (p.startsWith("file://") || p.startsWith("http://") || p.startsWith("https://") || p.startsWith("image://")) return p;
-                    if (p.startsWith("/")) return "file://" + p;
-                    return "image://icon/" + p;
-                }
+                source: faceRoot.imageSource
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 visible: false
@@ -86,13 +90,15 @@ Notification {
                 maskEnabled: true
                 maskThresholdMin: 0.5
                 maskSpreadAtMin: 1.0
-                opacity: ThemeBackend.liquidGlass ? 0.3 : 0.22 * ThemeBackend.elementOpacity
+                colorization: faceRoot.isMaterial ? 0.85 : 0.0
+                colorizationColor: faceRoot.accentColor
+                opacity: faceRoot.isMaterial ? 0.26 : (ThemeBackend.liquidGlass ? 0.3 : 0.22 * ThemeBackend.elementOpacity)
             }
 
             Rectangle {
                 anchors.fill: parent
-                radius: ThemeBackend.borderRadius
-                visible: !ThemeBackend.liquidGlass
+                radius: faceRoot.cardRadius
+                visible: !ThemeBackend.liquidGlass && !faceRoot.isMaterial
                 gradient: Gradient {
                     orientation: Gradient.Vertical
                     GradientStop { position: 0.0; color: Qt.alpha(ThemeBackend.surface0, 0.45 * ThemeBackend.elementOpacity) }
@@ -105,6 +111,7 @@ Notification {
     iconArea: [
         Text {
             anchors.centerIn: parent
+            visible: !faceRoot.isChristmas
             text: "󰄀"
             font.family: ThemeBackend.iconFont
             font.pixelSize: s(24)

@@ -192,6 +192,7 @@ configure_ski_defaults
 setup_services
 setup_hibernation
 hand_over_from_easyeffects
+hand_over_from_cliphist
 setup_sddm "$PROJECT_ROOT" "$INSTALL_STATE" "$IS_REINSTALL"
 write_version_state "$TARGET_VERSION" "$TARGET_COMMIT" "$TELEMETRY_ID" "$ENABLE_TELEMETRY" "${SELECTED_COMPOSITORS[*]}" "$OPT_SDDM" "$SDDM_WAYLAND" "$INSTALL_FULL_WALLPAPERS" "$KEYBOARD_LAYOUT" "$KEYBOARD_TOGGLE" "$OPT_FAST_REPOS"
 restart_serpantinumd_if_running "$HOME/.local/share/serpantinum"

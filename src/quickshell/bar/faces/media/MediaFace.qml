@@ -6,6 +6,7 @@ import Quickshell.Services.Mpris
 import "../../../reusables"
 import "../../../"
 import "../../"
+import "../christmas"
 
 BarFaceBase {
     id: root
@@ -20,6 +21,22 @@ BarFaceBase {
     readonly property string mediaStyle: String(readSetting("mediaStyle", "", "classic"))
     readonly property bool isAmbient: mediaStyle === "ambient"
     readonly property bool showArtBackground: isAmbient
+    readonly property bool isChristmas: mediaStyle === "christmas"
+    readonly property bool hatOnThumb: isChristmas && showIcon
+    readonly property bool hatOnPlay: isChristmas && !showIcon && showControls
+    readonly property real christmasUnit: s(isCompact ? 0.7 : 0.8)
+    readonly property real hatRoom: (isChristmas && isVertical && hatOnThumb) ? s(isCompact ? 8 : 9) : 0
+    readonly property color buttonFill: {
+        let base = isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0;
+        return isChristmas ? Qt.tint(base, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.2)) : base;
+    }
+    readonly property bool christmasRunning: isChristmas && isFaceVisible && root.visible && moduleActive && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
+    readonly property var progressPlayer: isVertical ? targetPlayer : player
+    readonly property real playProgress: {
+        if (isPreview) return 0.42;
+        if (!progressPlayer || !(progressPlayer.length > 0)) return 0;
+        return Math.max(0, Math.min(1, MprisController.livePosition / progressPlayer.length));
+    }
 
     property var player: MprisController.activePlayer
     readonly property bool hasArt: !isPreview && isMediaActive && !!MprisController.artUrl
@@ -60,7 +77,7 @@ BarFaceBase {
     property real sidePadding: s(isCompact ? 6 : 8)
 
     property real baseHeight: {
-        let h = s(isCompact ? 8 : 9);
+        let h = s(isCompact ? 8 : 9) + hatRoom;
         if (showIcon) h += s(isCompact ? 26 : 28);
         if (showIcon && showControls) h += s(isCompact ? 4 : 5);
         if (showControls) h += s(isCompact ? 74 : 80) + s(isCompact ? 6 : 8);
@@ -166,8 +183,58 @@ BarFaceBase {
     }
 
     Loader {
+        active: root.isChristmas
+        anchors.fill: parent
+        sourceComponent: Component {
+            MediaChristmasDecor {
+                u: root.christmasUnit
+                running: root.christmasRunning
+                snowVisible: root.isMediaActive
+                snowMoving: root.isPlaying
+                showProgress: root.isMediaActive && !root.isVertical
+                showGarland: !root.isVertical
+                progress: root.playProgress
+                cornerInset: Math.min(root.height / 2, (root.module && root.module.radius !== undefined) ? root.module.radius : ThemeBackend.borderRadius) * 0.8
+                sideInset: root.s(8)
+            }
+        }
+    }
+
+    Loader {
         anchors.fill: parent
         sourceComponent: root.isVertical ? verticalBody : horizontalBody
+    }
+
+    component ChristmasHat: SantaHat {
+        u: root.christmasUnit * 0.75
+        swaying: root.christmasRunning
+        baseRotation: root.isVertical ? 6 : 14
+        x: root.isVertical ? (root.s(root.isCompact ? 26 : 28) - width) / 2 + root.s(1) : -root.s(3)
+        y: -height + root.s(root.isCompact ? 5 : 6)
+        z: 5
+    }
+
+    component ButtonDecor: Loader {
+        id: buttonDecor
+        property color bulbColor: Festive.red
+        property int seed: 1
+        anchors.fill: parent
+        active: root.isChristmas
+        sourceComponent: FestivePillDecor {
+            radius: buttonDecor.parent ? buttonDecor.parent.cornerRadius : 0
+            u: root.s(1)
+            compact: true
+            hovered: buttonDecor.parent ? buttonDecor.parent.isHoveredOrHighlighted : false
+            running: root.christmasRunning
+            mirrored: I18n.rtl
+            seed: buttonDecor.seed
+            bulbColor: buttonDecor.bulbColor
+            bulbPeriod: 1100 + buttonDecor.seed * 90
+            showHolly: false
+            showSparkle: false
+            showGarland: false
+            showHat: false
+        }
     }
 
     Component {
@@ -213,7 +280,7 @@ BarFaceBase {
                                 height: root.s(root.isCompact ? 26 : 28)
                                 radius: root.s(root.isCompact ? 9 : 10)
                                 color: mediaThumbGlass.active ? "transparent" : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
-                                clip: !mediaThumbGlass.active
+                                clip: !mediaThumbGlass.active && !root.isChristmas
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 GlassFill {
@@ -271,6 +338,12 @@ BarFaceBase {
                                     opacity: 0.15
                                     visible: root.hasArt && mediaArtImg.status === Image.Ready
                                 }
+
+                                Loader {
+                                    z: 5
+                                    active: root.hatOnThumb
+                                    sourceComponent: ChristmasHat {}
+                                }
                             }
 
                             Column {
@@ -319,11 +392,16 @@ BarFaceBase {
                             cornerRadius: root.s(root.isCompact ? 9 : 10)
                             buttonIcon: "󰒮"
                             iconFontSize: root.s(root.isCompact ? 7 : 8)
-                            accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
+                            accentColor: root.buttonFill
                             bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
                             textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canGoPrevious) player.previous()
+
+                            ButtonDecor {
+                                bulbColor: Festive.red
+                                seed: 3
+                            }
                         }
 
                         IconButton {
@@ -333,11 +411,22 @@ BarFaceBase {
                             cornerRadius: root.s(root.isCompact ? 9 : 10)
                             buttonIcon: root.isPlaying ? "󰏤" : "󰐊"
                             iconFontSize: root.s(root.isCompact ? 9 : 10)
-                            accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
+                            accentColor: root.buttonFill
                             bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
                             textColor: isHoveredOrHighlighted ? ThemeBackend.green : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.1) : ThemeBackend.text)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canTogglePlaying) player.togglePlaying()
+
+                            ButtonDecor {
+                                bulbColor: Festive.gold
+                                seed: 5
+                            }
+
+                            Loader {
+                                z: 5
+                                active: root.hatOnPlay
+                                sourceComponent: ChristmasHat {}
+                            }
                         }
 
                         IconButton {
@@ -347,11 +436,16 @@ BarFaceBase {
                             cornerRadius: root.s(root.isCompact ? 9 : 10)
                             buttonIcon: "󰒭"
                             iconFontSize: root.s(root.isCompact ? 7 : 8)
-                            accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
+                            accentColor: root.buttonFill
                             bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
                             textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
                             anchors.verticalCenter: parent.verticalCenter
                             onClicked: if (player && player.canGoNext) player.next()
+
+                            ButtonDecor {
+                                bulbColor: Festive.green
+                                seed: 7
+                            }
                         }
                     }
                 }
@@ -385,6 +479,7 @@ BarFaceBase {
             Column {
                 id: baseCol
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: root.hatRoom / 2
                 spacing: root.s(root.isCompact ? 4 : 5)
 
                 Rectangle {
@@ -395,7 +490,7 @@ BarFaceBase {
                     height: root.s(root.isCompact ? 26 : 28)
                     radius: root.s(root.isCompact ? 7 : 8)
                     color: sideThumbGlass.active ? "transparent" : (root.isCompact ? Qt.lighter(ThemeBackend.surface1, 1.1) : ThemeBackend.surface1)
-                    clip: !sideThumbGlass.active
+                    clip: !sideThumbGlass.active && !root.isChristmas
 
                     GlassFill {
                         id: sideThumbGlass
@@ -458,6 +553,12 @@ BarFaceBase {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.togglePanel("music")
                     }
+
+                    Loader {
+                        z: 5
+                        active: root.hatOnThumb
+                        sourceComponent: ChristmasHat {}
+                    }
                 }
 
                 Column {
@@ -471,11 +572,16 @@ BarFaceBase {
                         cornerRadius: root.s(root.isCompact ? 7 : 8)
                         buttonIcon: "󰒮"
                         iconFontSize: root.s(root.isCompact ? 6 : 7)
-                        accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
+                        accentColor: root.buttonFill
                         bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
                         textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
                         anchors.horizontalCenter: parent.horizontalCenter
                         onClicked: if (targetPlayer && targetPlayer.canGoPrevious) targetPlayer.previous()
+
+                        ButtonDecor {
+                            bulbColor: Festive.red
+                            seed: 3
+                        }
                     }
 
                     IconButton {
@@ -484,11 +590,22 @@ BarFaceBase {
                         cornerRadius: root.s(root.isCompact ? 7 : 8)
                         buttonIcon: (isMediaActive && isPlaying) ? "󰏤" : "󰐊"
                         iconFontSize: root.s(root.isCompact ? 8 : 9)
-                        accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
+                        accentColor: root.buttonFill
                         bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
                         textColor: isHoveredOrHighlighted ? ThemeBackend.green : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.1) : ThemeBackend.text)
                         anchors.horizontalCenter: parent.horizontalCenter
                         onClicked: if (targetPlayer && targetPlayer.canTogglePlaying) targetPlayer.togglePlaying()
+
+                        ButtonDecor {
+                            bulbColor: Festive.gold
+                            seed: 5
+                        }
+
+                        Loader {
+                            z: 5
+                            active: root.hatOnPlay
+                            sourceComponent: ChristmasHat {}
+                        }
                     }
 
                     IconButton {
@@ -497,11 +614,16 @@ BarFaceBase {
                         cornerRadius: root.s(root.isCompact ? 7 : 8)
                         buttonIcon: "󰒭"
                         iconFontSize: root.s(root.isCompact ? 6 : 7)
-                        accentColor: root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0
+                        accentColor: root.buttonFill
                         bgOpacity: ThemeBackend.liquidGlass ? 1.0 : root.barOpacity
                         textColor: isHoveredOrHighlighted ? ThemeBackend.text : (root.isCompact ? ThemeBackend.subtext0 : ThemeBackend.overlay2)
                         anchors.horizontalCenter: parent.horizontalCenter
                         onClicked: if (targetPlayer && targetPlayer.canGoNext) targetPlayer.next()
+
+                        ButtonDecor {
+                            bulbColor: Festive.green
+                            seed: 7
+                        }
                     }
                 }
             }

@@ -56,7 +56,9 @@
       "bar_side_modules": "Modul samping",
       "fingerprint": "Sidik jari",
       "power": "Daya",
-      "packages": "Paket Tambahan"
+      "packages": "Paket Tambahan",
+      "notifications_main": "Notifikasi",
+      "notifications_styles": "Gaya"
     },
     "launcher": {
       "position": {
@@ -88,6 +90,20 @@
       "search": {
         "title": "Penyedia pencarian web",
         "desc": "Mesin pencari yang digunakan saat kueri diawali ?"
+      },
+      "layout": {
+        "title": "Tata letak aplikasi",
+        "desc": "Tampilkan aplikasi sebagai daftar atau kisi ikon",
+        "list": "Daftar",
+        "grid": "Kisi"
+      },
+      "grid_names": {
+        "title": "Tampilkan nama aplikasi",
+        "desc": "Tampilkan nama di bawah ikon pada kisi atau tampilkan ikon saja"
+      },
+      "grid_size": {
+        "title": "Ukuran kisi",
+        "desc": "Jumlah baris dan kolom pada kisi aplikasi"
       }
     },
     "notifications": {
@@ -116,8 +132,13 @@
         "desc": "Pilih efek suara yang diputar untuk peringatan masuk"
       },
       "empty_graphic": {
-        "title": "Animasi pusat kosong",
-        "desc": "Tampilkan grafik kucing tidur di pusat notifikasi saat kosong"
+        "title": "Tampilkan gambar",
+        "desc": "Tampilkan gambar di pusat notifikasi saat kosong",
+        "custom": {
+          "title": "Gambar kustom",
+          "desc": "Pilih gambar yang ditampilkan di pusat notifikasi kosong",
+          "reset": "Gunakan bawaan"
+        }
       },
       "right_click_close": {
         "title": "Tutup dengan klik kanan",
@@ -141,7 +162,47 @@
       },
       "timeout_never": "Tidak pernah",
       "test": "Uji notifikasi",
-      "test_desc": "Ini adalah notifikasi uji coba"
+      "test_desc": "Ini adalah notifikasi uji coba",
+      "style": {
+        "classic": "Klasik",
+        "material": "Material",
+        "christmas": "Natal",
+        "preview_summary": "Pesan baru",
+        "preview_body": "Ngopi nanti, yuk",
+        "default": {
+          "title": "Notifikasi biasa",
+          "desc": "Pilih tampilan notifikasi aplikasi biasa"
+        },
+        "screenshot": {
+          "title": "Notifikasi tangkapan layar",
+          "desc": "Pilih tampilan notifikasi tangkapan layar yang disimpan"
+        },
+        "weather": {
+          "title": "Notifikasi cuaca",
+          "desc": "Pilih tampilan peringatan dan prakiraan cuaca"
+        },
+        "battery": {
+          "title": "Notifikasi baterai",
+          "desc": "Pilih tampilan peringatan baterai"
+        },
+        "update": {
+          "title": "Notifikasi pembaruan",
+          "desc": "Pilih tampilan pemberitahuan pembaruan Serpantinum"
+        },
+        "preview_weather_summary": "Segera hujan lebat",
+        "preview_weather_body": "Hujan dimulai sekitar 20 menit lagi",
+        "preview_battery_summary": "Baterai lemah",
+        "preview_battery_body": "Tersisa 15%",
+        "preview_update_summary": "Pembaruan tersedia",
+        "preview_update_body": "Versi baru Serpantinum sudah siap",
+        "tab": {
+          "default": "Biasa",
+          "screenshot": "Tangkapan layar",
+          "weather": "Cuaca",
+          "battery": "Baterai",
+          "update": "Pembaruan"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -281,7 +342,7 @@
       "presets": {
         "save": {
           "title": "Simpan pengaturan saat ini",
-          "desc": "Simpan semua pengaturan, widget, dan wallpaper sebagai preset",
+          "desc": "Simpan semua pengaturan, widget, wallpaper, dan layar kunci sebagai preset",
           "button": "Simpan preset"
         },
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",
@@ -292,17 +353,24 @@
           "apply": "Terapkan",
           "cancel": "Batal"
         },
-        "export": {
-          "button": "Ekspor",
-          "dialog": "Ekspor preset",
-          "title": "Ekspor preset"
-        },
         "import": {
-          "button": "Impor",
+          "title": "Impor dan ekspor preset",
           "desc": "Tambahkan preset dari file JSON. Gunakan tombol ekspor pada preset untuk menyimpan salinan yang bisa dibagikan",
-          "picker": "Pilih file preset",
-          "title": "Impor dan ekspor preset"
+          "button": "Impor",
+          "picker": "Pilih file preset"
+        },
+        "export": {
+          "title": "Ekspor preset",
+          "button": "Ekspor",
+          "dialog": "Ekspor preset"
+        },
+        "system": {
+          "christmas": "Natal"
         }
+      },
+      "daily_ping": {
+        "title": "Ping harian",
+        "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
       }
     },
     "display": {
@@ -389,10 +457,45 @@
           "custom": "Kustom",
           "follows_hint": "Mengikuti wallpaper",
           "none": "Tidak ada latar belakang dipilih"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animasi kunci",
+            "random": "Acak",
+            "custom": "Pilihan sendiri",
+            "desc_random": "Gunakan animasi acak setiap kali layar dikunci",
+            "desc_custom": "Pilih secara acak dari animasi yang dipilih. Klik pratinjau untuk menambah atau menghapusnya"
+          },
+          "wave": {
+            "name": "Gelombang"
+          },
+          "christmas": {
+            "name": "Badai salju Natal"
+          },
+          "shatter": {
+            "name": "Pecah berkeping"
+          },
+          "curl": {
+            "name": "Lipatan halaman"
+          },
+          "burn": {
+            "name": "Terbakar bara"
+          },
+          "drop": {
+            "name": "Tetesan cairan"
+          },
+          "flip": {
+            "name": "Balik ubin"
+          },
+          "glitch": {
+            "name": "Lelehan glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Keburaman latar belakang",
+          "desc": "Seberapa kuat latar belakang layar kunci diburamkan"
         }
       },
-      "layout_stage": "Pengaturan Layar 2D",
-      "monitors_detected": "monitor",
       "resolution": {
         "title": "Resolusi Layar",
         "desc": "Atur resolusi tampilan layar"
@@ -401,6 +504,8 @@
         "title": "Refresh Rate",
         "desc": "Atur refresh rate layar (Hz)"
       },
+      "layout_stage": "Pengaturan Layar 2D",
+      "monitors_detected": "monitor",
       "layout_drag_hint": "Seret layar untuk mengatur posisi"
     },
     "bar": {
@@ -414,13 +519,17 @@
               "numbers": "Angka",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "Jejak"
+              "trace": "Jejak",
+              "christmas": "Natal",
+              "christmas_2": "Hadiah Natal"
             },
             "morph": "Bentuk ekspresif yang berubah",
             "trace": "Simpul terhubung dengan pulsa bergerak",
             "pills": "Indikator pil minimalis",
             "numbers": "Indeks bernomor",
-            "pacman": "Titik arkade animasi"
+            "pacman": "Titik arkade animasi",
+            "christmas": "Untaian lampu Natal yang menyala",
+            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif"
           },
           "name": "Ruang kerja"
         },
@@ -440,18 +549,21 @@
               "classic": "Klasik",
               "material": "Material",
               "badge": "Matriks Titik",
-              "pill": "Pil"
+              "pill": "Pil",
+              "christmas": "Natal"
             },
             "classic": "Waktu dan tanggal bertumpuk yang rapi",
             "material": "Angka aksen tebal diagonal",
-            "badge": "Kartu bersegmen kapsul"
+            "badge": "Kartu bersegmen kapsul",
+            "christmas": "Jam meriah dengan holly dan hujan salju"
           }
         },
         "info": "Perekaman/timer",
         "weather": "Cuaca",
-        "clock": "Jam",
         "notifications": "Notifikasi",
-        "usage": "Penggunaan sistem"
+        "usage": "Penggunaan sistem",
+        "clock": "Jam",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Posisi bilah",
@@ -482,17 +594,17 @@
           "title": "Sembunyikan ruang kerja kosong",
           "desc": "Hanya tampilkan ruang kerja yang terisi dan yang sedang aktif"
         },
-        "style": {
-          "title": "Gaya",
-          "desc": "Pilih gaya visual untuk indikator ruang kerja"
+        "per_monitor": {
+          "title": "Penomoran per monitor",
+          "desc": "Khusus Hyprland. Nomori ruang kerja mulai dari 1 pada setiap monitor dan atur berapa banyak ruang kerja yang dimiliki tiap monitor",
+          "unavailable": "Hanya tersedia di Hyprland"
         },
         "monitor_count": {
           "desc": "Ruang kerja milik monitor ini"
         },
-        "per_monitor": {
-          "desc": "Khusus Hyprland. Nomori ruang kerja mulai dari 1 pada setiap monitor dan atur berapa banyak ruang kerja yang dimiliki tiap monitor",
-          "title": "Penomoran per monitor",
-          "unavailable": "Hanya tersedia di Hyprland"
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih gaya visual untuk indikator ruang kerja"
         }
       },
       "style": {
@@ -571,8 +683,10 @@
           "circle": "Cincin progres sederhana",
           "name": {
             "wave": "Gelombang",
-            "circle": "Lingkaran"
-          }
+            "circle": "Lingkaran",
+            "christmas": "Natal"
+          },
+          "christmas": "Cincin hiasan dengan progres permen tongkat"
         },
         "items": {
           "title": "Statistik",
@@ -599,12 +713,14 @@
             "classic": "Klasik",
             "minimal": "Minimalis",
             "text": "Teks",
-            "button": "Tombol"
+            "button": "Tombol",
+            "christmas": "Natal"
           },
           "classic": "Kapsul dengan isian gelombang gradien",
           "minimal": "Kapsul gaya iOS/Android dengan tutup",
           "text": "Teks dan ikon bersih tanpa latar belakang",
-          "button": "Tombol kapsul interaktif dengan latar belakang"
+          "button": "Tombol kapsul interaktif dengan latar belakang",
+          "christmas": "Baterai permen tongkat dengan tudung salju"
         }
       },
       "wifi": {
@@ -621,10 +737,12 @@
           "desc": "Pilih tampilan visual untuk modul jaringan",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "bt": {
@@ -641,10 +759,12 @@
           "desc": "Pilih tampilan visual untuk modul bluetooth",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "vol": {
@@ -661,10 +781,16 @@
           "desc": "Pilih tampilan visual untuk modul volume",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly",
+          "circle": "Cincin progres di sekitar ikon speaker",
+          "wave": "Cincin progres bergelombang di sekitar ikon speaker"
         }
       },
       "kb": {
@@ -677,10 +803,12 @@
           "desc": "Pilih tampilan visual untuk modul papan ketik",
           "name": {
             "button": "Tombol",
-            "text": "Teks"
+            "text": "Teks",
+            "christmas": "Natal"
           },
           "button": "Tombol kapsul interaktif dengan latar belakang",
-          "text": "Teks dan ikon bersih tanpa latar belakang"
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly"
         }
       },
       "media": {
@@ -715,10 +843,12 @@
           "desc": "Pilih tampilan visual untuk modul media",
           "name": {
             "classic": "Klasik",
-            "ambient": "Ambien"
+            "ambient": "Ambien",
+            "christmas": "Natal"
           },
           "classic": "Gambar mini album di latar polos",
-          "ambient": "Sampul album buram di balik kontrol"
+          "ambient": "Sampul album buram di balik kontrol",
+          "christmas": "Pemutar bersalju dengan untaian dan salju turun"
         }
       },
       "thickness": {
@@ -742,15 +872,81 @@
           "desc": "Pilih tampilan visual modul menu",
           "name": {
             "button": "Tombol",
-            "icon": "Ikon"
+            "icon": "Ikon",
+            "christmas": "Natal"
           },
           "button": "Tombol ikon interaktif dengan latar belakang",
-          "icon": "Ikon bersih tanpa latar belakang"
+          "icon": "Ikon bersih tanpa latar belakang",
+          "christmas": "Tombol hiasan gantung dengan topi Sinterklas"
         }
       },
       "height": {
         "title": "Tinggi bilah",
         "desc": "Atur tinggi bilah sebagai persentase"
+      },
+      "accent": {
+        "title": "Warna aksen",
+        "desc": "Pilih warna tema yang digunakan modul ini"
+      },
+      "weather": {
+        "style": {
+          "title": "Gaya cuaca",
+          "desc": "Pilih tampilan modul cuaca",
+          "name": {
+            "default": "Bawaan",
+            "christmas": "Natal"
+          },
+          "default": "Ikon cuaca dengan suhu saat ini",
+          "christmas": "Suhu beku dengan salju turun dan topi Sinterklas"
+        },
+        "show_icon": {
+          "title": "Tampilkan ikon",
+          "desc": "Tampilkan ikon cuaca di samping suhu"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Gaya baki sistem",
+          "desc": "Pilih tampilan visual baki sistem",
+          "name": {
+            "default": "Bawaan",
+            "christmas": "Natal",
+            "halloween": "Halloween"
+          },
+          "default": "Ikon baki polos",
+          "christmas": "Setiap aplikasi mendapat dekorasi meriahnya sendiri",
+          "halloween": "Labu, kelelawar, laba-laba, dan hantu menghantui aplikasimu"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ketebalan cincin",
+        "desc": "Lebar garis cincin progres"
+      },
+      "mic": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul mikrofon",
+          "name": {
+            "button": "Tombol",
+            "text": "Teks",
+            "christmas": "Natal",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
+          },
+          "button": "Tombol kapsul interaktif dengan latar belakang",
+          "text": "Teks dan ikon bersih tanpa latar belakang",
+          "christmas": "Pil meriah dengan tudung salju dan holly",
+          "circle": "Cincin progres di sekitar ikon mikrofon",
+          "wave": "Cincin progres bergelombang di sekitar ikon mikrofon"
+        },
+        "show_icon": {
+          "title": "Tampilkan ikon",
+          "desc": "Tampilkan ikon mikrofon"
+        },
+        "show_percent": {
+          "title": "Tampilkan persentase",
+          "desc": "Tampilkan persentase volume mikrofon"
+        }
       }
     },
     "theme": {
@@ -763,10 +959,23 @@
         "title": "Radius sudut",
         "desc": "Radius sudut untuk elemen UI"
       },
+      "element_opacity": {
+        "title": "Opasitas elemen",
+        "desc": "Opasitas bilah, dock, widget, dan semua elemen shell lainnya"
+      },
+      "blur_background": {
+        "title": "Tambahkan latar belakang wallpaper yang diburamkan",
+        "desc": "Memburamkan wallpaper di belakang setiap elemen yang menggunakan transparansi",
+        "style": {
+          "blur": "Buram",
+          "liquid": "Kaca cair"
+        }
+      },
       "colors": {
         "title": "Tema warna",
         "desc": "Pilih prasetel palet warna yang telah ditentukan atau buat tema kustom Anda sendiri.",
-        "search": "Cari tema..."
+        "search": "Cari tema...",
+        "create": "Buat"
       },
       "wallpaper": {
         "title": "Direktori gambar latar",
@@ -866,18 +1075,19 @@
         "show_selion": {
           "title": "Tampilkan wallpaper Selion",
           "desc": "Sertakan paket wallpaper bawaan Selion bersama wallpaper kustom Anda"
-        }
-      },
-      "element_opacity": {
-        "title": "Opasitas elemen",
-        "desc": "Opasitas bilah, dock, widget, dan semua elemen shell lainnya"
-      },
-      "blur_background": {
-        "title": "Tambahkan latar belakang wallpaper yang diburamkan",
-        "desc": "Memburamkan wallpaper di belakang setiap elemen yang menggunakan transparansi",
-        "style": {
-          "blur": "Buram",
-          "liquid": "Kaca cair"
+        },
+        "search_provider": {
+          "title": "Penyedia pencarian wallpaper",
+          "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Gaya pemilih",
+          "desc": "Cara wallpaper ditata di pemilih wallpaper",
+          "classic": "Klasik",
+          "grid": "Kisi",
+          "gallery": "Galeri"
         }
       },
       "apps": {
@@ -924,10 +1134,14 @@
         "dark": "Gelap",
         "fixed": "Ditetapkan oleh tema warna yang dipilih. Pilih Matugen untuk mengganti mode"
       },
-      "delete_theme": "Hapus",
       "apply_to_windows": {
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
+      },
+      "delete_theme": "Hapus",
+      "christmas_decorations": {
+        "title": "Aktifkan dekorasi Natal",
+        "desc": "Menghias popup jaringan, dasbor, panel sistem, dan jendela shell lainnya untuk liburan"
       }
     },
     "file_picker": {
@@ -943,7 +1157,8 @@
         "music": "Musik",
         "documents": "Dokumen"
       },
-      "done": "Selesai"
+      "done": "Selesai",
+      "default": "Default"
     },
     "font_picker": {
       "title": "Pilih huruf",
@@ -1052,6 +1267,17 @@
         "picker_cancel": "Batal",
         "add_app": "Tambah aplikasi"
       },
+      "day": "Hari",
+      "week": "Minggu",
+      "less_than_prev": "{time} lebih sedikit dari hari sebelumnya",
+      "more_than_prev": "{time} lebih banyak dari hari sebelumnya",
+      "same_as_prev": "Sama seperti hari sebelumnya",
+      "limit_progress": "{used} dari batas harian {limit}",
+      "limit_reached": "Batas harian {limit} tercapai",
+      "peak_hour": "Jam sibuk",
+      "week_total": "Total mingguan",
+      "less": "Sedikit",
+      "more": "Banyak",
       "notify": {
         "title": "Kesejahteraan digital",
         "overall_reached": "Batas harian total Anda telah tercapai",
@@ -1061,17 +1287,6 @@
         "title": "Batas harian tercapai",
         "hold": "Tahan untuk melanjutkan"
       },
-      "day": "Hari",
-      "less": "Sedikit",
-      "less_than_prev": "{time} lebih sedikit dari hari sebelumnya",
-      "limit_progress": "{used} dari batas harian {limit}",
-      "limit_reached": "Batas harian {limit} tercapai",
-      "more": "Banyak",
-      "more_than_prev": "{time} lebih banyak dari hari sebelumnya",
-      "peak_hour": "Jam sibuk",
-      "same_as_prev": "Sama seperti hari sebelumnya",
-      "week": "Minggu",
-      "week_total": "Total mingguan",
       "same_time": "Waktu yang sama",
       "screen_time": "Waktu layar"
     },
@@ -1155,6 +1370,14 @@
         "title": "Dok mengambang",
         "desc": "Lepaskan dok dari tepi layar dengan sudut membulat"
       },
+      "background": {
+        "title": "Gambar latar di belakang aplikasi",
+        "desc": "Tampilkan panel dock di belakang ikon aplikasi"
+      },
+      "icons_only": {
+        "title": "Hanya ikon",
+        "desc": "Sembunyikan kotak di belakang setiap aplikasi dan tampilkan hanya ikonnya"
+      },
       "transparency": {
         "title": "Transparansi dok",
         "desc": "Sesuaikan tingkat opasitas latar belakang dok"
@@ -1227,18 +1450,10 @@
         "workspace": "Hanya ruang kerja aktif"
       },
       "window_menu": {
-        "untitled": "Tanpa judul",
         "new_window": "Jendela baru",
         "pin": "Sematkan ke dok",
-        "unpin": "Lepas dari dok"
-      },
-      "background": {
-        "title": "Gambar latar di belakang aplikasi",
-        "desc": "Tampilkan panel dock di belakang ikon aplikasi"
-      },
-      "icons_only": {
-        "title": "Hanya ikon",
-        "desc": "Sembunyikan kotak di belakang setiap aplikasi dan tampilkan hanya ikonnya"
+        "unpin": "Lepas dari dok",
+        "untitled": "Tanpa judul"
       }
     },
     "lyrics_picker": {
@@ -1301,8 +1516,8 @@
         "title": "Jam tenang",
         "desc": "Tahan peringatan yang tidak mendesak selama jam ini. Peringatan pemerintah yang parah, badai petir, dan es tetap akan diterima",
         "range": {
-          "desc": "Seret pegangan untuk memilih kapan peringatan ditahan",
-          "title": "Periode tenang"
+          "title": "Periode tenang",
+          "desc": "Seret pegangan untuk memilih kapan peringatan ditahan"
         }
       },
       "kinds": {
@@ -1520,36 +1735,6 @@
         "title": "Tingkat kecerahan target",
         "desc": "Tingkat kecerahan layar dalam mode hemat daya"
       },
-      "time_remaining": "tersisa ~%1",
-      "time_until_full": "~%1 hingga penuh",
-      "hours_short": "j",
-      "minutes_short": "m",
-      "optimizations": {
-        "title": "Optimalisasi hemat daya",
-        "desc": "Aktifkan atau nonaktifkan manajemen daya perangkat keras dan penyesuaian penghematan baterai",
-        "cpu_boost_title": "Turbo Boost CPU",
-        "cpu_boost_desc": "Izinkan inti prosesor melaju di atas kecepatan dasar",
-        "wifi_powersave_title": "Hemat Daya Wi-Fi",
-        "wifi_powersave_desc": "Kurangi penggunaan daya Wi-Fi selama periode diam",
-        "device_pm_title": "Manajemen Daya Runtime Perangkat",
-        "device_pm_desc": "Tangguhkan otomatis pengontrol bus dan perangkat USB yang diam",
-        "audio_powersave_title": "Hemat Daya Audio",
-        "audio_powersave_desc": "Matikan kodek audio saat senyap",
-        "disk_writeback_title": "Penulisan Balik Disk Tertunda",
-        "disk_writeback_desc": "Kosongkan penyangga kotor setiap 60 detik agar diska dapat tidur",
-        "nmi_watchdog_title": "Nonaktifkan NMI Watchdog",
-        "nmi_watchdog_desc": "Hentikan interupsi pewaktu berkala untuk kondisi C yang lebih dalam",
-        "bluetooth_sleep_title": "Matikan Otomatis Bluetooth",
-        "bluetooth_sleep_desc": "Matikan radio Bluetooth saat tidak ada perangkat yang terhubung",
-        "bus_device_pm_title": "Daya Bus & Perangkat (PCIe ASPM & USB)",
-        "bus_device_pm_desc": "Tidur lelap untuk PCIe ASPM dan USB dengan perlindungan mouse tetap aktif",
-        "network_powersave_title": "Manajemen Daya Jaringan (Wi-Fi & Ethernet)",
-        "network_powersave_desc": "Matikan port Ethernet yang tidak aktif dan mode tidur Wi-Fi yang stabil",
-        "storage_kernel_pm_title": "Penyimpanan & Timer Kernel (NVMe & Watchdog)",
-        "storage_kernel_pm_desc": "Kurangi bangun kernel (matikan NMI) dan tunda penulisan SSD",
-        "display_refresh_save_title": "Refresh Layar 48 Hz pada Baterai",
-        "display_refresh_save_desc": "Turunkan refresh rate layar internal ke 48 Hz saat memakai baterai"
-      },
       "display_refresh": {
         "title": "Turunkan Refresh Rate",
         "desc": "Turunkan refresh rate layar dalam mode hemat daya"
@@ -1557,6 +1742,36 @@
       "display_refresh_target": {
         "title": "Target Refresh Rate",
         "desc": "Refresh rate layar yang diterapkan dalam mode hemat daya"
+      },
+      "time_remaining": "tersisa ~%1",
+      "time_until_full": "~%1 hingga penuh",
+      "hours_short": "j",
+      "minutes_short": "m",
+      "optimizations": {
+        "title": "Optimalisasi hemat daya",
+        "desc": "Aktifkan atau nonaktifkan manajemen daya perangkat keras dan penyesuaian penghematan baterai",
+        "bus_device_pm_title": "Daya Bus & Perangkat (PCIe ASPM & USB)",
+        "bus_device_pm_desc": "Tidur lelap untuk PCIe ASPM dan USB dengan perlindungan mouse tetap aktif",
+        "network_powersave_title": "Manajemen Daya Jaringan (Wi-Fi & Ethernet)",
+        "network_powersave_desc": "Matikan port Ethernet yang tidak aktif dan mode tidur Wi-Fi yang stabil",
+        "bluetooth_sleep_title": "Matikan Otomatis Bluetooth",
+        "bluetooth_sleep_desc": "Matikan radio Bluetooth saat tidak ada perangkat yang terhubung",
+        "storage_kernel_pm_title": "Penyimpanan & Timer Kernel (NVMe & Watchdog)",
+        "storage_kernel_pm_desc": "Kurangi bangun kernel (matikan NMI) dan tunda penulisan SSD",
+        "audio_powersave_title": "Hemat Daya Audio",
+        "audio_powersave_desc": "Matikan kodek audio saat senyap",
+        "display_refresh_save_title": "Refresh Layar 48 Hz pada Baterai",
+        "display_refresh_save_desc": "Turunkan refresh rate layar internal ke 48 Hz saat memakai baterai",
+        "cpu_boost_title": "Turbo Boost CPU",
+        "cpu_boost_desc": "Izinkan inti prosesor melaju di atas kecepatan dasar",
+        "wifi_powersave_title": "Hemat Daya Wi-Fi",
+        "wifi_powersave_desc": "Kurangi penggunaan daya Wi-Fi selama periode diam",
+        "device_pm_title": "Manajemen Daya Runtime Perangkat",
+        "device_pm_desc": "Tangguhkan otomatis pengontrol bus dan perangkat USB yang diam",
+        "disk_writeback_title": "Penulisan Balik Disk Tertunda",
+        "disk_writeback_desc": "Kosongkan penyangga kotor setiap 60 detik agar diska dapat tidur",
+        "nmi_watchdog_title": "Nonaktifkan NMI Watchdog",
+        "nmi_watchdog_desc": "Hentikan interupsi pewaktu berkala untuk kondisi C yang lebih dalam"
       }
     },
     "wallpaper": {
@@ -1725,21 +1940,6 @@
       "dynamic": "Dinamis",
       "dynamic_active": "Menyesuaikan dengan suaramu"
     },
-    "presets": {
-      "flat": "Datar",
-      "bass": "Bas",
-      "treble": "Trebel",
-      "vocal": "Vokal",
-      "pop": "Pop",
-      "rock": "Rock",
-      "jazz": "Jazz",
-      "classic": "Klasik",
-      "custom": "Kustom"
-    },
-    "searching_lyrics": "Mencari lirik...",
-    "no_lyrics": "Lirik tidak ditemukan",
-    "select_local_file": "Pilih berkas lokal",
-    "lyrics": "Lirik",
     "audio": {
       "title": "Audio",
       "balance": "Keseimbangan kanal",
@@ -1759,7 +1959,22 @@
       "off": "Mati",
       "balanced": "Seimbang",
       "night": "Malam"
-    }
+    },
+    "presets": {
+      "flat": "Datar",
+      "bass": "Bas",
+      "treble": "Trebel",
+      "vocal": "Vokal",
+      "pop": "Pop",
+      "rock": "Rock",
+      "jazz": "Jazz",
+      "classic": "Klasik",
+      "custom": "Kustom"
+    },
+    "searching_lyrics": "Mencari lirik...",
+    "no_lyrics": "Lirik tidak ditemukan",
+    "select_local_file": "Pilih berkas lokal",
+    "lyrics": "Lirik"
   },
   "network": {
     "tabs": {
@@ -2047,7 +2262,10 @@
       "videos": "Video",
       "history": "Baru saja diterapkan",
       "favorites": "Favorit",
-      "recently_added": "Baru saja ditambahkan"
+      "recently_added": "Baru saja ditambahkan",
+      "download_failed": "Pengunduhan gagal",
+      "search_rate_limited": "Batas pencarian tercapai, coba lagi nanti",
+      "search_failed": "Pencarian gagal"
     },
     "filters": {
       "all": "Semua",
@@ -2228,11 +2446,11 @@
       "snakeSpeed": "Kecepatan",
       "lyricsLines": "Baris",
       "lyricsAlignment": "Perataan",
-      "textContent": "Teks",
-      "hideText": "Sembunyikan teks",
-      "lineThickness": "Ketebalan",
       "usageStyle": "Gaya",
+      "lineThickness": "Ketebalan",
       "visualizerStyle": "Gaya visualisator",
+      "hideText": "Sembunyikan teks",
+      "textContent": "Teks",
       "updateRate": "Pembaruan per menit",
       "perMinute": "/mnt",
       "showNoLyrics": "Tampilkan teks \"tidak ada lirik\"",
@@ -2243,19 +2461,23 @@
       "center": "Tengah",
       "right": "Kanan"
     },
+    "style": {
+      "wave": "Gelombang",
+      "circle": "Lingkaran"
+    },
     "notes": {
       "empty": "Belum ada catatan"
     },
     "text": {
       "placeholder": "Masukkan teks"
     },
-    "style": {
-      "circle": "Lingkaran",
-      "wave": "Gelombang"
-    },
     "usageGraph": {
       "average": "Rata-rata",
       "peak": "Puncak"
+    },
+    "user": {
+      "lock": "Kunci",
+      "uptime": "Aktif · {time}"
     }
   },
   "cli": {
@@ -2355,7 +2577,8 @@
       "stopped": "Daemon Serpantinum dihentikan.",
       "status_running": "Daemon Serpantinum sedang berjalan (PID: {PID}).",
       "status_stopped": "Daemon Serpantinum tidak berjalan.",
-      "unknown_arg": "Argumen tidak dikenal: {ARG}"
+      "unknown_arg": "Argumen tidak dikenal: {ARG}",
+      "opt_vulkan": "Render shell dengan Vulkan alih-alih OpenGL"
     },
     "app_name": "Serpantinum",
     "easyeffects": {
@@ -2517,17 +2740,17 @@
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Percepat",
       "preview_mode_switched": "Mode pratinjau: {mode}",
+      "menu_keyboard": "Tata letak keyboard & pintasan",
       "compositors_prompt": " Penyiapan kompositor > ",
       "compositors_header": " Alihkan kompositor yang didukung, lalu pilih selesai ",
       "sddm_prompt": " Penyiapan SDDM > ",
       "sddm_header": " Alihkan opsi, lalu pilih selesai ",
-      "main_menu_prompt": " Menu utama > ",
-      "main_menu_header": " Gunakan tombol panah untuk menavigasi, Enter untuk memilih ",
+      "menu_additional_pkgs": "Paket tambahan",
+      "additional_pkgs_title": "=== Pilih paket tambahan ===",
       "additional_pkgs_header": "  Pilih paket opsional lalu klik selesai  ",
       "additional_pkgs_prompt": "  Paket tambahan > ",
-      "additional_pkgs_title": "=== Pilih paket tambahan ===",
-      "menu_additional_pkgs": "Paket tambahan",
-      "menu_keyboard": "Tata letak keyboard & pintasan",
+      "main_menu_prompt": " Menu utama > ",
+      "main_menu_header": " Gunakan tombol panah untuk menavigasi, Enter untuk memilih ",
       "menu_fast_mirrors": "Mirror cepat & Chaotic-AUR",
       "complete_keyboard": "Papan ketik",
       "complete_additional": "Paket tambahan",
@@ -2553,79 +2776,6 @@
       "hint_clear": "Bersihkan",
       "hint_all": "Alihkan semua"
     },
-    "deps": {
-      "syncing": "Menyinkronkan dan memperbarui paket sistem (pacman -Syyu)...",
-      "syncing_portage": "Menyinkronkan pohon Portage...",
-      "all_installed": "-> Semua paket sudah terinstal! Melewati tahap pengunduhan paket.",
-      "missing_count": "-> Ditemukan {count} paket yang hilang untuk diinstal.",
-      "installing_title": "Menginstal paket sistem dan dependensi...",
-      "installing_pkg": "Menginstal {pkg}...",
-      "install_ok": "Berhasil menginstal {pkg}",
-      "install_failed": "Gagal menginstal {pkg}",
-      "enabling_copr": "Mengaktifkan repositori COPR {repo}...",
-      "enabling_repo": "Mengaktifkan repositori {repo}...",
-      "enabling_overlay": "Mengaktifkan overlay Gentoo {repo}...",
-      "enabling_terra": "Mengaktifkan repositori Terra...",
-      "quickshell_outdated": "Quickshell {version} terlalu lama, diperlukan {minimum} atau yang lebih baru. Memperbarui...",
-      "quickshell_still_old": "Quickshell masih lebih lama dari {minimum}. Perbarui secara manual, jika tidak pengaturan tidak akan terbuka.",
-      "ranking_pacman": "Mencari dan memberi peringkat mirror Pacman tercepat...",
-      "pacman_ok": "Mirror Pacman diperbarui dengan mirror HTTPS tercepat.",
-      "pacman_fallback": "Reflector waktu habis atau gagal, mempertahankan daftar mirror saat ini.",
-      "pacman_skip": "Reflector tidak tersedia, melewati optimasi mirror Pacman.",
-      "ranking_chaotic": "Mengonfigurasi dan memberi peringkat repositori biner Chaotic-AUR...",
-      "chaotic_ok": "Mirror Chaotic-AUR berhasil diberi peringkat."
-    },
-    "deploy": {
-      "configuring_sddm": "Mengonfigurasi manajer tampilan SDDM...",
-      "disabling_dm": "-> Menonaktifkan manajer tampilan yang berkonflik: {dm}",
-      "sddm_success": "-> Tema Material You SDDM terinstal dan layanan diaktifkan [ OKE ]",
-      "sddm_no_wayland_compositor": "Compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan, SDDM menggunakan X11.",
-      "sddm_no_xorg": "Xorg tidak ditemukan, SDDM menggunakan {compositor}.",
-      "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
-      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah."
-    },
-    "audio": {
-      "building": "Tidak ada mesin audio bawaan untuk sistem ini, membangun dari sumber...",
-      "checksum_failed": "Unduhan mesin audio gagal melewati pemeriksaan checksum, melewati.",
-      "download_failed": "Tidak dapat mengunduh mesin audio Serpantinum, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/serpantinum-audio.",
-      "installed": "Mesin audio Serpantinum {version} terinstal",
-      "install_failed": "Gagal menginstal mesin audio Serpantinum. Ekualiser tidak akan berfungsi sampai diinstal dari github.com/ilyamiro/serpantinum-audio.",
-      "installing": "Menginstal mesin audio Serpantinum...",
-      "up_to_date": "-> Mesin audio Serpantinum {version} sudah terinstal."
-    },
-    "core": {
-      "checksum_failed": "Unduhan layanan inti gagal melewati pemeriksaan checksum, melewati.",
-      "download_failed": "Tidak dapat mengunduh layanan inti Serpantinum, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/serpantinum-core.",
-      "installed": "Layanan inti Serpantinum {version} terinstal",
-      "install_failed": "Gagal menginstal layanan inti Serpantinum. Penggunaan sistem, indikator kunci papan ketik, dan papan klip tidak akan berfungsi sampai diinstal dari github.com/ilyamiro/serpantinum-core.",
-      "installing": "Menginstal layanan inti Serpantinum...",
-      "unsupported_arch": "Paket layanan inti bawaan hanya tersedia untuk x86_64, melewati.",
-      "up_to_date": "-> Layanan inti Serpantinum {version} sudah terinstal."
-    },
-    "gamma": {
-      "checksum_failed": "Unduhan filter cahaya biru gagal melewati pemeriksaan checksum, melewati.",
-      "download_failed": "Tidak dapat mengunduh filter cahaya biru Serpantinum, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/serpantinum-gamma.",
-      "installed": "Filter cahaya biru Serpantinum {version} terinstal",
-      "install_failed": "Gagal menginstal filter cahaya biru Serpantinum. Filter ini tidak akan berfungsi sampai diinstal dari github.com/ilyamiro/serpantinum-gamma.",
-      "installing": "Menginstal filter cahaya biru Serpantinum...",
-      "unsupported_arch": "Paket filter cahaya biru bawaan hanya tersedia untuk x86_64, melewati.",
-      "up_to_date": "-> Filter cahaya biru Serpantinum {version} sudah terinstal."
-    },
-    "ski": {
-      "checksum_failed": "Unduhan Ski gagal melewati pemeriksaan checksum, melewati.",
-      "download_failed": "Tidak dapat mengunduh Ski, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/Ski.",
-      "installed": "Ski {version} terinstal",
-      "install_failed": "Gagal menginstal Ski",
-      "installing": "Menginstal pengelola berkas Ski...",
-      "unsupported_arch": "Paket Ski bawaan hanya tersedia untuk x86_64, melewati.",
-      "up_to_date": "-> Ski {version} sudah terinstal."
-    },
-    "uninstall": {
-      "stopping": "Menghentikan Selion dan layanannya...",
-      "resetting": "Mengembalikan tema aplikasi ke bawaan sistem...",
-      "removing": "Menghapus berkas Selion...",
-      "done": "Selion telah dicopot. Hapus baris autostart dari konfigurasi compositor jika tidak diperlukan lagi."
-    },
     "steps": {
       "prepare": "Siapkan telemetri dan lingkungan",
       "migrate": "Migrasikan konfigurasi lama",
@@ -2643,6 +2793,79 @@
       "uninstall_stop": "Hentikan Selion dan daemon",
       "uninstall_reset": "Kembalikan tema aplikasi dan bawaan Qt",
       "uninstall_remove": "Hapus berkas dan konfigurasi Selion"
+    },
+    "deps": {
+      "syncing": "Menyinkronkan dan memperbarui paket sistem (pacman -Syyu)...",
+      "syncing_portage": "Menyinkronkan pohon Portage...",
+      "enabling_copr": "Mengaktifkan repositori COPR {repo}...",
+      "enabling_terra": "Mengaktifkan repositori Terra...",
+      "enabling_repo": "Mengaktifkan repositori {repo}...",
+      "enabling_overlay": "Mengaktifkan overlay Gentoo {repo}...",
+      "all_installed": "-> Semua paket sudah terinstal! Melewati tahap pengunduhan paket.",
+      "missing_count": "-> Ditemukan {count} paket yang hilang untuk diinstal.",
+      "installing_title": "Menginstal paket sistem dan dependensi...",
+      "installing_pkg": "Menginstal {pkg}...",
+      "install_ok": "Berhasil menginstal {pkg}",
+      "install_failed": "Gagal menginstal {pkg}",
+      "quickshell_outdated": "Quickshell {version} terlalu lama, diperlukan {minimum} atau yang lebih baru. Memperbarui...",
+      "quickshell_still_old": "Quickshell masih lebih lama dari {minimum}. Perbarui secara manual, jika tidak pengaturan tidak akan terbuka.",
+      "ranking_pacman": "Mencari dan memberi peringkat mirror Pacman tercepat...",
+      "pacman_ok": "Mirror Pacman diperbarui dengan mirror HTTPS tercepat.",
+      "pacman_fallback": "Reflector waktu habis atau gagal, mempertahankan daftar mirror saat ini.",
+      "pacman_skip": "Reflector tidak tersedia, melewati optimasi mirror Pacman.",
+      "ranking_chaotic": "Mengonfigurasi dan memberi peringkat repositori biner Chaotic-AUR...",
+      "chaotic_ok": "Mirror Chaotic-AUR berhasil diberi peringkat."
+    },
+    "ski": {
+      "installing": "Menginstal pengelola berkas Ski...",
+      "up_to_date": "-> Ski {version} sudah terinstal.",
+      "installed": "Ski {version} terinstal",
+      "install_failed": "Gagal menginstal Ski",
+      "download_failed": "Tidak dapat mengunduh Ski, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/Ski.",
+      "checksum_failed": "Unduhan Ski gagal melewati pemeriksaan checksum, melewati.",
+      "unsupported_arch": "Paket Ski bawaan hanya tersedia untuk x86_64, melewati."
+    },
+    "audio": {
+      "installing": "Menginstal mesin audio Serpantinum...",
+      "up_to_date": "-> Mesin audio Serpantinum {version} sudah terinstal.",
+      "installed": "Mesin audio Serpantinum {version} terinstal",
+      "building": "Tidak ada mesin audio bawaan untuk sistem ini, membangun dari sumber...",
+      "install_failed": "Gagal menginstal mesin audio Serpantinum. Ekualiser tidak akan berfungsi sampai diinstal dari github.com/ilyamiro/serpantinum-audio.",
+      "download_failed": "Tidak dapat mengunduh mesin audio Serpantinum, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/serpantinum-audio.",
+      "checksum_failed": "Unduhan mesin audio gagal melewati pemeriksaan checksum, melewati."
+    },
+    "deploy": {
+      "configuring_sddm": "Mengonfigurasi manajer tampilan SDDM...",
+      "disabling_dm": "-> Menonaktifkan manajer tampilan yang berkonflik: {dm}",
+      "sddm_success": "-> Tema Material You SDDM terinstal dan layanan diaktifkan [ OKE ]",
+      "sddm_no_wayland_compositor": "Compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan, SDDM menggunakan X11.",
+      "sddm_no_xorg": "Xorg tidak ditemukan, SDDM menggunakan {compositor}.",
+      "sddm_no_backend": "Xorg maupun compositor Wayland yang didukung untuk layar login (kwin_wayland/weston) tidak ditemukan di /usr/local/bin, /usr/bin atau /bin.",
+      "sddm_skipped": "Pengaturan SDDM dilewati: tidak ada server tampilan atau compositor login yang dapat digunakan. Display manager saat ini tidak diubah."
+    },
+    "gamma": {
+      "installing": "Menginstal filter cahaya biru Serpantinum...",
+      "up_to_date": "-> Filter cahaya biru Serpantinum {version} sudah terinstal.",
+      "installed": "Filter cahaya biru Serpantinum {version} terinstal",
+      "install_failed": "Gagal menginstal filter cahaya biru Serpantinum. Filter ini tidak akan berfungsi sampai diinstal dari github.com/ilyamiro/serpantinum-gamma.",
+      "download_failed": "Tidak dapat mengunduh filter cahaya biru Serpantinum, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/serpantinum-gamma.",
+      "checksum_failed": "Unduhan filter cahaya biru gagal melewati pemeriksaan checksum, melewati.",
+      "unsupported_arch": "Paket filter cahaya biru bawaan hanya tersedia untuk x86_64, melewati."
+    },
+    "core": {
+      "installing": "Menginstal layanan inti Serpantinum...",
+      "up_to_date": "-> Layanan inti Serpantinum {version} sudah terinstal.",
+      "installed": "Layanan inti Serpantinum {version} terinstal",
+      "install_failed": "Gagal menginstal layanan inti Serpantinum. Penggunaan sistem, indikator kunci papan ketik, dan papan klip tidak akan berfungsi sampai diinstal dari github.com/ilyamiro/serpantinum-core.",
+      "download_failed": "Tidak dapat mengunduh layanan inti Serpantinum, melewati. Anda dapat menginstalnya nanti dari github.com/ilyamiro/serpantinum-core.",
+      "checksum_failed": "Unduhan layanan inti gagal melewati pemeriksaan checksum, melewati.",
+      "unsupported_arch": "Paket layanan inti bawaan hanya tersedia untuk x86_64, melewati."
+    },
+    "uninstall": {
+      "stopping": "Menghentikan Selion dan layanannya...",
+      "resetting": "Mengembalikan tema aplikasi ke bawaan sistem...",
+      "removing": "Menghapus berkas Selion...",
+      "done": "Selion telah dicopot. Hapus baris autostart dari konfigurasi compositor jika tidak diperlukan lagi."
     }
   },
   "datetime": {
@@ -2652,6 +2875,9 @@
     "yesterday": "Kemarin {time}",
     "short_month_day": "d MMM",
     "short_month_day_year": "d MMM yyyy"
+  },
+  "common": {
+    "select": "Pilih..."
   },
   "gov_alerts": {
     "status": {
@@ -2803,9 +3029,6 @@
       "tomorrow": "Kabut besok. Tertinggi {max}, terendah {min}."
     }
   },
-  "common": {
-    "select": "Pilih..."
-  },
   "osd": {
     "keyboard_layout": "Tata letak papan ketik"
   },
@@ -2830,13 +3053,13 @@
     "keep_clipboard_sub": "Jika dinonaktifkan — konten papan klip asli dipulihkan setelah menempel"
   },
   "colors": {
-    "blue": "Biru",
-    "green": "Hijau",
-    "monochrome": "Monokrom",
-    "orange": "Oranye",
-    "pink": "Merah Muda",
-    "purple": "Ungu",
     "red": "Merah",
-    "yellow": "Kuning"
+    "orange": "Oranye",
+    "yellow": "Kuning",
+    "green": "Hijau",
+    "blue": "Biru",
+    "purple": "Ungu",
+    "pink": "Merah Muda",
+    "monochrome": "Monokrom"
   }
 }

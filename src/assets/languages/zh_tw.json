@@ -56,7 +56,9 @@
       "bar_side_modules": "側邊模組",
       "fingerprint": "指紋",
       "power": "電源",
-      "packages": "附加套件"
+      "packages": "附加套件",
+      "notifications_main": "通知",
+      "notifications_styles": "樣式"
     },
     "launcher": {
       "position": {
@@ -88,6 +90,20 @@
       "search": {
         "title": "網路搜尋提供者",
         "desc": "查詢以 ? 開頭時使用的搜尋引擎"
+      },
+      "layout": {
+        "title": "應用程式版面配置",
+        "desc": "以清單或圖示格線形式顯示應用程式",
+        "list": "清單",
+        "grid": "格線"
+      },
+      "grid_names": {
+        "title": "顯示應用程式名稱",
+        "desc": "在格線圖示下方顯示名稱，或僅顯示圖示"
+      },
+      "grid_size": {
+        "title": "格線大小",
+        "desc": "應用程式格線的列數與欄數"
       }
     },
     "notifications": {
@@ -116,8 +132,13 @@
         "desc": "選取收到警示時播放的音效"
       },
       "empty_graphic": {
-        "title": "空白中心動畫",
-        "desc": "當通知中心為空時顯示沉睡貓咪圖案"
+        "title": "顯示圖片",
+        "desc": "通知中心為空時顯示圖片",
+        "custom": {
+          "title": "自訂圖片",
+          "desc": "選擇通知中心為空時顯示的圖片",
+          "reset": "使用預設"
+        }
       },
       "right_click_close": {
         "title": "按右鍵關閉",
@@ -141,7 +162,47 @@
       },
       "timeout_never": "永不",
       "test": "測試通知",
-      "test_desc": "這是一則測試通知"
+      "test_desc": "這是一則測試通知",
+      "style": {
+        "classic": "經典",
+        "material": "Material",
+        "christmas": "聖誕",
+        "preview_summary": "新訊息",
+        "preview_body": "今天晚點一起喝杯咖啡吧",
+        "default": {
+          "title": "一般通知",
+          "desc": "選擇一般應用程式通知的外觀"
+        },
+        "screenshot": {
+          "title": "截圖通知",
+          "desc": "選擇已儲存截圖通知的外觀"
+        },
+        "weather": {
+          "title": "天氣通知",
+          "desc": "選擇天氣警報與預報的外觀"
+        },
+        "battery": {
+          "title": "電池通知",
+          "desc": "選擇電池警告的外觀"
+        },
+        "update": {
+          "title": "更新通知",
+          "desc": "選擇 Serpantinum 更新通知的外觀"
+        },
+        "preview_weather_summary": "即將有大雨",
+        "preview_weather_body": "大約 20 分鐘後開始下雨",
+        "preview_battery_summary": "電量不足",
+        "preview_battery_body": "剩餘 15%",
+        "preview_update_summary": "有可用更新",
+        "preview_update_body": "Serpantinum 新版本已就緒",
+        "tab": {
+          "default": "一般",
+          "screenshot": "截圖",
+          "weather": "天氣",
+          "battery": "電池",
+          "update": "更新"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -281,7 +342,7 @@
       "presets": {
         "save": {
           "title": "儲存目前配置",
-          "desc": "將所有設定、小工具和桌布儲存為預設集",
+          "desc": "將所有設定、小工具、桌布和鎖定畫面儲存為預設集",
           "button": "儲存預設集"
         },
         "empty": "尚無預設集。儲存目前配置即可建立一個",
@@ -292,17 +353,24 @@
           "apply": "套用",
           "cancel": "取消"
         },
-        "export": {
-          "button": "匯出",
-          "dialog": "匯出預設",
-          "title": "匯出預設"
-        },
         "import": {
-          "button": "匯入",
+          "title": "匯入與匯出預設",
           "desc": "從 JSON 檔案新增預設。使用預設上的匯出按鈕可儲存可分享的副本",
-          "picker": "選取預設檔案",
-          "title": "匯入與匯出預設"
+          "button": "匯入",
+          "picker": "選取預設檔案"
+        },
+        "export": {
+          "title": "匯出預設",
+          "button": "匯出",
+          "dialog": "匯出預設"
+        },
+        "system": {
+          "christmas": "聖誕節"
         }
+      },
+      "daily_ping": {
+        "title": "每日 ping",
+        "desc": "每天傳送一次空白請求以統計活躍使用者。不附帶任何資料"
       }
     },
     "display": {
@@ -389,10 +457,45 @@
           "custom": "自訂",
           "follows_hint": "跟隨桌布",
           "none": "未選擇背景"
+        },
+        "intro": {
+          "mode": {
+            "title": "鎖定畫面動畫",
+            "random": "隨機",
+            "custom": "自訂",
+            "desc_random": "每次鎖定螢幕時使用隨機動畫",
+            "desc_custom": "從選取的動畫中隨機挑選。點選預覽以新增或移除"
+          },
+          "wave": {
+            "name": "波浪"
+          },
+          "christmas": {
+            "name": "聖誕暴風雪"
+          },
+          "shatter": {
+            "name": "碎裂"
+          },
+          "curl": {
+            "name": "翻頁捲曲"
+          },
+          "burn": {
+            "name": "餘燼燃燒"
+          },
+          "drop": {
+            "name": "水滴漣漪"
+          },
+          "flip": {
+            "name": "方塊翻轉"
+          },
+          "glitch": {
+            "name": "故障融化"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "背景模糊",
+          "desc": "鎖定畫面背景的模糊程度"
         }
       },
-      "layout_stage": "2D 螢幕排列",
-      "monitors_detected": "台螢幕",
       "resolution": {
         "title": "螢幕解析度",
         "desc": "設定螢幕解析度"
@@ -401,6 +504,8 @@
         "title": "更新率",
         "desc": "設定螢幕更新率 (Hz)"
       },
+      "layout_stage": "2D 螢幕排列",
+      "monitors_detected": "台螢幕",
       "layout_drag_hint": "拖曳顯示器以調整排列"
     },
     "bar": {
@@ -414,13 +519,17 @@
               "numbers": "數字",
               "pacman": "小精靈",
               "morph": "變形",
-              "trace": "軌跡"
+              "trace": "軌跡",
+              "christmas": "聖誕",
+              "christmas_2": "聖誕禮物"
             },
             "morph": "富有表現力的變形圖形",
             "trace": "帶流動脈衝的連接節點",
             "pills": "極簡膠囊指示器",
             "numbers": "數字索引",
-            "pacman": "動態街機圓點"
+            "pacman": "動態街機圓點",
+            "christmas": "閃亮聖誕燈泡花環",
+            "christmas_2": "在目前工作區打開的包裝禮物"
           },
           "name": "工作區"
         },
@@ -440,18 +549,21 @@
               "classic": "傳統",
               "material": "Material",
               "badge": "點陣",
-              "pill": "膠囊"
+              "pill": "膠囊",
+              "christmas": "聖誕"
             },
             "classic": "簡潔上下堆疊的時間與日期",
             "material": "斜角粗體強調數字",
-            "badge": "膠囊分段卡片"
+            "badge": "膠囊分段卡片",
+            "christmas": "帶冬青與飄雪的節慶時鐘"
           }
         },
         "info": "錄影/計時器",
         "weather": "天氣",
-        "clock": "時鐘",
         "notifications": "通知",
-        "usage": "系統使用量"
+        "usage": "系統使用量",
+        "clock": "時鐘",
+        "microphone": "麥克風"
       },
       "position": {
         "title": "狀態列位置",
@@ -482,17 +594,17 @@
           "title": "隱藏空白工作區",
           "desc": "僅顯示已占用的工作區與目前作用中的工作區"
         },
-        "style": {
-          "title": "樣式",
-          "desc": "選擇工作區指示器的視覺樣式"
+        "per_monitor": {
+          "title": "依顯示器個別編號",
+          "desc": "僅限 Hyprland。在每台顯示器上從 1 開始為工作區編號，並設定每台顯示器擁有的工作區數量",
+          "unavailable": "僅在 Hyprland 上可用"
         },
         "monitor_count": {
           "desc": "此顯示器擁有的工作區數量"
         },
-        "per_monitor": {
-          "desc": "僅限 Hyprland。在每台顯示器上從 1 開始為工作區編號，並設定每台顯示器擁有的工作區數量",
-          "title": "依顯示器個別編號",
-          "unavailable": "僅在 Hyprland 上可用"
+        "style": {
+          "title": "樣式",
+          "desc": "選擇工作區指示器的視覺樣式"
         }
       },
       "style": {
@@ -571,8 +683,10 @@
           "circle": "簡潔的進度圓環",
           "name": {
             "wave": "波形",
-            "circle": "圓環"
-          }
+            "circle": "圓環",
+            "christmas": "聖誕"
+          },
+          "christmas": "拐杖糖進度的吊飾圓環"
         },
         "items": {
           "title": "統計",
@@ -599,12 +713,14 @@
             "classic": "傳統",
             "minimal": "極簡",
             "text": "純文字",
-            "button": "按鈕"
+            "button": "按鈕",
+            "christmas": "聖誕"
           },
           "classic": "具漸層波形填滿的膠囊",
           "minimal": "iOS/Android 附端蓋膠囊",
           "text": "簡潔文字與圖示，無背景",
-          "button": "帶有背景的互動式膠囊按鈕"
+          "button": "帶有背景的互動式膠囊按鈕",
+          "christmas": "帶雪帽的拐杖糖電池"
         }
       },
       "wifi": {
@@ -621,10 +737,12 @@
           "desc": "選擇網路模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "bt": {
@@ -641,10 +759,12 @@
           "desc": "選擇藍牙模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "vol": {
@@ -661,10 +781,16 @@
           "desc": "選擇音量模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕",
+            "circle": "圓環",
+            "wave": "波形"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊",
+          "circle": "揚聲器圖示周圍的進度環",
+          "wave": "揚聲器圖示周圍的波浪進度環"
         }
       },
       "kb": {
@@ -677,10 +803,12 @@
           "desc": "選擇鍵盤模組的視覺外觀",
           "name": {
             "button": "按鈕",
-            "text": "純文字"
+            "text": "純文字",
+            "christmas": "聖誕"
           },
           "button": "帶有背景的互動式膠囊按鈕",
-          "text": "簡潔文字與圖示，無背景"
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊"
         }
       },
       "media": {
@@ -715,10 +843,12 @@
           "desc": "選擇媒體模組的視覺外觀",
           "name": {
             "classic": "傳統",
-            "ambient": "氛圍"
+            "ambient": "氛圍",
+            "christmas": "聖誕"
           },
           "classic": "純色背景上的專輯縮圖",
-          "ambient": "控制按鈕後方的模糊專輯封面"
+          "ambient": "控制按鈕後方的模糊專輯封面",
+          "christmas": "帶花環與飄雪的雪景播放器"
         }
       },
       "thickness": {
@@ -742,15 +872,81 @@
           "desc": "選擇選單模組的外觀",
           "name": {
             "button": "按鈕",
-            "icon": "圖示"
+            "icon": "圖示",
+            "christmas": "聖誕"
           },
           "button": "帶背景的互動式圖示按鈕",
-          "icon": "無背景的簡潔圖示"
+          "icon": "無背景的簡潔圖示",
+          "christmas": "戴聖誕帽的懸掛吊飾按鈕"
         }
       },
       "height": {
         "title": "狀態列高度",
         "desc": "以百分比設定狀態列高度"
+      },
+      "accent": {
+        "title": "強調色",
+        "desc": "選擇此模組使用的主題顏色"
+      },
+      "weather": {
+        "style": {
+          "title": "天氣樣式",
+          "desc": "選擇天氣模組的外觀",
+          "name": {
+            "default": "預設",
+            "christmas": "聖誕"
+          },
+          "default": "天氣圖示與目前溫度",
+          "christmas": "帶飄雪與聖誕帽的冰霜溫度"
+        },
+        "show_icon": {
+          "title": "顯示圖示",
+          "desc": "在溫度旁顯示天氣圖示"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "系統匣樣式",
+          "desc": "選擇系統匣的外觀",
+          "name": {
+            "default": "預設",
+            "christmas": "聖誕",
+            "halloween": "萬聖節"
+          },
+          "default": "一般系統匣圖示",
+          "christmas": "每個應用程式都有專屬的節日裝飾",
+          "halloween": "南瓜、蝙蝠、蜘蛛和幽靈出沒在你的應用程式上"
+        }
+      },
+      "ring_thickness": {
+        "title": "圓環粗細",
+        "desc": "進度環線條的寬度"
+      },
+      "mic": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇麥克風模組的外觀",
+          "name": {
+            "button": "按鈕",
+            "text": "純文字",
+            "christmas": "聖誕",
+            "circle": "圓環",
+            "wave": "波形"
+          },
+          "button": "帶有背景的互動式膠囊按鈕",
+          "text": "簡潔文字與圖示，無背景",
+          "christmas": "帶雪帽與冬青的節慶膠囊",
+          "circle": "麥克風圖示周圍的進度環",
+          "wave": "麥克風圖示周圍的波浪進度環"
+        },
+        "show_icon": {
+          "title": "顯示圖示",
+          "desc": "顯示麥克風圖示"
+        },
+        "show_percent": {
+          "title": "顯示百分比",
+          "desc": "顯示麥克風音量百分比"
+        }
       }
     },
     "theme": {
@@ -763,10 +959,23 @@
         "title": "邊框圓角",
         "desc": "UI 元素的圓角半徑"
       },
+      "element_opacity": {
+        "title": "元素不透明度",
+        "desc": "狀態列、Dock、小工具及所有其他介面元素的不透明度"
+      },
+      "blur_background": {
+        "title": "新增模糊的桌布背景",
+        "desc": "對所有使用透明度的元素後方的桌布進行模糊處理",
+        "style": {
+          "blur": "模糊",
+          "liquid": "液態玻璃"
+        }
+      },
       "colors": {
         "title": "色彩主題",
         "desc": "選取預先定義的調色盤預設集，或建立專屬的自訂主題。",
-        "search": "搜尋主題..."
+        "search": "搜尋主題...",
+        "create": "建立"
       },
       "wallpaper": {
         "title": "桌布目錄",
@@ -866,18 +1075,19 @@
         "show_selion": {
           "title": "顯示 Selion 桌布",
           "desc": "在您的自訂桌布之外同時包含內建的 Selion 桌布包"
-        }
-      },
-      "element_opacity": {
-        "title": "元素不透明度",
-        "desc": "狀態列、Dock、小工具及所有其他介面元素的不透明度"
-      },
-      "blur_background": {
-        "title": "新增模糊的桌布背景",
-        "desc": "對所有使用透明度的元素後方的桌布進行模糊處理",
-        "style": {
-          "blur": "模糊",
-          "liquid": "液態玻璃"
+        },
+        "search_provider": {
+          "title": "桌布搜尋來源",
+          "desc": "桌布選擇器線上搜尋桌布的來源",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "選擇器樣式",
+          "desc": "桌布選擇器中桌布的排列方式",
+          "classic": "經典",
+          "grid": "網格",
+          "gallery": "藝廊"
         }
       },
       "apps": {
@@ -924,10 +1134,14 @@
         "dark": "深色",
         "fixed": "由所選配色主題決定。選擇 Matugen 以切換模式"
       },
-      "delete_theme": "刪除",
       "apply_to_windows": {
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
+      },
+      "delete_theme": "刪除",
+      "christmas_decorations": {
+        "title": "啟用聖誕裝飾",
+        "desc": "為網路彈窗、儀表板、系統面板和其他 Shell 視窗加上節日裝飾"
       }
     },
     "file_picker": {
@@ -943,7 +1157,8 @@
         "music": "音樂",
         "documents": "文件"
       },
-      "done": "完成"
+      "done": "完成",
+      "default": "預設"
     },
     "font_picker": {
       "title": "選取字型",
@@ -1052,6 +1267,17 @@
         "picker_cancel": "取消",
         "add_app": "新增應用程式"
       },
+      "day": "日",
+      "week": "週",
+      "less_than_prev": "比前一天少 {time}",
+      "more_than_prev": "比前一天多 {time}",
+      "same_as_prev": "與前一天相同",
+      "limit_progress": "已使用 {used} / 每日限額 {limit}",
+      "limit_reached": "已達到每日限額 {limit}",
+      "peak_hour": "高峰時段",
+      "week_total": "本週總計",
+      "less": "較少",
+      "more": "較多",
       "notify": {
         "title": "數位健康",
         "overall_reached": "已達到每日總使用上限",
@@ -1061,17 +1287,6 @@
         "title": "已達到每日上限",
         "hold": "長按以繼續"
       },
-      "day": "日",
-      "less": "較少",
-      "less_than_prev": "比前一天少 {time}",
-      "limit_progress": "已使用 {used} / 每日限額 {limit}",
-      "limit_reached": "已達到每日限額 {limit}",
-      "more": "較多",
-      "more_than_prev": "比前一天多 {time}",
-      "peak_hour": "高峰時段",
-      "same_as_prev": "與前一天相同",
-      "week": "週",
-      "week_total": "本週總計",
       "same_time": "同期相比",
       "screen_time": "螢幕使用時間"
     },
@@ -1155,6 +1370,14 @@
         "title": "浮動 Dock",
         "desc": "將 Dock 與螢幕邊緣分離並帶有圓角"
       },
+      "background": {
+        "title": "在應用程式後繪製背景",
+        "desc": "在應用程式圖示後顯示 Dock 面板"
+      },
+      "icons_only": {
+        "title": "僅圖示",
+        "desc": "隱藏每個應用程式背後的方框，僅顯示其圖示"
+      },
       "transparency": {
         "title": "Dock 透明度",
         "desc": "調整 Dock 背景不透明度"
@@ -1227,18 +1450,10 @@
         "workspace": "僅作用中工作區"
       },
       "window_menu": {
-        "untitled": "未命名",
         "new_window": "新增視窗",
         "pin": "釘選到 Dock",
-        "unpin": "從 Dock 取消釘選"
-      },
-      "background": {
-        "title": "在應用程式後繪製背景",
-        "desc": "在應用程式圖示後顯示 Dock 面板"
-      },
-      "icons_only": {
-        "title": "僅圖示",
-        "desc": "隱藏每個應用程式背後的方框，僅顯示其圖示"
+        "unpin": "從 Dock 取消釘選",
+        "untitled": "未命名"
       }
     },
     "lyrics_picker": {
@@ -1301,8 +1516,8 @@
         "title": "勿擾時段",
         "desc": "在這些時段內暫緩非緊急提醒。嚴重的政府警報、雷暴和結冰仍會送達",
         "range": {
-          "desc": "拖曳控制點以選擇暫緩提醒的時間範圍",
-          "title": "勿擾期間"
+          "title": "勿擾期間",
+          "desc": "拖曳控制點以選擇暫緩提醒的時間範圍"
         }
       },
       "kinds": {
@@ -1520,36 +1735,6 @@
         "title": "目標亮度等級",
         "desc": "省電模式下的螢幕亮度等級"
       },
-      "time_remaining": "剩餘約 %1",
-      "time_until_full": "距充飽約 %1",
-      "hours_short": "小時",
-      "minutes_short": "分",
-      "optimizations": {
-        "title": "省電最佳化",
-        "desc": "切換硬體電源管理與省電微調項目",
-        "cpu_boost_title": "CPU Turbo Boost",
-        "cpu_boost_desc": "允許處理器核心超頻提升至高於基礎時脈",
-        "wifi_powersave_title": "Wi-Fi 省電",
-        "wifi_powersave_desc": "在閒置期間降低 Wi-Fi 功耗",
-        "device_pm_title": "裝置執行階段電源管理 (Runtime PM)",
-        "device_pm_desc": "自動暫停閒置的匯流排控制器與 USB 裝置",
-        "audio_powersave_title": "音訊省電",
-        "audio_powersave_desc": "靜音時關閉音訊編解碼器電源",
-        "disk_writeback_title": "延遲磁碟回寫",
-        "disk_writeback_desc": "每 60 秒寫入髒緩衝區一次，讓磁碟進入休眠",
-        "nmi_watchdog_title": "停用 NMI Watchdog",
-        "nmi_watchdog_desc": "停止週期性計時器中斷以進入更深的 C-states",
-        "bluetooth_sleep_title": "藍牙自動關閉",
-        "bluetooth_sleep_desc": "沒有連線裝置時關閉藍牙無線電",
-        "bus_device_pm_title": "匯流排與裝置電源管理 (PCIe ASPM & USB)",
-        "bus_device_pm_desc": "PCIe ASPM與USB深度睡眠，同時保持滑鼠正常回應",
-        "network_powersave_title": "網路電源管理 (Wi-Fi & 乙太網路)",
-        "network_powersave_desc": "休眠未連接的乙太網路連接埠並啟用穩定的Wi-Fi節能",
-        "storage_kernel_pm_title": "儲存與核心計時器 (NVMe & Watchdog)",
-        "storage_kernel_pm_desc": "減少核心喚醒（停用NMI）並啟用延遲SSD寫入",
-        "display_refresh_save_title": "使用電池時48 Hz螢幕更新率",
-        "display_refresh_save_desc": "在Hyprland與Sway中使用電池時將更新率降至48 Hz"
-      },
       "display_refresh": {
         "title": "降低更新率",
         "desc": "在省電模式下降低螢幕更新率"
@@ -1557,6 +1742,36 @@
       "display_refresh_target": {
         "title": "目標更新率",
         "desc": "在省電模式下套用的螢幕更新率"
+      },
+      "time_remaining": "剩餘約 %1",
+      "time_until_full": "距充飽約 %1",
+      "hours_short": "小時",
+      "minutes_short": "分",
+      "optimizations": {
+        "title": "省電最佳化",
+        "desc": "切換硬體電源管理與省電微調項目",
+        "bus_device_pm_title": "匯流排與裝置電源管理 (PCIe ASPM & USB)",
+        "bus_device_pm_desc": "PCIe ASPM與USB深度睡眠，同時保持滑鼠正常回應",
+        "network_powersave_title": "網路電源管理 (Wi-Fi & 乙太網路)",
+        "network_powersave_desc": "休眠未連接的乙太網路連接埠並啟用穩定的Wi-Fi節能",
+        "bluetooth_sleep_title": "藍牙自動關閉",
+        "bluetooth_sleep_desc": "沒有連線裝置時關閉藍牙無線電",
+        "storage_kernel_pm_title": "儲存與核心計時器 (NVMe & Watchdog)",
+        "storage_kernel_pm_desc": "減少核心喚醒（停用NMI）並啟用延遲SSD寫入",
+        "audio_powersave_title": "音訊省電",
+        "audio_powersave_desc": "靜音時關閉音訊編解碼器電源",
+        "display_refresh_save_title": "使用電池時48 Hz螢幕更新率",
+        "display_refresh_save_desc": "在Hyprland與Sway中使用電池時將更新率降至48 Hz",
+        "cpu_boost_title": "CPU Turbo Boost",
+        "cpu_boost_desc": "允許處理器核心超頻提升至高於基礎時脈",
+        "wifi_powersave_title": "Wi-Fi 省電",
+        "wifi_powersave_desc": "在閒置期間降低 Wi-Fi 功耗",
+        "device_pm_title": "裝置執行階段電源管理 (Runtime PM)",
+        "device_pm_desc": "自動暫停閒置的匯流排控制器與 USB 裝置",
+        "disk_writeback_title": "延遲磁碟回寫",
+        "disk_writeback_desc": "每 60 秒寫入髒緩衝區一次，讓磁碟進入休眠",
+        "nmi_watchdog_title": "停用 NMI Watchdog",
+        "nmi_watchdog_desc": "停止週期性計時器中斷以進入更深的 C-states"
       }
     },
     "wallpaper": {
@@ -1725,21 +1940,6 @@
       "dynamic": "動態",
       "dynamic_active": "正在適應你的聲音"
     },
-    "presets": {
-      "flat": "平直",
-      "bass": "重低音",
-      "treble": "高音",
-      "vocal": "人聲",
-      "pop": "流行",
-      "rock": "搖滾",
-      "jazz": "爵士",
-      "classic": "古典",
-      "custom": "自訂"
-    },
-    "searching_lyrics": "正在搜尋歌詞...",
-    "no_lyrics": "找不到歌詞",
-    "select_local_file": "選取本機檔案",
-    "lyrics": "歌詞",
     "audio": {
       "title": "音訊",
       "balance": "聲道平衡",
@@ -1759,7 +1959,22 @@
       "off": "關閉",
       "balanced": "平衡",
       "night": "夜間"
-    }
+    },
+    "presets": {
+      "flat": "平直",
+      "bass": "重低音",
+      "treble": "高音",
+      "vocal": "人聲",
+      "pop": "流行",
+      "rock": "搖滾",
+      "jazz": "爵士",
+      "classic": "古典",
+      "custom": "自訂"
+    },
+    "searching_lyrics": "正在搜尋歌詞...",
+    "no_lyrics": "找不到歌詞",
+    "select_local_file": "選取本機檔案",
+    "lyrics": "歌詞"
   },
   "network": {
     "tabs": {
@@ -2047,7 +2262,10 @@
       "videos": "影片",
       "history": "最近套用",
       "favorites": "收藏",
-      "recently_added": "最近新增"
+      "recently_added": "最近新增",
+      "download_failed": "下載失敗",
+      "search_rate_limited": "搜尋請求受限，請稍後再試",
+      "search_failed": "搜尋失敗"
     },
     "filters": {
       "all": "全部",
@@ -2228,11 +2446,11 @@
       "snakeSpeed": "速度",
       "lyricsLines": "行數",
       "lyricsAlignment": "對齊方式",
-      "textContent": "文字",
-      "hideText": "隱藏文字",
-      "lineThickness": "線條粗細",
       "usageStyle": "樣式",
+      "lineThickness": "線條粗細",
       "visualizerStyle": "視覺效果樣式",
+      "hideText": "隱藏文字",
+      "textContent": "文字",
       "updateRate": "每分鐘更新次數",
       "perMinute": "/分",
       "showNoLyrics": "顯示「無歌詞」文字",
@@ -2243,19 +2461,23 @@
       "center": "置中",
       "right": "靠右"
     },
+    "style": {
+      "wave": "波形",
+      "circle": "圓環"
+    },
     "notes": {
       "empty": "尚無筆記"
     },
     "text": {
       "placeholder": "輸入文字"
     },
-    "style": {
-      "circle": "圓環",
-      "wave": "波形"
-    },
     "usageGraph": {
       "average": "平均",
       "peak": "峰值"
+    },
+    "user": {
+      "lock": "鎖定",
+      "uptime": "已運行 · {time}"
     }
   },
   "cli": {
@@ -2355,7 +2577,8 @@
       "stopped": "Serpantinum 常駐程式已停止。",
       "status_running": "Serpantinum 常駐程式正在執行（PID: {PID}）。",
       "status_stopped": "Serpantinum 常駐程式未執行。",
-      "unknown_arg": "未知引數：{ARG}"
+      "unknown_arg": "未知引數：{ARG}",
+      "opt_vulkan": "使用 Vulkan 而非 OpenGL 繪製外殼"
     },
     "app_name": "Serpantinum",
     "easyeffects": {
@@ -2517,17 +2740,17 @@
       "pkg_count_short": "{count} 個套件",
       "hint_fast_forward": "快轉",
       "preview_mode_switched": "預覽模式：{mode}",
+      "menu_keyboard": "鍵盤配置與快捷鍵",
       "compositors_prompt": " 合成器設定 > ",
       "compositors_header": " 切換支援的合成器，然後選取完成 ",
       "sddm_prompt": " SDDM 設定 > ",
       "sddm_header": " 切換選項，然後選取完成 ",
-      "main_menu_prompt": " 主選單 > ",
-      "main_menu_header": " 使用方向鍵導覽，按 Enter 選取 ",
+      "menu_additional_pkgs": "附加套件",
+      "additional_pkgs_title": "=== 選擇附加套件 ===",
       "additional_pkgs_header": "  選擇選用套件，然後選擇完成  ",
       "additional_pkgs_prompt": "  附加套件 > ",
-      "additional_pkgs_title": "=== 選擇附加套件 ===",
-      "menu_additional_pkgs": "附加套件",
-      "menu_keyboard": "鍵盤配置與快捷鍵",
+      "main_menu_prompt": " 主選單 > ",
+      "main_menu_header": " 使用方向鍵導覽，按 Enter 選取 ",
       "menu_fast_mirrors": "快速鏡像與 Chaotic-AUR",
       "complete_keyboard": "鍵盤",
       "complete_additional": "附加套件",
@@ -2553,79 +2776,6 @@
       "hint_clear": "清除",
       "hint_all": "切換全選"
     },
-    "deps": {
-      "syncing": "正在同步並更新系統套件 (pacman -syyu)...",
-      "syncing_portage": "正在同步 Portage 樹...",
-      "all_installed": "-> 所有套件皆已安裝！跳過套件下載階段。",
-      "missing_count": "-> 發現 {count} 個缺少的套件待安裝。",
-      "installing_title": "正在安裝系統套件與相依套件...",
-      "installing_pkg": "正在安裝 {pkg}...",
-      "install_ok": "已成功安裝 {pkg}",
-      "install_failed": "安裝 {pkg} 失敗",
-      "enabling_copr": "正在啟用 COPR 軟體庫 {repo}...",
-      "enabling_repo": "正在啟用軟體庫 {repo}...",
-      "enabling_terra": "正在啟用 Terra 軟體庫...",
-      "enabling_overlay": "正在啟用 Gentoo overlay {repo}...",
-      "quickshell_outdated": "Quickshell {version} 版本過舊，需要 {minimum} 或更新版本。正在升級...",
-      "quickshell_still_old": "Quickshell 仍然低於 {minimum}。請手動更新，否則將無法開啟設定視窗。",
-      "ranking_pacman": "正在搜尋並對最快的 Pacman 鏡像進行排序...",
-      "pacman_ok": "已使用最快的 HTTPS 鏡像更新 Pacman 鏡像列表。",
-      "pacman_fallback": "Reflector 逾時或失敗，保留目前的鏡像列表。",
-      "pacman_skip": "Reflector 不可用，略過 Pacman 鏡像最佳化。",
-      "ranking_chaotic": "正在設定並最佳化 Chaotic-AUR 二進位軟體源鏡像...",
-      "chaotic_ok": "Chaotic-AUR 鏡像排序成功。"
-    },
-    "deploy": {
-      "configuring_sddm": "正在設定 SDDM 顯示管理器...",
-      "disabling_dm": "-> 正在停用衝突的顯示管理器：{dm}",
-      "sddm_success": "-> 已安裝 SDDM Material You 主題並啟用服務 [ 確定 ]",
-      "sddm_no_wayland_compositor": "找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston），SDDM 將使用 X11。",
-      "sddm_no_xorg": "找不到 Xorg，SDDM 將使用 {compositor}。",
-      "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既找不到 Xorg，也找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston）。",
-      "sddm_skipped": "已略過 SDDM 設定：找不到可用的顯示伺服器或登入合成器。目前的顯示管理器保持不變。"
-    },
-    "audio": {
-      "building": "此系統沒有預先建置的音訊引擎，正在從原始碼建置...",
-      "checksum_failed": "音訊引擎下載的總和檢查碼驗證失敗，已略過。",
-      "download_failed": "無法下載 Serpantinum 音訊引擎，已略過。您之後可從 github.com/ilyamiro/serpantinum-audio 安裝。",
-      "installed": "已安裝 Serpantinum 音訊引擎 {version}",
-      "install_failed": "安裝 Serpantinum 音訊引擎失敗。在從 github.com/ilyamiro/serpantinum-audio 安裝之前，等化器將無法運作。",
-      "installing": "正在安裝 Serpantinum 音訊引擎...",
-      "up_to_date": "-> Serpantinum 音訊引擎 {version} 已安裝。"
-    },
-    "core": {
-      "checksum_failed": "核心服務下載的總和檢查碼驗證失敗，已略過。",
-      "download_failed": "無法下載 Serpantinum 核心服務，已略過。您之後可從 github.com/ilyamiro/serpantinum-core 安裝。",
-      "installed": "已安裝 Serpantinum 核心服務 {version}",
-      "install_failed": "安裝 Serpantinum 核心服務失敗。在從 github.com/ilyamiro/serpantinum-core 安裝之前，系統使用量、鍵盤鎖定指示器與剪貼簿將無法運作。",
-      "installing": "正在安裝 Serpantinum 核心服務...",
-      "unsupported_arch": "預先建置的核心服務套件僅支援 x86_64 架構，已略過。",
-      "up_to_date": "-> Serpantinum 核心服務 {version} 已安裝。"
-    },
-    "gamma": {
-      "checksum_failed": "藍光濾鏡下載的總和檢查碼驗證失敗，已略過。",
-      "download_failed": "無法下載 Serpantinum 藍光濾鏡，已略過。您之後可從 github.com/ilyamiro/serpantinum-gamma 安裝。",
-      "installed": "已安裝 Serpantinum 藍光濾鏡 {version}",
-      "install_failed": "安裝 Serpantinum 藍光濾鏡失敗。在從 github.com/ilyamiro/serpantinum-gamma 安裝之前，該功能將無法運作。",
-      "installing": "正在安裝 Serpantinum 藍光濾鏡...",
-      "unsupported_arch": "預先建置的藍光濾鏡套件僅支援 x86_64 架構，已略過。",
-      "up_to_date": "-> Serpantinum 藍光濾鏡 {version} 已安裝。"
-    },
-    "ski": {
-      "checksum_failed": "Ski 下載的總和檢查碼驗證失敗，已略過。",
-      "download_failed": "無法下載 Ski，已略過。您之後可從 github.com/ilyamiro/Ski 安裝。",
-      "installed": "已安裝 Ski {version}",
-      "install_failed": "安裝 Ski 失敗",
-      "installing": "正在安裝 Ski 檔案管理員...",
-      "unsupported_arch": "預先建置的 Ski 套件僅支援 x86_64 架構，已略過。",
-      "up_to_date": "-> Ski {version} 已安裝。"
-    },
-    "uninstall": {
-      "stopping": "正在停止 Selion 及其服務...",
-      "resetting": "正在將應用程式主題還原為系統預設...",
-      "removing": "正在移除 Selion 檔案...",
-      "done": "Selion 已解除安裝。如果不再需要，請從合成器設定中移除其自動啟動行。"
-    },
     "steps": {
       "prepare": "準備遙測與環境",
       "migrate": "遷移舊版設定",
@@ -2643,6 +2793,79 @@
       "uninstall_stop": "停止 Selion 及其常駐程式",
       "uninstall_reset": "重設應用程式主題與 Qt 預設值",
       "uninstall_remove": "移除 Selion 檔案與設定"
+    },
+    "deps": {
+      "syncing": "正在同步並更新系統套件 (pacman -syyu)...",
+      "syncing_portage": "正在同步 Portage 樹...",
+      "enabling_copr": "正在啟用 COPR 軟體庫 {repo}...",
+      "enabling_terra": "正在啟用 Terra 軟體庫...",
+      "enabling_repo": "正在啟用軟體庫 {repo}...",
+      "enabling_overlay": "正在啟用 Gentoo overlay {repo}...",
+      "all_installed": "-> 所有套件皆已安裝！跳過套件下載階段。",
+      "missing_count": "-> 發現 {count} 個缺少的套件待安裝。",
+      "installing_title": "正在安裝系統套件與相依套件...",
+      "installing_pkg": "正在安裝 {pkg}...",
+      "install_ok": "已成功安裝 {pkg}",
+      "install_failed": "安裝 {pkg} 失敗",
+      "quickshell_outdated": "Quickshell {version} 版本過舊，需要 {minimum} 或更新版本。正在升級...",
+      "quickshell_still_old": "Quickshell 仍然低於 {minimum}。請手動更新，否則將無法開啟設定視窗。",
+      "ranking_pacman": "正在搜尋並對最快的 Pacman 鏡像進行排序...",
+      "pacman_ok": "已使用最快的 HTTPS 鏡像更新 Pacman 鏡像列表。",
+      "pacman_fallback": "Reflector 逾時或失敗，保留目前的鏡像列表。",
+      "pacman_skip": "Reflector 不可用，略過 Pacman 鏡像最佳化。",
+      "ranking_chaotic": "正在設定並最佳化 Chaotic-AUR 二進位軟體源鏡像...",
+      "chaotic_ok": "Chaotic-AUR 鏡像排序成功。"
+    },
+    "ski": {
+      "installing": "正在安裝 Ski 檔案管理員...",
+      "up_to_date": "-> Ski {version} 已安裝。",
+      "installed": "已安裝 Ski {version}",
+      "install_failed": "安裝 Ski 失敗",
+      "download_failed": "無法下載 Ski，已略過。您之後可從 github.com/ilyamiro/Ski 安裝。",
+      "checksum_failed": "Ski 下載的總和檢查碼驗證失敗，已略過。",
+      "unsupported_arch": "預先建置的 Ski 套件僅支援 x86_64 架構，已略過。"
+    },
+    "audio": {
+      "installing": "正在安裝 Serpantinum 音訊引擎...",
+      "up_to_date": "-> Serpantinum 音訊引擎 {version} 已安裝。",
+      "installed": "已安裝 Serpantinum 音訊引擎 {version}",
+      "building": "此系統沒有預先建置的音訊引擎，正在從原始碼建置...",
+      "install_failed": "安裝 Serpantinum 音訊引擎失敗。在從 github.com/ilyamiro/serpantinum-audio 安裝之前，等化器將無法運作。",
+      "download_failed": "無法下載 Serpantinum 音訊引擎，已略過。您之後可從 github.com/ilyamiro/serpantinum-audio 安裝。",
+      "checksum_failed": "音訊引擎下載的總和檢查碼驗證失敗，已略過。"
+    },
+    "deploy": {
+      "configuring_sddm": "正在設定 SDDM 顯示管理器...",
+      "disabling_dm": "-> 正在停用衝突的顯示管理器：{dm}",
+      "sddm_success": "-> 已安裝 SDDM Material You 主題並啟用服務 [ 確定 ]",
+      "sddm_no_wayland_compositor": "找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston），SDDM 將使用 X11。",
+      "sddm_no_xorg": "找不到 Xorg，SDDM 將使用 {compositor}。",
+      "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既找不到 Xorg，也找不到登入畫面支援的 Wayland 合成器（kwin_wayland/weston）。",
+      "sddm_skipped": "已略過 SDDM 設定：找不到可用的顯示伺服器或登入合成器。目前的顯示管理器保持不變。"
+    },
+    "gamma": {
+      "installing": "正在安裝 Serpantinum 藍光濾鏡...",
+      "up_to_date": "-> Serpantinum 藍光濾鏡 {version} 已安裝。",
+      "installed": "已安裝 Serpantinum 藍光濾鏡 {version}",
+      "install_failed": "安裝 Serpantinum 藍光濾鏡失敗。在從 github.com/ilyamiro/serpantinum-gamma 安裝之前，該功能將無法運作。",
+      "download_failed": "無法下載 Serpantinum 藍光濾鏡，已略過。您之後可從 github.com/ilyamiro/serpantinum-gamma 安裝。",
+      "checksum_failed": "藍光濾鏡下載的總和檢查碼驗證失敗，已略過。",
+      "unsupported_arch": "預先建置的藍光濾鏡套件僅支援 x86_64 架構，已略過。"
+    },
+    "core": {
+      "installing": "正在安裝 Serpantinum 核心服務...",
+      "up_to_date": "-> Serpantinum 核心服務 {version} 已安裝。",
+      "installed": "已安裝 Serpantinum 核心服務 {version}",
+      "install_failed": "安裝 Serpantinum 核心服務失敗。在從 github.com/ilyamiro/serpantinum-core 安裝之前，系統使用量、鍵盤鎖定指示器與剪貼簿將無法運作。",
+      "download_failed": "無法下載 Serpantinum 核心服務，已略過。您之後可從 github.com/ilyamiro/serpantinum-core 安裝。",
+      "checksum_failed": "核心服務下載的總和檢查碼驗證失敗，已略過。",
+      "unsupported_arch": "預先建置的核心服務套件僅支援 x86_64 架構，已略過。"
+    },
+    "uninstall": {
+      "stopping": "正在停止 Selion 及其服務...",
+      "resetting": "正在將應用程式主題還原為系統預設...",
+      "removing": "正在移除 Selion 檔案...",
+      "done": "Selion 已解除安裝。如果不再需要，請從合成器設定中移除其自動啟動行。"
     }
   },
   "datetime": {
@@ -2652,6 +2875,9 @@
     "yesterday": "昨天 {time}",
     "short_month_day": "MMMd日",
     "short_month_day_year": "yyyy年MMMd日"
+  },
+  "common": {
+    "select": "選取..."
   },
   "gov_alerts": {
     "status": {
@@ -2803,9 +3029,6 @@
       "tomorrow": "明天有霧。最高 {max}，最低 {min}。"
     }
   },
-  "common": {
-    "select": "選取..."
-  },
   "osd": {
     "keyboard_layout": "鍵盤配置"
   },
@@ -2830,13 +3053,13 @@
     "keep_clipboard_sub": "若停用 — 貼上後將還原剪貼簿原本的內容"
   },
   "colors": {
-    "blue": "藍色",
-    "green": "綠色",
-    "monochrome": "黑白單色",
-    "orange": "橙色",
-    "pink": "粉色",
-    "purple": "紫色",
     "red": "紅色",
-    "yellow": "黃色"
+    "orange": "橙色",
+    "yellow": "黃色",
+    "green": "綠色",
+    "blue": "藍色",
+    "purple": "紫色",
+    "pink": "粉色",
+    "monochrome": "黑白單色"
   }
 }

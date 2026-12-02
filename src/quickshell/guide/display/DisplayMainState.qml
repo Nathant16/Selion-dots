@@ -688,6 +688,18 @@ GuideTab {
     }
 
     Connections {
+        target: typeof Compositor !== "undefined" ? Compositor : null
+        function onMonitorRecoveryCompleted() {
+            displayTabRoot.powerLockUntilMs = 0;
+            displayTabRoot.layoutLockUntilMs = 0;
+            displayTabRoot.refreshDisplaySettings();
+            if (displayTabRoot.visible) {
+                displayTabRoot.reloadMonitors();
+            }
+        }
+    }
+
+    Connections {
         target: typeof Location !== "undefined" ? Location : null
         function onLocationUpdated() {
             displayTabRoot.refreshDisplaySettings();

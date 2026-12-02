@@ -28,7 +28,6 @@ declare -A PM_PKG_MAP=(
     [tesseract-data-eng]="tesseract-langpack-eng"
     [wl-clipboard]="wl-clipboard"
     [qt6-multimedia]="qt6-qtmultimedia"
-    [cliphist]="cliphist"
     [jq]="jq"
     [ddcutil]="ddcutil"
     [bluez]="bluez"
@@ -84,7 +83,6 @@ declare -A PM_COPR_MAP=(
     [quickshell]="errornointernet/quickshell"
     [hyprland]="mineiro/hyprland"
     [xdg-desktop-portal-hyprland]="mineiro/hyprland"
-    [cliphist]="mecattaf/duoRPM"
     [gpu-screen-recorder]="arabianq/gpu-screen-recorder"
 )
 

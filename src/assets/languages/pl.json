@@ -1,11 +1,1782 @@
 {
-  "datetime": {
-    "full_date": "dddd, d MMMM",
-    "just_now": "Przed chwilą",
-    "minutes_ago": "{mins} min temu",
-    "yesterday": "Wczoraj {time}",
-    "short_month_day": "d MMM",
-    "short_month_day_year": "d MMM yyyy"
+  "guide": {
+    "about": {
+      "title": "Selion",
+      "loading": "Ładowanie...",
+      "unknown": "Nieznany",
+      "version_by": "v{version} • stworzone przez {author}",
+      "hardware": {
+        "device_name": "Nazwa urządzenia",
+        "processor": "Procesor",
+        "graphics": "Karta graficzna",
+        "memory": "Pamięć RAM",
+        "disk_capacity": "Pojemność dysku",
+        "integrated_graphics": "Zintegrowana karta graficzna"
+      },
+      "system": {
+        "os_name": "Nazwa systemu",
+        "kernel_version": "Wersja jądra",
+        "desktop": "Środowisko graficzne",
+        "shell": "Powłoka",
+        "uptime": "Czas pracy",
+        "default_os": "Linux"
+      },
+      "github_repo": "Nathant16/Selion-dots",
+      "update_available_v": "Dostępna aktualizacja v",
+      "changelog": "Lista zmian",
+      "update_btn": "Aktualizuj"
+    },
+    "tabs": {
+      "welcome": "Witaj",
+      "general": "Ogólne",
+      "display": "Ekran",
+      "bar": "Pasek",
+      "launcher": "Aktywator",
+      "theme": "Motyw",
+      "notifications": "Powiadomienia",
+      "idle": "Bezczynność",
+      "wellbeing": "Cyfrowa równowaga",
+      "tutorial": "Samouczek",
+      "update": "Aktualizacja",
+      "about": "O programie",
+      "display_widgets": "Widżety",
+      "display_general": "Ogólne",
+      "osd": "Menu ekranowe (OSD)",
+      "dock": "Dok",
+      "bar_general": "Ogólne",
+      "bar_modules": "Moduły",
+      "display_lockscreen": "Ekran blokady",
+      "screenshot": "Zrzut ekranu",
+      "theme_appearance": "Wygląd",
+      "theme_apps": "Motywy aplikacji",
+      "theme_wallpapers": "Tapety",
+      "general_main": "Ogólne",
+      "general_presets": "Presety",
+      "general_weather": "Pogoda",
+      "bar_side_modules": "Moduły boczne",
+      "fingerprint": "Odciski palców",
+      "power": "Zasilanie",
+      "packages": "Dodatkowe pakiety",
+      "notifications_main": "Powiadomienia",
+      "notifications_styles": "Style"
+    },
+    "launcher": {
+      "position": {
+        "title": "Pozycja na ekranie",
+        "desc": "Wybierz, do której krawędzi ekranu ma przylegać aktywator",
+        "top": "Góra",
+        "bottom": "Dół",
+        "left": "Lewo",
+        "right": "Prawo",
+        "center": "Środek"
+      },
+      "width": {
+        "title": "Szerokość aktywatora",
+        "desc": "Całkowita szerokość okna aktywatora w pikselach"
+      },
+      "items": {
+        "title": "Widoczne elementy",
+        "desc": "Liczba jednocześnie wyświetlanych wyników wyszukiwania"
+      },
+      "terminal": {
+        "title": "Polecenie terminala",
+        "desc": "Prefiks polecenia używany do uruchamiania poleceń > (np. kitty -e, alacritty -e, foot -e)"
+      },
+      "smart_ranking": {
+        "title": "Inteligentne sortowanie elementów w aktywatorze",
+        "desc": "Sortuj aplikacje według częstotliwości używania i spędzonego w nich czasu"
+      },
+      "test": "Otwórz aktywator",
+      "search": {
+        "title": "Wyszukiwarka internetowa",
+        "desc": "Wyszukiwarka używana, gdy zapytanie zaczyna się od ?"
+      },
+      "layout": {
+        "title": "Układ aplikacji",
+        "desc": "Wyświetlaj aplikacje jako listę lub siatkę ikon",
+        "list": "Lista",
+        "grid": "Siatka"
+      },
+      "grid_names": {
+        "title": "Pokaż nazwy aplikacji",
+        "desc": "Wyświetlaj nazwy pod ikonami w siatce lub pokazuj same ikony"
+      },
+      "grid_size": {
+        "title": "Rozmiar siatki",
+        "desc": "Liczba wierszy i kolumn w siatce aplikacji"
+      }
+    },
+    "notifications": {
+      "dnd": {
+        "title": "Nie przeszkadzać",
+        "desc": "Wycisz wyskakujące powiadomienia z wyjątkiem krytycznych alertów"
+      },
+      "position": {
+        "title": "Pozycja powiadomień",
+        "desc": "Wybierz, gdzie na ekranie mają pojawiać się wyskakujące powiadomienia",
+        "top_right": "Prawy górny róg",
+        "top_left": "Lewy górny róg",
+        "bottom_right": "Prawy dolny róg",
+        "bottom_left": "Lewy dolny róg",
+        "top_center": "Góra środek",
+        "bottom_center": "Dół środek",
+        "select_on_screen": "Wybierz na ekranie...",
+        "close_selector": "Zamknij selektor"
+      },
+      "sound": {
+        "title": "Dźwięk powiadomienia",
+        "desc": "Odtwarzaj sygnał dźwiękowy po nadejściu powiadomienia"
+      },
+      "sound_file": {
+        "title": "Efekt dźwiękowy",
+        "desc": "Wybierz dźwięk odtwarzany przy przychodzących powiadomieniach"
+      },
+      "empty_graphic": {
+        "title": "Pokaż obraz",
+        "desc": "Pokazuj obraz w centrum powiadomień, gdy jest puste",
+        "custom": {
+          "title": "Własny obraz",
+          "desc": "Wybierz obraz wyświetlany w pustym centrum powiadomień",
+          "reset": "Użyj domyślnego"
+        }
+      },
+      "right_click_close": {
+        "title": "Zamykaj prawym przyciskiem",
+        "desc": "Zamykaj powiadomienie prawym przyciskiem myszy"
+      },
+      "timeout_low": {
+        "title": "Limit czasu niskiej pilności",
+        "desc": "Jak długo powiadomienia o niskiej pilności pozostają na ekranie"
+      },
+      "timeout_normal": {
+        "title": "Normalny limit czasu",
+        "desc": "Jak długo zwykłe powiadomienia pozostają na ekranie"
+      },
+      "timeout_critical": {
+        "title": "Limit czasu pilnych",
+        "desc": "Jak długo pilne powiadomienia pozostają na ekranie"
+      },
+      "override_timeouts": {
+        "title": "Zastępuj limity czasu aplikacji",
+        "desc": "Domyślnie powyższe wartości są używane tylko wtedy, gdy aplikacja nie ustawia własnego limitu czasu. Włącz, aby używać ich zawsze"
+      },
+      "timeout_never": "Nigdy",
+      "test": "Powiadomienie testowe",
+      "test_desc": "To jest powiadomienie testowe",
+      "style": {
+        "classic": "Klasyczny",
+        "material": "Material",
+        "christmas": "Boże Narodzenie",
+        "preview_summary": "Nowa wiadomość",
+        "preview_body": "Chodźmy później na kawę",
+        "default": {
+          "title": "Zwykłe powiadomienia",
+          "desc": "Wybierz wygląd zwykłych powiadomień aplikacji"
+        },
+        "screenshot": {
+          "title": "Powiadomienia o zrzutach ekranu",
+          "desc": "Wybierz wygląd powiadomień o zapisanych zrzutach"
+        },
+        "weather": {
+          "title": "Powiadomienia pogodowe",
+          "desc": "Wybierz wygląd ostrzeżeń i prognoz pogody"
+        },
+        "battery": {
+          "title": "Powiadomienia o baterii",
+          "desc": "Wybierz wygląd ostrzeżeń o baterii"
+        },
+        "update": {
+          "title": "Powiadomienia o aktualizacjach",
+          "desc": "Wybierz wygląd powiadomień o aktualizacjach Serpantinum"
+        },
+        "preview_weather_summary": "Wkrótce ulewa",
+        "preview_weather_body": "Deszcz zacznie się za około 20 minut",
+        "preview_battery_summary": "Niski poziom baterii",
+        "preview_battery_body": "Pozostało 15%",
+        "preview_update_summary": "Dostępna aktualizacja",
+        "preview_update_body": "Nowa wersja Serpantinum jest gotowa",
+        "tab": {
+          "default": "Zwykłe",
+          "screenshot": "Zrzut ekranu",
+          "weather": "Pogoda",
+          "battery": "Bateria",
+          "update": "Aktualizacja"
+        }
+      }
+    },
+    "idle": {
+      "enabled": {
+        "title": "Włącz system bezczynności",
+        "desc": "Aktywuj zarządzanie energią i limity czasu blokady"
+      },
+      "manual_inhibit": {
+        "title": "Nie przeszkadzać (utrzymuj aktywność)",
+        "desc": "Ręcznie zapobiegaj przechodzeniu systemu w stan bezczynności"
+      },
+      "mpris_inhibit": {
+        "title": "Wstrzymaj podczas odtwarzania multimediów",
+        "desc": "Zapobiegaj akcjom bezczynności podczas odtwarzania multimediów"
+      },
+      "respect_inhibitors": {
+        "title": "Uwzględniaj blokady aplikacji",
+        "desc": "Respektuj blokady bezczynności Wayland zgłaszane przez aplikacje"
+      },
+      "pipeline_notice": "Kolejność: Przyciemnienie ekranu < blokada sesji < wyłączenie ekranu < uśpienie. Akcje naruszające tę kolejność są wykluczane.",
+      "order_violation": "Wykluczono",
+      "actions_header": {
+        "title": "Obiekty limitu czasu bezczynności",
+        "desc": "Konfiguruj limity czasu, wbudowane wyzwalacze i własne polecenia"
+      },
+      "action_name_placeholder": "Nazwa akcji",
+      "command_placeholder": "Polecenie do wykonania",
+      "custom_action_default": "Niestandardowa akcja bezczynności",
+      "custom_action_fallback": "Akcja bezczynności",
+      "warning_command": {
+        "title": "Polecenie ostrzegawcze",
+        "desc": "Przesunięcie czasowe i polecenie do wykonania przed akcją",
+        "placeholder": "np. serpantinum-core notify 'ostrzeżenie'"
+      },
+      "before_command": {
+        "title": "Polecenie poprzedzające",
+        "desc": "Wykonywane tuż przed wyzwoleniem akcji",
+        "placeholder": "np. playerctl pause"
+      },
+      "resume_command": {
+        "title": "Polecenie wznowienia",
+        "desc": "Wykonywane po wznowieniu aktywności przez użytkownika",
+        "placeholder": "np. serpantinum-core notify 'wznowiono'"
+      },
+      "dim": {
+        "title": "Przyciemnij ekran",
+        "desc": "Zmniejsz jasność ekranu przed zablokowaniem"
+      },
+      "dpms": {
+        "title": "Wyłącz ekran (DPMS)",
+        "desc": "Wyłącz sygnał wyjściowy monitora"
+      },
+      "lock": {
+        "title": "Zablokuj sesję",
+        "desc": "Zablokuj sesję po okresie braku aktywności"
+      },
+      "suspend": {
+        "title": "Uśpienie systemu",
+        "desc": "Przełącz system w tryb uśpienia"
+      },
+      "hooks": {
+        "title": "Uchwyty (polecenia powłoki)"
+      },
+      "custom_action_desc": "Niestandardowa akcja bezczynności i polecenie",
+      "lock_on_sleep": {
+        "title": "Blokuj przed uśpieniem",
+        "desc": "Blokuj sesję przed uśpieniem systemu, na przykład po zamknięciu pokrywy"
+      }
+    },
+    "welcome": {
+      "by_author": "autor: @{author}",
+      "about": "O programie",
+      "start_tutorial": "Rozpocznij samouczek",
+      "hold_for_tutorial": "Przytrzymaj, aby uruchomić samouczek"
+    },
+    "tutorial": {
+      "start": "Rozpocznij",
+      "section_title": "Samouczek: {section}",
+      "default_desc": "Kliknij, aby uruchomić samouczek"
+    },
+    "general": {
+      "language": {
+        "title": "Język",
+        "desc": "Wybierz język interfejsu systemu"
+      },
+      "uiscale": {
+        "title": "Skalowanie interfejsu",
+        "desc": "Ustaw ogólny współczynnik skali interfejsu"
+      },
+      "avatar": {
+        "title": "Zdjęcie profilowe",
+        "desc": "Wybierz zdjęcie profilowe",
+        "select": "Wybierz",
+        "select_image_path": "Wybierz ścieżkę do obrazu..."
+      },
+      "mutesfx": {
+        "title": "Wycisz efekty dźwiękowe",
+        "desc": "Wyłącz efekty dźwiękowe interfejsu użytkownika"
+      },
+      "sfxvolume": {
+        "title": "Zmień głośność efektów dźwiękowych",
+        "desc": "Nie wpływa na główne wyjścia dźwiękowe systemu"
+      },
+      "quickactions": {
+        "title": "Szybkie akcje",
+        "desc": "Włącz pływającą nakładkę szybkich akcji"
+      },
+      "location": {
+        "title": "Lokalizacja",
+        "desc": "Skonfiguruj lokalizację dla automatycznego cyklu słońca i pogody",
+        "popup_title": "Szczegóły lokalizacji",
+        "latitude": "Szerokość geograficzna",
+        "longitude": "Długość geograficzna",
+        "apply": "Zastosuj",
+        "autodetect": "Wykryj automatycznie",
+        "auto_detect": "Wykryj automatycznie"
+      },
+      "weatherinterval": {
+        "title": "Interwał odświeżania pogody",
+        "desc": "Częstotliwość odpytywania w minutach"
+      },
+      "weatherunit": {
+        "title": "Jednostka temperatury",
+        "desc": "Skala temperatury dla wyświetlania pogody",
+        "celsius": "Celsjusz",
+        "fahrenheit": "Fahrenheit",
+        "kelvin": "Kelwin"
+      },
+      "copysettings": {
+        "title": "Kopiuj ustawienia",
+        "desc": "Skopiuj konfigurację JSON do schowka",
+        "button": "Kopiuj ustawienia"
+      },
+      "screenshot_on_release": {
+        "title": "Przechwyć obszar po zwolnieniu myszy",
+        "desc": "Zrób zrzut ekranu zaraz po zakończeniu przeciągania, bez klikania migawki"
+      },
+      "presets": {
+        "save": {
+          "title": "Zapisz bieżącą konfigurację",
+          "desc": "Zapisz wszystkie ustawienia, widżety, tapety i ekran blokady jako preset",
+          "button": "Zapisz preset"
+        },
+        "empty": "Brak presetów. Zapisz bieżącą konfigurację, aby utworzyć preset",
+        "confirm": {
+          "title": "Zastosować preset?",
+          "desc": "Czy na pewno chcesz zastosować ten preset bez wcześniejszego zapisania własnych ustawień? Zastąpi on bieżące ustawienia i nie będzie można ich odzyskać.",
+          "dont_show": "Nie pokazuj ponownie",
+          "apply": "Zastosuj",
+          "cancel": "Anuluj"
+        },
+        "import": {
+          "title": "Importuj i eksportuj presety",
+          "desc": "Dodaj preset z pliku JSON. Użyj przycisku eksportu presetu, aby zapisać kopię do udostępniania",
+          "button": "Importuj",
+          "picker": "Wybierz plik presetu"
+        },
+        "export": {
+          "title": "Eksportuj preset",
+          "button": "Eksportuj",
+          "dialog": "Eksportuj preset"
+        },
+        "system": {
+          "christmas": "Boże Narodzenie"
+        }
+      },
+      "daily_ping": {
+        "title": "Codzienny ping",
+        "desc": "Wysyła jedno puste żądanie dziennie, aby policzyć aktywnych użytkowników. Żadne dane nie są dołączane"
+      }
+    },
+    "display": {
+      "gamma": {
+        "title": "Filtr światła niebieskiego",
+        "desc": "Przełącz ciepłe oświetlenie ekranu"
+      },
+      "enable": {
+        "title": "Włącz ten monitor",
+        "desc": "Wyłączenie tej opcji spowoduje wyłączenie tego monitora"
+      },
+      "schedule": {
+        "title": "Harmonogram automatyczny",
+        "desc": "Automatycznie włączaj filtr światła niebieskiego w wybranych godzinach",
+        "range": {
+          "title": "Godziny działania",
+          "desc": "Przeciągnij uchwyty, aby wybrać godziny włączania i wyłączania filtra"
+        }
+      },
+      "temperature": {
+        "title": "Temperatura barwowa",
+        "desc": "Dostosuj intensywność temperatury barwowej",
+        "desc_auto": "Docelowa intensywność temperatury barwowej w zaplanowanym czasie"
+      },
+      "uiscale": {
+        "title": "Skalowanie interfejsu",
+        "desc": "Ustaw współczynnik skali wyświetlania dla tego monitora"
+      },
+      "widgets": {
+        "title": "Widżety pulpitu",
+        "desc": "Konfiguruj i rozmieszczaj widżety dla tego monitora",
+        "open": "Otwórz edytor",
+        "hide_bar": {
+          "title": "Ukryj pasek w edytorze",
+          "desc": "Automatycznie ukrywaj pasek podczas edycji widżetów w trybie edytora"
+        },
+        "show_distances": {
+          "title": "Pokazuj odległości",
+          "desc": "Pokazuj odległości między widżetami podczas ich przesuwania lub zmiany rozmiaru w edytorze"
+        },
+        "hide_presets": "Ukryj szablony",
+        "choose_preset": "Wybierz szablon",
+        "presets": {
+          "title": "Szablony widżetów"
+        },
+        "save_preset": {
+          "title": "Zapisz szablon"
+        },
+        "preset_name_placeholder": "Wprowadź nazwę szablonu...",
+        "screen_desc": "Konfiguruj i edytuj widżety pulpitu"
+      },
+      "lockscreen": {
+        "edit": {
+          "title": "Ekran blokady",
+          "desc": "Dostosuj układ ekranu blokady",
+          "button": "Edytuj ekran blokady"
+        },
+        "limits": {
+          "title": "Limity prób",
+          "desc": "Tymczasowo blokuj wpisywanie hasła i wyłącz czytnik linii papilarnych po zbyt wielu nieudanych próbach"
+        },
+        "password_attempts": {
+          "title": "Próby hasła",
+          "desc": "Nieudane próby, po których wpisywanie hasła zostanie zablokowane na 30 sekund"
+        },
+        "fingerprint_attempts": {
+          "title": "Próby odcisku palca",
+          "desc": "Nieudane skany, po których czytnik linii papilarnych zostanie wyłączony do następnego odblokowania"
+        },
+        "fingerprint": {
+          "title": "Włącz logowanie odciskiem palca",
+          "desc": "Zezwalaj na odblokowanie ekranu blokady odciskiem palca",
+          "manage": "Konfiguruj..."
+        },
+        "prompt_backdrop": {
+          "title": "Tło monitu o hasło",
+          "desc": "Pokaż pulpit lub tapetę za monitem o hasło",
+          "desktop": "Pulpit",
+          "wallpaper": "Tapeta"
+        },
+        "background": {
+          "select": "Wybierz tło",
+          "follow": "Podążaj za tapetą",
+          "custom": "Własne",
+          "follows_hint": "Podąża za tapetą",
+          "none": "Nie wybrano tła"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animacja blokady",
+            "random": "Losowe",
+            "custom": "Własny zestaw",
+            "desc_random": "Używaj losowej animacji przy każdej blokadzie ekranu",
+            "desc_custom": "Wybieraj losowo spośród zaznaczonych animacji. Klikaj podglądy, aby je dodać lub usunąć"
+          },
+          "wave": {
+            "name": "Fala"
+          },
+          "christmas": {
+            "name": "Świąteczna zamieć"
+          },
+          "shatter": {
+            "name": "Rozbicie"
+          },
+          "curl": {
+            "name": "Zagięcie strony"
+          },
+          "burn": {
+            "name": "Żarzące spalanie"
+          },
+          "drop": {
+            "name": "Kropla cieczy"
+          },
+          "flip": {
+            "name": "Obrót kafelków"
+          },
+          "glitch": {
+            "name": "Roztopienie glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Rozmycie tła",
+          "desc": "Jak mocno rozmyte jest tło ekranu blokady"
+        }
+      },
+      "resolution": {
+        "title": "Rozdzielczość ekranu",
+        "desc": "Ustaw rozdzielczość ekranu"
+      },
+      "framerate": {
+        "title": "Częstotliwość odświeżania",
+        "desc": "Ustaw częstotliwość odświeżania ekranu (Hz)"
+      },
+      "layout_stage": "Rozmieszczenie monitorów 2D",
+      "monitors_detected": "monitor(y)",
+      "layout_drag_hint": "Przeciągnij ekrany, aby je ustawić"
+    },
+    "bar": {
+      "modules": {
+        "vis": "Wizualizator",
+        "actions": "Akcje",
+        "workspaces": {
+          "style": {
+            "name": {
+              "pills": "Pigułki",
+              "numbers": "Numery",
+              "pacman": "Pacman",
+              "morph": "Morf",
+              "trace": "Ślad",
+              "christmas": "Boże Narodzenie",
+              "christmas_2": "Prezenty świąteczne"
+            },
+            "morph": "Wyraziste zmieniające się kształty",
+            "trace": "Połączone węzły z wędrującym impulsem",
+            "pills": "Minimalistyczne wskaźniki w formie pigułek",
+            "numbers": "Numerowane indeksy",
+            "pacman": "Animowane kropki zręcznościowe",
+            "christmas": "Girlanda świecących choinkowych lampek",
+            "christmas_2": "Zapakowane prezenty, które otwierają się na aktywnym obszarze roboczym"
+          },
+          "name": "Obszary robocze"
+        },
+        "media": "Multimedia",
+        "tray": "Zasobnik systemowy",
+        "keyboard": "Klawiatura",
+        "network": "Sieć",
+        "bluetooth": "Bluetooth",
+        "volume": "Głośność",
+        "battery": "Bateria",
+        "focus": "Aktywne okno",
+        "sysmon": "Monitor systemu",
+        "timedate": {
+          "name": "Data i godzina",
+          "style": {
+            "name": {
+              "classic": "Klasyczny",
+              "material": "Material",
+              "badge": "Matryca punktowa",
+              "pill": "Pigułka",
+              "christmas": "Boże Narodzenie"
+            },
+            "classic": "Przejrzysty piętrowy układ czasu i daty",
+            "material": "Ukośne pogrubione cyfry akcentowe",
+            "badge": "Segmentowane karty w kształcie kapsułek",
+            "christmas": "Świąteczny zegar z ostrokrzewem i śniegiem"
+          }
+        },
+        "info": "Nagrywanie/minutnik",
+        "weather": "Pogoda",
+        "notifications": "Powiadomienia",
+        "usage": "Użycie zasobów systemu",
+        "clock": "Zegar",
+        "microphone": "Mikrofon"
+      },
+      "position": {
+        "title": "Pozycja paska",
+        "desc": "Pozycja paska na Twoim ekranie",
+        "top": "Góra",
+        "bottom": "Dół",
+        "left": "Lewo",
+        "right": "Prawo"
+      },
+      "monitors": {
+        "title": "Monitory",
+        "desc": "Wybierz, na których monitorach wyświetlać pasek"
+      },
+      "width": {
+        "title": "Szerokość paska",
+        "desc": "Ustaw szerokość paska w procentach"
+      },
+      "center_by_edges": {
+        "title": "Wyśrodkuj według krawędzi",
+        "desc": "Zachowuje równe marginesy po lewej i prawej stronie paska zamiast wyśrodkowania według środkowego modułu",
+        "desc_vertical": "Zachowuje równe marginesy u góry i na dole paska zamiast wyśrodkowania według środkowego modułu"
+      },
+      "workspaces": {
+        "title": "Wybierz liczbę wyświetlanych obszarów roboczych",
+        "disc": "Uwaga: nie wpływa to na rzeczywistą liczbę obszarów roboczych w kompozytorze",
+        "desc": "Liczba wyświetlanych obszarów roboczych",
+        "hide_empty": {
+          "title": "Ukryj puste obszary robocze",
+          "desc": "Pokaż tylko zajęte obszary robocze oraz aktywny"
+        },
+        "per_monitor": {
+          "title": "Numeracja dla każdego monitora",
+          "desc": "Tylko Hyprland. Numeruj obszary robocze od 1 na każdym monitorze i określ, ile obszarów przypada na dany monitor",
+          "unavailable": "Dostępne tylko w Hyprland"
+        },
+        "monitor_count": {
+          "desc": "Obszary robocze przypisane do tego monitora"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz styl wizualny wskaźników obszarów roboczych"
+        }
+      },
+      "style": {
+        "title": "Styl paska",
+        "desc": "Wybierz między wyglądem modułowym, jednolitym lub wypełnionym",
+        "modular": "Modułowy",
+        "solid": "Jednolity",
+        "fill": "Wypełniony"
+      },
+      "time": {
+        "title": "Format czasu",
+        "desc": "Ciąg formatujący (np. HH:mm:ss lub hh:mm AP)"
+      },
+      "guide_button": {
+        "title": "Przycisk przewodnika",
+        "desc": "Wyświetlaj przycisk wywołania przewodnika na górnym pasku"
+      },
+      "autohide": {
+        "title": "Automatyczne ukrywanie",
+        "desc": "Ukryj pasek, gdy kursor nie znajduje się nad nim"
+      },
+      "timeout": {
+        "title": "Czas do ukrycia",
+        "desc": "Opóźnienie przed ukryciem paska"
+      },
+      "config": {
+        "title": "Konfiguracja paska",
+        "desc": "Kliknij prawym przyciskiem myszy element, aby rozpocząć grupowanie, kliknij prawym przyciskiem inny, aby go dodać. Kliknij prawym przyciskiem zgrupowany element, aby go usunąć.",
+        "reset": "Zresetuj",
+        "available": "Dostępne",
+        "shown": "Widoczne",
+        "left": "Lewo",
+        "center": "Środek",
+        "right": "Prawo"
+      },
+      "distinct_pills": {
+        "title": "Włącz styl modułowy i kompaktowy dla widżetów",
+        "desc": "Nadaje modułom paska obrys prostokąta i zmniejsza ich rozmiar, dopasowując do modularnego wyglądu"
+      },
+      "timedate": {
+        "show_date": {
+          "title": "Pokaż datę",
+          "desc": "Wyświetlaj datę obok zegara"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz styl wizualny wyświetlania zegara i daty"
+        }
+      },
+      "vis": {
+        "bars": {
+          "title": "Liczba słupków",
+          "desc": "Liczba wyświetlanych słupków częstotliwości"
+        },
+        "alignment": {
+          "title": "Wyrównanie",
+          "desc": "Wyśrodkuj wizualizator lub wyrównaj do góry lub do dołu"
+        },
+        "align": {
+          "center": "Środek",
+          "top": "Góra",
+          "bottom": "Dół",
+          "left": "Lewo",
+          "right": "Prawo"
+        },
+        "continuous": {
+          "title": "Ciągła fala",
+          "desc": "Renderuj gładką, płynną falę zamiast pojedynczych słupków"
+        }
+      },
+      "sysmon": {
+        "style": {
+          "title": "Styl okręgu",
+          "desc": "Wygląd wizualny pierścieni postępu",
+          "wave": "Pierścienie wypełnione płynną falą",
+          "circle": "Proste pierścienie postępu",
+          "name": {
+            "wave": "Fala",
+            "circle": "Okrąg",
+            "christmas": "Boże Narodzenie"
+          },
+          "christmas": "Pierścienie-bombki z postępem jak laska cukrowa"
+        },
+        "items": {
+          "title": "Statystyki",
+          "desc": "Przeciągaj statystyki, aby zmienić kolejność, lub przenieś je do dostępnych, aby je ukryć",
+          "cpu": "CPU",
+          "ram": "Pamięć",
+          "temp": "Temperatura",
+          "disk": "Dysk"
+        }
+      },
+      "bat": {
+        "show_percent": {
+          "title": "Pokaż procent",
+          "desc": "Wyświetlaj liczbowy procent naładowania baterii"
+        },
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Wyświetlaj ikonę lub graficzny wskaźnik baterii"
+        },
+        "style": {
+          "title": "Styl baterii",
+          "desc": "Wybierz wygląd wizualny wskaźnika baterii",
+          "name": {
+            "classic": "Klasyczny",
+            "minimal": "Minimalistyczny",
+            "text": "Tekst",
+            "button": "Przycisk",
+            "christmas": "Boże Narodzenie"
+          },
+          "classic": "Pigułka z gradientowym wypełnieniem fali",
+          "minimal": "Kapsułka w stylu iOS/Android",
+          "text": "Czysty tekst i ikona bez tła",
+          "button": "Interaktywny przycisk-pigułka z tłem",
+          "christmas": "Bateria jak laska cukrowa ze śnieżną czapą"
+        }
+      },
+      "wifi": {
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Wyświetlaj ikonę sieci lub wskaźnik sygnału"
+        },
+        "show_name": {
+          "title": "Pokaż nazwę",
+          "desc": "Wyświetlaj SSID sieci lub tekst stanu połączenia"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd wizualny modułu sieci",
+          "name": {
+            "button": "Przycisk",
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
+          },
+          "button": "Interaktywny przycisk-pigułka z tłem",
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
+        }
+      },
+      "bt": {
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Wyświetlaj ikonę stanu Bluetooth"
+        },
+        "show_name": {
+          "title": "Pokaż nazwę",
+          "desc": "Wyświetlaj nazwę połączonego urządzenia Bluetooth"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd wizualny modułu Bluetooth",
+          "name": {
+            "button": "Przycisk",
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
+          },
+          "button": "Interaktywny przycisk-pigułka z tłem",
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
+        }
+      },
+      "vol": {
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Wyświetlaj ikonę głośnika"
+        },
+        "show_percent": {
+          "title": "Pokaż procent",
+          "desc": "Wyświetlaj liczbowy procent głośności dźwięku"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd wizualny modułu głośności",
+          "name": {
+            "button": "Przycisk",
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie",
+            "circle": "Okrąg",
+            "wave": "Fala"
+          },
+          "button": "Interaktywny przycisk-pigułka z tłem",
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem",
+          "circle": "Pierścień postępu wokół ikony głośnika",
+          "wave": "Falisty pierścień postępu wokół ikony głośnika"
+        }
+      },
+      "kb": {
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Wyświetlaj ikonę układu klawiatury"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd wizualny modułu klawiatury",
+          "name": {
+            "button": "Przycisk",
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie"
+          },
+          "button": "Interaktywny przycisk-pigułka z tłem",
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem"
+        }
+      },
+      "media": {
+        "info_mode": {
+          "title": "Dodatkowe informacje",
+          "desc": "Wybierz, czy wyświetlać czas trwania utworu, czy wykonawcę",
+          "duration": "Czas trwania",
+          "author": "Wykonawca"
+        },
+        "width": {
+          "title": "Szerokość",
+          "desc": "Szerokość obszaru tytułu utworu"
+        },
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Wyświetlaj okładkę albumu lub ikonę muzyki"
+        },
+        "show_controls": {
+          "title": "Pokaż kontrolki",
+          "desc": "Wyświetlaj przyciski poprzedni, odtwarzaj i następny"
+        },
+        "hide_when_idle": {
+          "title": "Ukryj, gdy nic nie jest odtwarzane",
+          "desc": "Ukrywaj widżet na pasku, gdy żadne multimedia nie są aktywne"
+        },
+        "preview": {
+          "title": "Tytuł utworu",
+          "author": "Wykonawca utworu"
+        },
+        "style": {
+          "title": "Styl multimediów",
+          "desc": "Wybierz wygląd wizualny modułu multimediów",
+          "name": {
+            "classic": "Klasyczny",
+            "ambient": "Ambient",
+            "christmas": "Boże Narodzenie"
+          },
+          "classic": "Miniatura albumu na zwykłym tle",
+          "ambient": "Rozmyta okładka albumu za przyciskami",
+          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem"
+        }
+      },
+      "thickness": {
+        "title": "Grubość paska",
+        "desc": "Zmień grubość paska, moduły dostosują się do niej"
+      },
+      "menu": {
+        "items": {
+          "title": "Przyciski",
+          "desc": "Przeciągaj przyciski, aby zmienić kolejność, lub przenieś je do dostępnych, aby je ukryć",
+          "settings": "Ustawienia",
+          "launcher": "Aktywator",
+          "night_light": "Światło nocne",
+          "caffeine": "Kofeina",
+          "shuffle": "Losowa tapeta",
+          "color_picker": "Próbnik kolorów",
+          "clipboard": "Schowek"
+        },
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd modułu menu",
+          "name": {
+            "button": "Przycisk",
+            "icon": "Ikona",
+            "christmas": "Boże Narodzenie"
+          },
+          "button": "Interaktywne przyciski z ikonami i tłem",
+          "icon": "Czyste ikony bez tła",
+          "christmas": "Przyciski-bombki z czapką Mikołaja"
+        }
+      },
+      "height": {
+        "title": "Wysokość paska",
+        "desc": "Ustaw wysokość paska w procentach"
+      },
+      "accent": {
+        "title": "Kolor akcentu",
+        "desc": "Wybierz, którego koloru motywu używa ten moduł"
+      },
+      "weather": {
+        "style": {
+          "title": "Styl pogody",
+          "desc": "Wybierz wygląd modułu pogody",
+          "name": {
+            "default": "Domyślny",
+            "christmas": "Boże Narodzenie"
+          },
+          "default": "Ikona pogody z aktualną temperaturą",
+          "christmas": "Mroźna temperatura ze śniegiem i czapką Mikołaja"
+        },
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Pokazuj ikonę pogody obok temperatury"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Styl zasobnika",
+          "desc": "Wybierz wygląd zasobnika systemowego",
+          "name": {
+            "default": "Domyślny",
+            "christmas": "Święta",
+            "halloween": "Halloween"
+          },
+          "default": "Zwykłe ikony zasobnika",
+          "christmas": "Każda aplikacja dostaje własną świąteczną ozdobę",
+          "halloween": "Dynie, nietoperze, pająki i duchy nawiedzają twoje aplikacje"
+        }
+      },
+      "ring_thickness": {
+        "title": "Grubość pierścienia",
+        "desc": "Szerokość linii pierścienia postępu"
+      },
+      "mic": {
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd modułu mikrofonu",
+          "name": {
+            "button": "Przycisk",
+            "text": "Tekst",
+            "christmas": "Boże Narodzenie",
+            "circle": "Okrąg",
+            "wave": "Fala"
+          },
+          "button": "Interaktywny przycisk-pigułka z tłem",
+          "text": "Czysty tekst i ikona bez tła",
+          "christmas": "Świąteczna pigułka ze śnieżną czapą i ostrokrzewem",
+          "circle": "Pierścień postępu wokół ikony mikrofonu",
+          "wave": "Falisty pierścień postępu wokół ikony mikrofonu"
+        },
+        "show_icon": {
+          "title": "Pokaż ikonę",
+          "desc": "Pokaż ikonę mikrofonu"
+        },
+        "show_percent": {
+          "title": "Pokaż procent",
+          "desc": "Pokaż procent głośności mikrofonu"
+        }
+      }
+    },
+    "theme": {
+      "font": {
+        "title": "Czcionka",
+        "desc": "Wybierz domyślną czcionkę używaną przez Serpantinum",
+        "select": "Wybierz..."
+      },
+      "radius": {
+        "title": "Promień zaokrąglenia",
+        "desc": "Promień zaokrąglenia rogów elementów interfejsu"
+      },
+      "element_opacity": {
+        "title": "Przezroczystość elementów",
+        "desc": "Przezroczystość paska, docka, widżetów i wszystkich innych elementów powłoki"
+      },
+      "blur_background": {
+        "title": "Dodaj rozmyte tło z tapety",
+        "desc": "Rozmywa tapetę za każdym elementem używającym przezroczystości",
+        "style": {
+          "blur": "Rozmycie",
+          "liquid": "Płynne szkło"
+        }
+      },
+      "colors": {
+        "title": "Motywy kolorystyczne",
+        "desc": "Wybierz predefiniowaną paletę barw lub utwórz własny motyw.",
+        "search": "Szukaj motywów...",
+        "create": "Utwórz"
+      },
+      "wallpaper": {
+        "title": "Katalog tapet",
+        "desc": "Katalog do przeszukiwania tapet",
+        "select_dir": "Wybierz katalog...",
+        "select_wallpaper": "Wybierz tapetę",
+        "select": "Tapeta",
+        "carousel": {
+          "title": "Karuzela tapet",
+          "desc": "Pokazuj losową tapetę z katalogu według harmonogramu, przechodząc przez wszystkie przed powtórzeniem",
+          "interval": {
+            "title": "Interwał zmiany",
+            "desc": "Sekundy między zmianami tapety, od 10 sekund do tygodnia"
+          }
+        },
+        "transition": {
+          "mode": {
+            "title": "Przejście",
+            "random": "Losowe",
+            "custom": "Własny zestaw",
+            "desc_random": "Używaj losowego przejścia przy każdej zmianie tapety",
+            "desc_custom": "Losuj spośród wybranych przejść. Klikaj podglądy, aby je dodać lub usunąć"
+          },
+          "fade": {
+            "name": "Zanikanie",
+            "desc": "Płynne przenikanie do nowej tapety"
+          },
+          "wipe": {
+            "name": "Rozsunięcie",
+            "desc": "Rozsuń od środka ekranu"
+          },
+          "circle": {
+            "name": "Koło",
+            "desc": "Powiększaj koło, aż zakryje ekran"
+          },
+          "swipe": {
+            "name": "Przesunięcie",
+            "desc": "Przesuń przez ekran od krawędzi lub rogu"
+          },
+          "paint": {
+            "name": "Farba",
+            "desc": "Maluj nową tapetę komórka po komórce z kolonii rosnących na ekranie"
+          },
+          "wave": {
+            "name": "Płynna fala",
+            "desc": "Przesuwa zakrzywioną falę cieczy przez cały ekran",
+            "direction_desc": "Krawędź lub narożnik, od którego zaczyna się fala"
+          },
+          "blinds": {
+            "name": "Żaluzje",
+            "desc": "Otwiera równoległe lamele na ekranie w przesuniętej fali",
+            "orientation_desc": "Oś, wzdłuż której otwierają się żaluzje"
+          },
+          "clock": {
+            "name": "Przejście zegarowe",
+            "desc": "Zamiata zgodnie z ruchem wskazówek zegara jak wiązka radaru",
+            "origin_desc": "Punkt, wokół którego obraca się przejście"
+          },
+          "hex": {
+            "name": "Siatka sześciokątów",
+            "desc": "Odsłania nową tapetę przez falujący plaster miodu",
+            "size_title": "Rozmiar sześciokąta",
+            "size_desc": "Rozmiar każdego sześciokątnego kafelka w siatce"
+          },
+          "ink": {
+            "name": "Rozlewanie tuszu",
+            "desc": "Rozlewa się organicznie po ekranie niczym tusz akwarelowy"
+          },
+          "orientation": {
+            "title": "Orientacja",
+            "desc": "Oś, wzdłuż której otwiera się przejście",
+            "random": "Losowa",
+            "horizontal": "Pozioma",
+            "vertical": "Pionowa"
+          },
+          "origin": {
+            "title": "Początek",
+            "desc": "Gdzie zaczyna się koło. Menu pulpitu zawsze zaczyna je tam, gdzie kliknięto",
+            "random": "Losowy",
+            "center": "Środek"
+          },
+          "direction": {
+            "title": "Kierunek",
+            "desc": "Krawędź lub róg, od którego zaczyna się przesunięcie",
+            "random": "Losowy",
+            "left": "Od lewej",
+            "right": "Od prawej",
+            "top": "Od góry",
+            "bottom": "Od dołu",
+            "top_left": "Od lewego górnego rogu",
+            "top_right": "Od prawego górnego rogu",
+            "bottom_left": "Od lewego dolnego rogu",
+            "bottom_right": "Od prawego dolnego rogu"
+          }
+        },
+        "no_wallpaper_selected": "Nie wybrano tapety",
+        "show_selion": {
+          "title": "Pokaż tapety Selion",
+          "desc": "Uwzględnij wbudowany pakiet tapet Selion obok własnych tapet"
+        },
+        "search_provider": {
+          "title": "Dostawca wyszukiwania tapet",
+          "desc": "Gdzie wybór tapet szuka tapet w internecie",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Styl wyboru",
+          "desc": "Jak tapety są rozmieszczone w oknie wyboru tapet",
+          "classic": "Klasyczny",
+          "grid": "Siatka",
+          "gallery": "Galeria"
+        }
+      },
+      "apps": {
+        "loading": "Wyszukiwanie zainstalowanych aplikacji...",
+        "status": {
+          "error": "Nie udało się zastosować: {detail}"
+        },
+        "issue": {
+          "missing_config": "Nie znaleziono konfiguracji. Dodaj to do {file}: {line}",
+          "system_config": "Twoja konfiguracja to {file}. Dodaj do niej: {line}",
+          "read_only": "{file} jest tylko do odczytu. Dodaj do niego: {line}",
+          "manual": "Nie można bezpiecznie edytować konfiguracji. Dodaj to do {file}: {line}",
+          "no_theme": "Zainstaluj motyw {line}, aby aplikacje GTK 3 też korzystały z palety",
+          "env": "Ustaw {line} w środowisku sesji",
+          "requires": "Zainstaluj {line}, aby zmienić motyw aplikacji Qt",
+          "failed": "Nie udało się zaktualizować konfiguracji: {line}"
+        },
+        "hint": {
+          "select_in_app": "Wybierz motyw Serpantinum w ustawieniach aplikacji",
+          "restart": "Uruchom ponownie otwarte okna, aby zobaczyć nowe kolory",
+          "neovim": "Uruchom :colorscheme serpantinum, aby go użyć",
+          "helix": "Uruchom :config-reload w otwartych edytorach, aby zobaczyć nowe kolory",
+          "fastfetch": "Uruchom fastfetch -c serpantinum, aby go użyć",
+          "spicetify": "Uruchom spicetify config current_theme Serpantinum, a potem spicetify apply",
+          "discord": "Włącz Serpantinum w ustawieniach motywów klienta",
+          "emacs": "Uruchom M-x load-theme serpantinum, aby go użyć",
+          "steam": "Zainstaluj Material-Theme przez Millennium, a potem wybierz Matugen w jego ustawieniach kolorów",
+          "heroic": "Ustaw w Heroic ścieżkę własnych motywów na jego folder motywów, a potem wybierz serpantinum",
+          "telegram": "Wczytaj plik motywu z ustawień czatu w Telegramie"
+        },
+        "list": {
+          "title": "Aplikacje z motywem",
+          "desc": "Aplikacje, które korzystają z kolorów powłoki. Dodaj więcej z listy"
+        },
+        "add": {
+          "title": "Dodaj aplikację"
+        },
+        "empty": "Brak aplikacji z motywem. Dodaj jedną z listy"
+      },
+      "mode": {
+        "title": "Tryb kolorów",
+        "desc": "Przełączaj powłokę, GTK, Qt i inne aplikacje z motywem między jasnym a ciemnym",
+        "light": "Jasny",
+        "dark": "Ciemny",
+        "fixed": "Narzucony przez wybrany motyw kolorów. Wybierz Matugen, aby zmienić tryb"
+      },
+      "apply_to_windows": {
+        "title": "Apply effects to windows",
+        "desc": "Enable transparency and blur for terminal and file manager windows"
+      },
+      "delete_theme": "Usuń",
+      "christmas_decorations": {
+        "title": "Włącz świąteczne dekoracje",
+        "desc": "Dekoruje okno sieci, pulpit, panel systemowy i inne okna powłoki na święta"
+      }
+    },
+    "file_picker": {
+      "title": "Wybierz obraz",
+      "input_placeholder": "Szukaj...",
+      "not_found": "Nie znaleziono plików",
+      "no_file_selected": "Nie wybrano pliku",
+      "root": "Katalog główny",
+      "places": {
+        "home": "Katalog domowy",
+        "downloads": "Pobrane",
+        "pictures": "Obrazy",
+        "music": "Muzyka",
+        "documents": "Dokumenty"
+      },
+      "done": "Gotowe",
+      "default": "Domyślny"
+    },
+    "font_picker": {
+      "title": "Wybierz czcionkę",
+      "input_placeholder": "Szukaj...",
+      "not_found": "Nie znaleziono elementów",
+      "places": {
+        "user_fonts": "Czcionki użytkownika",
+        "system_fonts": "Czcionki systemowe"
+      }
+    },
+    "sound_picker": {
+      "title": "Wybierz dźwięk powiadomienia",
+      "no_sound_selected": "Nie wybrano dźwięku",
+      "places": {
+        "user_sounds": "Dźwięki użytkownika",
+        "system_sounds": "Dźwięki systemowe"
+      }
+    },
+    "theme_editor": {
+      "title": "Nowy motyw kolorystyczny",
+      "name_placeholder": "Nazwa motywu...",
+      "preview": "Podgląd",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "default_name": "Własny motyw",
+      "colors": {
+        "base": "Base",
+        "mantle": "Mantle",
+        "crust": "Crust",
+        "text": "Tekst",
+        "sub0": "Sub0",
+        "sub1": "Sub1",
+        "surf0": "Surf0",
+        "surf1": "Surf1",
+        "surf2": "Surf2",
+        "over0": "Over0",
+        "over1": "Over1",
+        "over2": "Over2",
+        "blue": "Niebieski",
+        "lavender": "Lawenda",
+        "sapphire": "Szafir",
+        "sky": "Błękitny",
+        "teal": "Morski",
+        "green": "Zielony",
+        "yellow": "Żółty",
+        "peach": "Brzoskwiniowy",
+        "maroon": "Bordowy",
+        "red": "Czerwony",
+        "mauve": "Fioletowy",
+        "pink": "Różowy",
+        "flamingo": "Flaming",
+        "rosewater": "Różana woda"
+      },
+      "edit_title": "Edytuj motyw niestandardowy"
+    },
+    "wellbeing": {
+      "desktop": "Pulpit",
+      "not_available": "Brak danych",
+      "am": "AM",
+      "pm": "PM",
+      "today": "Dzisiaj",
+      "week_overview": "Przegląd tygodnia",
+      "daily_average": "Średnia dzienna",
+      "no_data": "Brak danych",
+      "daily_usage": "Dzienne użycie",
+      "peak_hours": "Godziny szczytu",
+      "time_hm": "{h}h {m}m",
+      "time_m": "{m}m",
+      "months": {
+        "january": "Styczeń",
+        "february": "Luty",
+        "march": "Marzec",
+        "april": "Kwiecień",
+        "may": "Maj",
+        "june": "Czerwiec",
+        "july": "Lipiec",
+        "august": "Sierpień",
+        "september": "Wrzesień",
+        "october": "Październik",
+        "november": "Listopad",
+        "december": "Grudzień"
+      },
+      "days": {
+        "monday": "Poniedziałek",
+        "tuesday": "Wtorek",
+        "wednesday": "Środa",
+        "thursday": "Czwartek",
+        "friday": "Piątek",
+        "saturday": "Sobota",
+        "sunday": "Niedziela"
+      },
+      "settings": {
+        "title": "Ustawienia cyfrowej równowagi",
+        "overall_limit": "Ogólny dzienny limit",
+        "off": "Wył.",
+        "app_limits": "Limity użycia aplikacji",
+        "app_limits_desc": "Ustaw maksymalny dzienny czas dla aplikacji",
+        "excluded_apps": "Wykluczone aplikacje",
+        "excluded_apps_desc": "Wyklucz aplikacje ze śledzenia",
+        "overall_limit_desc": "Powiadom mnie, gdy łączny czas przed ekranem osiągnie tę wartość",
+        "no_limits": "Nie ustawiono limitów aplikacji",
+        "no_excluded": "Brak wykluczonych aplikacji",
+        "picker_search": "Szukaj aplikacji...",
+        "picker_empty": "Brak pasujących aplikacji",
+        "picker_apply": "Zastosuj",
+        "picker_cancel": "Anuluj",
+        "add_app": "Dodaj aplikację"
+      },
+      "day": "Dzień",
+      "week": "Tydzień",
+      "less_than_prev": "O {time} mniej niż poprzedniego dnia",
+      "more_than_prev": "O {time} więcej niż poprzedniego dnia",
+      "same_as_prev": "Tyle samo co poprzedniego dnia",
+      "limit_progress": "{used} z {limit} dziennego limitu",
+      "limit_reached": "Osiągnięto dzienny limit {limit}",
+      "peak_hour": "Godzina szczytu",
+      "week_total": "Łącznie w tygodniu",
+      "less": "Mniej",
+      "more": "Więcej",
+      "notify": {
+        "title": "Cyfrowa równowaga",
+        "overall_reached": "Osiągnięto ogólny dzienny limit",
+        "app_reached": "Osiągnięto dzienny limit dla {app}"
+      },
+      "limit_overlay": {
+        "title": "Osiągnięto dzienny limit",
+        "hold": "Przytrzymaj, aby kontynuować"
+      },
+      "same_time": "Ten sam czas",
+      "screen_time": "Czas przed ekranem"
+    },
+    "update_available": "Dostępna aktualizacja",
+    "osd": {
+      "capslock": {
+        "title": "Pokaż dla Caps Lock"
+      },
+      "numlock": {
+        "title": "Pokaż dla Num Lock"
+      },
+      "airplane": {
+        "title": "Pokaż dla trybu samolotowego"
+      },
+      "attach_bar": {
+        "title": "Dołącz do paska w stylu jednolitym/wypełnionym",
+        "desc": "Przyciągaj powiadomienia OSD do paska stanu w trybie jednolitym lub wypełnionym. Gdy wyłączone, OSD zawsze pozostaje w skonfigurowanej pozycji."
+      },
+      "test": "Testuj OSD",
+      "position": {
+        "title": "Pozycja OSD na ekranie",
+        "desc": "Przeciągnij pole podglądu, aby zmienić pozycję",
+        "select_on_screen": "Wybierz na ekranie...",
+        "close_selector": "Zamknij selektor",
+        "bottom_center": "Dół środek",
+        "bottom_left": "Lewy dolny róg",
+        "bottom_right": "Prawy dolny róg",
+        "top_center": "Góra środek",
+        "top_left": "Lewy górny róg",
+        "top_right": "Prawy górny róg"
+      },
+      "orientation": {
+        "horizontal": "Pozioma",
+        "vertical": "Pionowa"
+      },
+      "keyboard_layout": {
+        "title": "Pokaż przy zmianie układu klawiatury"
+      },
+      "note_reminder_duration": {
+        "title": "Przypomnienia o notatkach",
+        "desc": "Liczba sekund wyświetlania przypomnień u góry"
+      }
+    },
+    "common": {
+      "show_bar": "Pokaż pasek",
+      "unavailable": "Niedostępne"
+    },
+    "position": {
+      "custom": "Własna"
+    },
+    "dock": {
+      "enabled": {
+        "title": "Włącz dok",
+        "desc": "Włącz pływający dok aplikacji"
+      },
+      "position": {
+        "title": "Pozycja doku",
+        "desc": "Wybierz krawędź ekranu, do której ma być zakotwiczony dok",
+        "bottom": "Dół",
+        "top": "Góra",
+        "left": "Lewo",
+        "right": "Prawo"
+      },
+      "elements": {
+        "title": "Liczba elementów",
+        "desc": "Łączna liczba skrótów do aplikacji wyświetlanych w doku"
+      },
+      "size": {
+        "title": "Rozmiar elementu",
+        "desc": "Wymiary pojedynczych przycisków aplikacji w pikselach"
+      },
+      "autohide": {
+        "title": "Automatyczne ukrywanie",
+        "desc": "Ukryj dok, gdy kursor nie znajduje się przy krawędzi ekranu"
+      },
+      "timeout": {
+        "title": "Opóźnienie ukrywania",
+        "desc": "Czas przed ukryciem po opuszczeniu wskaźnika"
+      },
+      "floating": {
+        "title": "Pływający dok",
+        "desc": "Odłącz dok od krawędzi ekranu za pomocą zaokrąglonych rogów"
+      },
+      "background": {
+        "title": "Rysuj tło za aplikacjami",
+        "desc": "Pokaż panel docka za ikonami aplikacji"
+      },
+      "icons_only": {
+        "title": "Tylko ikony",
+        "desc": "Ukryj pole za każdą aplikacją i pokazuj tylko jej ikonę"
+      },
+      "transparency": {
+        "title": "Przezroczystość doku",
+        "desc": "Dostosuj poziom przezroczystości tła doku"
+      },
+      "apps": {
+        "title": "Aplikacje w doku",
+        "singular": "aplikacja",
+        "plural": "aplikacje",
+        "shuffle": "Wymieszaj aplikacje",
+        "empty": "Brak skonfigurowanych aplikacji w doku",
+        "enter_edit": "Edytuj",
+        "exit_edit": "Zakończ edycję",
+        "desc": "Skonfiguruj i uporządkuj aplikacje wyświetlane w doku"
+      },
+      "picker": {
+        "search": "Szukaj aplikacji...",
+        "done": "Gotowe",
+        "empty": "Brak pasujących aplikacji"
+      },
+      "override_bounds": {
+        "title": "Ignoruj korektę rozmiaru poza granicami ekranu",
+        "desc": "Zachowaj niestandardowy rozmiar elementów, nawet jeśli dok wykracza poza granice ekranu"
+      },
+      "scrolling": {
+        "title": "Włącz przewijanie elementów",
+        "desc": "Ogranicz liczbę widocznych elementów i umożliw przewijanie kółkiem myszy lub touchpadem"
+      },
+      "visible_elements": {
+        "title": "Widoczne elementy",
+        "desc": "Liczba elementów doku widocznych jednocześnie"
+      },
+      "hover_scale": {
+        "title": "Efekt powiększenia po najechaniu",
+        "desc": "Poziom powiększenia po najechaniu kursorem na elementy doku"
+      },
+      "cascade_scale": {
+        "title": "Skaluj sąsiednie elementy",
+        "desc": "Kaskadowe powiększenie sąsiednich ikon"
+      },
+      "exclusive": {
+        "title": "Tryb na wyłączność",
+        "desc": "Zapobiegaj zajmowaniu przez okna miejsca zarezerwowanego dla doku"
+      },
+      "on_top": {
+        "title": "Umieść dok nad oknami",
+        "desc": "Utrzymuj dok widoczny nad oknami aplikacji"
+      },
+      "smart_autohide": {
+        "title": "Inteligentne automatyczne ukrywanie",
+        "desc": "Automatycznie ukrywaj dok tylko wtedy, gdy otwarte są okna; pozostawiaj widoczny na pulpicie"
+      },
+      "focus_running": {
+        "title": "Aktywuj istniejące okno",
+        "desc": "Kliknięcie ikony aplikacji aktywuje jej otwarte okno zamiast uruchamiania nowej instancji"
+      },
+      "show_running_indicators": {
+        "title": "Wskaźniki uruchomienia",
+        "desc": "Pokaż wskaźniki w postaci kropki lub paska na ikonach otwartych aplikacji"
+      },
+      "show_running_apps": {
+        "title": "Pokaż otwarte aplikacje",
+        "desc": "Wyświetlaj nieprzypięte otwarte aplikacje w doku"
+      },
+      "running_scope": {
+        "title": "Zakres aktywnych okien",
+        "desc": "Filtruj uruchomione okna wyświetlane i kontrolowane przez dok",
+        "auto": "Automatycznie (domyślne kompozytora)",
+        "all": "Wszystkie obszary robocze i monitory",
+        "output": "Tylko bieżący monitor",
+        "workspace": "Tylko aktywny obszar roboczy"
+      },
+      "window_menu": {
+        "new_window": "Nowe okno",
+        "pin": "Przypnij do doku",
+        "unpin": "Odepnij od doku",
+        "untitled": "Bez tytułu"
+      }
+    },
+    "lyrics_picker": {
+      "title": "Wybierz plik z tekstem utworu",
+      "no_lyrics_selected": "Nie wybrano pliku z tekstem utworu"
+    },
+    "settings": "Ustawienia",
+    "search": {
+      "placeholder": "Szukaj w ustawieniach...",
+      "prompt": "Wpisz, aby wyszukać w ustawieniach...",
+      "indexing": "Indeksowanie ustawień...",
+      "no_results": "Nie znaleziono ustawień",
+      "results": "Wyniki wyszukiwania"
+    },
+    "screenshot": {
+      "ocr": {
+        "title": "Języki OCR",
+        "desc": "Rozpoznawanie tekstu automatycznie wykrywa język spośród zainstalowanych",
+        "search": "Szukaj języków...",
+        "install": "Zainstaluj",
+        "installing": "Instalowanie...",
+        "remove": "Usuń",
+        "removing": "Usuwanie...",
+        "installed": "Zainstalowano",
+        "failed": "Pobieranie nie powiodło się. Sprawdź połączenie.",
+        "offline": "Nie można połączyć się z listą języków. Wyświetlane są tylko zainstalowane języki.",
+        "loading": "Ładowanie języków..."
+      },
+      "directory": {
+        "title": "Folder zrzutów ekranu",
+        "desc": "Folder, w którym zapisywane są zrzuty ekranu",
+        "select_dir": "Wybierz katalog..."
+      }
+    },
+    "weather": {
+      "enabled": {
+        "title": "Alerty pogodowe",
+        "desc": "Wysyłaj powiadomienia, gdy pogoda się zmienia lub zostaną wydane ostrzeżenia"
+      },
+      "daily": {
+        "title": "Prognoza dwa razy dziennie",
+        "desc": "Wysyłaj poranne i wieczorne podsumowanie warunków pogodowych na dany dzień"
+      },
+      "government": {
+        "title": "Ostrzeżenia rządowe",
+        "desc": "Wysyłaj oficjalne ostrzeżenia o groźnej pogodzie dla twojej lokalizacji",
+        "never": "Nigdy",
+        "last_success": "Ostatni sukces",
+        "sources": "Dostępne źródła",
+        "status": {
+          "title": "Stan źródeł ostrzeżeń",
+          "ok": "Połączono",
+          "partial": "Częściowo połączono",
+          "unavailable": "Niedostępne",
+          "disabled": "Wyłączone",
+          "unknown": "Nieznany"
+        }
+      },
+      "quiet": {
+        "title": "Godziny ciszy",
+        "desc": "Wstrzymuj mniej pilne alerty w tych godzinach. Poważne ostrzeżenia rządowe, burze i gołoledź nadal będą docierać",
+        "range": {
+          "title": "Okres ciszy",
+          "desc": "Przeciągnij uchwyty, aby wybrać, kiedy alerty mają być wstrzymywane"
+        }
+      },
+      "kinds": {
+        "rain_soon": {
+          "title": "Wkrótce deszcz",
+          "desc": "W ciągu najbliższych kilku godzin spodziewany jest deszcz"
+        },
+        "snow_soon": {
+          "title": "Wkrótce śnieg",
+          "desc": "W ciągu najbliższych kilku godzin spodziewany jest śnieg"
+        },
+        "heavy_rain": {
+          "title": "Silny deszcz",
+          "desc": "Prognozowane są silne opady deszczu"
+        },
+        "heavy_snow": {
+          "title": "Intensywne opady śniegu",
+          "desc": "Prognozowane są intensywne opady śniegu"
+        },
+        "thunderstorm": {
+          "title": "Burze",
+          "desc": "Prognozowane są burze"
+        },
+        "ice": {
+          "title": "Gołoledź",
+          "desc": "Prognozowane są oblodzenia"
+        },
+        "fog": {
+          "title": "Mgła",
+          "desc": "Prognozowana jest mgła"
+        },
+        "temp_rise": {
+          "title": "Wzrost temperatury",
+          "desc": "Temperatura ma gwałtownie wzrosnąć"
+        },
+        "temp_drop": {
+          "title": "Spadek temperatury",
+          "desc": "Temperatura ma gwałtownie spaść"
+        },
+        "hot": {
+          "title": "Upał",
+          "desc": "Prognozowane są bardzo wysokie temperatury"
+        },
+        "cold": {
+          "title": "Mróz",
+          "desc": "Prognozowane są bardzo niskie temperatury"
+        },
+        "wind": {
+          "title": "Silny wiatr",
+          "desc": "Prognozowany jest silny wiatr"
+        },
+        "uv": {
+          "title": "Indeks UV",
+          "desc": "Indeks UV ma być wysoki"
+        },
+        "air_quality": {
+          "title": "Jakość powietrza",
+          "desc": "Prognozowana jest zła jakość powietrza"
+        }
+      }
+    },
+    "fingerprint": {
+      "refresh": "Odśwież",
+      "cancel": "Anuluj",
+      "enrolled_count": "zarejestrowanych odcisków",
+      "header": {
+        "title": "Odciski palców",
+        "desc": "Zarządzanie uwierzytelnianiem biometrycznym i czytnikiem",
+        "ready": "Czytnik gotowy",
+        "not_found": "Nie wykryto czytnika",
+        "not_found_desc": "W tym systemie nie znaleziono czytnika biometrycznego",
+        "touch_type": "Dotyk",
+        "swipe_type": "Przeciągnięcie",
+        "stages_count": "Kroki: {count}"
+      },
+      "master": {
+        "title": "Logowanie odciskiem palca",
+        "desc": "Zezwalaj na odblokowywanie ekranu i uwierzytelnianie odciskiem"
+      },
+      "enrolled": {
+        "title": "Zapisane odciski",
+        "desc": "Lista palców zarejestrowanych w systemie",
+        "empty_title": "Brak zapisanych odcisków",
+        "empty_desc": "Zarejestruj palec poniżej, aby logować się bez wpisywania hasła",
+        "item_desc": "Odblokowywanie biometryczne aktywne",
+        "delete_tooltip": "Usuń odcisk",
+        "delete_all": "Usuń wszystkie",
+        "confirm_delete_title": "Usunąć odcisk?",
+        "confirm_delete_desc": "Czy na pewno chcesz usunąć ten odcisk palca?",
+        "deleted": "Odcisk pomyślnie usunięty"
+      },
+      "enroll": {
+        "title": "Dodaj odcisk",
+        "desc": "Wybierz palec i zeskanuj go na czytniku",
+        "select_finger": "Wybierz palec",
+        "hand_left": "Lewa ręka",
+        "hand_right": "Prawa ręka",
+        "button_start": "Dodaj",
+        "button_cancel": "Anuluj",
+        "button_done": "Gotowe",
+        "button_retry": "Spróbuj ponownie",
+        "active_title": "Skanowanie: {finger}",
+        "step": "Krok {current} z {total}",
+        "step_passed": "Świetnie! Podnieś palec i przyłóż ponownie",
+        "place_finger": "Przyłóż palec do czytnika",
+        "retry": "Nie rozpoznano. Spróbuj ponownie",
+        "swipe_too_short": "Za krótki ruch. Przeciągnij wolniej",
+        "not_centered": "Wyśrodkuj palec na czytniku",
+        "remove_retry": "Zabierz palec i przyłóż z powrotem",
+        "success": "Odcisk pomyślnie dodany!",
+        "failed": "Nie udało się zarejestrować odcisku",
+        "already_enrolled": "Już zarejestrowany"
+      },
+      "fingers": {
+        "right-thumb": "Prawy kciuk",
+        "right-index-finger": "Prawy palec wskazujący",
+        "right-middle-finger": "Prawy palec środkowy",
+        "right-ring-finger": "Prawy palec serdeczny",
+        "right-little-finger": "Prawy mały palec",
+        "left-thumb": "Lewy kciuk",
+        "left-index-finger": "Lewy palec wskazujący",
+        "left-middle-finger": "Lewy palec środkowy",
+        "left-ring-finger": "Lewy palec serdeczny",
+        "left-little-finger": "Lewy mały palec",
+        "right_thumb": "Prawy kciuk",
+        "right_index_finger": "Prawy palec wskazujący",
+        "right_middle_finger": "Prawy palec środkowy",
+        "right_ring_finger": "Prawy palec serdeczny",
+        "right_little_finger": "Prawy mały palec",
+        "left_thumb": "Lewy kciuk",
+        "left_index_finger": "Lewy palec wskazujący",
+        "left_middle_finger": "Lewy palec środkowy",
+        "left_ring_finger": "Lewy palec serdeczny",
+        "left_little_finger": "Lewy mały palec"
+      },
+      "finger_short": {
+        "thumb": "Kciuk",
+        "index-finger": "Wskazujący",
+        "middle-finger": "Środkowy",
+        "ring-finger": "Serdeczny",
+        "little-finger": "Mały"
+      },
+      "limits": {
+        "title": "Limit nieudanych prób",
+        "desc": "Tymczasowo wyłącz czytnik po 5 nieudanych próbach z rzędu",
+        "attempts_title": "Maksymalna liczba prób odcisku",
+        "attempts_desc": "Liczba błędnych skanów przed blokadą czytnika do podania hasła"
+      },
+      "objects_header": {
+        "title": "Zarejestrowane odciski",
+        "desc": "Zarządzaj odciskami palców i dodawaj nowe"
+      },
+      "finger_registered": "Zarejestrowano na %1",
+      "registered_desc": "Zapisany biometryczny odcisk palca",
+      "modal": {
+        "title": "Dodaj odcisk palca",
+        "select_desc": "Wybierz palec do zarejestrowania",
+        "start": "Rozpocznij skanowanie",
+        "cancel": "Anuluj",
+        "done": "Gotowe",
+        "all_enrolled": "Wszystkie 10 palców jest już zarejestrowanych",
+        "stage_info": "Krok %1 z %2 (%3%)"
+      }
+    },
+    "power": {
+      "refresh": "Odśwież",
+      "health_label": "Kondycja: %1%",
+      "status": {
+        "ac": "Zasilanie sieciowe",
+        "charging": "Ładowanie",
+        "discharging": "Rozładowywanie",
+        "full": "W pełni naładowana"
+      },
+      "desc": {
+        "ac_connected": "Praca na zasilaczu sieciowym",
+        "battery_active": "Praca na baterii"
+      },
+      "profile": {
+        "title": "Profil zasilania",
+        "desc": "Równowaga wydajności i zużycia energii"
+      },
+      "profiles": {
+        "title": "Profile zasilania",
+        "desc": "Wybierz tryb pracy procesora, karty graficznej i chłodzenia",
+        "saver_title": "Oszczędzanie energii",
+        "saver_desc": "Minimalne zużycie. Turbo Boost wyłączony",
+        "balanced_title": "Zrównoważony",
+        "balanced_desc": "Optymalna równowaga płynności i czasu pracy",
+        "perf_title": "Wydajność",
+        "perf_desc": "Maksymalne taktowanie i aktywny Boost"
+      },
+      "threshold": {
+        "title": "Ochrona baterii",
+        "desc": "Limit ładowania wydłużający żywotność ogniw",
+        "conservation_title": "Tryb oszczędzania",
+        "conservation_desc": "Ograniczenie ładowania do 80% w celu wydłużenia żywotności",
+        "custom_label": "Limit ładowania",
+        "custom_desc": "Maksymalny procent naładowania baterii"
+      },
+      "cpu_freq": {
+        "title": "Limit częstotliwości CPU",
+        "desc": "Ogranicz maksymalną częstotliwość rdzeni w trybie oszczędzania energii"
+      },
+      "cpu_mode_auto": "Automatycznie",
+      "cpu_mode_manual": "Ręcznie",
+      "cpu_freq_value": {
+        "title": "Maksymalna częstotliwość",
+        "desc": "Wybrany limit częstotliwości dla trybu oszczędzania energii"
+      },
+      "auto_brightness": {
+        "title": "Automatyczne obniżanie jasności",
+        "desc": "Przyciemniaj ekran po przejściu w tryb oszczędzania energii"
+      },
+      "saver_brightness": {
+        "title": "Docelowy poziom jasności",
+        "desc": "Poziom jasności ekranu w trybie oszczędzania energii"
+      },
+      "display_refresh": {
+        "title": "Zmniejsz częstotliwość odświeżania",
+        "desc": "Obniż częstotliwość odświeżania ekranu w trybie oszczędzania energii"
+      },
+      "display_refresh_target": {
+        "title": "Docelowa częstotliwość odświeżania",
+        "desc": "Częstotliwość odświeżania ekranu w trybie oszczędzania energii"
+      },
+      "time_remaining": "pozostało ~%1",
+      "time_until_full": "~%1 do pełnego naładowania",
+      "hours_short": "godz.",
+      "minutes_short": "min.",
+      "optimizations": {
+        "title": "Optymalizacje oszczędzania energii",
+        "desc": "Przełączaj sprzętowe zarządzanie energią i usprawnienia baterii",
+        "bus_device_pm_title": "Zasilanie magistrali i urządzeń (PCIe ASPM & USB)",
+        "bus_device_pm_desc": "Głębokie uśpienie PCIe ASPM i USB z ochroną myszy przed rozłączaniem",
+        "network_powersave_title": "Zarządzanie energią sieci (Wi-Fi i Ethernet)",
+        "network_powersave_desc": "Usypianie nieaktywnych portów Ethernet i stabilne uśpienie Wi-Fi",
+        "bluetooth_sleep_title": "Automatyczne wyłączanie Bluetooth",
+        "bluetooth_sleep_desc": "Wyłączaj moduł Bluetooth, gdy żadne urządzenia nie są połączone",
+        "storage_kernel_pm_title": "Pamięć masowa i timery jądra (NVMe & Watchdog)",
+        "storage_kernel_pm_desc": "Mniej wybudzeń jądra (wyłączony NMI watchdog) i opóźniony zapis na SSD",
+        "audio_powersave_title": "Oszczędzanie energii audio",
+        "audio_powersave_desc": "Wyłączaj zasilanie kodeka audio podczas ciszy",
+        "display_refresh_save_title": "Odświeżanie ekranu 48 Hz na baterii",
+        "display_refresh_save_desc": "Zmniejszenie odświeżania ekranu do 48 Hz na baterii w Hyprland i Sway",
+        "cpu_boost_title": "Turbo Boost procesora",
+        "cpu_boost_desc": "Pozwalaj rdzeniom procesora przekraczać taktowanie bazowe",
+        "wifi_powersave_title": "Oszczędzanie energii Wi-Fi",
+        "wifi_powersave_desc": "Zmniejszaj pobór mocy Wi-Fi podczas bezczynności",
+        "device_pm_title": "Zarządzanie energią urządzeń",
+        "device_pm_desc": "Automatycznie usypiaj bezczynne kontrolery magistrali i urządzenia USB",
+        "disk_writeback_title": "Opóźniony zapis na dysk",
+        "disk_writeback_desc": "Opróżniaj bufory zapisu co 60 s, aby umożliwić uśpienie dysku",
+        "nmi_watchdog_title": "Wyłącz NMI Watchdog",
+        "nmi_watchdog_desc": "Zatrzymaj okresowe przerwania zegara dla głębszych stanów C"
+      }
+    },
+    "wallpaper": {
+      "select_wallpaper": "Wybierz tapetę"
+    }
   },
   "sysnotif": {
     "battery": {
@@ -169,21 +1940,6 @@
       "dynamic": "Dynamiczny",
       "dynamic_active": "Dostosowuje się do twojego dźwięku"
     },
-    "presets": {
-      "flat": "Płaski",
-      "bass": "Basy",
-      "treble": "Wysokie tony",
-      "vocal": "Wokal",
-      "pop": "Pop",
-      "rock": "Rock",
-      "jazz": "Jazz",
-      "classic": "Klasyczna",
-      "custom": "Własny"
-    },
-    "searching_lyrics": "Szukanie tekstu utworu...",
-    "no_lyrics": "Nie znaleziono tekstu utworu",
-    "select_local_file": "Wybierz plik lokalny",
-    "lyrics": "Tekst utworu",
     "audio": {
       "title": "Dźwięk",
       "balance": "Balans kanałów",
@@ -203,7 +1959,22 @@
       "off": "Wyłączony",
       "balanced": "Zrównoważony",
       "night": "Nocny"
-    }
+    },
+    "presets": {
+      "flat": "Płaski",
+      "bass": "Basy",
+      "treble": "Wysokie tony",
+      "vocal": "Wokal",
+      "pop": "Pop",
+      "rock": "Rock",
+      "jazz": "Jazz",
+      "classic": "Klasyczna",
+      "custom": "Własny"
+    },
+    "searching_lyrics": "Szukanie tekstu utworu...",
+    "no_lyrics": "Nie znaleziono tekstu utworu",
+    "select_local_file": "Wybierz plik lokalny",
+    "lyrics": "Tekst utworu"
   },
   "network": {
     "tabs": {
@@ -491,7 +2262,10 @@
       "videos": "Wideo",
       "history": "Ostatnio zastosowane",
       "favorites": "Ulubione",
-      "recently_added": "Ostatnio dodane"
+      "recently_added": "Ostatnio dodane",
+      "download_failed": "Pobieranie nie powiodło się",
+      "search_rate_limited": "Przekroczono limit wyszukiwania, spróbuj ponownie wkrótce",
+      "search_failed": "Wyszukiwanie nie powiodło się"
     },
     "filters": {
       "all": "Wszystkie",
@@ -672,11 +2446,11 @@
       "snakeSpeed": "Prędkość",
       "lyricsLines": "Linie",
       "lyricsAlignment": "Wyrównanie",
-      "textContent": "Tekst",
-      "hideText": "Ukryj tekst",
-      "lineThickness": "Grubość",
       "usageStyle": "Styl",
+      "lineThickness": "Grubość",
       "visualizerStyle": "Styl wizualizatora",
+      "hideText": "Ukryj tekst",
+      "textContent": "Tekst",
       "updateRate": "Odświeżenia na minutę",
       "perMinute": "/min",
       "showNoLyrics": "Pokazuj tekst „brak tekstu utworu”",
@@ -687,19 +2461,23 @@
       "center": "Środek",
       "right": "Do prawej"
     },
+    "style": {
+      "wave": "Fala",
+      "circle": "Okrąg"
+    },
     "notes": {
       "empty": "Brak notatek"
     },
     "text": {
       "placeholder": "Wpisz tekst"
     },
-    "style": {
-      "circle": "Okrąg",
-      "wave": "Fala"
-    },
     "usageGraph": {
       "average": "Śr.",
       "peak": "Szczyt"
+    },
+    "user": {
+      "lock": "Zablokuj",
+      "uptime": "Działa · {time}"
     }
   },
   "cli": {
@@ -799,7 +2577,8 @@
       "stopped": "Demon Serpantinum został zatrzymany.",
       "status_running": "Demon Serpantinum jest uruchomiony (PID: {PID}).",
       "status_stopped": "Demon Serpantinum nie jest uruchomiony.",
-      "unknown_arg": "Nieznany argument: {ARG}"
+      "unknown_arg": "Nieznany argument: {ARG}",
+      "opt_vulkan": "Renderuj powłokę za pomocą Vulkan zamiast OpenGL"
     },
     "app_name": "Serpantinum",
     "easyeffects": {
@@ -961,17 +2740,17 @@
       "pkg_count_short": "{count} pak.",
       "hint_fast_forward": "Przewiń do przodu",
       "preview_mode_switched": "Tryb podglądu: {mode}",
+      "menu_keyboard": "Układ klawiatury i skrót",
       "compositors_prompt": " Konfiguracja kompozytora > ",
       "compositors_header": " Przełącz obsługiwane kompozytory, a następnie wybierz gotowe ",
       "sddm_prompt": " Konfiguracja SDDM > ",
       "sddm_header": " Przełącz opcje, a następnie wybierz gotowe ",
-      "main_menu_prompt": " Menu główne > ",
-      "main_menu_header": " Użyj strzałek do nawigacji, Enter aby wybrać ",
+      "menu_additional_pkgs": "Dodatkowe pakiety",
+      "additional_pkgs_title": "=== Wybór dodatkowych pakietów ===",
       "additional_pkgs_header": "  Wybierz opcjonalne pakiety, a następnie wybierz gotowe  ",
       "additional_pkgs_prompt": "  Dodatkowe pakiety > ",
-      "additional_pkgs_title": "=== Wybór dodatkowych pakietów ===",
-      "menu_additional_pkgs": "Dodatkowe pakiety",
-      "menu_keyboard": "Układ klawiatury i skrót",
+      "main_menu_prompt": " Menu główne > ",
+      "main_menu_header": " Użyj strzałek do nawigacji, Enter aby wybrać ",
       "menu_fast_mirrors": "Szybkie serwery lustrzane i Chaotic-AUR",
       "complete_keyboard": "Klawiatura",
       "complete_additional": "Dodatkowe pak.",
@@ -1018,16 +2797,16 @@
     "deps": {
       "syncing": "Synchronizacja i aktualizacja pakietów systemowych (pacman -Syyu)...",
       "syncing_portage": "Synchronizacja drzewa Portage...",
+      "enabling_copr": "Włączanie repozytorium COPR {repo}...",
+      "enabling_terra": "Włączanie repozytorium Terra...",
+      "enabling_repo": "Włączanie repozytorium {repo}...",
+      "enabling_overlay": "Włączanie nakładki Gentoo {repo}...",
       "all_installed": "-> Wszystkie pakiety są już zainstalowane! Pomijanie etapu pobierania.",
       "missing_count": "-> Znaleziono {count} brakujących pakietów do zainstalowania.",
       "installing_title": "Instalowanie pakietów systemowych i zależności...",
       "installing_pkg": "Instalowanie {pkg}...",
       "install_ok": "Pomyślnie zainstalowano {pkg}",
       "install_failed": "Nie udało się zainstalować {pkg}",
-      "enabling_copr": "Włączanie repozytorium COPR {repo}...",
-      "enabling_repo": "Włączanie repozytorium {repo}...",
-      "enabling_overlay": "Włączanie nakładki Gentoo {repo}...",
-      "enabling_terra": "Włączanie repozytorium Terra...",
       "quickshell_outdated": "Quickshell {version} jest zbyt stary, wymagana jest wersja {minimum} lub nowsza. Aktualizowanie...",
       "quickshell_still_old": "Quickshell nadal jest starszy niż {minimum}. Zaktualizuj go ręcznie, w przeciwnym razie ustawienia się nie otworzą.",
       "ranking_pacman": "Wyszukiwanie i sortowanie najszybszych serwerów lustrzanych Pacman...",
@@ -1036,6 +2815,24 @@
       "pacman_skip": "Reflector niedostępny, pomijanie optymalizacji serwerów Pacman.",
       "ranking_chaotic": "Konfiguracja i sortowanie repozytorium binarnego Chaotic-AUR...",
       "chaotic_ok": "Serwery lustrzane Chaotic-AUR zostały pomyślnie posortowane."
+    },
+    "ski": {
+      "installing": "Instalowanie menedżera plików Ski...",
+      "up_to_date": "-> Ski {version} jest już zainstalowany.",
+      "installed": "Zainstalowano Ski {version}",
+      "install_failed": "Nie udało się zainstalować Ski",
+      "download_failed": "Nie udało się pobrać Ski, pomijanie. Możesz zainstalować go później z github.com/ilyamiro/Ski.",
+      "checksum_failed": "Pobrany plik Ski nie przeszedł weryfikacji sumy kontrolnej, pomijanie.",
+      "unsupported_arch": "Gotowe pakiety Ski istnieją tylko dla x86_64, pomijanie."
+    },
+    "audio": {
+      "installing": "Instalowanie silnika dźwięku Serpantinum...",
+      "up_to_date": "-> Silnik dźwięku Serpantinum {version} jest już zainstalowany.",
+      "installed": "Zainstalowano silnik dźwięku Serpantinum {version}",
+      "building": "Brak gotowego silnika dźwięku dla tego systemu, budowanie ze źródeł...",
+      "install_failed": "Nie udało się zainstalować silnika dźwięku Serpantinum. Korektor nie będzie działać, dopóki nie zostanie zainstalowany z github.com/ilyamiro/serpantinum-audio.",
+      "download_failed": "Nie udało się pobrać silnika dźwięku Serpantinum, pomijanie. Możesz zainstalować go później z github.com/ilyamiro/serpantinum-audio.",
+      "checksum_failed": "Pobrany silnik dźwięku nie przeszedł weryfikacji sumy kontrolnej, pomijanie."
     },
     "deploy": {
       "configuring_sddm": "Konfigurowanie menedżera logowania SDDM...",
@@ -1046,41 +2843,23 @@
       "sddm_no_backend": "Nie znaleziono ani Xorg, ani obsługiwanego kompozytora Wayland dla ekranu logowania (kwin_wayland/weston) w /usr/local/bin, /usr/bin ani /bin.",
       "sddm_skipped": "Pominięto konfigurację SDDM: nie znaleziono użytecznego serwera wyświetlania ani kompozytora ekranu logowania. Obecny menedżer logowania pozostaje bez zmian."
     },
-    "audio": {
-      "building": "Brak gotowego silnika dźwięku dla tego systemu, budowanie ze źródeł...",
-      "checksum_failed": "Pobrany silnik dźwięku nie przeszedł weryfikacji sumy kontrolnej, pomijanie.",
-      "download_failed": "Nie udało się pobrać silnika dźwięku Serpantinum, pomijanie. Możesz zainstalować go później z github.com/ilyamiro/serpantinum-audio.",
-      "installed": "Zainstalowano silnik dźwięku Serpantinum {version}",
-      "install_failed": "Nie udało się zainstalować silnika dźwięku Serpantinum. Korektor nie będzie działać, dopóki nie zostanie zainstalowany z github.com/ilyamiro/serpantinum-audio.",
-      "installing": "Instalowanie silnika dźwięku Serpantinum...",
-      "up_to_date": "-> Silnik dźwięku Serpantinum {version} jest już zainstalowany."
-    },
-    "core": {
-      "checksum_failed": "Pobrane usługi podstawowe nie przeszły weryfikacji sumy kontrolnej, pomijanie.",
-      "download_failed": "Nie udało się pobrać podstawowych usług Serpantinum, pomijanie. Możesz zainstalować je później z github.com/ilyamiro/serpantinum-core.",
-      "installed": "Zainstalowano podstawowe usługi Serpantinum {version}",
-      "install_failed": "Nie udało się zainstalować podstawowych usług Serpantinum. Monitorowanie zasobów systemu, wskaźniki blokady klawiszy i schowek nie będą działać, dopóki nie zostaną zainstalowane z github.com/ilyamiro/serpantinum-core.",
-      "installing": "Instalowanie podstawowych usług Serpantinum...",
-      "unsupported_arch": "Gotowe pakiety podstawowych usług istnieją tylko dla x86_64, pomijanie.",
-      "up_to_date": "-> Podstawowe usługi Serpantinum {version} są już zainstalowane."
-    },
     "gamma": {
-      "checksum_failed": "Pobrany filtr światła niebieskiego nie przeszedł weryfikacji sumy kontrolnej, pomijanie.",
-      "download_failed": "Nie udało się pobrać filtra światła niebieskiego Serpantinum, pomijanie. Możesz zainstalować go później z github.com/ilyamiro/serpantinum-gamma.",
+      "installing": "Instalowanie filtra światła niebieskiego Serpantinum...",
+      "up_to_date": "-> Filtr światła niebieskiego Serpantinum {version} jest już zainstalowany.",
       "installed": "Zainstalowano filtr światła niebieskiego Serpantinum {version}",
       "install_failed": "Nie udało się zainstalować filtra światła niebieskiego Serpantinum. Nie będzie działać, dopóki nie zostanie zainstalowany z github.com/ilyamiro/serpantinum-gamma.",
-      "installing": "Instalowanie filtra światła niebieskiego Serpantinum...",
-      "unsupported_arch": "Gotowe pakiety filtra światła niebieskiego istnieją tylko dla x86_64, pomijanie.",
-      "up_to_date": "-> Filtr światła niebieskiego Serpantinum {version} jest już zainstalowany."
+      "download_failed": "Nie udało się pobrać filtra światła niebieskiego Serpantinum, pomijanie. Możesz zainstalować go później z github.com/ilyamiro/serpantinum-gamma.",
+      "checksum_failed": "Pobrany filtr światła niebieskiego nie przeszedł weryfikacji sumy kontrolnej, pomijanie.",
+      "unsupported_arch": "Gotowe pakiety filtra światła niebieskiego istnieją tylko dla x86_64, pomijanie."
     },
-    "ski": {
-      "checksum_failed": "Pobrany plik Ski nie przeszedł weryfikacji sumy kontrolnej, pomijanie.",
-      "download_failed": "Nie udało się pobrać Ski, pomijanie. Możesz zainstalować go później z github.com/ilyamiro/Ski.",
-      "installed": "Zainstalowano Ski {version}",
-      "install_failed": "Nie udało się zainstalować Ski",
-      "installing": "Instalowanie menedżera plików Ski...",
-      "unsupported_arch": "Gotowe pakiety Ski istnieją tylko dla x86_64, pomijanie.",
-      "up_to_date": "-> Ski {version} jest już zainstalowany."
+    "core": {
+      "installing": "Instalowanie podstawowych usług Serpantinum...",
+      "up_to_date": "-> Podstawowe usługi Serpantinum {version} są już zainstalowane.",
+      "installed": "Zainstalowano podstawowe usługi Serpantinum {version}",
+      "install_failed": "Nie udało się zainstalować podstawowych usług Serpantinum. Monitorowanie zasobów systemu, wskaźniki blokady klawiszy i schowek nie będą działać, dopóki nie zostaną zainstalowane z github.com/ilyamiro/serpantinum-core.",
+      "download_failed": "Nie udało się pobrać podstawowych usług Serpantinum, pomijanie. Możesz zainstalować je później z github.com/ilyamiro/serpantinum-core.",
+      "checksum_failed": "Pobrane usługi podstawowe nie przeszły weryfikacji sumy kontrolnej, pomijanie.",
+      "unsupported_arch": "Gotowe pakiety podstawowych usług istnieją tylko dla x86_64, pomijanie."
     },
     "uninstall": {
       "stopping": "Zatrzymywanie Selion i jego usług...",
@@ -1089,1569 +2868,16 @@
       "done": "Selion zostało odinstalowane. Usuń wiersz autostartu z konfiguracji kompozytora, jeśli nie jest już potrzebny."
     }
   },
-  "guide": {
-    "about": {
-      "title": "Selion",
-      "loading": "Ładowanie...",
-      "unknown": "Nieznany",
-      "version_by": "v{version} • stworzone przez {author}",
-      "hardware": {
-        "device_name": "Nazwa urządzenia",
-        "processor": "Procesor",
-        "graphics": "Karta graficzna",
-        "memory": "Pamięć RAM",
-        "disk_capacity": "Pojemność dysku",
-        "integrated_graphics": "Zintegrowana karta graficzna"
-      },
-      "system": {
-        "os_name": "Nazwa systemu",
-        "kernel_version": "Wersja jądra",
-        "desktop": "Środowisko graficzne",
-        "shell": "Powłoka",
-        "uptime": "Czas pracy",
-        "default_os": "Linux"
-      },
-      "github_repo": "Nathant16/Selion-dots",
-      "update_available_v": "Dostępna aktualizacja v",
-      "changelog": "Lista zmian",
-      "update_btn": "Aktualizuj"
-    },
-    "tabs": {
-      "welcome": "Witaj",
-      "general": "Ogólne",
-      "display": "Ekran",
-      "bar": "Pasek",
-      "launcher": "Aktywator",
-      "theme": "Motyw",
-      "notifications": "Powiadomienia",
-      "idle": "Bezczynność",
-      "wellbeing": "Cyfrowa równowaga",
-      "tutorial": "Samouczek",
-      "update": "Aktualizacja",
-      "about": "O programie",
-      "display_widgets": "Widżety",
-      "display_general": "Ogólne",
-      "osd": "Menu ekranowe (OSD)",
-      "dock": "Dok",
-      "bar_general": "Ogólne",
-      "bar_modules": "Moduły",
-      "display_lockscreen": "Ekran blokady",
-      "screenshot": "Zrzut ekranu",
-      "theme_appearance": "Wygląd",
-      "theme_apps": "Motywy aplikacji",
-      "theme_wallpapers": "Tapety",
-      "general_main": "Ogólne",
-      "general_presets": "Presety",
-      "general_weather": "Pogoda",
-      "bar_side_modules": "Moduły boczne",
-      "fingerprint": "Odciski palców",
-      "power": "Zasilanie",
-      "packages": "Dodatkowe pakiety"
-    },
-    "launcher": {
-      "position": {
-        "title": "Pozycja na ekranie",
-        "desc": "Wybierz, do której krawędzi ekranu ma przylegać aktywator",
-        "top": "Góra",
-        "bottom": "Dół",
-        "left": "Lewo",
-        "right": "Prawo",
-        "center": "Środek"
-      },
-      "width": {
-        "title": "Szerokość aktywatora",
-        "desc": "Całkowita szerokość okna aktywatora w pikselach"
-      },
-      "items": {
-        "title": "Widoczne elementy",
-        "desc": "Liczba jednocześnie wyświetlanych wyników wyszukiwania"
-      },
-      "terminal": {
-        "title": "Polecenie terminala",
-        "desc": "Prefiks polecenia używany do uruchamiania poleceń > (np. kitty -e, alacritty -e, foot -e)"
-      },
-      "smart_ranking": {
-        "title": "Inteligentne sortowanie elementów w aktywatorze",
-        "desc": "Sortuj aplikacje według częstotliwości używania i spędzonego w nich czasu"
-      },
-      "test": "Otwórz aktywator",
-      "search": {
-        "title": "Wyszukiwarka internetowa",
-        "desc": "Wyszukiwarka używana, gdy zapytanie zaczyna się od ?"
-      }
-    },
-    "notifications": {
-      "dnd": {
-        "title": "Nie przeszkadzać",
-        "desc": "Wycisz wyskakujące powiadomienia z wyjątkiem krytycznych alertów"
-      },
-      "position": {
-        "title": "Pozycja powiadomień",
-        "desc": "Wybierz, gdzie na ekranie mają pojawiać się wyskakujące powiadomienia",
-        "top_right": "Prawy górny róg",
-        "top_left": "Lewy górny róg",
-        "bottom_right": "Prawy dolny róg",
-        "bottom_left": "Lewy dolny róg",
-        "top_center": "Góra środek",
-        "bottom_center": "Dół środek",
-        "select_on_screen": "Wybierz na ekranie...",
-        "close_selector": "Zamknij selektor"
-      },
-      "sound": {
-        "title": "Dźwięk powiadomienia",
-        "desc": "Odtwarzaj sygnał dźwiękowy po nadejściu powiadomienia"
-      },
-      "sound_file": {
-        "title": "Efekt dźwiękowy",
-        "desc": "Wybierz dźwięk odtwarzany przy przychodzących powiadomieniach"
-      },
-      "empty_graphic": {
-        "title": "Animacja pustego centrum",
-        "desc": "Wyświetlaj grafikę śpiącego kota w centrum powiadomień, gdy jest puste"
-      },
-      "right_click_close": {
-        "title": "Zamykaj prawym przyciskiem",
-        "desc": "Zamykaj powiadomienie prawym przyciskiem myszy"
-      },
-      "timeout_low": {
-        "title": "Limit czasu niskiej pilności",
-        "desc": "Jak długo powiadomienia o niskiej pilności pozostają na ekranie"
-      },
-      "timeout_normal": {
-        "title": "Normalny limit czasu",
-        "desc": "Jak długo zwykłe powiadomienia pozostają na ekranie"
-      },
-      "timeout_critical": {
-        "title": "Limit czasu pilnych",
-        "desc": "Jak długo pilne powiadomienia pozostają na ekranie"
-      },
-      "override_timeouts": {
-        "title": "Zastępuj limity czasu aplikacji",
-        "desc": "Domyślnie powyższe wartości są używane tylko wtedy, gdy aplikacja nie ustawia własnego limitu czasu. Włącz, aby używać ich zawsze"
-      },
-      "timeout_never": "Nigdy",
-      "test": "Powiadomienie testowe",
-      "test_desc": "To jest powiadomienie testowe"
-    },
-    "idle": {
-      "enabled": {
-        "title": "Włącz system bezczynności",
-        "desc": "Aktywuj zarządzanie energią i limity czasu blokady"
-      },
-      "manual_inhibit": {
-        "title": "Nie przeszkadzać (utrzymuj aktywność)",
-        "desc": "Ręcznie zapobiegaj przechodzeniu systemu w stan bezczynności"
-      },
-      "mpris_inhibit": {
-        "title": "Wstrzymaj podczas odtwarzania multimediów",
-        "desc": "Zapobiegaj akcjom bezczynności podczas odtwarzania multimediów"
-      },
-      "respect_inhibitors": {
-        "title": "Uwzględniaj blokady aplikacji",
-        "desc": "Respektuj blokady bezczynności Wayland zgłaszane przez aplikacje"
-      },
-      "pipeline_notice": "Kolejność: Przyciemnienie ekranu < blokada sesji < wyłączenie ekranu < uśpienie. Akcje naruszające tę kolejność są wykluczane.",
-      "order_violation": "Wykluczono",
-      "actions_header": {
-        "title": "Obiekty limitu czasu bezczynności",
-        "desc": "Konfiguruj limity czasu, wbudowane wyzwalacze i własne polecenia"
-      },
-      "action_name_placeholder": "Nazwa akcji",
-      "command_placeholder": "Polecenie do wykonania",
-      "custom_action_default": "Niestandardowa akcja bezczynności",
-      "custom_action_fallback": "Akcja bezczynności",
-      "warning_command": {
-        "title": "Polecenie ostrzegawcze",
-        "desc": "Przesunięcie czasowe i polecenie do wykonania przed akcją",
-        "placeholder": "np. serpantinum-core notify 'ostrzeżenie'"
-      },
-      "before_command": {
-        "title": "Polecenie poprzedzające",
-        "desc": "Wykonywane tuż przed wyzwoleniem akcji",
-        "placeholder": "np. playerctl pause"
-      },
-      "resume_command": {
-        "title": "Polecenie wznowienia",
-        "desc": "Wykonywane po wznowieniu aktywności przez użytkownika",
-        "placeholder": "np. serpantinum-core notify 'wznowiono'"
-      },
-      "dim": {
-        "title": "Przyciemnij ekran",
-        "desc": "Zmniejsz jasność ekranu przed zablokowaniem"
-      },
-      "dpms": {
-        "title": "Wyłącz ekran (DPMS)",
-        "desc": "Wyłącz sygnał wyjściowy monitora"
-      },
-      "lock": {
-        "title": "Zablokuj sesję",
-        "desc": "Zablokuj sesję po okresie braku aktywności"
-      },
-      "suspend": {
-        "title": "Uśpienie systemu",
-        "desc": "Przełącz system w tryb uśpienia"
-      },
-      "hooks": {
-        "title": "Uchwyty (polecenia powłoki)"
-      },
-      "custom_action_desc": "Niestandardowa akcja bezczynności i polecenie",
-      "lock_on_sleep": {
-        "title": "Blokuj przed uśpieniem",
-        "desc": "Blokuj sesję przed uśpieniem systemu, na przykład po zamknięciu pokrywy"
-      }
-    },
-    "welcome": {
-      "by_author": "autor: @{author}",
-      "about": "O programie",
-      "start_tutorial": "Rozpocznij samouczek",
-      "hold_for_tutorial": "Przytrzymaj, aby uruchomić samouczek"
-    },
-    "tutorial": {
-      "start": "Rozpocznij",
-      "section_title": "Samouczek: {section}",
-      "default_desc": "Kliknij, aby uruchomić samouczek"
-    },
-    "general": {
-      "language": {
-        "title": "Język",
-        "desc": "Wybierz język interfejsu systemu"
-      },
-      "uiscale": {
-        "title": "Skalowanie interfejsu",
-        "desc": "Ustaw ogólny współczynnik skali interfejsu"
-      },
-      "avatar": {
-        "title": "Zdjęcie profilowe",
-        "desc": "Wybierz zdjęcie profilowe",
-        "select": "Wybierz",
-        "select_image_path": "Wybierz ścieżkę do obrazu..."
-      },
-      "mutesfx": {
-        "title": "Wycisz efekty dźwiękowe",
-        "desc": "Wyłącz efekty dźwiękowe interfejsu użytkownika"
-      },
-      "sfxvolume": {
-        "title": "Zmień głośność efektów dźwiękowych",
-        "desc": "Nie wpływa na główne wyjścia dźwiękowe systemu"
-      },
-      "quickactions": {
-        "title": "Szybkie akcje",
-        "desc": "Włącz pływającą nakładkę szybkich akcji"
-      },
-      "location": {
-        "title": "Lokalizacja",
-        "desc": "Skonfiguruj lokalizację dla automatycznego cyklu słońca i pogody",
-        "popup_title": "Szczegóły lokalizacji",
-        "latitude": "Szerokość geograficzna",
-        "longitude": "Długość geograficzna",
-        "apply": "Zastosuj",
-        "autodetect": "Wykryj automatycznie",
-        "auto_detect": "Wykryj automatycznie"
-      },
-      "weatherinterval": {
-        "title": "Interwał odświeżania pogody",
-        "desc": "Częstotliwość odpytywania w minutach"
-      },
-      "weatherunit": {
-        "title": "Jednostka temperatury",
-        "desc": "Skala temperatury dla wyświetlania pogody",
-        "celsius": "Celsjusz",
-        "fahrenheit": "Fahrenheit",
-        "kelvin": "Kelwin"
-      },
-      "copysettings": {
-        "title": "Kopiuj ustawienia",
-        "desc": "Skopiuj konfigurację JSON do schowka",
-        "button": "Kopiuj ustawienia"
-      },
-      "screenshot_on_release": {
-        "title": "Przechwyć obszar po zwolnieniu myszy",
-        "desc": "Zrób zrzut ekranu zaraz po zakończeniu przeciągania, bez klikania migawki"
-      },
-      "presets": {
-        "save": {
-          "title": "Zapisz bieżącą konfigurację",
-          "desc": "Zapisz wszystkie ustawienia, widżety i tapety jako preset",
-          "button": "Zapisz preset"
-        },
-        "empty": "Brak presetów. Zapisz bieżącą konfigurację, aby utworzyć preset",
-        "confirm": {
-          "title": "Zastosować preset?",
-          "desc": "Czy na pewno chcesz zastosować ten preset bez wcześniejszego zapisania własnych ustawień? Zastąpi on bieżące ustawienia i nie będzie można ich odzyskać.",
-          "dont_show": "Nie pokazuj ponownie",
-          "apply": "Zastosuj",
-          "cancel": "Anuluj"
-        },
-        "export": {
-          "button": "Eksportuj",
-          "dialog": "Eksportuj preset",
-          "title": "Eksportuj preset"
-        },
-        "import": {
-          "button": "Importuj",
-          "desc": "Dodaj preset z pliku JSON. Użyj przycisku eksportu presetu, aby zapisać kopię do udostępniania",
-          "picker": "Wybierz plik presetu",
-          "title": "Importuj i eksportuj presety"
-        }
-      }
-    },
-    "display": {
-      "gamma": {
-        "title": "Filtr światła niebieskiego",
-        "desc": "Przełącz ciepłe oświetlenie ekranu"
-      },
-      "enable": {
-        "title": "Włącz ten monitor",
-        "desc": "Wyłączenie tej opcji spowoduje wyłączenie tego monitora"
-      },
-      "schedule": {
-        "title": "Harmonogram automatyczny",
-        "desc": "Automatycznie włączaj filtr światła niebieskiego w wybranych godzinach",
-        "range": {
-          "title": "Godziny działania",
-          "desc": "Przeciągnij uchwyty, aby wybrać godziny włączania i wyłączania filtra"
-        }
-      },
-      "temperature": {
-        "title": "Temperatura barwowa",
-        "desc": "Dostosuj intensywność temperatury barwowej",
-        "desc_auto": "Docelowa intensywność temperatury barwowej w zaplanowanym czasie"
-      },
-      "uiscale": {
-        "title": "Skalowanie interfejsu",
-        "desc": "Ustaw współczynnik skali wyświetlania dla tego monitora"
-      },
-      "widgets": {
-        "title": "Widżety pulpitu",
-        "desc": "Konfiguruj i rozmieszczaj widżety dla tego monitora",
-        "open": "Otwórz edytor",
-        "hide_bar": {
-          "title": "Ukryj pasek w edytorze",
-          "desc": "Automatycznie ukrywaj pasek podczas edycji widżetów w trybie edytora"
-        },
-        "show_distances": {
-          "title": "Pokazuj odległości",
-          "desc": "Pokazuj odległości między widżetami podczas ich przesuwania lub zmiany rozmiaru w edytorze"
-        },
-        "hide_presets": "Ukryj szablony",
-        "choose_preset": "Wybierz szablon",
-        "presets": {
-          "title": "Szablony widżetów"
-        },
-        "save_preset": {
-          "title": "Zapisz szablon"
-        },
-        "preset_name_placeholder": "Wprowadź nazwę szablonu...",
-        "screen_desc": "Konfiguruj i edytuj widżety pulpitu"
-      },
-      "lockscreen": {
-        "edit": {
-          "title": "Ekran blokady",
-          "desc": "Dostosuj układ ekranu blokady",
-          "button": "Edytuj ekran blokady"
-        },
-        "limits": {
-          "title": "Limity prób",
-          "desc": "Tymczasowo blokuj wpisywanie hasła i wyłącz czytnik linii papilarnych po zbyt wielu nieudanych próbach"
-        },
-        "password_attempts": {
-          "title": "Próby hasła",
-          "desc": "Nieudane próby, po których wpisywanie hasła zostanie zablokowane na 30 sekund"
-        },
-        "fingerprint_attempts": {
-          "title": "Próby odcisku palca",
-          "desc": "Nieudane skany, po których czytnik linii papilarnych zostanie wyłączony do następnego odblokowania"
-        },
-        "fingerprint": {
-          "title": "Włącz logowanie odciskiem palca",
-          "desc": "Zezwalaj na odblokowanie ekranu blokady odciskiem palca",
-          "manage": "Konfiguruj..."
-        },
-        "prompt_backdrop": {
-          "title": "Tło monitu o hasło",
-          "desc": "Pokaż pulpit lub tapetę za monitem o hasło",
-          "desktop": "Pulpit",
-          "wallpaper": "Tapeta"
-        },
-        "background": {
-          "select": "Wybierz tło",
-          "follow": "Podążaj za tapetą",
-          "custom": "Własne",
-          "follows_hint": "Podąża za tapetą",
-          "none": "Nie wybrano tła"
-        }
-      },
-      "layout_stage": "Rozmieszczenie monitorów 2D",
-      "monitors_detected": "monitor(y)",
-      "resolution": {
-        "title": "Rozdzielczość ekranu",
-        "desc": "Ustaw rozdzielczość ekranu"
-      },
-      "framerate": {
-        "title": "Częstotliwość odświeżania",
-        "desc": "Ustaw częstotliwość odświeżania ekranu (Hz)"
-      },
-      "layout_drag_hint": "Przeciągnij ekrany, aby je ustawić"
-    },
-    "bar": {
-      "modules": {
-        "vis": "Wizualizator",
-        "actions": "Akcje",
-        "workspaces": {
-          "style": {
-            "name": {
-              "pills": "Pigułki",
-              "numbers": "Numery",
-              "pacman": "Pacman",
-              "morph": "Morf",
-              "trace": "Ślad"
-            },
-            "morph": "Wyraziste zmieniające się kształty",
-            "trace": "Połączone węzły z wędrującym impulsem",
-            "pills": "Minimalistyczne wskaźniki w formie pigułek",
-            "numbers": "Numerowane indeksy",
-            "pacman": "Animowane kropki zręcznościowe"
-          },
-          "name": "Obszary robocze"
-        },
-        "media": "Multimedia",
-        "tray": "Zasobnik systemowy",
-        "keyboard": "Klawiatura",
-        "network": "Sieć",
-        "bluetooth": "Bluetooth",
-        "volume": "Głośność",
-        "battery": "Bateria",
-        "focus": "Aktywne okno",
-        "sysmon": "Monitor systemu",
-        "timedate": {
-          "name": "Data i godzina",
-          "style": {
-            "name": {
-              "classic": "Klasyczny",
-              "material": "Material",
-              "badge": "Matryca punktowa",
-              "pill": "Pigułka"
-            },
-            "classic": "Przejrzysty piętrowy układ czasu i daty",
-            "material": "Ukośne pogrubione cyfry akcentowe",
-            "badge": "Segmentowane karty w kształcie kapsułek"
-          }
-        },
-        "info": "Nagrywanie/minutnik",
-        "weather": "Pogoda",
-        "clock": "Zegar",
-        "notifications": "Powiadomienia",
-        "usage": "Użycie zasobów systemu"
-      },
-      "position": {
-        "title": "Pozycja paska",
-        "desc": "Pozycja paska na Twoim ekranie",
-        "top": "Góra",
-        "bottom": "Dół",
-        "left": "Lewo",
-        "right": "Prawo"
-      },
-      "monitors": {
-        "title": "Monitory",
-        "desc": "Wybierz, na których monitorach wyświetlać pasek"
-      },
-      "width": {
-        "title": "Szerokość paska",
-        "desc": "Ustaw szerokość paska w procentach"
-      },
-      "center_by_edges": {
-        "title": "Wyśrodkuj według krawędzi",
-        "desc": "Zachowuje równe marginesy po lewej i prawej stronie paska zamiast wyśrodkowania według środkowego modułu",
-        "desc_vertical": "Zachowuje równe marginesy u góry i na dole paska zamiast wyśrodkowania według środkowego modułu"
-      },
-      "workspaces": {
-        "title": "Wybierz liczbę wyświetlanych obszarów roboczych",
-        "disc": "Uwaga: nie wpływa to na rzeczywistą liczbę obszarów roboczych w kompozytorze",
-        "desc": "Liczba wyświetlanych obszarów roboczych",
-        "hide_empty": {
-          "title": "Ukryj puste obszary robocze",
-          "desc": "Pokaż tylko zajęte obszary robocze oraz aktywny"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz styl wizualny wskaźników obszarów roboczych"
-        },
-        "monitor_count": {
-          "desc": "Obszary robocze przypisane do tego monitora"
-        },
-        "per_monitor": {
-          "desc": "Tylko Hyprland. Numeruj obszary robocze od 1 na każdym monitorze i określ, ile obszarów przypada na dany monitor",
-          "title": "Numeracja dla każdego monitora",
-          "unavailable": "Dostępne tylko w Hyprland"
-        }
-      },
-      "style": {
-        "title": "Styl paska",
-        "desc": "Wybierz między wyglądem modułowym, jednolitym lub wypełnionym",
-        "modular": "Modułowy",
-        "solid": "Jednolity",
-        "fill": "Wypełniony"
-      },
-      "time": {
-        "title": "Format czasu",
-        "desc": "Ciąg formatujący (np. HH:mm:ss lub hh:mm AP)"
-      },
-      "guide_button": {
-        "title": "Przycisk przewodnika",
-        "desc": "Wyświetlaj przycisk wywołania przewodnika na górnym pasku"
-      },
-      "autohide": {
-        "title": "Automatyczne ukrywanie",
-        "desc": "Ukryj pasek, gdy kursor nie znajduje się nad nim"
-      },
-      "timeout": {
-        "title": "Czas do ukrycia",
-        "desc": "Opóźnienie przed ukryciem paska"
-      },
-      "config": {
-        "title": "Konfiguracja paska",
-        "desc": "Kliknij prawym przyciskiem myszy element, aby rozpocząć grupowanie, kliknij prawym przyciskiem inny, aby go dodać. Kliknij prawym przyciskiem zgrupowany element, aby go usunąć.",
-        "reset": "Zresetuj",
-        "available": "Dostępne",
-        "shown": "Widoczne",
-        "left": "Lewo",
-        "center": "Środek",
-        "right": "Prawo"
-      },
-      "distinct_pills": {
-        "title": "Włącz styl modułowy i kompaktowy dla widżetów",
-        "desc": "Nadaje modułom paska obrys prostokąta i zmniejsza ich rozmiar, dopasowując do modularnego wyglądu"
-      },
-      "timedate": {
-        "show_date": {
-          "title": "Pokaż datę",
-          "desc": "Wyświetlaj datę obok zegara"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz styl wizualny wyświetlania zegara i daty"
-        }
-      },
-      "vis": {
-        "bars": {
-          "title": "Liczba słupków",
-          "desc": "Liczba wyświetlanych słupków częstotliwości"
-        },
-        "alignment": {
-          "title": "Wyrównanie",
-          "desc": "Wyśrodkuj wizualizator lub wyrównaj do góry lub do dołu"
-        },
-        "align": {
-          "center": "Środek",
-          "top": "Góra",
-          "bottom": "Dół",
-          "left": "Lewo",
-          "right": "Prawo"
-        },
-        "continuous": {
-          "title": "Ciągła fala",
-          "desc": "Renderuj gładką, płynną falę zamiast pojedynczych słupków"
-        }
-      },
-      "sysmon": {
-        "style": {
-          "title": "Styl okręgu",
-          "desc": "Wygląd wizualny pierścieni postępu",
-          "wave": "Pierścienie wypełnione płynną falą",
-          "circle": "Proste pierścienie postępu",
-          "name": {
-            "wave": "Fala",
-            "circle": "Okrąg"
-          }
-        },
-        "items": {
-          "title": "Statystyki",
-          "desc": "Przeciągaj statystyki, aby zmienić kolejność, lub przenieś je do dostępnych, aby je ukryć",
-          "cpu": "CPU",
-          "ram": "Pamięć",
-          "temp": "Temperatura",
-          "disk": "Dysk"
-        }
-      },
-      "bat": {
-        "show_percent": {
-          "title": "Pokaż procent",
-          "desc": "Wyświetlaj liczbowy procent naładowania baterii"
-        },
-        "show_icon": {
-          "title": "Pokaż ikonę",
-          "desc": "Wyświetlaj ikonę lub graficzny wskaźnik baterii"
-        },
-        "style": {
-          "title": "Styl baterii",
-          "desc": "Wybierz wygląd wizualny wskaźnika baterii",
-          "name": {
-            "classic": "Klasyczny",
-            "minimal": "Minimalistyczny",
-            "text": "Tekst",
-            "button": "Przycisk"
-          },
-          "classic": "Pigułka z gradientowym wypełnieniem fali",
-          "minimal": "Kapsułka w stylu iOS/Android",
-          "text": "Czysty tekst i ikona bez tła",
-          "button": "Interaktywny przycisk-pigułka z tłem"
-        }
-      },
-      "wifi": {
-        "show_icon": {
-          "title": "Pokaż ikonę",
-          "desc": "Wyświetlaj ikonę sieci lub wskaźnik sygnału"
-        },
-        "show_name": {
-          "title": "Pokaż nazwę",
-          "desc": "Wyświetlaj SSID sieci lub tekst stanu połączenia"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz wygląd wizualny modułu sieci",
-          "name": {
-            "button": "Przycisk",
-            "text": "Tekst"
-          },
-          "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
-        }
-      },
-      "bt": {
-        "show_icon": {
-          "title": "Pokaż ikonę",
-          "desc": "Wyświetlaj ikonę stanu Bluetooth"
-        },
-        "show_name": {
-          "title": "Pokaż nazwę",
-          "desc": "Wyświetlaj nazwę połączonego urządzenia Bluetooth"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz wygląd wizualny modułu Bluetooth",
-          "name": {
-            "button": "Przycisk",
-            "text": "Tekst"
-          },
-          "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
-        }
-      },
-      "vol": {
-        "show_icon": {
-          "title": "Pokaż ikonę",
-          "desc": "Wyświetlaj ikonę głośnika"
-        },
-        "show_percent": {
-          "title": "Pokaż procent",
-          "desc": "Wyświetlaj liczbowy procent głośności dźwięku"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz wygląd wizualny modułu głośności",
-          "name": {
-            "button": "Przycisk",
-            "text": "Tekst"
-          },
-          "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
-        }
-      },
-      "kb": {
-        "show_icon": {
-          "title": "Pokaż ikonę",
-          "desc": "Wyświetlaj ikonę układu klawiatury"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz wygląd wizualny modułu klawiatury",
-          "name": {
-            "button": "Przycisk",
-            "text": "Tekst"
-          },
-          "button": "Interaktywny przycisk-pigułka z tłem",
-          "text": "Czysty tekst i ikona bez tła"
-        }
-      },
-      "media": {
-        "info_mode": {
-          "title": "Dodatkowe informacje",
-          "desc": "Wybierz, czy wyświetlać czas trwania utworu, czy wykonawcę",
-          "duration": "Czas trwania",
-          "author": "Wykonawca"
-        },
-        "width": {
-          "title": "Szerokość",
-          "desc": "Szerokość obszaru tytułu utworu"
-        },
-        "show_icon": {
-          "title": "Pokaż ikonę",
-          "desc": "Wyświetlaj okładkę albumu lub ikonę muzyki"
-        },
-        "show_controls": {
-          "title": "Pokaż kontrolki",
-          "desc": "Wyświetlaj przyciski poprzedni, odtwarzaj i następny"
-        },
-        "hide_when_idle": {
-          "title": "Ukryj, gdy nic nie jest odtwarzane",
-          "desc": "Ukrywaj widżet na pasku, gdy żadne multimedia nie są aktywne"
-        },
-        "preview": {
-          "title": "Tytuł utworu",
-          "author": "Wykonawca utworu"
-        },
-        "style": {
-          "title": "Styl multimediów",
-          "desc": "Wybierz wygląd wizualny modułu multimediów",
-          "name": {
-            "classic": "Klasyczny",
-            "ambient": "Ambient"
-          },
-          "classic": "Miniatura albumu na zwykłym tle",
-          "ambient": "Rozmyta okładka albumu za przyciskami"
-        }
-      },
-      "thickness": {
-        "title": "Grubość paska",
-        "desc": "Zmień grubość paska, moduły dostosują się do niej"
-      },
-      "menu": {
-        "items": {
-          "title": "Przyciski",
-          "desc": "Przeciągaj przyciski, aby zmienić kolejność, lub przenieś je do dostępnych, aby je ukryć",
-          "settings": "Ustawienia",
-          "launcher": "Aktywator",
-          "night_light": "Światło nocne",
-          "caffeine": "Kofeina",
-          "shuffle": "Losowa tapeta",
-          "color_picker": "Próbnik kolorów",
-          "clipboard": "Schowek"
-        },
-        "style": {
-          "title": "Styl",
-          "desc": "Wybierz wygląd modułu menu",
-          "name": {
-            "button": "Przycisk",
-            "icon": "Ikona"
-          },
-          "button": "Interaktywne przyciski z ikonami i tłem",
-          "icon": "Czyste ikony bez tła"
-        }
-      },
-      "height": {
-        "title": "Wysokość paska",
-        "desc": "Ustaw wysokość paska w procentach"
-      }
-    },
-    "theme": {
-      "font": {
-        "title": "Czcionka",
-        "desc": "Wybierz domyślną czcionkę używaną przez Serpantinum",
-        "select": "Wybierz..."
-      },
-      "radius": {
-        "title": "Promień zaokrąglenia",
-        "desc": "Promień zaokrąglenia rogów elementów interfejsu"
-      },
-      "colors": {
-        "title": "Motywy kolorystyczne",
-        "desc": "Wybierz predefiniowaną paletę barw lub utwórz własny motyw.",
-        "search": "Szukaj motywów..."
-      },
-      "wallpaper": {
-        "title": "Katalog tapet",
-        "desc": "Katalog do przeszukiwania tapet",
-        "select_dir": "Wybierz katalog...",
-        "select_wallpaper": "Wybierz tapetę",
-        "select": "Tapeta",
-        "carousel": {
-          "title": "Karuzela tapet",
-          "desc": "Pokazuj losową tapetę z katalogu według harmonogramu, przechodząc przez wszystkie przed powtórzeniem",
-          "interval": {
-            "title": "Interwał zmiany",
-            "desc": "Sekundy między zmianami tapety, od 10 sekund do tygodnia"
-          }
-        },
-        "transition": {
-          "mode": {
-            "title": "Przejście",
-            "random": "Losowe",
-            "custom": "Własny zestaw",
-            "desc_random": "Używaj losowego przejścia przy każdej zmianie tapety",
-            "desc_custom": "Losuj spośród wybranych przejść. Klikaj podglądy, aby je dodać lub usunąć"
-          },
-          "fade": {
-            "name": "Zanikanie",
-            "desc": "Płynne przenikanie do nowej tapety"
-          },
-          "wipe": {
-            "name": "Rozsunięcie",
-            "desc": "Rozsuń od środka ekranu"
-          },
-          "circle": {
-            "name": "Koło",
-            "desc": "Powiększaj koło, aż zakryje ekran"
-          },
-          "swipe": {
-            "name": "Przesunięcie",
-            "desc": "Przesuń przez ekran od krawędzi lub rogu"
-          },
-          "paint": {
-            "name": "Farba",
-            "desc": "Maluj nową tapetę komórka po komórce z kolonii rosnących na ekranie"
-          },
-          "wave": {
-            "name": "Płynna fala",
-            "desc": "Przesuwa zakrzywioną falę cieczy przez cały ekran",
-            "direction_desc": "Krawędź lub narożnik, od którego zaczyna się fala"
-          },
-          "blinds": {
-            "name": "Żaluzje",
-            "desc": "Otwiera równoległe lamele na ekranie w przesuniętej fali",
-            "orientation_desc": "Oś, wzdłuż której otwierają się żaluzje"
-          },
-          "clock": {
-            "name": "Przejście zegarowe",
-            "desc": "Zamiata zgodnie z ruchem wskazówek zegara jak wiązka radaru",
-            "origin_desc": "Punkt, wokół którego obraca się przejście"
-          },
-          "hex": {
-            "name": "Siatka sześciokątów",
-            "desc": "Odsłania nową tapetę przez falujący plaster miodu",
-            "size_title": "Rozmiar sześciokąta",
-            "size_desc": "Rozmiar każdego sześciokątnego kafelka w siatce"
-          },
-          "ink": {
-            "name": "Rozlewanie tuszu",
-            "desc": "Rozlewa się organicznie po ekranie niczym tusz akwarelowy"
-          },
-          "orientation": {
-            "title": "Orientacja",
-            "desc": "Oś, wzdłuż której otwiera się przejście",
-            "random": "Losowa",
-            "horizontal": "Pozioma",
-            "vertical": "Pionowa"
-          },
-          "origin": {
-            "title": "Początek",
-            "desc": "Gdzie zaczyna się koło. Menu pulpitu zawsze zaczyna je tam, gdzie kliknięto",
-            "random": "Losowy",
-            "center": "Środek"
-          },
-          "direction": {
-            "title": "Kierunek",
-            "desc": "Krawędź lub róg, od którego zaczyna się przesunięcie",
-            "random": "Losowy",
-            "left": "Od lewej",
-            "right": "Od prawej",
-            "top": "Od góry",
-            "bottom": "Od dołu",
-            "top_left": "Od lewego górnego rogu",
-            "top_right": "Od prawego górnego rogu",
-            "bottom_left": "Od lewego dolnego rogu",
-            "bottom_right": "Od prawego dolnego rogu"
-          }
-        },
-        "no_wallpaper_selected": "Nie wybrano tapety",
-        "show_selion": {
-          "title": "Pokaż tapety Selion",
-          "desc": "Uwzględnij wbudowany pakiet tapet Selion obok własnych tapet"
-        }
-      },
-      "element_opacity": {
-        "title": "Przezroczystość elementów",
-        "desc": "Przezroczystość paska, docka, widżetów i wszystkich innych elementów powłoki"
-      },
-      "blur_background": {
-        "title": "Dodaj rozmyte tło z tapety",
-        "desc": "Rozmywa tapetę za każdym elementem używającym przezroczystości",
-        "style": {
-          "blur": "Rozmycie",
-          "liquid": "Płynne szkło"
-        }
-      },
-      "apps": {
-        "loading": "Wyszukiwanie zainstalowanych aplikacji...",
-        "status": {
-          "error": "Nie udało się zastosować: {detail}"
-        },
-        "issue": {
-          "missing_config": "Nie znaleziono konfiguracji. Dodaj to do {file}: {line}",
-          "system_config": "Twoja konfiguracja to {file}. Dodaj do niej: {line}",
-          "read_only": "{file} jest tylko do odczytu. Dodaj do niego: {line}",
-          "manual": "Nie można bezpiecznie edytować konfiguracji. Dodaj to do {file}: {line}",
-          "no_theme": "Zainstaluj motyw {line}, aby aplikacje GTK 3 też korzystały z palety",
-          "env": "Ustaw {line} w środowisku sesji",
-          "requires": "Zainstaluj {line}, aby zmienić motyw aplikacji Qt",
-          "failed": "Nie udało się zaktualizować konfiguracji: {line}"
-        },
-        "hint": {
-          "select_in_app": "Wybierz motyw Serpantinum w ustawieniach aplikacji",
-          "restart": "Uruchom ponownie otwarte okna, aby zobaczyć nowe kolory",
-          "neovim": "Uruchom :colorscheme serpantinum, aby go użyć",
-          "helix": "Uruchom :config-reload w otwartych edytorach, aby zobaczyć nowe kolory",
-          "fastfetch": "Uruchom fastfetch -c serpantinum, aby go użyć",
-          "spicetify": "Uruchom spicetify config current_theme Serpantinum, a potem spicetify apply",
-          "discord": "Włącz Serpantinum w ustawieniach motywów klienta",
-          "emacs": "Uruchom M-x load-theme serpantinum, aby go użyć",
-          "steam": "Zainstaluj Material-Theme przez Millennium, a potem wybierz Matugen w jego ustawieniach kolorów",
-          "heroic": "Ustaw w Heroic ścieżkę własnych motywów na jego folder motywów, a potem wybierz serpantinum",
-          "telegram": "Wczytaj plik motywu z ustawień czatu w Telegramie"
-        },
-        "list": {
-          "title": "Aplikacje z motywem",
-          "desc": "Aplikacje, które korzystają z kolorów powłoki. Dodaj więcej z listy"
-        },
-        "add": {
-          "title": "Dodaj aplikację"
-        },
-        "empty": "Brak aplikacji z motywem. Dodaj jedną z listy"
-      },
-      "mode": {
-        "title": "Tryb kolorów",
-        "desc": "Przełączaj powłokę, GTK, Qt i inne aplikacje z motywem między jasnym a ciemnym",
-        "light": "Jasny",
-        "dark": "Ciemny",
-        "fixed": "Narzucony przez wybrany motyw kolorów. Wybierz Matugen, aby zmienić tryb"
-      },
-      "delete_theme": "Usuń",
-      "apply_to_windows": {
-        "title": "Apply effects to windows",
-        "desc": "Enable transparency and blur for terminal and file manager windows"
-      }
-    },
-    "file_picker": {
-      "title": "Wybierz obraz",
-      "input_placeholder": "Szukaj...",
-      "not_found": "Nie znaleziono plików",
-      "no_file_selected": "Nie wybrano pliku",
-      "root": "Katalog główny",
-      "places": {
-        "home": "Katalog domowy",
-        "downloads": "Pobrane",
-        "pictures": "Obrazy",
-        "music": "Muzyka",
-        "documents": "Dokumenty"
-      },
-      "done": "Gotowe"
-    },
-    "font_picker": {
-      "title": "Wybierz czcionkę",
-      "input_placeholder": "Szukaj...",
-      "not_found": "Nie znaleziono elementów",
-      "places": {
-        "user_fonts": "Czcionki użytkownika",
-        "system_fonts": "Czcionki systemowe"
-      }
-    },
-    "sound_picker": {
-      "title": "Wybierz dźwięk powiadomienia",
-      "no_sound_selected": "Nie wybrano dźwięku",
-      "places": {
-        "user_sounds": "Dźwięki użytkownika",
-        "system_sounds": "Dźwięki systemowe"
-      }
-    },
-    "theme_editor": {
-      "title": "Nowy motyw kolorystyczny",
-      "name_placeholder": "Nazwa motywu...",
-      "preview": "Podgląd",
-      "cancel": "Anuluj",
-      "save": "Zapisz",
-      "default_name": "Własny motyw",
-      "colors": {
-        "base": "Base",
-        "mantle": "Mantle",
-        "crust": "Crust",
-        "text": "Tekst",
-        "sub0": "Sub0",
-        "sub1": "Sub1",
-        "surf0": "Surf0",
-        "surf1": "Surf1",
-        "surf2": "Surf2",
-        "over0": "Over0",
-        "over1": "Over1",
-        "over2": "Over2",
-        "blue": "Niebieski",
-        "lavender": "Lawenda",
-        "sapphire": "Szafir",
-        "sky": "Błękitny",
-        "teal": "Morski",
-        "green": "Zielony",
-        "yellow": "Żółty",
-        "peach": "Brzoskwiniowy",
-        "maroon": "Bordowy",
-        "red": "Czerwony",
-        "mauve": "Fioletowy",
-        "pink": "Różowy",
-        "flamingo": "Flaming",
-        "rosewater": "Różana woda"
-      },
-      "edit_title": "Edytuj motyw niestandardowy"
-    },
-    "wellbeing": {
-      "desktop": "Pulpit",
-      "not_available": "Brak danych",
-      "am": "AM",
-      "pm": "PM",
-      "today": "Dzisiaj",
-      "week_overview": "Przegląd tygodnia",
-      "daily_average": "Średnia dzienna",
-      "no_data": "Brak danych",
-      "daily_usage": "Dzienne użycie",
-      "peak_hours": "Godziny szczytu",
-      "time_hm": "{h}h {m}m",
-      "time_m": "{m}m",
-      "months": {
-        "january": "Styczeń",
-        "february": "Luty",
-        "march": "Marzec",
-        "april": "Kwiecień",
-        "may": "Maj",
-        "june": "Czerwiec",
-        "july": "Lipiec",
-        "august": "Sierpień",
-        "september": "Wrzesień",
-        "october": "Październik",
-        "november": "Listopad",
-        "december": "Grudzień"
-      },
-      "days": {
-        "monday": "Poniedziałek",
-        "tuesday": "Wtorek",
-        "wednesday": "Środa",
-        "thursday": "Czwartek",
-        "friday": "Piątek",
-        "saturday": "Sobota",
-        "sunday": "Niedziela"
-      },
-      "settings": {
-        "title": "Ustawienia cyfrowej równowagi",
-        "overall_limit": "Ogólny dzienny limit",
-        "off": "Wył.",
-        "app_limits": "Limity użycia aplikacji",
-        "app_limits_desc": "Ustaw maksymalny dzienny czas dla aplikacji",
-        "excluded_apps": "Wykluczone aplikacje",
-        "excluded_apps_desc": "Wyklucz aplikacje ze śledzenia",
-        "overall_limit_desc": "Powiadom mnie, gdy łączny czas przed ekranem osiągnie tę wartość",
-        "no_limits": "Nie ustawiono limitów aplikacji",
-        "no_excluded": "Brak wykluczonych aplikacji",
-        "picker_search": "Szukaj aplikacji...",
-        "picker_empty": "Brak pasujących aplikacji",
-        "picker_apply": "Zastosuj",
-        "picker_cancel": "Anuluj",
-        "add_app": "Dodaj aplikację"
-      },
-      "notify": {
-        "title": "Cyfrowa równowaga",
-        "overall_reached": "Osiągnięto ogólny dzienny limit",
-        "app_reached": "Osiągnięto dzienny limit dla {app}"
-      },
-      "limit_overlay": {
-        "title": "Osiągnięto dzienny limit",
-        "hold": "Przytrzymaj, aby kontynuować"
-      },
-      "day": "Dzień",
-      "less": "Mniej",
-      "less_than_prev": "O {time} mniej niż poprzedniego dnia",
-      "limit_progress": "{used} z {limit} dziennego limitu",
-      "limit_reached": "Osiągnięto dzienny limit {limit}",
-      "more": "Więcej",
-      "more_than_prev": "O {time} więcej niż poprzedniego dnia",
-      "peak_hour": "Godzina szczytu",
-      "same_as_prev": "Tyle samo co poprzedniego dnia",
-      "week": "Tydzień",
-      "week_total": "Łącznie w tygodniu",
-      "same_time": "Ten sam czas",
-      "screen_time": "Czas przed ekranem"
-    },
-    "update_available": "Dostępna aktualizacja",
-    "osd": {
-      "capslock": {
-        "title": "Pokaż dla Caps Lock"
-      },
-      "numlock": {
-        "title": "Pokaż dla Num Lock"
-      },
-      "airplane": {
-        "title": "Pokaż dla trybu samolotowego"
-      },
-      "attach_bar": {
-        "title": "Dołącz do paska w stylu jednolitym/wypełnionym",
-        "desc": "Przyciągaj powiadomienia OSD do paska stanu w trybie jednolitym lub wypełnionym. Gdy wyłączone, OSD zawsze pozostaje w skonfigurowanej pozycji."
-      },
-      "test": "Testuj OSD",
-      "position": {
-        "title": "Pozycja OSD na ekranie",
-        "desc": "Przeciągnij pole podglądu, aby zmienić pozycję",
-        "select_on_screen": "Wybierz na ekranie...",
-        "close_selector": "Zamknij selektor",
-        "bottom_center": "Dół środek",
-        "bottom_left": "Lewy dolny róg",
-        "bottom_right": "Prawy dolny róg",
-        "top_center": "Góra środek",
-        "top_left": "Lewy górny róg",
-        "top_right": "Prawy górny róg"
-      },
-      "orientation": {
-        "horizontal": "Pozioma",
-        "vertical": "Pionowa"
-      },
-      "keyboard_layout": {
-        "title": "Pokaż przy zmianie układu klawiatury"
-      },
-      "note_reminder_duration": {
-        "title": "Przypomnienia o notatkach",
-        "desc": "Liczba sekund wyświetlania przypomnień u góry"
-      }
-    },
-    "common": {
-      "show_bar": "Pokaż pasek",
-      "unavailable": "Niedostępne"
-    },
-    "position": {
-      "custom": "Własna"
-    },
-    "dock": {
-      "enabled": {
-        "title": "Włącz dok",
-        "desc": "Włącz pływający dok aplikacji"
-      },
-      "position": {
-        "title": "Pozycja doku",
-        "desc": "Wybierz krawędź ekranu, do której ma być zakotwiczony dok",
-        "bottom": "Dół",
-        "top": "Góra",
-        "left": "Lewo",
-        "right": "Prawo"
-      },
-      "elements": {
-        "title": "Liczba elementów",
-        "desc": "Łączna liczba skrótów do aplikacji wyświetlanych w doku"
-      },
-      "size": {
-        "title": "Rozmiar elementu",
-        "desc": "Wymiary pojedynczych przycisków aplikacji w pikselach"
-      },
-      "autohide": {
-        "title": "Automatyczne ukrywanie",
-        "desc": "Ukryj dok, gdy kursor nie znajduje się przy krawędzi ekranu"
-      },
-      "timeout": {
-        "title": "Opóźnienie ukrywania",
-        "desc": "Czas przed ukryciem po opuszczeniu wskaźnika"
-      },
-      "floating": {
-        "title": "Pływający dok",
-        "desc": "Odłącz dok od krawędzi ekranu za pomocą zaokrąglonych rogów"
-      },
-      "transparency": {
-        "title": "Przezroczystość doku",
-        "desc": "Dostosuj poziom przezroczystości tła doku"
-      },
-      "apps": {
-        "title": "Aplikacje w doku",
-        "singular": "aplikacja",
-        "plural": "aplikacje",
-        "shuffle": "Wymieszaj aplikacje",
-        "empty": "Brak skonfigurowanych aplikacji w doku",
-        "enter_edit": "Edytuj",
-        "exit_edit": "Zakończ edycję",
-        "desc": "Skonfiguruj i uporządkuj aplikacje wyświetlane w doku"
-      },
-      "picker": {
-        "search": "Szukaj aplikacji...",
-        "done": "Gotowe",
-        "empty": "Brak pasujących aplikacji"
-      },
-      "override_bounds": {
-        "title": "Ignoruj korektę rozmiaru poza granicami ekranu",
-        "desc": "Zachowaj niestandardowy rozmiar elementów, nawet jeśli dok wykracza poza granice ekranu"
-      },
-      "scrolling": {
-        "title": "Włącz przewijanie elementów",
-        "desc": "Ogranicz liczbę widocznych elementów i umożliw przewijanie kółkiem myszy lub touchpadem"
-      },
-      "visible_elements": {
-        "title": "Widoczne elementy",
-        "desc": "Liczba elementów doku widocznych jednocześnie"
-      },
-      "hover_scale": {
-        "title": "Efekt powiększenia po najechaniu",
-        "desc": "Poziom powiększenia po najechaniu kursorem na elementy doku"
-      },
-      "cascade_scale": {
-        "title": "Skaluj sąsiednie elementy",
-        "desc": "Kaskadowe powiększenie sąsiednich ikon"
-      },
-      "exclusive": {
-        "title": "Tryb na wyłączność",
-        "desc": "Zapobiegaj zajmowaniu przez okna miejsca zarezerwowanego dla doku"
-      },
-      "on_top": {
-        "title": "Umieść dok nad oknami",
-        "desc": "Utrzymuj dok widoczny nad oknami aplikacji"
-      },
-      "smart_autohide": {
-        "title": "Inteligentne automatyczne ukrywanie",
-        "desc": "Automatycznie ukrywaj dok tylko wtedy, gdy otwarte są okna; pozostawiaj widoczny na pulpicie"
-      },
-      "focus_running": {
-        "title": "Aktywuj istniejące okno",
-        "desc": "Kliknięcie ikony aplikacji aktywuje jej otwarte okno zamiast uruchamiania nowej instancji"
-      },
-      "show_running_indicators": {
-        "title": "Wskaźniki uruchomienia",
-        "desc": "Pokaż wskaźniki w postaci kropki lub paska na ikonach otwartych aplikacji"
-      },
-      "show_running_apps": {
-        "title": "Pokaż otwarte aplikacje",
-        "desc": "Wyświetlaj nieprzypięte otwarte aplikacje w doku"
-      },
-      "running_scope": {
-        "title": "Zakres aktywnych okien",
-        "desc": "Filtruj uruchomione okna wyświetlane i kontrolowane przez dok",
-        "auto": "Automatycznie (domyślne kompozytora)",
-        "all": "Wszystkie obszary robocze i monitory",
-        "output": "Tylko bieżący monitor",
-        "workspace": "Tylko aktywny obszar roboczy"
-      },
-      "window_menu": {
-        "untitled": "Bez tytułu",
-        "new_window": "Nowe okno",
-        "pin": "Przypnij do doku",
-        "unpin": "Odepnij od doku"
-      },
-      "background": {
-        "title": "Rysuj tło za aplikacjami",
-        "desc": "Pokaż panel docka za ikonami aplikacji"
-      },
-      "icons_only": {
-        "title": "Tylko ikony",
-        "desc": "Ukryj pole za każdą aplikacją i pokazuj tylko jej ikonę"
-      }
-    },
-    "lyrics_picker": {
-      "title": "Wybierz plik z tekstem utworu",
-      "no_lyrics_selected": "Nie wybrano pliku z tekstem utworu"
-    },
-    "settings": "Ustawienia",
-    "search": {
-      "placeholder": "Szukaj w ustawieniach...",
-      "prompt": "Wpisz, aby wyszukać w ustawieniach...",
-      "indexing": "Indeksowanie ustawień...",
-      "no_results": "Nie znaleziono ustawień",
-      "results": "Wyniki wyszukiwania"
-    },
-    "screenshot": {
-      "ocr": {
-        "title": "Języki OCR",
-        "desc": "Rozpoznawanie tekstu automatycznie wykrywa język spośród zainstalowanych",
-        "search": "Szukaj języków...",
-        "install": "Zainstaluj",
-        "installing": "Instalowanie...",
-        "remove": "Usuń",
-        "removing": "Usuwanie...",
-        "installed": "Zainstalowano",
-        "failed": "Pobieranie nie powiodło się. Sprawdź połączenie.",
-        "offline": "Nie można połączyć się z listą języków. Wyświetlane są tylko zainstalowane języki.",
-        "loading": "Ładowanie języków..."
-      },
-      "directory": {
-        "title": "Folder zrzutów ekranu",
-        "desc": "Folder, w którym zapisywane są zrzuty ekranu",
-        "select_dir": "Wybierz katalog..."
-      }
-    },
-    "weather": {
-      "enabled": {
-        "title": "Alerty pogodowe",
-        "desc": "Wysyłaj powiadomienia, gdy pogoda się zmienia lub zostaną wydane ostrzeżenia"
-      },
-      "daily": {
-        "title": "Prognoza dwa razy dziennie",
-        "desc": "Wysyłaj poranne i wieczorne podsumowanie warunków pogodowych na dany dzień"
-      },
-      "government": {
-        "title": "Ostrzeżenia rządowe",
-        "desc": "Wysyłaj oficjalne ostrzeżenia o groźnej pogodzie dla twojej lokalizacji",
-        "never": "Nigdy",
-        "last_success": "Ostatni sukces",
-        "sources": "Dostępne źródła",
-        "status": {
-          "title": "Stan źródeł ostrzeżeń",
-          "ok": "Połączono",
-          "partial": "Częściowo połączono",
-          "unavailable": "Niedostępne",
-          "disabled": "Wyłączone",
-          "unknown": "Nieznany"
-        }
-      },
-      "quiet": {
-        "title": "Godziny ciszy",
-        "desc": "Wstrzymuj mniej pilne alerty w tych godzinach. Poważne ostrzeżenia rządowe, burze i gołoledź nadal będą docierać",
-        "range": {
-          "desc": "Przeciągnij uchwyty, aby wybrać, kiedy alerty mają być wstrzymywane",
-          "title": "Okres ciszy"
-        }
-      },
-      "kinds": {
-        "rain_soon": {
-          "title": "Wkrótce deszcz",
-          "desc": "W ciągu najbliższych kilku godzin spodziewany jest deszcz"
-        },
-        "snow_soon": {
-          "title": "Wkrótce śnieg",
-          "desc": "W ciągu najbliższych kilku godzin spodziewany jest śnieg"
-        },
-        "heavy_rain": {
-          "title": "Silny deszcz",
-          "desc": "Prognozowane są silne opady deszczu"
-        },
-        "heavy_snow": {
-          "title": "Intensywne opady śniegu",
-          "desc": "Prognozowane są intensywne opady śniegu"
-        },
-        "thunderstorm": {
-          "title": "Burze",
-          "desc": "Prognozowane są burze"
-        },
-        "ice": {
-          "title": "Gołoledź",
-          "desc": "Prognozowane są oblodzenia"
-        },
-        "fog": {
-          "title": "Mgła",
-          "desc": "Prognozowana jest mgła"
-        },
-        "temp_rise": {
-          "title": "Wzrost temperatury",
-          "desc": "Temperatura ma gwałtownie wzrosnąć"
-        },
-        "temp_drop": {
-          "title": "Spadek temperatury",
-          "desc": "Temperatura ma gwałtownie spaść"
-        },
-        "hot": {
-          "title": "Upał",
-          "desc": "Prognozowane są bardzo wysokie temperatury"
-        },
-        "cold": {
-          "title": "Mróz",
-          "desc": "Prognozowane są bardzo niskie temperatury"
-        },
-        "wind": {
-          "title": "Silny wiatr",
-          "desc": "Prognozowany jest silny wiatr"
-        },
-        "uv": {
-          "title": "Indeks UV",
-          "desc": "Indeks UV ma być wysoki"
-        },
-        "air_quality": {
-          "title": "Jakość powietrza",
-          "desc": "Prognozowana jest zła jakość powietrza"
-        }
-      }
-    },
-    "fingerprint": {
-      "refresh": "Odśwież",
-      "cancel": "Anuluj",
-      "enrolled_count": "zarejestrowanych odcisków",
-      "header": {
-        "title": "Odciski palców",
-        "desc": "Zarządzanie uwierzytelnianiem biometrycznym i czytnikiem",
-        "ready": "Czytnik gotowy",
-        "not_found": "Nie wykryto czytnika",
-        "not_found_desc": "W tym systemie nie znaleziono czytnika biometrycznego",
-        "touch_type": "Dotyk",
-        "swipe_type": "Przeciągnięcie",
-        "stages_count": "Kroki: {count}"
-      },
-      "master": {
-        "title": "Logowanie odciskiem palca",
-        "desc": "Zezwalaj na odblokowywanie ekranu i uwierzytelnianie odciskiem"
-      },
-      "enrolled": {
-        "title": "Zapisane odciski",
-        "desc": "Lista palców zarejestrowanych w systemie",
-        "empty_title": "Brak zapisanych odcisków",
-        "empty_desc": "Zarejestruj palec poniżej, aby logować się bez wpisywania hasła",
-        "item_desc": "Odblokowywanie biometryczne aktywne",
-        "delete_tooltip": "Usuń odcisk",
-        "delete_all": "Usuń wszystkie",
-        "confirm_delete_title": "Usunąć odcisk?",
-        "confirm_delete_desc": "Czy na pewno chcesz usunąć ten odcisk palca?",
-        "deleted": "Odcisk pomyślnie usunięty"
-      },
-      "enroll": {
-        "title": "Dodaj odcisk",
-        "desc": "Wybierz palec i zeskanuj go na czytniku",
-        "select_finger": "Wybierz palec",
-        "hand_left": "Lewa ręka",
-        "hand_right": "Prawa ręka",
-        "button_start": "Dodaj",
-        "button_cancel": "Anuluj",
-        "button_done": "Gotowe",
-        "button_retry": "Spróbuj ponownie",
-        "active_title": "Skanowanie: {finger}",
-        "step": "Krok {current} z {total}",
-        "step_passed": "Świetnie! Podnieś palec i przyłóż ponownie",
-        "place_finger": "Przyłóż palec do czytnika",
-        "retry": "Nie rozpoznano. Spróbuj ponownie",
-        "swipe_too_short": "Za krótki ruch. Przeciągnij wolniej",
-        "not_centered": "Wyśrodkuj palec na czytniku",
-        "remove_retry": "Zabierz palec i przyłóż z powrotem",
-        "success": "Odcisk pomyślnie dodany!",
-        "failed": "Nie udało się zarejestrować odcisku",
-        "already_enrolled": "Już zarejestrowany"
-      },
-      "fingers": {
-        "right-thumb": "Prawy kciuk",
-        "right-index-finger": "Prawy palec wskazujący",
-        "right-middle-finger": "Prawy palec środkowy",
-        "right-ring-finger": "Prawy palec serdeczny",
-        "right-little-finger": "Prawy mały palec",
-        "left-thumb": "Lewy kciuk",
-        "left-index-finger": "Lewy palec wskazujący",
-        "left-middle-finger": "Lewy palec środkowy",
-        "left-ring-finger": "Lewy palec serdeczny",
-        "left-little-finger": "Lewy mały palec",
-        "right_thumb": "Prawy kciuk",
-        "right_index_finger": "Prawy palec wskazujący",
-        "right_middle_finger": "Prawy palec środkowy",
-        "right_ring_finger": "Prawy palec serdeczny",
-        "right_little_finger": "Prawy mały palec",
-        "left_thumb": "Lewy kciuk",
-        "left_index_finger": "Lewy palec wskazujący",
-        "left_middle_finger": "Lewy palec środkowy",
-        "left_ring_finger": "Lewy palec serdeczny",
-        "left_little_finger": "Lewy mały palec"
-      },
-      "finger_short": {
-        "thumb": "Kciuk",
-        "index-finger": "Wskazujący",
-        "middle-finger": "Środkowy",
-        "ring-finger": "Serdeczny",
-        "little-finger": "Mały"
-      },
-      "limits": {
-        "title": "Limit nieudanych prób",
-        "desc": "Tymczasowo wyłącz czytnik po 5 nieudanych próbach z rzędu",
-        "attempts_title": "Maksymalna liczba prób odcisku",
-        "attempts_desc": "Liczba błędnych skanów przed blokadą czytnika do podania hasła"
-      },
-      "objects_header": {
-        "title": "Zarejestrowane odciski",
-        "desc": "Zarządzaj odciskami palców i dodawaj nowe"
-      },
-      "finger_registered": "Zarejestrowano na %1",
-      "registered_desc": "Zapisany biometryczny odcisk palca",
-      "modal": {
-        "title": "Dodaj odcisk palca",
-        "select_desc": "Wybierz palec do zarejestrowania",
-        "start": "Rozpocznij skanowanie",
-        "cancel": "Anuluj",
-        "done": "Gotowe",
-        "all_enrolled": "Wszystkie 10 palców jest już zarejestrowanych",
-        "stage_info": "Krok %1 z %2 (%3%)"
-      }
-    },
-    "power": {
-      "refresh": "Odśwież",
-      "health_label": "Kondycja: %1%",
-      "status": {
-        "ac": "Zasilanie sieciowe",
-        "charging": "Ładowanie",
-        "discharging": "Rozładowywanie",
-        "full": "W pełni naładowana"
-      },
-      "desc": {
-        "ac_connected": "Praca na zasilaczu sieciowym",
-        "battery_active": "Praca na baterii"
-      },
-      "profile": {
-        "title": "Profil zasilania",
-        "desc": "Równowaga wydajności i zużycia energii"
-      },
-      "profiles": {
-        "title": "Profile zasilania",
-        "desc": "Wybierz tryb pracy procesora, karty graficznej i chłodzenia",
-        "saver_title": "Oszczędzanie energii",
-        "saver_desc": "Minimalne zużycie. Turbo Boost wyłączony",
-        "balanced_title": "Zrównoważony",
-        "balanced_desc": "Optymalna równowaga płynności i czasu pracy",
-        "perf_title": "Wydajność",
-        "perf_desc": "Maksymalne taktowanie i aktywny Boost"
-      },
-      "threshold": {
-        "title": "Ochrona baterii",
-        "desc": "Limit ładowania wydłużający żywotność ogniw",
-        "conservation_title": "Tryb oszczędzania",
-        "conservation_desc": "Ograniczenie ładowania do 80% w celu wydłużenia żywotności",
-        "custom_label": "Limit ładowania",
-        "custom_desc": "Maksymalny procent naładowania baterii"
-      },
-      "cpu_freq": {
-        "title": "Limit częstotliwości CPU",
-        "desc": "Ogranicz maksymalną częstotliwość rdzeni w trybie oszczędzania energii"
-      },
-      "cpu_mode_auto": "Automatycznie",
-      "cpu_mode_manual": "Ręcznie",
-      "cpu_freq_value": {
-        "title": "Maksymalna częstotliwość",
-        "desc": "Wybrany limit częstotliwości dla trybu oszczędzania energii"
-      },
-      "auto_brightness": {
-        "title": "Automatyczne obniżanie jasności",
-        "desc": "Przyciemniaj ekran po przejściu w tryb oszczędzania energii"
-      },
-      "saver_brightness": {
-        "title": "Docelowy poziom jasności",
-        "desc": "Poziom jasności ekranu w trybie oszczędzania energii"
-      },
-      "time_remaining": "pozostało ~%1",
-      "time_until_full": "~%1 do pełnego naładowania",
-      "hours_short": "godz.",
-      "minutes_short": "min.",
-      "optimizations": {
-        "title": "Optymalizacje oszczędzania energii",
-        "desc": "Przełączaj sprzętowe zarządzanie energią i usprawnienia baterii",
-        "cpu_boost_title": "Turbo Boost procesora",
-        "cpu_boost_desc": "Pozwalaj rdzeniom procesora przekraczać taktowanie bazowe",
-        "wifi_powersave_title": "Oszczędzanie energii Wi-Fi",
-        "wifi_powersave_desc": "Zmniejszaj pobór mocy Wi-Fi podczas bezczynności",
-        "device_pm_title": "Zarządzanie energią urządzeń",
-        "device_pm_desc": "Automatycznie usypiaj bezczynne kontrolery magistrali i urządzenia USB",
-        "audio_powersave_title": "Oszczędzanie energii audio",
-        "audio_powersave_desc": "Wyłączaj zasilanie kodeka audio podczas ciszy",
-        "disk_writeback_title": "Opóźniony zapis na dysk",
-        "disk_writeback_desc": "Opróżniaj bufory zapisu co 60 s, aby umożliwić uśpienie dysku",
-        "nmi_watchdog_title": "Wyłącz NMI Watchdog",
-        "nmi_watchdog_desc": "Zatrzymaj okresowe przerwania zegara dla głębszych stanów C",
-        "bluetooth_sleep_title": "Automatyczne wyłączanie Bluetooth",
-        "bluetooth_sleep_desc": "Wyłączaj moduł Bluetooth, gdy żadne urządzenia nie są połączone",
-        "bus_device_pm_title": "Zasilanie magistrali i urządzeń (PCIe ASPM & USB)",
-        "bus_device_pm_desc": "Głębokie uśpienie PCIe ASPM i USB z ochroną myszy przed rozłączaniem",
-        "network_powersave_title": "Zarządzanie energią sieci (Wi-Fi i Ethernet)",
-        "network_powersave_desc": "Usypianie nieaktywnych portów Ethernet i stabilne uśpienie Wi-Fi",
-        "storage_kernel_pm_title": "Pamięć masowa i timery jądra (NVMe & Watchdog)",
-        "storage_kernel_pm_desc": "Mniej wybudzeń jądra (wyłączony NMI watchdog) i opóźniony zapis na SSD",
-        "display_refresh_save_title": "Odświeżanie ekranu 48 Hz na baterii",
-        "display_refresh_save_desc": "Zmniejszenie odświeżania ekranu do 48 Hz na baterii w Hyprland i Sway"
-      },
-      "display_refresh": {
-        "title": "Zmniejsz częstotliwość odświeżania",
-        "desc": "Obniż częstotliwość odświeżania ekranu w trybie oszczędzania energii"
-      },
-      "display_refresh_target": {
-        "title": "Docelowa częstotliwość odświeżania",
-        "desc": "Częstotliwość odświeżania ekranu w trybie oszczędzania energii"
-      }
-    },
-    "wallpaper": {
-      "select_wallpaper": "Wybierz tapetę"
-    }
+  "datetime": {
+    "full_date": "dddd, d MMMM",
+    "just_now": "Przed chwilą",
+    "minutes_ago": "{mins} min temu",
+    "yesterday": "Wczoraj {time}",
+    "short_month_day": "d MMM",
+    "short_month_day_year": "d MMM yyyy"
+  },
+  "common": {
+    "select": "Wybierz..."
   },
   "gov_alerts": {
     "status": {
@@ -2803,9 +3029,6 @@
       "tomorrow": "Jutro mgła. Maks. {max}, min. {min}."
     }
   },
-  "common": {
-    "select": "Wybierz..."
-  },
   "osd": {
     "keyboard_layout": "Układ klawiatury"
   },
@@ -2830,13 +3053,13 @@
     "keep_clipboard_sub": "Jeśli wyłączone — pierwotna zawartość schowka jest przywracana po wklejeniu"
   },
   "colors": {
-    "blue": "Niebieski",
-    "green": "Zielony",
-    "monochrome": "Monochromatyczny",
-    "orange": "Pomarańczowy",
-    "pink": "Różowy",
-    "purple": "Fioletowy",
     "red": "Czerwony",
-    "yellow": "Żółty"
+    "orange": "Pomarańczowy",
+    "yellow": "Żółty",
+    "green": "Zielony",
+    "blue": "Niebieski",
+    "purple": "Fioletowy",
+    "pink": "Różowy",
+    "monochrome": "Monochromatyczny"
   }
 }

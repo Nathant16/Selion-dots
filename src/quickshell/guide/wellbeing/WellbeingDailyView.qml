@@ -43,6 +43,7 @@ Flickable {
     }
 
     ScrollBar.vertical: StyledScrollBar {
+        policy: ScrollBar.AlwaysOff
         rootObj: dailyViewWrapper.rootObj
     }
 

@@ -56,7 +56,9 @@
       "bar_side_modules": "Yan modüller",
       "fingerprint": "Parmak izleri",
       "power": "Güç",
-      "packages": "Ek Paketler"
+      "packages": "Ek Paketler",
+      "notifications_main": "Bildirimler",
+      "notifications_styles": "Stiller"
     },
     "launcher": {
       "position": {
@@ -88,6 +90,20 @@
       "search": {
         "title": "Web arama sağlayıcısı",
         "desc": "? ile başlayan sorgularda kullanılan arama motoru"
+      },
+      "layout": {
+        "title": "Uygulama düzeni",
+        "desc": "Uygulamaları liste veya simge ızgarası olarak göster",
+        "list": "Liste",
+        "grid": "Izgara"
+      },
+      "grid_names": {
+        "title": "Uygulama adlarını göster",
+        "desc": "Izgaradaki simgelerin altında adları gösterin veya yalnızca simgeleri gösterin"
+      },
+      "grid_size": {
+        "title": "Izgara boyutu",
+        "desc": "Uygulama ızgarasındaki satır ve sütun sayısı"
       }
     },
     "notifications": {
@@ -116,8 +132,13 @@
         "desc": "Gelen uyarılar için çalınacak sesi seçin"
       },
       "empty_graphic": {
-        "title": "Boş merkez animasyonu",
-        "desc": "Bildirim merkezi boşken uyuyan kedi görselini gösterin"
+        "title": "Görsel göster",
+        "desc": "Bildirim merkezi boşken bir görsel göster",
+        "custom": {
+          "title": "Özel görsel",
+          "desc": "Boş bildirim merkezinde gösterilecek görseli seçin",
+          "reset": "Varsayılanı kullan"
+        }
       },
       "right_click_close": {
         "title": "Sağ tıkla kapat",
@@ -141,7 +162,47 @@
       },
       "timeout_never": "Asla",
       "test": "Test bildirimi",
-      "test_desc": "Bu bir test bildirimidir"
+      "test_desc": "Bu bir test bildirimidir",
+      "style": {
+        "classic": "Klasik",
+        "material": "Material",
+        "christmas": "Noel",
+        "preview_summary": "Yeni mesaj",
+        "preview_body": "Bugün daha sonra kahve içelim",
+        "default": {
+          "title": "Normal bildirimler",
+          "desc": "Normal uygulama bildirimlerinin görünümünü seçin"
+        },
+        "screenshot": {
+          "title": "Ekran görüntüsü bildirimleri",
+          "desc": "Kaydedilen ekran görüntüsü bildirimlerinin görünümünü seçin"
+        },
+        "weather": {
+          "title": "Hava durumu bildirimleri",
+          "desc": "Hava uyarıları ve tahminlerinin görünümünü seçin"
+        },
+        "battery": {
+          "title": "Pil bildirimleri",
+          "desc": "Pil uyarılarının görünümünü seçin"
+        },
+        "update": {
+          "title": "Güncelleme bildirimleri",
+          "desc": "Serpantinum güncelleme bildirimlerinin görünümünü seçin"
+        },
+        "preview_weather_summary": "Yakında şiddetli yağmur",
+        "preview_weather_body": "Yağmur yaklaşık 20 dakika içinde başlıyor",
+        "preview_battery_summary": "Pil zayıf",
+        "preview_battery_body": "%15 kaldı",
+        "preview_update_summary": "Güncelleme mevcut",
+        "preview_update_body": "Serpantinum'un yeni sürümü hazır",
+        "tab": {
+          "default": "Normal",
+          "screenshot": "Ekran görüntüsü",
+          "weather": "Hava durumu",
+          "battery": "Pil",
+          "update": "Güncelleme"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -281,7 +342,7 @@
       "presets": {
         "save": {
           "title": "Mevcut kurulumu kaydet",
-          "desc": "Tüm ayarları, widget'ları ve duvar kağıtlarını ön ayar olarak kaydet",
+          "desc": "Tüm ayarları, widget'ları, duvar kağıtlarını ve kilit ekranını ön ayar olarak kaydet",
           "button": "Ön ayarı kaydet"
         },
         "empty": "Henüz ön ayar yok. Oluşturmak için mevcut kurulumunu kaydet",
@@ -292,17 +353,24 @@
           "apply": "Uygula",
           "cancel": "İptal"
         },
-        "export": {
-          "button": "Dışa aktar",
-          "dialog": "Ön ayarı dışa aktar",
-          "title": "Ön ayarı dışa aktar"
-        },
         "import": {
-          "button": "İçe aktar",
+          "title": "Ön ayarları içe ve dışa aktar",
           "desc": "Bir JSON dosyasından ön ayar ekleyin. Paylaşılabilir bir kopya kaydetmek için ön ayarın dışa aktar düğmesini kullanın",
-          "picker": "Ön ayar dosyası seç",
-          "title": "Ön ayarları içe ve dışa aktar"
+          "button": "İçe aktar",
+          "picker": "Ön ayar dosyası seç"
+        },
+        "export": {
+          "title": "Ön ayarı dışa aktar",
+          "button": "Dışa aktar",
+          "dialog": "Ön ayarı dışa aktar"
+        },
+        "system": {
+          "christmas": "Noel"
         }
+      },
+      "daily_ping": {
+        "title": "Günlük ping",
+        "desc": "Aktif kullanıcıları saymak için günde bir boş istek gönderir. Hiçbir veri eklenmez"
       }
     },
     "display": {
@@ -389,10 +457,45 @@
           "custom": "Özel",
           "follows_hint": "Duvar kâğıdını izler",
           "none": "Arka plan seçilmedi"
+        },
+        "intro": {
+          "mode": {
+            "title": "Kilit animasyonu",
+            "random": "Rastgele",
+            "custom": "Özel seçim",
+            "desc_random": "Ekran her kilitlendiğinde rastgele bir animasyon kullan",
+            "desc_custom": "Seçili animasyonlar arasından rastgele seç. Eklemek veya kaldırmak için önizlemelere tıklayın"
+          },
+          "wave": {
+            "name": "Dalga"
+          },
+          "christmas": {
+            "name": "Noel tipisi"
+          },
+          "shatter": {
+            "name": "Parçalanma"
+          },
+          "curl": {
+            "name": "Sayfa kıvrılması"
+          },
+          "burn": {
+            "name": "Kor yanması"
+          },
+          "drop": {
+            "name": "Sıvı damlası"
+          },
+          "flip": {
+            "name": "Karo çevirme"
+          },
+          "glitch": {
+            "name": "Glitch erimesi"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Arka plan bulanıklığı",
+          "desc": "Kilit ekranı arka planının ne kadar bulanıklaştırılacağı"
         }
       },
-      "layout_stage": "2D Ekran Düzeni",
-      "monitors_detected": "monitör",
       "resolution": {
         "title": "Ekran Çözünürlüğü",
         "desc": "Ekran çözünürlüğünü ayarla"
@@ -401,6 +504,8 @@
         "title": "Yenileme Hızı",
         "desc": "Ekran yenileme hızını ayarlayın (Hz)"
       },
+      "layout_stage": "2D Ekran Düzeni",
+      "monitors_detected": "monitör",
       "layout_drag_hint": "Düzenlemek için ekranları sürükleyin"
     },
     "bar": {
@@ -414,13 +519,17 @@
               "numbers": "Sayılar",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "İz"
+              "trace": "İz",
+              "christmas": "Noel",
+              "christmas_2": "Noel hediyeleri"
             },
             "morph": "Dönüşen ifadeli şekiller",
             "trace": "Hareketli nabızlı bağlı düğümler",
             "pills": "Minimal hap göstergeleri",
             "numbers": "Numaralandırılmış göstergeler",
-            "pacman": "Animasyonlu arcade noktaları"
+            "pacman": "Animasyonlu arcade noktaları",
+            "christmas": "Parlayan Noel ampullerinden çelenk",
+            "christmas_2": "Etkin çalışma alanında açılan paketli hediyeler"
           },
           "name": "Çalışma alanları"
         },
@@ -440,18 +549,21 @@
               "classic": "Klasik",
               "material": "Material",
               "badge": "Nokta Matrisi",
-              "pill": "Hap"
+              "pill": "Hap",
+              "christmas": "Noel"
             },
             "classic": "Sade alt alta saat ve tarih",
             "material": "Çapraz kalın vurgu sayıları",
-            "badge": "Hap-kapsül bölmeli kartlar"
+            "badge": "Hap-kapsül bölmeli kartlar",
+            "christmas": "Çobanpüskülü ve kar yağışlı şenlikli saat"
           }
         },
         "info": "Kayıt/zamanlayıcı",
         "weather": "Hava Durumu",
-        "clock": "Saat",
         "notifications": "Bildirimler",
-        "usage": "Sistem kullanımı"
+        "usage": "Sistem kullanımı",
+        "clock": "Saat",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Çubuk konumu",
@@ -482,17 +594,17 @@
           "title": "Boş çalışma alanlarını gizle",
           "desc": "Yalnızca dolu olan çalışma alanlarını ve etkin olanı gösterin"
         },
-        "style": {
-          "title": "Stil",
-          "desc": "Çalışma alanı göstergeleri için görsel stili seçin"
+        "per_monitor": {
+          "title": "Monitör başına numaralandırma",
+          "desc": "Yalnızca Hyprland. Her monitörde çalışma alanlarını 1'den başlayarak numaralandırın ve her monitörün sahip olacağı çalışma alanı sayısını belirleyin",
+          "unavailable": "Yalnızca Hyprland'de kullanılabilir"
         },
         "monitor_count": {
           "desc": "Bu monitöre ait çalışma alanları"
         },
-        "per_monitor": {
-          "desc": "Yalnızca Hyprland. Her monitörde çalışma alanlarını 1'den başlayarak numaralandırın ve her monitörün sahip olacağı çalışma alanı sayısını belirleyin",
-          "title": "Monitör başına numaralandırma",
-          "unavailable": "Yalnızca Hyprland'de kullanılabilir"
+        "style": {
+          "title": "Stil",
+          "desc": "Çalışma alanı göstergeleri için görsel stili seçin"
         }
       },
       "style": {
@@ -571,8 +683,10 @@
           "circle": "Sade ilerleme halkaları",
           "name": {
             "wave": "Dalga",
-            "circle": "Daire"
-          }
+            "circle": "Daire",
+            "christmas": "Noel"
+          },
+          "christmas": "Baston şeker ilerlemeli süs topu halkaları"
         },
         "items": {
           "title": "İstatistikler",
@@ -599,12 +713,14 @@
             "classic": "Klasik",
             "minimal": "Minimal",
             "text": "Metin",
-            "button": "Düğme"
+            "button": "Düğme",
+            "christmas": "Noel"
           },
           "classic": "Degrade dalga dolgulu hap",
           "minimal": "Kapaklı iOS/Android kapsülü",
           "text": "Arka plan olmadan sade metin ve simge",
-          "button": "Arka planlı etkileşimli hap düğmesi"
+          "button": "Arka planlı etkileşimli hap düğmesi",
+          "christmas": "Kar örtülü baston şeker pil"
         }
       },
       "wifi": {
@@ -621,10 +737,12 @@
           "desc": "Ağ modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "bt": {
@@ -641,10 +759,12 @@
           "desc": "Bluetooth modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "vol": {
@@ -661,10 +781,16 @@
           "desc": "Ses modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel",
+            "circle": "Daire",
+            "wave": "Dalga"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap",
+          "circle": "Hoparlör simgesinin etrafında ilerleme halkası",
+          "wave": "Hoparlör simgesinin etrafında dalgalı ilerleme halkası"
         }
       },
       "kb": {
@@ -677,10 +803,12 @@
           "desc": "Klavye modülünün görsel görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "text": "Metin"
+            "text": "Metin",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli düğme hapı",
-          "text": "Arka plan olmadan sade metin ve simge"
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap"
         }
       },
       "media": {
@@ -715,10 +843,12 @@
           "desc": "Medya modülünün görsel görünümünü seçin",
           "name": {
             "classic": "Klasik",
-            "ambient": "Ambiyans"
+            "ambient": "Ambiyans",
+            "christmas": "Noel"
           },
           "classic": "Sade arka planda albüm küçük resmi",
-          "ambient": "Denetimlerin ardında bulanık albüm kapağı"
+          "ambient": "Denetimlerin ardında bulanık albüm kapağı",
+          "christmas": "Çelenkli ve kar yağışlı karlı oynatıcı"
         }
       },
       "thickness": {
@@ -742,15 +872,81 @@
           "desc": "Menü modülünün görünümünü seçin",
           "name": {
             "button": "Düğme",
-            "icon": "Simge"
+            "icon": "Simge",
+            "christmas": "Noel"
           },
           "button": "Arka planlı etkileşimli simge düğmeleri",
-          "icon": "Arka plansız sade simgeler"
+          "icon": "Arka plansız sade simgeler",
+          "christmas": "Noel Baba şapkalı süs topu düğmeleri"
         }
       },
       "height": {
         "title": "Çubuk yüksekliği",
         "desc": "Çubuğun yüksekliğini yüzde olarak ayarlayın"
+      },
+      "accent": {
+        "title": "Vurgu rengi",
+        "desc": "Bu modülün kullanacağı tema rengini seçin"
+      },
+      "weather": {
+        "style": {
+          "title": "Hava durumu stili",
+          "desc": "Hava durumu modülünün görünümünü seçin",
+          "name": {
+            "default": "Varsayılan",
+            "christmas": "Noel"
+          },
+          "default": "Güncel sıcaklıkla hava durumu simgesi",
+          "christmas": "Kar yağışlı ve Noel Baba şapkalı buzlu sıcaklık"
+        },
+        "show_icon": {
+          "title": "Simgeyi göster",
+          "desc": "Hava durumu simgesini sıcaklığın yanında göster"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Tepsi stili",
+          "desc": "Sistem tepsisinin görünümünü seçin",
+          "name": {
+            "default": "Varsayılan",
+            "christmas": "Noel",
+            "halloween": "Cadılar Bayramı"
+          },
+          "default": "Sade tepsi simgeleri",
+          "christmas": "Her uygulama kendine özel bir bayram süsü alır",
+          "halloween": "Balkabakları, yarasalar, örümcekler ve hayaletler uygulamalarına musallat olur"
+        }
+      },
+      "ring_thickness": {
+        "title": "Halka kalınlığı",
+        "desc": "İlerleme halkası çizgisinin genişliği"
+      },
+      "mic": {
+        "style": {
+          "title": "Stil",
+          "desc": "Mikrofon modülünün görünümünü seçin",
+          "name": {
+            "button": "Düğme",
+            "text": "Metin",
+            "christmas": "Noel",
+            "circle": "Daire",
+            "wave": "Dalga"
+          },
+          "button": "Arka planlı etkileşimli düğme hapı",
+          "text": "Arka plan olmadan sade metin ve simge",
+          "christmas": "Kar örtülü ve çobanpüskülü şenlikli hap",
+          "circle": "Mikrofon simgesinin etrafında ilerleme halkası",
+          "wave": "Mikrofon simgesinin etrafında dalgalı ilerleme halkası"
+        },
+        "show_icon": {
+          "title": "Simgeyi göster",
+          "desc": "Mikrofon simgesini göster"
+        },
+        "show_percent": {
+          "title": "Yüzdeyi göster",
+          "desc": "Mikrofon ses seviyesini yüzde olarak göster"
+        }
       }
     },
     "theme": {
@@ -763,10 +959,23 @@
         "title": "Kenarlık yarıçapı",
         "desc": "Arayüz ögeleri için köşe yarıçapı"
       },
+      "element_opacity": {
+        "title": "Öğe opaklığı",
+        "desc": "Çubuğun, dock'un, widget'ların ve diğer tüm kabuk öğelerinin opaklığı"
+      },
+      "blur_background": {
+        "title": "Bulanık duvar kağıdı arka planı ekle",
+        "desc": "Saydamlık kullanan her öğenin arkasındaki duvar kağıdını bulanıklaştırır",
+        "style": {
+          "blur": "Bulanıklık",
+          "liquid": "Sıvı cam"
+        }
+      },
       "colors": {
         "title": "Renk temaları",
         "desc": "Önceden tanımlanmış bir renk paleti ön ayarı seçin veya kendi özel temanızı oluşturun.",
-        "search": "Temalarda ara..."
+        "search": "Temalarda ara...",
+        "create": "Oluştur"
       },
       "wallpaper": {
         "title": "Duvar kâğıdı dizini",
@@ -866,18 +1075,19 @@
         "show_selion": {
           "title": "Selion duvar kâğıtlarını göster",
           "desc": "Özel duvar kâğıtlarınızın yanında yerleşik Selion duvar kâğıdı paketini de dahil edin"
-        }
-      },
-      "element_opacity": {
-        "title": "Öğe opaklığı",
-        "desc": "Çubuğun, dock'un, widget'ların ve diğer tüm kabuk öğelerinin opaklığı"
-      },
-      "blur_background": {
-        "title": "Bulanık duvar kağıdı arka planı ekle",
-        "desc": "Saydamlık kullanan her öğenin arkasındaki duvar kağıdını bulanıklaştırır",
-        "style": {
-          "blur": "Bulanıklık",
-          "liquid": "Sıvı cam"
+        },
+        "search_provider": {
+          "title": "Duvar kağıdı arama sağlayıcısı",
+          "desc": "Duvar kağıdı seçicisinin çevrimiçi duvar kağıdı aradığı yer",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Seçici stili",
+          "desc": "Duvar kağıdı seçicide duvar kağıtlarının nasıl yerleştirildiği",
+          "classic": "Klasik",
+          "grid": "Izgara",
+          "gallery": "Galeri"
         }
       },
       "apps": {
@@ -924,10 +1134,14 @@
         "dark": "Koyu",
         "fixed": "Seçilen renk teması tarafından belirlenir. Modu değiştirmek için Matugen'i seçin"
       },
-      "delete_theme": "Sil",
       "apply_to_windows": {
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
+      },
+      "delete_theme": "Sil",
+      "christmas_decorations": {
+        "title": "Noel süslemelerini etkinleştir",
+        "desc": "Ağ açılır penceresini, kontrol panelini, sistem panelini ve diğer kabuk pencerelerini bayramlar için süsler"
       }
     },
     "file_picker": {
@@ -943,7 +1157,8 @@
         "music": "Müzik",
         "documents": "Belgeler"
       },
-      "done": "Tamam"
+      "done": "Tamam",
+      "default": "Varsayılan"
     },
     "font_picker": {
       "title": "Bir yazı tipi seçin",
@@ -1052,6 +1267,17 @@
         "picker_cancel": "İptal",
         "add_app": "Uygulama ekle"
       },
+      "day": "Gün",
+      "week": "Hafta",
+      "less_than_prev": "Önceki günden {time} daha az",
+      "more_than_prev": "Önceki günden {time} daha fazla",
+      "same_as_prev": "Önceki günle aynı",
+      "limit_progress": "{used} / {limit} günlük sınır",
+      "limit_reached": "Günlük {limit} sınırına ulaşıldı",
+      "peak_hour": "En yoğun saat",
+      "week_total": "Haftalık toplam",
+      "less": "Daha az",
+      "more": "Daha fazla",
       "notify": {
         "title": "Dijital refah",
         "overall_reached": "Genel günlük sınırınıza ulaşıldı",
@@ -1061,17 +1287,6 @@
         "title": "Günlük sınıra ulaşıldı",
         "hold": "Devam etmek için basılı tutun"
       },
-      "day": "Gün",
-      "less": "Daha az",
-      "less_than_prev": "Önceki günden {time} daha az",
-      "limit_progress": "{used} / {limit} günlük sınır",
-      "limit_reached": "Günlük {limit} sınırına ulaşıldı",
-      "more": "Daha fazla",
-      "more_than_prev": "Önceki günden {time} daha fazla",
-      "peak_hour": "En yoğun saat",
-      "same_as_prev": "Önceki günle aynı",
-      "week": "Hafta",
-      "week_total": "Haftalık toplam",
       "same_time": "Aynı saatte",
       "screen_time": "Ekran süresi"
     },
@@ -1155,6 +1370,14 @@
         "title": "Kayan dock",
         "desc": "Yuvarlatılmış köşelerle dock'ı ekran kenarından ayırın"
       },
+      "background": {
+        "title": "Uygulamaların arkasına arka plan çiz",
+        "desc": "Dok panelini uygulama simgelerinin arkasında göster"
+      },
+      "icons_only": {
+        "title": "Yalnızca simgeler",
+        "desc": "Her uygulamanın arkasındaki kutuyu gizleyin ve yalnızca simgesini gösterin"
+      },
       "transparency": {
         "title": "Dock saydamlığı",
         "desc": "Dock arka planı opaklık seviyesini ayarlayın"
@@ -1227,18 +1450,10 @@
         "workspace": "Yalnızca etkin çalışma alanı"
       },
       "window_menu": {
-        "untitled": "Adsız",
         "new_window": "Yeni pencere",
         "pin": "Dock'a sabitle",
-        "unpin": "Dock'tan kaldır"
-      },
-      "background": {
-        "title": "Uygulamaların arkasına arka plan çiz",
-        "desc": "Dok panelini uygulama simgelerinin arkasında göster"
-      },
-      "icons_only": {
-        "title": "Yalnızca simgeler",
-        "desc": "Her uygulamanın arkasındaki kutuyu gizleyin ve yalnızca simgesini gösterin"
+        "unpin": "Dock'tan kaldır",
+        "untitled": "Adsız"
       }
     },
     "lyrics_picker": {
@@ -1301,8 +1516,8 @@
         "title": "Sessiz saatler",
         "desc": "Bu saatlerde acil olmayan uyarıları beklet. Şiddetli resmi uyarılar, fırtınalar ve buzlanma yine de iletilir",
         "range": {
-          "desc": "Uyarıların ne zaman bekletileceğini seçmek için tutamaçları sürükleyin",
-          "title": "Sessiz dönem"
+          "title": "Sessiz dönem",
+          "desc": "Uyarıların ne zaman bekletileceğini seçmek için tutamaçları sürükleyin"
         }
       },
       "kinds": {
@@ -1520,36 +1735,6 @@
         "title": "Hedef parlaklık düzeyi",
         "desc": "Güç tasarrufu modunda ekran parlaklığı düzeyi"
       },
-      "time_remaining": "yaklaşık %1 kaldı",
-      "time_until_full": "tam doluma %1",
-      "hours_short": "sa",
-      "minutes_short": "dk",
-      "optimizations": {
-        "title": "Güç tasarrufu iyileştirmeleri",
-        "desc": "Donanım güç yönetimini ve pil tasarrufu ince ayarlarını aç/kapat",
-        "cpu_boost_title": "İşlemci Turbo Boost",
-        "cpu_boost_desc": "İşlemci çekirdeklerinin temel saat hızının üzerine çıkmasına izin ver",
-        "wifi_powersave_title": "Wi-Fi Güç Tasarrufu",
-        "wifi_powersave_desc": "Boşta kalma sürelerinde Wi-Fi güç tüketimini azalt",
-        "device_pm_title": "Cihaz Çalışma Zamanı Güç Yönetimi",
-        "device_pm_desc": "Boştaki veri yolu denetleyicilerini ve USB aygıtlarını otomatik askıya al",
-        "audio_powersave_title": "Ses Güç Tasarrufu",
-        "audio_powersave_desc": "Sessizken ses kodeğini kapat",
-        "disk_writeback_title": "Gecikmeli Disk Geri Yazımı",
-        "disk_writeback_desc": "Sürücünün uyku moduna geçebilmesi için kirli arabellekleri her 60 sn'de bir diske yaz",
-        "nmi_watchdog_title": "NMI Watchdog'u Devre Dışı Bırak",
-        "nmi_watchdog_desc": "Daha derin C-durumları için periyodik zamanlayıcı kesmelerini durdur",
-        "bluetooth_sleep_title": "Bluetooth Otomatik Kapanma",
-        "bluetooth_sleep_desc": "Bağlı cihaz olmadığında Bluetooth radyosunu kapat",
-        "bus_device_pm_title": "Veri Yolu ve Cihaz Gücü (PCIe ASPM ve USB)",
-        "bus_device_pm_desc": "Fare yanıtını koruyarak PCIe ASPM ve USB cihazları için derin uyku",
-        "network_powersave_title": "Ağ Güç Yönetimi (Wi-Fi ve Ethernet)",
-        "network_powersave_desc": "Boş Ethernet bağlantı noktalarını kapatma ve kararlı Wi-Fi uyku modu",
-        "storage_kernel_pm_title": "Depolama ve Çekirdek Zamanlayıcıları (NVMe ve Watchdog)",
-        "storage_kernel_pm_desc": "Çekirdek uyandırmalarını azaltma (NMI kapatma) ve gecikmeli SSD yazımı",
-        "display_refresh_save_title": "Pilde 48 Hz Ekran Yenileme Hızı",
-        "display_refresh_save_desc": "Hyprland ve Sway içinde pilde ekran yenileme hızını 48 Hz'e düşür"
-      },
       "display_refresh": {
         "title": "Yenileme Hızını Düşür",
         "desc": "Güç tasarrufu modunda ekran yenileme hızını düşür"
@@ -1557,6 +1742,36 @@
       "display_refresh_target": {
         "title": "Hedef Yenileme Hızı",
         "desc": "Güç tasarrufu modunda uygulanacak ekran yenileme hızı"
+      },
+      "time_remaining": "yaklaşık %1 kaldı",
+      "time_until_full": "tam doluma %1",
+      "hours_short": "sa",
+      "minutes_short": "dk",
+      "optimizations": {
+        "title": "Güç tasarrufu iyileştirmeleri",
+        "desc": "Donanım güç yönetimini ve pil tasarrufu ince ayarlarını aç/kapat",
+        "bus_device_pm_title": "Veri Yolu ve Cihaz Gücü (PCIe ASPM ve USB)",
+        "bus_device_pm_desc": "Fare yanıtını koruyarak PCIe ASPM ve USB cihazları için derin uyku",
+        "network_powersave_title": "Ağ Güç Yönetimi (Wi-Fi ve Ethernet)",
+        "network_powersave_desc": "Boş Ethernet bağlantı noktalarını kapatma ve kararlı Wi-Fi uyku modu",
+        "bluetooth_sleep_title": "Bluetooth Otomatik Kapanma",
+        "bluetooth_sleep_desc": "Bağlı cihaz olmadığında Bluetooth radyosunu kapat",
+        "storage_kernel_pm_title": "Depolama ve Çekirdek Zamanlayıcıları (NVMe ve Watchdog)",
+        "storage_kernel_pm_desc": "Çekirdek uyandırmalarını azaltma (NMI kapatma) ve gecikmeli SSD yazımı",
+        "audio_powersave_title": "Ses Güç Tasarrufu",
+        "audio_powersave_desc": "Sessizken ses kodeğini kapat",
+        "display_refresh_save_title": "Pilde 48 Hz Ekran Yenileme Hızı",
+        "display_refresh_save_desc": "Hyprland ve Sway içinde pilde ekran yenileme hızını 48 Hz'e düşür",
+        "cpu_boost_title": "İşlemci Turbo Boost",
+        "cpu_boost_desc": "İşlemci çekirdeklerinin temel saat hızının üzerine çıkmasına izin ver",
+        "wifi_powersave_title": "Wi-Fi Güç Tasarrufu",
+        "wifi_powersave_desc": "Boşta kalma sürelerinde Wi-Fi güç tüketimini azalt",
+        "device_pm_title": "Cihaz Çalışma Zamanı Güç Yönetimi",
+        "device_pm_desc": "Boştaki veri yolu denetleyicilerini ve USB aygıtlarını otomatik askıya al",
+        "disk_writeback_title": "Gecikmeli Disk Geri Yazımı",
+        "disk_writeback_desc": "Sürücünün uyku moduna geçebilmesi için kirli arabellekleri her 60 sn'de bir diske yaz",
+        "nmi_watchdog_title": "NMI Watchdog'u Devre Dışı Bırak",
+        "nmi_watchdog_desc": "Daha derin C-durumları için periyodik zamanlayıcı kesmelerini durdur"
       }
     },
     "wallpaper": {
@@ -1725,21 +1940,6 @@
       "dynamic": "Dinamik",
       "dynamic_active": "Sesinize uyum sağlıyor"
     },
-    "presets": {
-      "flat": "Düz",
-      "bass": "Bas",
-      "treble": "Tiz",
-      "vocal": "Vokal",
-      "pop": "Pop",
-      "rock": "Rock",
-      "jazz": "Caz",
-      "classic": "Klasik",
-      "custom": "Özel"
-    },
-    "searching_lyrics": "Şarkı sözleri aranıyor...",
-    "no_lyrics": "Şarkı sözü bulunamadı",
-    "select_local_file": "Yerel bir dosya seçin",
-    "lyrics": "Şarkı Sözleri",
     "audio": {
       "title": "Ses",
       "balance": "Kanal dengesi",
@@ -1759,7 +1959,22 @@
       "off": "Kapalı",
       "balanced": "Dengeli",
       "night": "Gece"
-    }
+    },
+    "presets": {
+      "flat": "Düz",
+      "bass": "Bas",
+      "treble": "Tiz",
+      "vocal": "Vokal",
+      "pop": "Pop",
+      "rock": "Rock",
+      "jazz": "Caz",
+      "classic": "Klasik",
+      "custom": "Özel"
+    },
+    "searching_lyrics": "Şarkı sözleri aranıyor...",
+    "no_lyrics": "Şarkı sözü bulunamadı",
+    "select_local_file": "Yerel bir dosya seçin",
+    "lyrics": "Şarkı Sözleri"
   },
   "network": {
     "tabs": {
@@ -2047,7 +2262,10 @@
       "videos": "Videolar",
       "history": "Son uygulananlar",
       "favorites": "Favoriler",
-      "recently_added": "Son eklenenler"
+      "recently_added": "Son eklenenler",
+      "download_failed": "İndirme başarısız",
+      "search_rate_limited": "Arama sınırına ulaşıldı, birazdan tekrar deneyin",
+      "search_failed": "Arama başarısız"
     },
     "filters": {
       "all": "Tümü",
@@ -2228,11 +2446,11 @@
       "snakeSpeed": "Hız",
       "lyricsLines": "Satırlar",
       "lyricsAlignment": "Hizalama",
-      "textContent": "Metin",
-      "hideText": "Metni gizle",
-      "lineThickness": "Kalınlık",
       "usageStyle": "Stil",
+      "lineThickness": "Kalınlık",
       "visualizerStyle": "Görselleştirici stili",
+      "hideText": "Metni gizle",
+      "textContent": "Metin",
       "updateRate": "Dakikadaki güncelleme",
       "perMinute": "/dk",
       "showNoLyrics": "\"Şarkı sözü yok\" metnini göster",
@@ -2243,19 +2461,23 @@
       "center": "Orta",
       "right": "Sağ"
     },
+    "style": {
+      "wave": "Dalga",
+      "circle": "Daire"
+    },
     "notes": {
       "empty": "Henüz not yok"
     },
     "text": {
       "placeholder": "Metin girin"
     },
-    "style": {
-      "circle": "Daire",
-      "wave": "Dalga"
-    },
     "usageGraph": {
       "average": "Ort.",
       "peak": "Zirve"
+    },
+    "user": {
+      "lock": "Kilitle",
+      "uptime": "Açık · {time}"
     }
   },
   "cli": {
@@ -2355,7 +2577,8 @@
       "stopped": "Serpantinum arka plan programı durduruldu.",
       "status_running": "Serpantinum arka plan programı çalışıyor (PID: {PID}).",
       "status_stopped": "Serpantinum arka plan programı çalışmıyor.",
-      "unknown_arg": "Bilinmeyen argüman: {ARG}"
+      "unknown_arg": "Bilinmeyen argüman: {ARG}",
+      "opt_vulkan": "Kabuğu OpenGL yerine Vulkan ile işle"
     },
     "app_name": "Serpantinum",
     "easyeffects": {
@@ -2517,17 +2740,17 @@
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Hızlı ileri sar",
       "preview_mode_switched": "Önizleme modu: {mode}",
+      "menu_keyboard": "Klavye düzeni ve kısayol",
       "compositors_prompt": " Birleştirici kurulumu > ",
       "compositors_header": " Desteklenen birleştiricileri seçin, ardından tamama basın ",
       "sddm_prompt": " SDDM kurulumu > ",
       "sddm_header": " Seçenekleri belirleyin, ardından tamama basın ",
-      "main_menu_prompt": " Ana menü > ",
-      "main_menu_header": " Gezinmek için ok tuşlarını, seçmek için enter'ı kullanın ",
+      "menu_additional_pkgs": "Ek paketler",
+      "additional_pkgs_title": "=== Ek paketleri seçin ===",
       "additional_pkgs_header": "  İsteğe bağlı paketleri seçin ve ardından tamamlandı seçin  ",
       "additional_pkgs_prompt": "  Ek paketler > ",
-      "additional_pkgs_title": "=== Ek paketleri seçin ===",
-      "menu_additional_pkgs": "Ek paketler",
-      "menu_keyboard": "Klavye düzeni ve kısayol",
+      "main_menu_prompt": " Ana menü > ",
+      "main_menu_header": " Gezinmek için ok tuşlarını, seçmek için enter'ı kullanın ",
       "menu_fast_mirrors": "Hızlı yansılar ve Chaotic-AUR",
       "complete_keyboard": "Klavye",
       "complete_additional": "Ek paketler",
@@ -2553,79 +2776,6 @@
       "hint_clear": "Temizle",
       "hint_all": "Tümünü değiştir"
     },
-    "deps": {
-      "syncing": "Sistem paketleri senkronize ediliyor ve güncelleniyor (pacman -syyu)...",
-      "syncing_portage": "Portage ağacı senkronize ediliyor...",
-      "all_installed": "-> Tüm paketler zaten yüklü! Paket indirme aşaması atlanıyor.",
-      "missing_count": "-> Yüklenecek {count} eksik paket bulundu.",
-      "installing_title": "Sistem paketleri ve bağımlılıklar yükleniyor...",
-      "installing_pkg": "{pkg} yükleniyor...",
-      "install_ok": "{pkg} başarıyla yüklendi",
-      "install_failed": "{pkg} yüklenemedi",
-      "enabling_copr": "{repo} COPR deposu etkinleştiriliyor...",
-      "enabling_repo": "{repo} deposu etkinleştiriliyor...",
-      "enabling_overlay": "{repo} Gentoo katmanı (overlay) etkinleştiriliyor...",
-      "enabling_terra": "Terra deposu etkinleştiriliyor...",
-      "quickshell_outdated": "Quickshell {version} çok eski, {minimum} veya daha yeni bir sürüm gerekiyor. Yükseltiliyor...",
-      "quickshell_still_old": "Quickshell hâlâ {minimum} sürümünden daha eski. Manuel olarak güncelleyin, aksi takdirde ayarlar açılmayacaktır.",
-      "ranking_pacman": "En hızlı Pacman yansıları aranıyor ve sıralanıyor...",
-      "pacman_ok": "Pacman yansıları en hızlı HTTPS yansılarıyla güncellendi.",
-      "pacman_fallback": "Reflector zaman aşımına uğradı veya başarısız oldu, geçerli yansı listesi korunuyor.",
-      "pacman_skip": "Reflector mevcut değil, Pacman yansı optimizasyonu atlanıyor.",
-      "ranking_chaotic": "Chaotic-AUR ikili deposu yapılandırılıyor ve sıralanıyor...",
-      "chaotic_ok": "Chaotic-AUR yansıları başarıyla sıralandı."
-    },
-    "deploy": {
-      "configuring_sddm": "SDDM giriş yöneticisi yapılandırılıyor...",
-      "disabling_dm": "-> Çakışan giriş yöneticisi devre dışı bırakılıyor: {dm}",
-      "sddm_success": "-> SDDM material you teması kuruldu ve hizmet etkinleştirildi [ TAMAM ]",
-      "sddm_no_wayland_compositor": "Giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulunamadı, SDDM için X11 kullanılıyor.",
-      "sddm_no_xorg": "Xorg bulunamadı, SDDM için {compositor} kullanılıyor.",
-      "sddm_no_backend": "/usr/local/bin, /usr/bin veya /bin içinde ne Xorg ne de giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulundu.",
-      "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi."
-    },
-    "audio": {
-      "building": "Bu sistem için önceden derlenmiş ses motoru yok, kaynaktan derleniyor...",
-      "checksum_failed": "Ses motoru indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
-      "download_failed": "Serpantinum ses motoru indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/serpantinum-audio adresinden yükleyebilirsiniz.",
-      "installed": "Serpantinum ses motoru {version} yüklendi",
-      "install_failed": "Serpantinum ses motoru yüklenemedi. Ekolayzer, github.com/ilyamiro/serpantinum-audio adresinden yüklenene kadar çalışmayacaktır.",
-      "installing": "Serpantinum ses motoru yükleniyor...",
-      "up_to_date": "-> Serpantinum ses motoru {version} zaten yüklü."
-    },
-    "core": {
-      "checksum_failed": "Çekirdek hizmetler indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
-      "download_failed": "Serpantinum çekirdek hizmetleri indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/serpantinum-core adresinden yükleyebilirsiniz.",
-      "installed": "Serpantinum çekirdek hizmetleri {version} yüklendi",
-      "install_failed": "Serpantinum çekirdek hizmetleri yüklenemedi. Sistem kullanımı, klavye kilit göstergeleri ve pano, github.com/ilyamiro/serpantinum-core adresinden yüklenene kadar çalışmayacaktır.",
-      "installing": "Serpantinum çekirdek hizmetleri yükleniyor...",
-      "unsupported_arch": "Önceden derlenmiş çekirdek hizmet paketleri yalnızca x86_64 için mevcuttur, atlanıyor.",
-      "up_to_date": "-> Serpantinum çekirdek hizmetleri {version} zaten yüklü."
-    },
-    "gamma": {
-      "checksum_failed": "Mavi ışık filtresi indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
-      "download_failed": "Serpantinum mavi ışık filtresi indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/serpantinum-gamma adresinden yükleyebilirsiniz.",
-      "installed": "Serpantinum mavi ışık filtresi {version} yüklendi",
-      "install_failed": "Serpantinum mavi ışık filtresi yüklenemedi. github.com/ilyamiro/serpantinum-gamma adresinden yüklenene kadar çalışmayacaktır.",
-      "installing": "Serpantinum mavi ışık filtresi yükleniyor...",
-      "unsupported_arch": "Önceden derlenmiş mavi ışık filtresi paketleri yalnızca x86_64 için mevcuttur, atlanıyor.",
-      "up_to_date": "-> Serpantinum mavi ışık filtresi {version} zaten yüklü."
-    },
-    "ski": {
-      "checksum_failed": "Ski indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
-      "download_failed": "Ski indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/Ski adresinden yükleyebilirsiniz.",
-      "installed": "Ski {version} yüklendi",
-      "install_failed": "Ski yüklenemedi",
-      "installing": "Ski dosya yöneticisi yükleniyor...",
-      "unsupported_arch": "Önceden derlenmiş Ski paketleri yalnızca x86_64 için mevcuttur, atlanıyor.",
-      "up_to_date": "-> Ski {version} zaten yüklü."
-    },
-    "uninstall": {
-      "stopping": "Selion ve hizmetleri durduruluyor...",
-      "resetting": "Uygulama temaları sistem varsayılanlarına sıfırlanıyor...",
-      "removing": "Selion dosyaları kaldırılıyor...",
-      "done": "Selion kaldırıldı. Artık gerekmiyorsa otomatik başlatma satırını bileşikleyici yapılandırmanızdan silin."
-    },
     "steps": {
       "prepare": "Telemetri ve ortamı hazırla",
       "migrate": "Eski yapılandırmayı geçir",
@@ -2643,6 +2793,79 @@
       "uninstall_stop": "Selion ve arka plan hizmetlerini durdur",
       "uninstall_reset": "Uygulama temalarını ve Qt varsayılanlarını sıfırla",
       "uninstall_remove": "Selion dosyalarını ve yapılandırmalarını kaldır"
+    },
+    "deps": {
+      "syncing": "Sistem paketleri senkronize ediliyor ve güncelleniyor (pacman -syyu)...",
+      "syncing_portage": "Portage ağacı senkronize ediliyor...",
+      "enabling_copr": "{repo} COPR deposu etkinleştiriliyor...",
+      "enabling_terra": "Terra deposu etkinleştiriliyor...",
+      "enabling_repo": "{repo} deposu etkinleştiriliyor...",
+      "enabling_overlay": "{repo} Gentoo katmanı (overlay) etkinleştiriliyor...",
+      "all_installed": "-> Tüm paketler zaten yüklü! Paket indirme aşaması atlanıyor.",
+      "missing_count": "-> Yüklenecek {count} eksik paket bulundu.",
+      "installing_title": "Sistem paketleri ve bağımlılıklar yükleniyor...",
+      "installing_pkg": "{pkg} yükleniyor...",
+      "install_ok": "{pkg} başarıyla yüklendi",
+      "install_failed": "{pkg} yüklenemedi",
+      "quickshell_outdated": "Quickshell {version} çok eski, {minimum} veya daha yeni bir sürüm gerekiyor. Yükseltiliyor...",
+      "quickshell_still_old": "Quickshell hâlâ {minimum} sürümünden daha eski. Manuel olarak güncelleyin, aksi takdirde ayarlar açılmayacaktır.",
+      "ranking_pacman": "En hızlı Pacman yansıları aranıyor ve sıralanıyor...",
+      "pacman_ok": "Pacman yansıları en hızlı HTTPS yansılarıyla güncellendi.",
+      "pacman_fallback": "Reflector zaman aşımına uğradı veya başarısız oldu, geçerli yansı listesi korunuyor.",
+      "pacman_skip": "Reflector mevcut değil, Pacman yansı optimizasyonu atlanıyor.",
+      "ranking_chaotic": "Chaotic-AUR ikili deposu yapılandırılıyor ve sıralanıyor...",
+      "chaotic_ok": "Chaotic-AUR yansıları başarıyla sıralandı."
+    },
+    "ski": {
+      "installing": "Ski dosya yöneticisi yükleniyor...",
+      "up_to_date": "-> Ski {version} zaten yüklü.",
+      "installed": "Ski {version} yüklendi",
+      "install_failed": "Ski yüklenemedi",
+      "download_failed": "Ski indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/Ski adresinden yükleyebilirsiniz.",
+      "checksum_failed": "Ski indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
+      "unsupported_arch": "Önceden derlenmiş Ski paketleri yalnızca x86_64 için mevcuttur, atlanıyor."
+    },
+    "audio": {
+      "installing": "Serpantinum ses motoru yükleniyor...",
+      "up_to_date": "-> Serpantinum ses motoru {version} zaten yüklü.",
+      "installed": "Serpantinum ses motoru {version} yüklendi",
+      "building": "Bu sistem için önceden derlenmiş ses motoru yok, kaynaktan derleniyor...",
+      "install_failed": "Serpantinum ses motoru yüklenemedi. Ekolayzer, github.com/ilyamiro/serpantinum-audio adresinden yüklenene kadar çalışmayacaktır.",
+      "download_failed": "Serpantinum ses motoru indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/serpantinum-audio adresinden yükleyebilirsiniz.",
+      "checksum_failed": "Ses motoru indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor."
+    },
+    "deploy": {
+      "configuring_sddm": "SDDM giriş yöneticisi yapılandırılıyor...",
+      "disabling_dm": "-> Çakışan giriş yöneticisi devre dışı bırakılıyor: {dm}",
+      "sddm_success": "-> SDDM material you teması kuruldu ve hizmet etkinleştirildi [ TAMAM ]",
+      "sddm_no_wayland_compositor": "Giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulunamadı, SDDM için X11 kullanılıyor.",
+      "sddm_no_xorg": "Xorg bulunamadı, SDDM için {compositor} kullanılıyor.",
+      "sddm_no_backend": "/usr/local/bin, /usr/bin veya /bin içinde ne Xorg ne de giriş ekranı için desteklenen bir Wayland kompozitörü (kwin_wayland/weston) bulundu.",
+      "sddm_skipped": "SDDM kurulumu atlandı: kullanılabilir bir ekran sunucusu veya giriş kompozitörü bulunamadı. Mevcut ekran yöneticisi değiştirilmedi."
+    },
+    "gamma": {
+      "installing": "Serpantinum mavi ışık filtresi yükleniyor...",
+      "up_to_date": "-> Serpantinum mavi ışık filtresi {version} zaten yüklü.",
+      "installed": "Serpantinum mavi ışık filtresi {version} yüklendi",
+      "install_failed": "Serpantinum mavi ışık filtresi yüklenemedi. github.com/ilyamiro/serpantinum-gamma adresinden yüklenene kadar çalışmayacaktır.",
+      "download_failed": "Serpantinum mavi ışık filtresi indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/serpantinum-gamma adresinden yükleyebilirsiniz.",
+      "checksum_failed": "Mavi ışık filtresi indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
+      "unsupported_arch": "Önceden derlenmiş mavi ışık filtresi paketleri yalnızca x86_64 için mevcuttur, atlanıyor."
+    },
+    "core": {
+      "installing": "Serpantinum çekirdek hizmetleri yükleniyor...",
+      "up_to_date": "-> Serpantinum çekirdek hizmetleri {version} zaten yüklü.",
+      "installed": "Serpantinum çekirdek hizmetleri {version} yüklendi",
+      "install_failed": "Serpantinum çekirdek hizmetleri yüklenemedi. Sistem kullanımı, klavye kilit göstergeleri ve pano, github.com/ilyamiro/serpantinum-core adresinden yüklenene kadar çalışmayacaktır.",
+      "download_failed": "Serpantinum çekirdek hizmetleri indirilemedi, atlanıyor. Daha sonra github.com/ilyamiro/serpantinum-core adresinden yükleyebilirsiniz.",
+      "checksum_failed": "Çekirdek hizmetler indirmesinin sağlama toplamı doğrulaması başarısız oldu, atlanıyor.",
+      "unsupported_arch": "Önceden derlenmiş çekirdek hizmet paketleri yalnızca x86_64 için mevcuttur, atlanıyor."
+    },
+    "uninstall": {
+      "stopping": "Selion ve hizmetleri durduruluyor...",
+      "resetting": "Uygulama temaları sistem varsayılanlarına sıfırlanıyor...",
+      "removing": "Selion dosyaları kaldırılıyor...",
+      "done": "Selion kaldırıldı. Artık gerekmiyorsa otomatik başlatma satırını bileşikleyici yapılandırmanızdan silin."
     }
   },
   "datetime": {
@@ -2652,6 +2875,9 @@
     "yesterday": "Dün {time}",
     "short_month_day": "d MMM",
     "short_month_day_year": "d MMM yyyy"
+  },
+  "common": {
+    "select": "Seçin..."
   },
   "gov_alerts": {
     "status": {
@@ -2803,9 +3029,6 @@
       "tomorrow": "Yarın sis. En yüksek {max}, en düşük {min}."
     }
   },
-  "common": {
-    "select": "Seçin..."
-  },
   "osd": {
     "keyboard_layout": "Klavye düzeni"
   },
@@ -2830,13 +3053,13 @@
     "keep_clipboard_sub": "Devre dışı bırakılırsa — yapıştırmadan sonra orijinal pano içeriği geri yüklenir"
   },
   "colors": {
-    "blue": "Mavi",
-    "green": "Yeşil",
-    "monochrome": "Monokrom",
-    "orange": "Turuncu",
-    "pink": "Pembe",
-    "purple": "Mor",
     "red": "Kırmızı",
-    "yellow": "Sarı"
+    "orange": "Turuncu",
+    "yellow": "Sarı",
+    "green": "Yeşil",
+    "blue": "Mavi",
+    "purple": "Mor",
+    "pink": "Pembe",
+    "monochrome": "Monokrom"
   }
 }

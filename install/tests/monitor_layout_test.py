@@ -2,6 +2,7 @@
 """Tests for cross-WM monitor detection, compositor disambiguation, and 2D layout persistence."""
 
 import importlib.util
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -364,6 +365,125 @@ class TestMonitorManager(unittest.TestCase):
         self.assertEqual(by_name["DP-1"]["scale"], 1.0)
         self.assertEqual(by_name["DP-2"]["scale"], 1.0)
         self.assertEqual(by_name["DP-2"]["x"], 2560)
+
+
+class TestMonitorFailSafeRecovery(unittest.TestCase):
+    def test_already_active_monitor_does_not_re_enable_disabled_sibling(self):
+        mons = [
+            {"name": "DP-1", "active": True, "dimensions": "2560x1440", "framerate": "144", "scale": 1.0, "x": 0, "y": 0, "resolutions": ["2560x1440"], "resolutionRates": {"2560x1440": ["144"]}},
+            {"name": "HDMI-A-1", "active": False, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 2560, "y": 0, "resolutions": ["1920x1080"], "resolutionRates": {"1920x1080": ["60"]}},
+        ]
+        handler_mock = mock.MagicMock()
+        with mock.patch.object(monitor_manager, "detect_monitors", return_value=mons), \
+             mock.patch.object(monitor_manager, "get_connected_drm_connectors", return_value={"DP-1", "HDMI-A-1"}), \
+             mock.patch.object(monitor_manager, "get_drm_modes", return_value={}), \
+             mock.patch.object(monitor_manager, "update_serpantinum_settings_batch") as mock_cfg, \
+             mock.patch.dict(monitor_manager._POWER_HANDLERS, {"hyprland": handler_mock}):
+            res = monitor_manager.ensure_active_monitor({"HYPRLAND_INSTANCE_SIGNATURE": "sig"}, comp_override="hyprland")
+            mock_cfg.assert_not_called()
+            handler_mock.assert_not_called()
+        self.assertFalse(res["recovered"])
+        self.assertEqual(res["reason"], "already_active")
+
+    def test_recovers_sole_disabled_connected_monitor_after_reboot_or_unplug(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings_p = Path(tmp) / "settings.json"
+            settings_p.write_text(json.dumps({
+                "display": {
+                    "monitors": {
+                        "DP-1": {"powerEnabled": True, "x": 0, "y": 0, "resolution": "2560x1440", "framerate": "144", "scale": 1.0},
+                        "HDMI-A-1": {"powerEnabled": False, "x": 2560, "y": 0, "resolution": "1920x1080", "framerate": "60", "scale": 1.25},
+                        "DP-2": {"powerEnabled": False, "x": 4480, "y": 0, "resolution": "1920x1080", "framerate": "60", "scale": 1.0},
+                    }
+                }
+            }), encoding="utf-8")
+            # Scenario: DP-1 and DP-2 are unplugged, only disabled HDMI-A-1 remains connected
+            mons = [
+                {"name": "HDMI-A-1", "active": False, "dimensions": "1920x1080", "framerate": "60", "scale": 1.25, "x": 2560, "y": 0, "resolutions": ["1920x1080"], "resolutionRates": {"1920x1080": ["60"]}},
+                {"name": "DP-2", "active": False, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 4480, "y": 0, "resolutions": ["1920x1080"], "resolutionRates": {"1920x1080": ["60"]}},
+            ]
+            for comp in ("hyprland", "sway", "niri", "mango", "driftwm", "umbriel"):
+                handler_mock = mock.MagicMock()
+                with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_p)}), \
+                     mock.patch.object(monitor_manager, "detect_monitors", return_value=mons), \
+                     mock.patch.object(monitor_manager, "get_connected_drm_connectors", return_value={"HDMI-A-1"}), \
+                     mock.patch.object(monitor_manager, "get_drm_modes", return_value={"HDMI-A-1": ["1920x1080"]}), \
+                     mock.patch.dict(monitor_manager._POWER_HANDLERS, {comp: handler_mock}):
+                    res = monitor_manager.ensure_active_monitor({}, comp_override=comp)
+                self.assertTrue(res["recovered"])
+                self.assertEqual(res["output"], "HDMI-A-1")
+                self.assertEqual((res["x"], res["y"]), (0, 0))
+                handler_mock.assert_called_once_with("HDMI-A-1", True, "1920x1080", "60", 1.25, (0, 0), {})
+                updated = json.loads(settings_p.read_text(encoding="utf-8"))
+                self.assertTrue(updated["display"]["monitors"]["HDMI-A-1"]["powerEnabled"])
+                self.assertEqual(updated["display"]["monitors"]["HDMI-A-1"]["x"], 0)
+                self.assertEqual(updated["display"]["monitors"]["HDMI-A-1"]["y"], 0)
+                # Reset powerEnabled back to false for next compositor iteration
+                updated["display"]["monitors"]["HDMI-A-1"]["powerEnabled"] = False
+                settings_p.write_text(json.dumps(updated), encoding="utf-8")
+
+    def test_prefers_internal_edp_panel_when_multiple_disabled_monitors_remain(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            settings_p = Path(tmp) / "settings.json"
+            mons = [
+                {"name": "HDMI-A-1", "active": False, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 0, "y": 0, "resolutions": ["1920x1080"], "resolutionRates": {"1920x1080": ["60"]}},
+                {"name": "eDP-1", "active": False, "dimensions": "2560x1600", "framerate": "165", "scale": 1.5, "x": 1920, "y": 0, "resolutions": ["2560x1600"], "resolutionRates": {"2560x1600": ["165", "60"]}},
+            ]
+            handler_mock = mock.MagicMock()
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_p)}), \
+                 mock.patch.object(monitor_manager, "detect_monitors", return_value=mons), \
+                 mock.patch.object(monitor_manager, "get_connected_drm_connectors", return_value={"HDMI-A-1", "eDP-1"}), \
+                 mock.patch.object(monitor_manager, "get_drm_modes", return_value={}), \
+                 mock.patch.dict(monitor_manager._POWER_HANDLERS, {"niri": handler_mock}):
+                res = monitor_manager.ensure_active_monitor({}, comp_override="niri")
+            self.assertTrue(res["recovered"])
+            self.assertEqual(res["output"], "eDP-1")
+            self.assertEqual((res["x"], res["y"]), (0, 0))
+            handler_mock.assert_called_once_with("eDP-1", True, "2560x1600", "165", 1.5, (0, 0), {})
+
+    def test_recovers_from_drm_even_when_compositor_ipc_omits_disabled_outputs(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            settings_p = Path(tmp) / "settings.json"
+            settings_p.write_text(json.dumps({
+                "display": {"monitors": {"HDMI-A-1": {"powerEnabled": False, "x": 1920, "y": 0, "scale": 1.0}}}
+            }), encoding="utf-8")
+            handler_mock = mock.MagicMock()
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_p)}), \
+                 mock.patch.object(monitor_manager, "detect_monitors", return_value=[]), \
+                 mock.patch.object(monitor_manager, "get_connected_drm_connectors", return_value={"HDMI-A-1"}), \
+                 mock.patch.object(monitor_manager, "get_drm_modes", return_value={"HDMI-A-1": ["1920x1080"]}), \
+                 mock.patch.dict(monitor_manager._POWER_HANDLERS, {"mango": handler_mock}):
+                res = monitor_manager.ensure_active_monitor({}, comp_override="mango")
+            self.assertTrue(res["recovered"])
+            self.assertEqual(res["output"], "HDMI-A-1")
+            handler_mock.assert_called_once_with("HDMI-A-1", True, "1920x1080", None, 1.0, (0, 0), {})
+
+    def test_no_connected_monitors_does_nothing(self):
+        with mock.patch.object(monitor_manager, "detect_monitors", return_value=[]), \
+             mock.patch.object(monitor_manager, "get_connected_drm_connectors", return_value=set()), \
+             mock.patch.object(monitor_manager, "get_drm_modes", return_value={}), \
+             mock.patch.object(monitor_manager, "update_serpantinum_settings_batch") as mock_cfg:
+            res = monitor_manager.ensure_active_monitor({}, comp_override="sway")
+        self.assertFalse(res["recovered"])
+        self.assertEqual(res["reason"], "no_connected_monitors")
+        mock_cfg.assert_not_called()
+
+    def test_umbriel_all_disabled_ipc_empty_list_still_recovers(self):
+        with mock.patch.object(monitors_detector, "get_drm_modes", return_value={"HDMI-A-1": ["1920x1080"]}), \
+             mock.patch.object(monitors_detector, "get_wlr_randr", return_value=None), \
+             mock.patch.object(monitors_detector, "get_umbriel_outputs", return_value=[]), \
+             mock.patch.object(monitors_detector, "_saved_monitor_prefs", return_value={}), \
+             mock.patch.object(monitors_detector, "_umbriel_disabled_outputs", return_value={"HDMI-A-1": {"enabled": False, "mode": "1920x1080@60", "scale": 1.0, "x": 1920, "y": 0}}):
+            mons = monitors_detector.detect_monitors({"UMBRIEL_SOCKET": "/run/user/1000/umbriel.sock"})
+        self.assertEqual(len(mons), 1)
+        self.assertEqual(mons[0]["name"], "HDMI-A-1")
+        self.assertFalse(mons[0]["active"])
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ import QtQuick.Window
 import Quickshell.Services.Mpris
 import "../"
 import "../reusables"
+import "LockIntro.js" as LockIntro
 
 FocusScope {
     id: lockScreenRoot
@@ -20,6 +21,7 @@ FocusScope {
     property alias idleTimer: idleTimer
     property alias introStartDelayTimer: introStartDelayTimerItem
     property alias introSequence: introSequenceAnim
+    property alias introLayer: introLayer
 
     anchors.fill: parent
     focus: true
@@ -219,6 +221,8 @@ FocusScope {
     property bool powerMenuOpen: false
     property bool inputActive: lockUI.inputActive
     property bool isPlayingIntro: !root.staticLock
+    readonly property string introAnimation: root.introAnimation
+    readonly property int introDuration: LockIntro.duration(introAnimation)
 
     property real centerReveal: 0.0
     property real wingsReveal: 0.0
@@ -549,27 +553,14 @@ FocusScope {
     SequentialAnimation {
         id: introSequenceAnim
 
-        ParallelAnimation {
-            NumberAnimation {
-                target: lockScreenRoot
-                property: "panelReveal"
-                from: 0.0
-                to: 1.0
-                duration: 600
-                easing.type: Easing.Linear
-            }
-
-            SequentialAnimation {
-                PauseAnimation { duration: 460 }
-                NumberAnimation {
-                    target: lockScreenRoot
-                    property: "contentReveal"
-                    from: 0.0
-                    to: 1.0
-                    duration: 140
-                    easing.type: Easing.OutCubic
-                }
-            }
+        PropertyAction { target: lockScreenRoot; property: "contentReveal"; value: 1.0 }
+        NumberAnimation {
+            target: lockScreenRoot
+            property: "panelReveal"
+            from: 0.0
+            to: 1.0
+            duration: lockScreenRoot.introDuration
+            easing.type: Easing.Linear
         }
 
         PropertyAction { target: lockScreenRoot; property: "isPlayingIntro"; value: false }
@@ -622,5 +613,11 @@ FocusScope {
                 screenRoot: lockScreenRoot
             }
     }
+    }
+
+    Item {
+        id: introLayer
+        anchors.fill: parent
+        z: 30
     }
 }

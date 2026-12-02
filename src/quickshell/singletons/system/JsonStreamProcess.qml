@@ -16,7 +16,7 @@ Item {
     property bool _exhausted: false
     property bool _destroying: false
 
-    signal message(var data)
+    signal message(string json)
     signal exited(int exitCode, int exitStatus)
 
     Component.onDestruction: {
@@ -56,7 +56,7 @@ Item {
                 }
                 if (parsed !== undefined && parsed !== null) {
                     root._retries = 0;
-                    root.message(parsed);
+                    root.message(data);
                 }
             }
         }

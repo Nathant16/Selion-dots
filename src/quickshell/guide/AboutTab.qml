@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
-import Quickshell
 import "../"
 import "../reusables"
 
@@ -161,7 +160,7 @@ GuideTab {
                             accentColor: ThemeBackend.surface0
                             textColor: ThemeBackend.text
 
-                            onTriggered: Quickshell.execDetached(["xdg-open", "https://github.com/Nathant16/Selion-dots/blob/master/CHANGELOG.md"])
+                            onTriggered: AppMatcher.execDetached(["xdg-open", "https://github.com/Nathant16/Selion-dots/blob/master/CHANGELOG.md"])
                         }
 
                         FillButton {
@@ -183,7 +182,7 @@ GuideTab {
                                 let cleanEnv = "unset SUDO_PROMPT SERPANTINUM_INSTALLER SERP_FAILED_PKGS_FILE PROJECT_ROOT OLD_VERSION TARGET_VERSION OLD_COMMIT TARGET_COMMIT; ";
                                 let inner = cleanEnv + "eval \"$(curl -fsSL -H Cache-Control:no-cache https://raw.githubusercontent.com/Nathant16/Selion-dots/master/install/install.sh)\"";
                                 let cmd = "if command -v kitty >/dev/null 2>&1; then kitty --hold bash -c '" + inner + "'; else ${TERM:-xterm} -hold -e bash -c '" + inner + "'; fi";
-                                Quickshell.execDetached(["bash", "-c", cmd]);
+                                AppMatcher.execDetached(["bash", "-c", cmd]);
                                 rootObj.dismissHost();
                             }
                         }
@@ -370,7 +369,7 @@ GuideTab {
                     accentColor: ThemeBackend.surface0
                     textColor: ThemeBackend.text
 
-                    onTriggered: Quickshell.execDetached(["xdg-open", "https://github.com/Nathant16/Selion-dots"])
+                    onTriggered: AppMatcher.execDetached(["xdg-open", "https://github.com/Nathant16/Selion-dots"])
                 }
 
                 ClickButton {
@@ -385,7 +384,7 @@ GuideTab {
                     accentColor: ThemeBackend.surface0
                     textColor: ThemeBackend.text
 
-                    onTriggered: Quickshell.execDetached(["xdg-open", "https://t.me/Nathant16"])
+                    onTriggered: AppMatcher.execDetached(["xdg-open", "https://t.me/Nathant16"])
                 }
             }
         }

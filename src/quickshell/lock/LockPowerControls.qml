@@ -114,7 +114,7 @@ Item {
                 accentColor: ThemeBackend.mauve
                 baseColor: ThemeBackend.surface0
                 hoverColor: ThemeBackend.surface1
-                fillDuration: 1200
+                fillDuration: 1100
                 onTriggered: { screenRoot.powerMenuOpen = false; screenRoot.suspendProcess.running = true; }
             }
 
@@ -136,7 +136,7 @@ Item {
                 accentColor: ThemeBackend.red
                 baseColor: ThemeBackend.surface0
                 hoverColor: ThemeBackend.surface1
-                fillDuration: 1200
+                fillDuration: 2000
                 onTriggered: { screenRoot.powerMenuOpen = false; screenRoot.poweroffProcess.running = true; }
             }
         }

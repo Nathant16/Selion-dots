@@ -158,6 +158,20 @@ def _collect_mode_table(modes, width_key="width", height_key="height", rate_fn=N
     return res_list, res_rates_map
 
 
+def get_connected_drm_connectors():
+    connected = set()
+    for status_p in glob.glob("/sys/class/drm/card*-*/status"):
+        parts = os.path.basename(os.path.dirname(status_p)).split("-", 1)
+        conn = parts[1] if len(parts) > 1 else parts[0]
+        try:
+            with open(status_p, "r", encoding="utf-8") as sf:
+                if sf.read().strip() == "connected":
+                    connected.add(conn)
+        except Exception:
+            pass
+    return connected
+
+
 def get_drm_modes():
     modes_map = {}
     for p in glob.glob("/sys/class/drm/card*-*/modes"):
@@ -302,7 +316,7 @@ def _build_from_hyprland(hypr_monitors):
 
 def _saved_monitor_prefs():
     try:
-        s_file = os.path.expanduser("~/.config/serpantinum/settings.json")
+        s_file = os.environ.get("QS_SETTINGS") or os.path.expanduser("~/.config/serpantinum/settings.json")
         if os.path.exists(s_file):
             with open(s_file, "r", encoding="utf-8") as sf:
                 data = json.load(sf).get("display", {}).get("monitors", {})
@@ -585,16 +599,19 @@ def _detect_monitors_raw(env=None):
 
     if env.get("UMBRIEL_SOCKET"):
         umbriel_data = get_umbriel_outputs(env)
-        if umbriel_data:
+        if umbriel_data is not None:
             umb_monitors = _build_from_umbriel(umbriel_data, drm_modes)
-            return _merge_positions(umb_monitors, wlr_monitors) if wlr_monitors else umb_monitors
+            if umb_monitors:
+                return _merge_positions(umb_monitors, wlr_monitors) if wlr_monitors else umb_monitors
 
     if wlr_monitors:
         return wlr_monitors
 
     umbriel_data = get_umbriel_outputs(env)
-    if umbriel_data:
-        return _build_from_umbriel(umbriel_data, drm_modes)
+    if umbriel_data is not None:
+        umb_monitors = _build_from_umbriel(umbriel_data, drm_modes)
+        if umb_monitors:
+            return umb_monitors
 
     # Check Niri/Hyprland even without pre-discovered socket vars
     niri_data = get_niri_outputs(env)
@@ -612,14 +629,7 @@ def _detect_monitors_raw(env=None):
             data = json.loads(proc.stdout)
             outputs = data.get("Ok", {}).get("State", {}).get("outputs", [])
             if outputs:
-                saved_cfg = {}
-                try:
-                    s_file = os.path.expanduser("~/.config/serpantinum/settings.json")
-                    if os.path.exists(s_file):
-                        with open(s_file, "r", encoding="utf-8") as sf:
-                            saved_cfg = json.load(sf).get("display", {}).get("monitors", {})
-                except Exception:
-                    pass
+                saved_cfg = _saved_monitor_prefs()
 
                 monitors = []
                 cur_x = 0
@@ -647,14 +657,7 @@ def _detect_monitors_raw(env=None):
 
     # Fallback to pure DRM connectors with user saved settings preference
     if drm_modes:
-        saved_mon = {}
-        try:
-            settings_path = os.path.expanduser("~/.config/serpantinum/settings.json")
-            if os.path.exists(settings_path):
-                with open(settings_path, "r", encoding="utf-8") as sf:
-                    saved_mon = json.load(sf).get("display", {}).get("monitors", {})
-        except Exception:
-            pass
+        saved_mon = _saved_monitor_prefs()
 
         monitors = []
         cur_x = 0
@@ -665,6 +668,7 @@ def _detect_monitors_raw(env=None):
             scale = float(cfg.get("scale", 1.0) or 1.0)
             px = int(cfg.get("x", cur_x) if cfg.get("x") is not None else cur_x)
             py = int(cfg.get("y", 0) if cfg.get("y") is not None else 0)
+            active = cfg.get("powerEnabled", True) is not False
             try:
                 rw = int(str(top_res).split("x", 1)[0])
             except Exception:
@@ -672,7 +676,7 @@ def _detect_monitors_raw(env=None):
             cur_x += max(1, int(round(rw / scale)))
             res_list = list(modes)
             res_rates_map = {m: [str(rate)] for m in res_list}
-            monitors.append(_make_entry(name, res_list, res_rates_map, top_res, rate, scale, True, px, py))
+            monitors.append(_make_entry(name, res_list, res_rates_map, top_res, rate, scale, active, px, py))
         return monitors
 
     return []

@@ -144,11 +144,11 @@ quit_hyprland() {
         fi
         if command -v hyprshutdown &>/dev/null; then
             hyprshutdown &>/dev/null || \
-            hyprctl dispatch 'hl.dsp.exit()' &>/dev/null || \
-            hyprctl dispatch exit &>/dev/null || true
+            [ "$(hyprctl dispatch 'hl.dsp.exit()' 2>/dev/null)" = ok ] || \
+            [ "$(hyprctl dispatch exit 2>/dev/null)" = ok ] || true
         else
-            hyprctl dispatch 'hl.dsp.exit()' &>/dev/null || \
-            hyprctl dispatch exit &>/dev/null || true
+            [ "$(hyprctl dispatch 'hl.dsp.exit()' 2>/dev/null)" = ok ] || \
+            [ "$(hyprctl dispatch exit 2>/dev/null)" = ok ] || true
         fi
     fi
 

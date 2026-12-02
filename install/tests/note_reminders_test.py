@@ -670,11 +670,12 @@ Item {
             imp.mkdir()
             shutil.copytree(REPO_ROOT / "src/quickshell/reusables", imp / "reusables")
             shutil.copytree(REPO_ROOT / "src/quickshell/quickactions", imp / "quickactions")
+            shutil.copytree(REPO_ROOT / "src/quickshell/bar/faces/christmas", imp / "bar" / "faces" / "christmas")
 
             singletons = [
                 "ThemeBackend", "I18n", "NoteReminders", "Caching", "Config",
                 "DateTime", "Scaler", "Sounds", "SurfaceRegistry",
-                "Compositor", "ShellRouter", "FloatingController",
+                "Compositor", "ShellRouter", "FloatingController", "Festive",
             ]
             (imp / "qmldir").write_text(
                 "\n".join(f"singleton {s} 1.0 {s}.qml" for s in singletons) + "\n",
@@ -735,6 +736,13 @@ Item {
             )
             for name in ("Compositor", "ShellRouter", "FloatingController"):
                 (imp / f"{name}.qml").write_text('pragma Singleton\nimport QtQuick\nQtObject {}\n', encoding="utf-8")
+            (imp / "Festive.qml").write_text(
+                'pragma Singleton\nimport QtQuick\n'
+                'QtObject { property bool decorations: false; property color red: "#f38ba8"; '
+                'property color gold: "#f9e2af"; property color green: "#a6e3a1"; '
+                'property color blue: "#89b4fa"; property color cream: "#f5e0dc" }\n',
+                encoding="utf-8",
+            )
 
             qsio = tmp / "imports" / "Quickshell" / "Io"
             qsio.mkdir(parents=True)

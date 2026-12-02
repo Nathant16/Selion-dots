@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
@@ -29,12 +30,23 @@ for _p in (_SCRIPT_DIR, _SHARE_SYS_DIR):
         sys.path.insert(0, str(_p))
 
 try:
-    from monitors_detector import detect_monitors, get_running_compositors, get_wayland_env, get_wlr_randr
+    from monitors_detector import (
+        detect_monitors,
+        get_connected_drm_connectors,
+        get_drm_modes,
+        get_running_compositors,
+        get_wayland_env,
+        get_wlr_randr,
+        monitor_sort_key,
+    )
 except Exception:
     detect_monitors = None
+    get_connected_drm_connectors = None
+    get_drm_modes = None
     get_running_compositors = None
     get_wayland_env = None
     get_wlr_randr = None
+    monitor_sort_key = None
 
 
 def _resolve_env():
@@ -503,14 +515,26 @@ def apply_layout_driftwm(items, env, live_map):
 
 def apply_power_driftwm(name, enabled, res, rate, scale_val, pos, env):
     flag = "--on" if enabled else "--off"
+    sc = _normalize_scale(scale_val)
+    if enabled:
+        config_file = Path.home() / ".config" / "driftwm" / "config.toml"
+        if config_file.exists():
+            try:
+                text = config_file.read_text(encoding="utf-8")
+                mode_str = f"{res}@{rate}" if (res and rate) else (str(res) if res else None)
+                pos_repr = f"[{int(pos[0])}, {int(pos[1])}]" if pos is not None else None
+                text = _persist_driftwm_entry(text, name, mode_str, sc, pos_repr, update_mode=bool(res), update_scale=(scale_val is not None))
+                config_file.write_text(text, encoding="utf-8")
+            except Exception as e:
+                sys.stderr.write(f"Warning: failed to update driftwm config.toml power: {e}\n")
     try:
         if enabled:
-            cmd = ["wlr-randr", "--output", name, "--on", "--scale", str(scale_val)]
+            cmd = ["wlr-randr", "--output", name, "--on", "--scale", str(sc)]
             if pos is not None:
                 cmd.append(f"--pos={int(pos[0])},{int(pos[1])}")
             subprocess.run(cmd, env=env, capture_output=True, timeout=2)
             if res:
-                _apply_wlr_randr(name, res, rate, scale_val, env, pos=pos)
+                _apply_wlr_randr(name, res, rate, sc, env, pos=pos)
             subprocess.run(["driftwm", "msg", "action", "reload-config"], env=env, capture_output=True, timeout=2)
         else:
             subprocess.run(["wlr-randr", "--output", name, flag], env=env, capture_output=True, timeout=2)
@@ -1282,6 +1306,184 @@ _POWER_HANDLERS = {
 }
 
 
+def _saved_display_monitors():
+    settings_env = os.environ.get("QS_SETTINGS")
+    settings_path = Path(settings_env) if settings_env else (Path.home() / ".config" / "serpantinum" / "settings.json")
+    data = _read_settings_with_backup(settings_path)
+    mons = data.get("display", {}).get("monitors", {}) if isinstance(data.get("display"), dict) else {}
+    return mons if isinstance(mons, dict) else {}
+
+
+def _is_internal_panel(name):
+    return str(name or "").strip().lower().startswith(("edp-", "lvds-", "dsi-"))
+
+
+def _is_virtual_output(name):
+    return str(name or "").strip().lower().startswith(("headless-", "vdisp-", "wl-", "x11-", "virtual-"))
+
+
+def _sort_output_key(name):
+    if monitor_sort_key is not None:
+        return monitor_sort_key(name)
+    return (str(name or "").lower(),)
+
+
+def _pick_recovery_candidate(candidates, saved_cfg):
+    def _rank(m):
+        name = m["name"]
+        saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+        px = saved_m.get("x", m.get("x", 0))
+        py = saved_m.get("y", m.get("y", 0))
+        is_origin = (px == 0 and py == 0)
+        return (
+            0 if _is_internal_panel(name) else 1,
+            0 if is_origin else 1,
+            _sort_output_key(name),
+        )
+    return min(candidates, key=_rank)
+
+
+def _resolve_recovery_params(candidate, saved_cfg):
+    name = candidate["name"]
+    saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+    avail_res = [str(r) for r in (candidate.get("resolutions") or []) if r]
+    rates_map = candidate.get("resolutionRates") or {}
+
+    saved_res = str(saved_m["resolution"]) if saved_m.get("resolution") else None
+    live_res = str(candidate["dimensions"]) if candidate.get("dimensions") else None
+
+    if avail_res:
+        if saved_res in avail_res:
+            res = saved_res
+        elif live_res in avail_res:
+            res = live_res
+        else:
+            res = avail_res[0]
+        avail_rates = [str(r) for r in (rates_map.get(res) or []) if r]
+        saved_rate = str(int(round(float(saved_m["framerate"])))) if saved_m.get("framerate") else None
+        live_rate = str(int(round(float(candidate["framerate"])))) if candidate.get("framerate") else None
+        if avail_rates:
+            if saved_rate in avail_rates:
+                rate = saved_rate
+            elif live_rate in avail_rates:
+                rate = live_rate
+            else:
+                rate = avail_rates[0]
+        else:
+            rate = saved_rate or live_rate
+    else:
+        res = saved_res
+        try:
+            rate = str(int(round(float(saved_m["framerate"])))) if saved_m.get("framerate") else None
+        except (TypeError, ValueError):
+            rate = None
+
+    raw_scale = saved_m.get("scale", candidate.get("scale", 1.0))
+    try:
+        scale_val = _normalize_scale(1.0 if raw_scale is None else raw_scale)
+    except (TypeError, ValueError):
+        scale_val = 1.0
+    return res, rate, scale_val, (0, 0)
+
+
+def _gather_recovery_state(env):
+    monitors = list(detect_monitors(env) or []) if detect_monitors is not None else []
+    connected_drm = set(get_connected_drm_connectors() or set()) if get_connected_drm_connectors is not None else set()
+    drm_modes = dict(get_drm_modes() or {}) if get_drm_modes is not None else {}
+    saved_cfg = _saved_display_monitors()
+
+    known_names = {m["name"] for m in monitors if isinstance(m, dict) and m.get("name")}
+    for conn in sorted(connected_drm, key=_sort_output_key):
+        if conn not in known_names:
+            modes = list(drm_modes.get(conn, []))
+            cfg = saved_cfg.get(conn, {}) if isinstance(saved_cfg.get(conn), dict) else {}
+            monitors.append({
+                "name": conn,
+                "active": False,
+                "dimensions": cfg.get("resolution") or (modes[0] if modes else ""),
+                "framerate": str(cfg.get("framerate", "")) if cfg.get("framerate") else "",
+                "scale": cfg.get("scale", 1.0),
+                "x": cfg.get("x", 0),
+                "y": cfg.get("y", 0),
+                "resolutions": modes,
+                "resolutionRates": {},
+            })
+
+    if connected_drm:
+        present = [
+            m for m in monitors
+            if isinstance(m, dict) and m.get("name") and (m["name"] in connected_drm or _is_virtual_output(m["name"]))
+        ]
+    else:
+        present = [m for m in monitors if isinstance(m, dict) and m.get("name")]
+
+    active_present = [m for m in present if m.get("active")]
+    disabled_present = [m for m in present if not m.get("active")]
+    return present, active_present, disabled_present, saved_cfg
+
+
+def ensure_active_monitor(env=None, comp_override=None, wait_seconds=0.0):
+    """Enable a connected monitor if all physically connected monitors are disabled."""
+    if env is None:
+        env = _resolve_env()
+    wait_s = max(0.0, float(wait_seconds or 0.0))
+    deadline = time.monotonic() + wait_s
+
+    while True:
+        comp = (comp_override or detect_compositor(env)).lower()
+        present, active_present, disabled_present, saved_cfg = _gather_recovery_state(env)
+        if active_present:
+            return {
+                "success": True,
+                "recovered": False,
+                "reason": "already_active",
+                "compositor": comp,
+                "active": [m["name"] for m in active_present],
+            }
+        # On cold boot, compositor sockets/outputs may still be coming up.
+        if disabled_present and comp != "generic":
+            break
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(min(0.15, max(0.01, deadline - time.monotonic())))
+
+    if not disabled_present:
+        return {
+            "success": True,
+            "recovered": False,
+            "reason": "no_connected_monitors",
+            "compositor": comp,
+        }
+
+    target = _pick_recovery_candidate(disabled_present, saved_cfg)
+    target_name = target["name"]
+    res, rate, scale_val, pos = _resolve_recovery_params(target, saved_cfg)
+
+    update_serpantinum_settings_batch([{
+        "name": target_name,
+        "resolution": res,
+        "framerate": rate,
+        "scale": scale_val,
+        "x": pos[0],
+        "y": pos[1],
+        "powerEnabled": True,
+    }])
+    handler = _POWER_HANDLERS.get(comp, apply_power_generic)
+    handler(target_name, True, res, rate, scale_val, pos, env)
+
+    return {
+        "success": True,
+        "recovered": True,
+        "compositor": comp,
+        "output": target_name,
+        "resolution": res,
+        "framerate": rate,
+        "scale": scale_val,
+        "x": pos[0],
+        "y": pos[1],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Serpantinum Monitor Manager")
     subparsers = parser.add_subparsers(dest="action", required=True)
@@ -1309,9 +1511,18 @@ def main():
     power_parser.add_argument("--y", type=int, help="Saved logical Y position")
     power_parser.add_argument("--compositor", help="Override target compositor")
 
+    ensure_parser = subparsers.add_parser("ensure-active", help="Enable a connected monitor if all connected monitors are disabled")
+    ensure_parser.add_argument("--compositor", help="Override target compositor")
+    ensure_parser.add_argument("--wait", type=float, default=0.0, help="Max seconds to wait at startup for compositor outputs")
+
     args = parser.parse_args()
     env = _resolve_env()
     comp = (args.compositor or detect_compositor(env)).lower()
+
+    if args.action == "ensure-active":
+        res = ensure_active_monitor(env=env, comp_override=args.compositor, wait_seconds=args.wait)
+        print(json.dumps(res))
+        return
 
     if args.action == "set":
         update_serpantinum_settings_batch([{

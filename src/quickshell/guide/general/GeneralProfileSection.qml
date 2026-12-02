@@ -8,7 +8,6 @@ SettingsBlob {
     id: sectionRoot
     required property var tab
     readonly property var rootObj: tab.rootObj
-    property alias avatarDropdown: avatarDropdown
     property alias langDropdown: langDropdown
 
     SettingsRow {
@@ -40,31 +39,17 @@ SettingsBlob {
                     onTriggered: sectionRoot.tab.openImagePicker(sectionRoot.tab.currentAvatarSourcePath)
                 }
 
-                PathDropdown {
-                    id: avatarDropdown
+                ClickButton {
                     Layout.alignment: Qt.AlignRight
-                    implicitWidth: rootObj.s(280)
-                    implicitHeight: rootObj.s(32)
-                    options: sectionRoot.tab.currentAvatarSourcePath !== "" ? [sectionRoot.tab.currentAvatarSourcePath] : []
-                    currentIndex: 0
-                    fuzzySearch: true
-                    placeholderText: sectionRoot.tab.currentAvatarSourcePath !== "" ? sectionRoot.tab.currentAvatarSourcePath : I18n.t("guide.general.avatar.placeholder", "Select image path...")
-                    fontFamily: ThemeBackend.fontFamily
-                    accentColor: ThemeBackend.mauve
-                    baseColor: ThemeBackend.surface0
-                    hoverColor: ThemeBackend.surface1
-                    dropdownColor: ThemeBackend.surface0
-                    borderColor: Qt.alpha(ThemeBackend.surface2, 0.6)
-                    textColor: ThemeBackend.text
-                    activeTextColor: ThemeBackend.crust
+                    implicitHeight: rootObj.s(28)
+                    maxWidth: rootObj.s(392)
+                    buttonText: sectionRoot.tab.currentAvatarSourcePath !== "" ? sectionRoot.tab.currentAvatarSourcePath : I18n.t("guide.file_picker.default", "Default")
+                    accentColor: ThemeBackend.surface0
+                    textColor: ThemeBackend.subtext0
                     cornerRadius: ThemeBackend.borderRadius
-                    fontPixelSize: rootObj.s(11)
-                    onValueChanged: function(index, value) {
-                        sectionRoot.tab.setGeneralSetting("avatarPath", value);
-                    }
-                    onSelected: function(index, value) {
-                        sectionRoot.tab.setGeneralSetting("avatarPath", value);
-                    }
+                    horizontalPadding: rootObj.s(12)
+                    textFontSize: rootObj.s(11)
+                    onTriggered: sectionRoot.tab.openImagePicker(sectionRoot.tab.currentAvatarSourcePath)
                 }
             }
 

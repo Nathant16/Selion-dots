@@ -56,7 +56,9 @@
       "bar_side_modules": "Seitenmodule",
       "fingerprint": "Fingerabdrücke",
       "power": "Energie",
-      "packages": "Zusatzpakete"
+      "packages": "Zusatzpakete",
+      "notifications_main": "Benachrichtigungen",
+      "notifications_styles": "Stile"
     },
     "launcher": {
       "position": {
@@ -88,6 +90,20 @@
       "search": {
         "title": "Websuchanbieter",
         "desc": "Suchmaschine für Anfragen, die mit ? beginnen"
+      },
+      "layout": {
+        "title": "App-Layout",
+        "desc": "Apps als Liste oder als Symbolraster anzeigen",
+        "list": "Liste",
+        "grid": "Raster"
+      },
+      "grid_names": {
+        "title": "App-Namen anzeigen",
+        "desc": "Namen unter Symbolen im Raster anzeigen oder nur Symbole darstellen"
+      },
+      "grid_size": {
+        "title": "Rastergröße",
+        "desc": "Anzahl der Zeilen und Spalten im App-Raster"
       }
     },
     "notifications": {
@@ -116,8 +132,13 @@
         "desc": "Ton für eingehende Benachrichtigungen auswählen"
       },
       "empty_graphic": {
-        "title": "Animation für leere Benachrichtigungen",
-        "desc": "Zeigt die schlafende Katze im Benachrichtigungszentrum an, wenn keine vorhanden sind"
+        "title": "Bild anzeigen",
+        "desc": "Ein Bild im Benachrichtigungszentrum anzeigen, wenn es leer ist",
+        "custom": {
+          "title": "Eigenes Bild",
+          "desc": "Wähle das Bild für das leere Benachrichtigungszentrum",
+          "reset": "Standard verwenden"
+        }
       },
       "right_click_close": {
         "title": "Mit Rechtsklick schließen",
@@ -141,7 +162,47 @@
       },
       "timeout_never": "Nie",
       "test": "Benachrichtigung testen",
-      "test_desc": "Dies ist eine Testbenachrichtigung"
+      "test_desc": "Dies ist eine Testbenachrichtigung",
+      "style": {
+        "classic": "Klassisch",
+        "material": "Material",
+        "christmas": "Weihnachten",
+        "preview_summary": "Neue Nachricht",
+        "preview_body": "Lass uns heute später einen Kaffee trinken",
+        "default": {
+          "title": "Normale Benachrichtigungen",
+          "desc": "Wähle das Aussehen normaler App-Benachrichtigungen"
+        },
+        "screenshot": {
+          "title": "Screenshot-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Benachrichtigungen zu gespeicherten Screenshots"
+        },
+        "weather": {
+          "title": "Wetter-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Wetterwarnungen und Vorhersagen"
+        },
+        "battery": {
+          "title": "Akku-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Akkuwarnungen"
+        },
+        "update": {
+          "title": "Update-Benachrichtigungen",
+          "desc": "Wähle das Aussehen von Serpantinum-Updatehinweisen"
+        },
+        "preview_weather_summary": "Bald starker Regen",
+        "preview_weather_body": "Regen beginnt in etwa 20 Minuten",
+        "preview_battery_summary": "Akku schwach",
+        "preview_battery_body": "15 % verbleibend",
+        "preview_update_summary": "Update verfügbar",
+        "preview_update_body": "Eine neue Version von Serpantinum ist bereit",
+        "tab": {
+          "default": "Normal",
+          "screenshot": "Screenshot",
+          "weather": "Wetter",
+          "battery": "Akku",
+          "update": "Update"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -281,7 +342,7 @@
       "presets": {
         "save": {
           "title": "Aktuelles Setup speichern",
-          "desc": "Alle Einstellungen, Widgets und Hintergründe als Voreinstellung speichern",
+          "desc": "Alle Einstellungen, Widgets, Hintergründe und den Sperrbildschirm als Voreinstellung speichern",
           "button": "Voreinstellung speichern"
         },
         "empty": "Noch keine Voreinstellungen. Speichere dein aktuelles Setup, um eine zu erstellen",
@@ -292,17 +353,24 @@
           "apply": "Anwenden",
           "cancel": "Abbrechen"
         },
-        "export": {
-          "button": "Exportieren",
-          "dialog": "Voreinstellung exportieren",
-          "title": "Voreinstellung exportieren"
-        },
         "import": {
-          "button": "Importieren",
+          "title": "Voreinstellungen importieren und exportieren",
           "desc": "Fügt eine Voreinstellung aus einer JSON-Datei hinzu. Nutze die Export-Schaltfläche einer Voreinstellung, um eine teilbare Kopie zu speichern",
-          "picker": "Voreinstellungsdatei auswählen",
-          "title": "Voreinstellungen importieren und exportieren"
+          "button": "Importieren",
+          "picker": "Voreinstellungsdatei auswählen"
+        },
+        "export": {
+          "title": "Voreinstellung exportieren",
+          "button": "Exportieren",
+          "dialog": "Voreinstellung exportieren"
+        },
+        "system": {
+          "christmas": "Weihnachten"
         }
+      },
+      "daily_ping": {
+        "title": "Täglicher Ping",
+        "desc": "Sendet einmal täglich eine leere Anfrage, um aktive Nutzer zu zählen. Es werden keine Daten übertragen"
       }
     },
     "display": {
@@ -389,10 +457,45 @@
           "custom": "Benutzerdefiniert",
           "follows_hint": "Folgt dem Hintergrundbild",
           "none": "Kein Hintergrund ausgewählt"
+        },
+        "intro": {
+          "mode": {
+            "title": "Sperranimation",
+            "random": "Zufällig",
+            "custom": "Eigene Auswahl",
+            "desc_random": "Bei jeder Bildschirmsperre eine zufällige Animation verwenden",
+            "desc_custom": "Zufällig aus den ausgewählten Animationen wählen. Klicke auf Vorschauen, um sie hinzuzufügen oder zu entfernen"
+          },
+          "wave": {
+            "name": "Welle"
+          },
+          "christmas": {
+            "name": "Weihnachtlicher Schneesturm"
+          },
+          "shatter": {
+            "name": "Zersplittern"
+          },
+          "curl": {
+            "name": "Seitenumschlag"
+          },
+          "burn": {
+            "name": "Glutbrand"
+          },
+          "drop": {
+            "name": "Flüssigkeitstropfen"
+          },
+          "flip": {
+            "name": "Kachelumdrehung"
+          },
+          "glitch": {
+            "name": "Glitch-Schmelze"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Hintergrundunschärfe",
+          "desc": "Wie stark der Hintergrund des Sperrbildschirms weichgezeichnet wird"
         }
       },
-      "layout_stage": "2D-Bildschirmanordnung",
-      "monitors_detected": "Monitor(e)",
       "resolution": {
         "title": "Bildschirmauflösung",
         "desc": "Bildschirmauflösung festlegen"
@@ -401,6 +504,8 @@
         "title": "Bildwiederholfrequenz",
         "desc": "Bildwiederholfrequenz des Bildschirms einstellen (Hz)"
       },
+      "layout_stage": "2D-Bildschirmanordnung",
+      "monitors_detected": "Monitor(e)",
       "layout_drag_hint": "Bildschirme zum Anordnen ziehen"
     },
     "bar": {
@@ -414,13 +519,17 @@
               "numbers": "Zahlen",
               "pacman": "Pacman",
               "morph": "Morph",
-              "trace": "Spur"
+              "trace": "Spur",
+              "christmas": "Weihnachten",
+              "christmas_2": "Weihnachtsgeschenke"
             },
             "morph": "Ausdrucksstarke wandelbare Formen",
             "trace": "Verbundene Knoten mit wanderndem Impuls",
             "pills": "Minimale Pillen-Indikatoren",
             "numbers": "Nummerierte Indizes",
-            "pacman": "Animierte Arcade-Punkte"
+            "pacman": "Animierte Arcade-Punkte",
+            "christmas": "Girlande aus leuchtenden Weihnachtslichtern",
+            "christmas_2": "Verpackte Geschenke, die sich auf dem aktiven Arbeitsbereich öffnen"
           },
           "name": "Arbeitsbereiche"
         },
@@ -440,18 +549,21 @@
               "classic": "Klassisch",
               "material": "Material",
               "badge": "Punktmatrix",
-              "pill": "Pille"
+              "pill": "Pille",
+              "christmas": "Weihnachten"
             },
             "classic": "Übersichtlich gestapelte Zeit und Datum",
             "material": "Diagonale fette Akzentzahlen",
-            "badge": "Segmentierte Kapselkarten"
+            "badge": "Segmentierte Kapselkarten",
+            "christmas": "Festliche Uhr mit Stechpalme und Schneefall"
           }
         },
         "info": "Aufnahme/Timer",
         "weather": "Wetter",
-        "clock": "Uhr",
         "notifications": "Benachrichtigungen",
-        "usage": "Systemauslastung"
+        "usage": "Systemauslastung",
+        "clock": "Uhr",
+        "microphone": "Mikrofon"
       },
       "position": {
         "title": "Leistenposition",
@@ -482,17 +594,17 @@
           "title": "Leere Arbeitsbereiche ausblenden",
           "desc": "Nur belegte und den aktiven Arbeitsbereich anzeigen"
         },
-        "style": {
-          "title": "Stil",
-          "desc": "Wählen Sie das visuelle Design der Arbeitsflächen-Indikatoren"
+        "per_monitor": {
+          "title": "Nummerierung pro Monitor",
+          "desc": "Nur Hyprland. Arbeitsbereiche auf jedem Monitor ab 1 nummerieren und festlegen, wie viele Arbeitsbereiche jeder Monitor besitzt",
+          "unavailable": "Nur unter Hyprland verfügbar"
         },
         "monitor_count": {
           "desc": "Arbeitsbereiche dieses Monitors"
         },
-        "per_monitor": {
-          "desc": "Nur Hyprland. Arbeitsbereiche auf jedem Monitor ab 1 nummerieren und festlegen, wie viele Arbeitsbereiche jeder Monitor besitzt",
-          "title": "Nummerierung pro Monitor",
-          "unavailable": "Nur unter Hyprland verfügbar"
+        "style": {
+          "title": "Stil",
+          "desc": "Wählen Sie das visuelle Design der Arbeitsflächen-Indikatoren"
         }
       },
       "style": {
@@ -571,8 +683,10 @@
           "circle": "Schlichte Fortschrittsringe",
           "name": {
             "wave": "Welle",
-            "circle": "Kreis"
-          }
+            "circle": "Kreis",
+            "christmas": "Weihnachten"
+          },
+          "christmas": "Kugelringe mit Zuckerstangen-Fortschritt"
         },
         "items": {
           "title": "Werte",
@@ -599,12 +713,14 @@
             "classic": "Klassisch",
             "minimal": "Minimal",
             "text": "Text",
-            "button": "Schaltfläche"
+            "button": "Schaltfläche",
+            "christmas": "Weihnachten"
           },
           "classic": "Pille mit Farbverlaufswelle",
           "minimal": "iOS/Android-Kapsel mit Kappe",
           "text": "Kompakter Text und Symbol ohne Hintergrund",
-          "button": "Interaktive Pillen-Schaltfläche mit Hintergrund"
+          "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
+          "christmas": "Zuckerstangen-Akku mit Schneehaube"
         }
       },
       "wifi": {
@@ -621,10 +737,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Netzwerkmoduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "bt": {
@@ -641,10 +759,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Bluetooth-Moduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "vol": {
@@ -661,10 +781,16 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Lautstärkemoduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten",
+            "circle": "Kreis",
+            "wave": "Welle"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme",
+          "circle": "Fortschrittsring um das Lautsprechersymbol",
+          "wave": "Gewellter Fortschrittsring um das Lautsprechersymbol"
         }
       },
       "kb": {
@@ -677,10 +803,12 @@
           "desc": "Wählen Sie das visuelle Erscheinungsbild des Tastaturmoduls",
           "name": {
             "button": "Schaltfläche",
-            "text": "Text"
+            "text": "Text",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
-          "text": "Kompakter Text und Symbol ohne Hintergrund"
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme"
         }
       },
       "media": {
@@ -715,10 +843,12 @@
           "desc": "Wählen Sie das visuelle Design des Medienmoduls",
           "name": {
             "classic": "Klassisch",
-            "ambient": "Ambient"
+            "ambient": "Ambient",
+            "christmas": "Weihnachten"
           },
           "classic": "Albumvorschau auf schlichtem Hintergrund",
-          "ambient": "Unscharfes Albumcover hinter den Schaltflächen"
+          "ambient": "Unscharfes Albumcover hinter den Schaltflächen",
+          "christmas": "Verschneiter Player mit Girlande und fallendem Schnee"
         }
       },
       "thickness": {
@@ -742,15 +872,81 @@
           "desc": "Wähle das Erscheinungsbild des Menümoduls",
           "name": {
             "button": "Schaltfläche",
-            "icon": "Symbol"
+            "icon": "Symbol",
+            "christmas": "Weihnachten"
           },
           "button": "Interaktive Symbolschaltflächen mit Hintergrund",
-          "icon": "Saubere Symbole ohne Hintergrund"
+          "icon": "Saubere Symbole ohne Hintergrund",
+          "christmas": "Hängende Christbaumkugeln mit Weihnachtsmütze"
         }
       },
       "height": {
         "title": "Leistenhöhe",
         "desc": "Höhe der Leiste in Prozent festlegen"
+      },
+      "accent": {
+        "title": "Akzentfarbe",
+        "desc": "Wähle, welche Designfarbe dieses Modul verwendet"
+      },
+      "weather": {
+        "style": {
+          "title": "Wetterstil",
+          "desc": "Wähle das Aussehen des Wettermoduls",
+          "name": {
+            "default": "Standard",
+            "christmas": "Weihnachten"
+          },
+          "default": "Wettersymbol mit aktueller Temperatur",
+          "christmas": "Frostige Temperatur mit Schneefall und Weihnachtsmütze"
+        },
+        "show_icon": {
+          "title": "Symbol anzeigen",
+          "desc": "Wettersymbol neben der Temperatur anzeigen"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Tray-Stil",
+          "desc": "Wähle das Aussehen des Systemtrays",
+          "name": {
+            "default": "Standard",
+            "christmas": "Weihnachten",
+            "halloween": "Halloween"
+          },
+          "default": "Schlichte Tray-Symbole",
+          "christmas": "Jede App bekommt ihre eigene festliche Dekoration",
+          "halloween": "Kürbisse, Fledermäuse, Spinnen und Geister spuken in deinen Apps"
+        }
+      },
+      "ring_thickness": {
+        "title": "Ringstärke",
+        "desc": "Breite der Fortschrittsringlinie"
+      },
+      "mic": {
+        "style": {
+          "title": "Stil",
+          "desc": "Wähle das Erscheinungsbild des Mikrofonmoduls",
+          "name": {
+            "button": "Schaltfläche",
+            "text": "Text",
+            "christmas": "Weihnachten",
+            "circle": "Kreis",
+            "wave": "Welle"
+          },
+          "button": "Interaktive Pillen-Schaltfläche mit Hintergrund",
+          "text": "Kompakter Text und Symbol ohne Hintergrund",
+          "christmas": "Festliche Pille mit Schneehaube und Stechpalme",
+          "circle": "Fortschrittsring um das Mikrofonsymbol",
+          "wave": "Gewellter Fortschrittsring um das Mikrofonsymbol"
+        },
+        "show_icon": {
+          "title": "Symbol anzeigen",
+          "desc": "Mikrofonsymbol anzeigen"
+        },
+        "show_percent": {
+          "title": "Prozent anzeigen",
+          "desc": "Mikrofonlautstärke in Prozent anzeigen"
+        }
       }
     },
     "theme": {
@@ -763,10 +959,23 @@
         "title": "Eckenradius",
         "desc": "Eckenradius für UI-Elemente"
       },
+      "element_opacity": {
+        "title": "Elementdeckkraft",
+        "desc": "Deckkraft von Leiste, Dock, Widgets und allen anderen Shell-Elementen"
+      },
+      "blur_background": {
+        "title": "Unscharfen Hintergrundbild-Hintergrund hinzufügen",
+        "desc": "Weichzeichnet das Hintergrundbild hinter jedem Element mit Transparenz",
+        "style": {
+          "blur": "Weichzeichnen",
+          "liquid": "Liquid Glass"
+        }
+      },
       "colors": {
         "title": "Farbdesigns",
         "desc": "Vordefinierte Farbpalette wählen oder eigenes Design erstellen.",
-        "search": "Designs suchen..."
+        "search": "Designs suchen...",
+        "create": "Erstellen"
       },
       "wallpaper": {
         "title": "Hintergrundbild-Ordner",
@@ -866,18 +1075,19 @@
         "show_selion": {
           "title": "Selion-Hintergründe anzeigen",
           "desc": "Integriertes Selion-Hintergrundbild-Paket zusammen mit eigenen Hintergründen einbeziehen"
-        }
-      },
-      "element_opacity": {
-        "title": "Elementdeckkraft",
-        "desc": "Deckkraft von Leiste, Dock, Widgets und allen anderen Shell-Elementen"
-      },
-      "blur_background": {
-        "title": "Unscharfen Hintergrundbild-Hintergrund hinzufügen",
-        "desc": "Weichzeichnet das Hintergrundbild hinter jedem Element mit Transparenz",
-        "style": {
-          "blur": "Weichzeichnen",
-          "liquid": "Liquid Glass"
+        },
+        "search_provider": {
+          "title": "Anbieter für die Hintergrundsuche",
+          "desc": "Wo die Hintergrundauswahl online nach Hintergründen sucht",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Auswahlstil",
+          "desc": "Wie Hintergründe in der Hintergrundauswahl angeordnet sind",
+          "classic": "Klassisch",
+          "grid": "Raster",
+          "gallery": "Galerie"
         }
       },
       "apps": {
@@ -924,10 +1134,14 @@
         "dark": "Dunkel",
         "fixed": "Vom gewählten Farbthema vorgegeben. Wähle Matugen, um den Modus zu wechseln"
       },
-      "delete_theme": "Löschen",
       "apply_to_windows": {
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
+      },
+      "delete_theme": "Löschen",
+      "christmas_decorations": {
+        "title": "Weihnachtsdekorationen aktivieren",
+        "desc": "Schmückt das Netzwerk-Popup, das Dashboard, das Systempanel und andere Shell-Fenster für die Feiertage"
       }
     },
     "file_picker": {
@@ -943,7 +1157,8 @@
         "music": "Musik",
         "documents": "Dokumente"
       },
-      "done": "Fertig"
+      "done": "Fertig",
+      "default": "Standard"
     },
     "font_picker": {
       "title": "Schriftart auswählen",
@@ -1052,6 +1267,17 @@
         "picker_cancel": "Abbrechen",
         "add_app": "App hinzufügen"
       },
+      "day": "Tag",
+      "week": "Woche",
+      "less_than_prev": "{time} weniger als am Vortag",
+      "more_than_prev": "{time} mehr als am Vortag",
+      "same_as_prev": "Genauso viel wie am Vortag",
+      "limit_progress": "{used} von {limit} Tageslimit",
+      "limit_reached": "Tageslimit von {limit} erreicht",
+      "peak_hour": "Spitzenstunde",
+      "week_total": "Wochensumme",
+      "less": "Weniger",
+      "more": "Mehr",
       "notify": {
         "title": "Digitales Wohlbefinden",
         "overall_reached": "Dein gesamtes Tageslimit ist erreicht",
@@ -1061,22 +1287,10 @@
         "title": "Tageslimit erreicht",
         "hold": "Gedrückt halten zum Fortfahren"
       },
-      "day": "Tag",
-      "less": "Weniger",
-      "less_than_prev": "{time} weniger als am Vortag",
-      "limit_progress": "{used} von {limit} Tageslimit",
-      "limit_reached": "Tageslimit von {limit} erreicht",
-      "more": "Mehr",
-      "more_than_prev": "{time} mehr als am Vortag",
-      "peak_hour": "Spitzenstunde",
-      "same_as_prev": "Genauso viel wie am Vortag",
-      "week": "Woche",
-      "week_total": "Wochensumme",
       "same_time": "Unverändert",
       "screen_time": "Bildschirmzeit"
     },
     "update_available": "Update verfügbar",
-    "autostart": {},
     "osd": {
       "capslock": {
         "title": "Bei Feststelltaste anzeigen"
@@ -1156,6 +1370,14 @@
         "title": "Schwebendes Dock",
         "desc": "Dock mit abgerundeten Ecken vom Bildschirmrand lösen"
       },
+      "background": {
+        "title": "Hintergrund hinter Apps zeichnen",
+        "desc": "Dock-Leiste hinter den App-Symbolen anzeigen"
+      },
+      "icons_only": {
+        "title": "Nur Symbole",
+        "desc": "Kästchen hinter jeder App ausblenden und nur ihr Symbol anzeigen"
+      },
       "transparency": {
         "title": "Dock-Transparenz",
         "desc": "Deckkraft des Dock-Hintergrunds anpassen"
@@ -1228,18 +1450,10 @@
         "workspace": "Nur aktive Arbeitsfläche"
       },
       "window_menu": {
-        "untitled": "Unbenannt",
         "new_window": "Neues Fenster",
         "pin": "An Dock anheften",
-        "unpin": "Vom Dock lösen"
-      },
-      "background": {
-        "title": "Hintergrund hinter Apps zeichnen",
-        "desc": "Dock-Leiste hinter den App-Symbolen anzeigen"
-      },
-      "icons_only": {
-        "title": "Nur Symbole",
-        "desc": "Kästchen hinter jeder App ausblenden und nur ihr Symbol anzeigen"
+        "unpin": "Vom Dock lösen",
+        "untitled": "Unbenannt"
       }
     },
     "lyrics_picker": {
@@ -1302,8 +1516,8 @@
         "title": "Ruhezeiten",
         "desc": "Nicht dringende Warnungen in diesen Zeiten zurückhalten. Schwere amtliche Warnungen, Gewitter und Glätte kommen trotzdem an",
         "range": {
-          "desc": "Regler ziehen, um festzulegen, wann Warnungen zurückgehalten werden",
-          "title": "Ruhezeitraum"
+          "title": "Ruhezeitraum",
+          "desc": "Regler ziehen, um festzulegen, wann Warnungen zurückgehalten werden"
         }
       },
       "kinds": {
@@ -1521,36 +1735,6 @@
         "title": "Zielhelligkeitsstufe",
         "desc": "Bildschirmhelligkeit im Energiesparmodus"
       },
-      "time_remaining": "~%1 verbleibend",
-      "time_until_full": "~%1 bis voll",
-      "hours_short": "Std.",
-      "minutes_short": "Min.",
-      "optimizations": {
-        "title": "Energiespar-Optimierungen",
-        "desc": "Hardware-Energieverwaltung und Akkuspar-Anpassungen umschalten",
-        "cpu_boost_title": "CPU Turbo Boost",
-        "cpu_boost_desc": "Prozessorkernen erlauben, über den Basistakt zu takten",
-        "wifi_powersave_title": "Wi-Fi-Energiesparmodus",
-        "wifi_powersave_desc": "Wi-Fi-Stromverbrauch im Leerlauf reduzieren",
-        "device_pm_title": "Geräte-Laufzeit-PM",
-        "device_pm_desc": "Inaktive Bus-Controller und USB-Geräte automatisch in den Ruhemodus versetzen",
-        "audio_powersave_title": "Audio-Energiesparmodus",
-        "audio_powersave_desc": "Audio-Codec bei Stille abschalten",
-        "disk_writeback_title": "Verzögertes Festplatten-Writeback",
-        "disk_writeback_desc": "Geänderte Puffer alle 60 s leeren, damit das Laufwerk schlafen kann",
-        "nmi_watchdog_title": "NMI Watchdog deaktivieren",
-        "nmi_watchdog_desc": "Periodische Timer-Interrupts für tiefere C-States stoppen",
-        "bluetooth_sleep_title": "Bluetooth-Auto-Abschaltung",
-        "bluetooth_sleep_desc": "Bluetooth-Funkmodul ausschalten, wenn keine Geräte verbunden sind",
-        "bus_device_pm_title": "Bus- & Geräte-Stromsparfunktion (PCIe ASPM & USB)",
-        "bus_device_pm_desc": "Tiefschlaf für PCIe ASPM und USB-Geräte mit Schutz für Maus und Tastatur",
-        "network_powersave_title": "Netzwerk-Energieverwaltung (WLAN & Ethernet)",
-        "network_powersave_desc": "Ruhezustand ungenutzter Ethernet-Ports und stabiler WLAN-Schlaf",
-        "storage_kernel_pm_title": "Speicher & Kernel-Timer (NVMe & Watchdog)",
-        "storage_kernel_pm_desc": "Weniger Kernel-Wakeups (NMI-Watchdog aus) und verzögertes SSD-Schreiben",
-        "display_refresh_save_title": "48 Hz Display-Bildwiederholrate bei Akkubetrieb",
-        "display_refresh_save_desc": "Bildwiederholfrequenz des internen Displays im Akkubetrieb auf 48 Hz senken"
-      },
       "display_refresh": {
         "title": "Bildwiederholfrequenz reduzieren",
         "desc": "Bildwiederholfrequenz im Energiesparmodus senken"
@@ -1558,6 +1742,36 @@
       "display_refresh_target": {
         "title": "Ziel-Bildwiederholfrequenz",
         "desc": "Bildwiederholfrequenz für den Energiesparmodus"
+      },
+      "time_remaining": "~%1 verbleibend",
+      "time_until_full": "~%1 bis voll",
+      "hours_short": "Std.",
+      "minutes_short": "Min.",
+      "optimizations": {
+        "title": "Energiespar-Optimierungen",
+        "desc": "Hardware-Energieverwaltung und Akkuspar-Anpassungen umschalten",
+        "bus_device_pm_title": "Bus- & Geräte-Stromsparfunktion (PCIe ASPM & USB)",
+        "bus_device_pm_desc": "Tiefschlaf für PCIe ASPM und USB-Geräte mit Schutz für Maus und Tastatur",
+        "network_powersave_title": "Netzwerk-Energieverwaltung (WLAN & Ethernet)",
+        "network_powersave_desc": "Ruhezustand ungenutzter Ethernet-Ports und stabiler WLAN-Schlaf",
+        "bluetooth_sleep_title": "Bluetooth-Auto-Abschaltung",
+        "bluetooth_sleep_desc": "Bluetooth-Funkmodul ausschalten, wenn keine Geräte verbunden sind",
+        "storage_kernel_pm_title": "Speicher & Kernel-Timer (NVMe & Watchdog)",
+        "storage_kernel_pm_desc": "Weniger Kernel-Wakeups (NMI-Watchdog aus) und verzögertes SSD-Schreiben",
+        "audio_powersave_title": "Audio-Energiesparmodus",
+        "audio_powersave_desc": "Audio-Codec bei Stille abschalten",
+        "display_refresh_save_title": "48 Hz Display-Bildwiederholrate bei Akkubetrieb",
+        "display_refresh_save_desc": "Bildwiederholfrequenz des internen Displays im Akkubetrieb auf 48 Hz senken",
+        "cpu_boost_title": "CPU Turbo Boost",
+        "cpu_boost_desc": "Prozessorkernen erlauben, über den Basistakt zu takten",
+        "wifi_powersave_title": "Wi-Fi-Energiesparmodus",
+        "wifi_powersave_desc": "Wi-Fi-Stromverbrauch im Leerlauf reduzieren",
+        "device_pm_title": "Geräte-Laufzeit-PM",
+        "device_pm_desc": "Inaktive Bus-Controller und USB-Geräte automatisch in den Ruhemodus versetzen",
+        "disk_writeback_title": "Verzögertes Festplatten-Writeback",
+        "disk_writeback_desc": "Geänderte Puffer alle 60 s leeren, damit das Laufwerk schlafen kann",
+        "nmi_watchdog_title": "NMI Watchdog deaktivieren",
+        "nmi_watchdog_desc": "Periodische Timer-Interrupts für tiefere C-States stoppen"
       }
     },
     "wallpaper": {
@@ -2048,7 +2262,10 @@
       "videos": "Videos",
       "history": "Zuletzt angewendet",
       "favorites": "Favoriten",
-      "recently_added": "Zuletzt hinzugefügt"
+      "recently_added": "Zuletzt hinzugefügt",
+      "download_failed": "Download fehlgeschlagen",
+      "search_rate_limited": "Suchlimit erreicht, bitte bald erneut versuchen",
+      "search_failed": "Suche fehlgeschlagen"
     },
     "filters": {
       "all": "Alle",
@@ -2178,9 +2395,9 @@
       "digital": "Digital",
       "analog": "Analog",
       "full": "Vollständig",
+      "minimal": "Minimalistisch",
       "round": "Rund",
       "compact": "Kompakt",
-      "minimal": "Minimalistisch",
       "rect": "Rechteckig",
       "rounded": "Abgerundet",
       "bars": "Balken",
@@ -2229,11 +2446,11 @@
       "snakeSpeed": "Geschwindigkeit",
       "lyricsLines": "Zeilen",
       "lyricsAlignment": "Ausrichtung",
-      "textContent": "Text",
-      "hideText": "Text ausblenden",
-      "lineThickness": "Dicke",
       "usageStyle": "Stil",
+      "lineThickness": "Dicke",
       "visualizerStyle": "Visualisierer-Stil",
+      "hideText": "Text ausblenden",
+      "textContent": "Text",
       "updateRate": "Aktualisierungen pro Minute",
       "perMinute": "/min",
       "showNoLyrics": "Text „Kein Songtext“ anzeigen",
@@ -2244,19 +2461,23 @@
       "center": "Mitte",
       "right": "Rechts"
     },
+    "style": {
+      "wave": "Welle",
+      "circle": "Kreis"
+    },
     "notes": {
       "empty": "Noch keine Notizen"
     },
     "text": {
       "placeholder": "Text eingeben"
     },
-    "style": {
-      "circle": "Kreis",
-      "wave": "Welle"
-    },
     "usageGraph": {
       "average": "Mittel",
       "peak": "Spitze"
+    },
+    "user": {
+      "lock": "Sperren",
+      "uptime": "Aktiv · {time}"
     }
   },
   "cli": {
@@ -2356,7 +2577,8 @@
       "stopped": "Serpantinum-Daemon beendet.",
       "status_running": "Serpantinum-Daemon läuft (PID: {PID}).",
       "status_stopped": "Serpantinum-Daemon läuft nicht.",
-      "unknown_arg": "Unbekanntes Argument: {ARG}"
+      "unknown_arg": "Unbekanntes Argument: {ARG}",
+      "opt_vulkan": "Shell mit Vulkan statt OpenGL rendern"
     },
     "app_name": "Serpantinum",
     "easyeffects": {
@@ -2518,17 +2740,17 @@
       "pkg_count_short": "{count} Pakete",
       "hint_fast_forward": "Vorspulen",
       "preview_mode_switched": "Vorschaumodus: {mode}",
+      "menu_keyboard": "Tastaturlayout & Tastenkürzel",
       "compositors_prompt": " Compositor-Setup > ",
       "compositors_header": " Unterstützte Compositoren umschalten, dann Fertig wählen ",
       "sddm_prompt": " SDDM-Setup > ",
       "sddm_header": " Optionen wählen, dann Fertig drücken ",
-      "main_menu_prompt": " Hauptmenü > ",
-      "main_menu_header": " Pfeiltasten zur Navigation, Enter zur Auswahl ",
+      "menu_additional_pkgs": "Zusatzpakete",
+      "additional_pkgs_title": "=== Zusatzpakete auswählen ===",
       "additional_pkgs_header": "  Optionale Pakete auswählen und fertigstellen  ",
       "additional_pkgs_prompt": "  Zusatzpakete > ",
-      "additional_pkgs_title": "=== Zusatzpakete auswählen ===",
-      "menu_additional_pkgs": "Zusatzpakete",
-      "menu_keyboard": "Tastaturlayout & Tastenkürzel",
+      "main_menu_prompt": " Hauptmenü > ",
+      "main_menu_header": " Pfeiltasten zur Navigation, Enter zur Auswahl ",
       "menu_fast_mirrors": "Schnelle Spiegelserver & Chaotic-AUR",
       "complete_keyboard": "Tastatur",
       "complete_additional": "Zusatzpakete",
@@ -2575,16 +2797,16 @@
     "deps": {
       "syncing": "Systempakete werden synchronisiert und aktualisiert (pacman -Syyu)...",
       "syncing_portage": "Portage-Baum wird synchronisiert...",
+      "enabling_copr": "COPR-Repository {repo} wird aktiviert...",
+      "enabling_terra": "Terra-Repository wird aktiviert...",
+      "enabling_repo": "Repository {repo} wird aktiviert...",
+      "enabling_overlay": "Gentoo-Overlay {repo} wird aktiviert...",
       "all_installed": "-> Alle Pakete sind bereits installiert! Paket-Download übersprungen.",
       "missing_count": "-> {count} fehlende Pakete zur Installation gefunden.",
       "installing_title": "Systempakete und Abhängigkeiten werden installiert...",
       "installing_pkg": "{pkg} wird installiert...",
       "install_ok": "{pkg} erfolgreich installiert",
       "install_failed": "Installation von {pkg} fehlgeschlagen",
-      "enabling_copr": "COPR-Repository {repo} wird aktiviert...",
-      "enabling_repo": "Repository {repo} wird aktiviert...",
-      "enabling_overlay": "Gentoo-Overlay {repo} wird aktiviert...",
-      "enabling_terra": "Terra-Repository wird aktiviert...",
       "quickshell_outdated": "Quickshell {version} ist zu alt, {minimum} oder neuer wird benötigt. Aktualisierung läuft...",
       "quickshell_still_old": "Quickshell ist immer noch älter als {minimum}. Bitte manuell aktualisieren, sonst lassen sich die Einstellungen nicht öffnen.",
       "ranking_pacman": "Suche und Bewertung der schnellsten Pacman-Spiegelserver...",
@@ -2593,6 +2815,24 @@
       "pacman_skip": "Reflector nicht verfügbar, Überspringen der Pacman-Spiegelserver-Optimierung.",
       "ranking_chaotic": "Konfigurieren und Bewerten des binären Chaotic-AUR-Repositorys...",
       "chaotic_ok": "Chaotic-AUR-Spiegelserver erfolgreich bewertet."
+    },
+    "ski": {
+      "installing": "Dateimanager Ski wird installiert...",
+      "up_to_date": "-> Ski {version} ist bereits installiert.",
+      "installed": "Ski {version} installiert",
+      "install_failed": "Installation von Ski fehlgeschlagen",
+      "download_failed": "Ski konnte nicht heruntergeladen werden, wird übersprungen. Du kannst es später von github.com/ilyamiro/Ski installieren.",
+      "checksum_failed": "Prüfsummenprüfung des Ski-Downloads fehlgeschlagen, wird übersprungen.",
+      "unsupported_arch": "Vorgefertigte Ski-Pakete existieren nur für x86_64, wird übersprungen."
+    },
+    "audio": {
+      "installing": "Serpantinum Audio-Engine wird installiert...",
+      "up_to_date": "-> Serpantinum Audio-Engine {version} ist bereits installiert.",
+      "installed": "Serpantinum Audio-Engine {version} installiert",
+      "building": "Keine vorgefertigte Audio-Engine für dieses System, wird aus dem Quellcode kompiliert...",
+      "install_failed": "Installation der Serpantinum Audio-Engine fehlgeschlagen. Der Klangregler funktioniert nicht, bis sie von github.com/ilyamiro/serpantinum-audio installiert wurde.",
+      "download_failed": "Serpantinum Audio-Engine konnte nicht heruntergeladen werden, wird übersprungen. Du kannst sie später von github.com/ilyamiro/serpantinum-audio installieren.",
+      "checksum_failed": "Prüfsummenprüfung des Audio-Engine-Downloads fehlgeschlagen, wird übersprungen."
     },
     "deploy": {
       "configuring_sddm": "SDDM-Display-Manager wird konfiguriert...",
@@ -2603,41 +2843,23 @@
       "sddm_no_backend": "Weder Xorg noch ein unterstützter Wayland-Compositor für den Anmeldebildschirm (kwin_wayland/weston) wurde in /usr/local/bin, /usr/bin oder /bin gefunden.",
       "sddm_skipped": "SDDM-Einrichtung übersprungen: Kein nutzbarer Displayserver oder Anmelde-Compositor gefunden. Der aktuelle Display-Manager bleibt unverändert."
     },
-    "audio": {
-      "building": "Keine vorgefertigte Audio-Engine für dieses System, wird aus dem Quellcode kompiliert...",
-      "checksum_failed": "Prüfsummenprüfung des Audio-Engine-Downloads fehlgeschlagen, wird übersprungen.",
-      "download_failed": "Serpantinum Audio-Engine konnte nicht heruntergeladen werden, wird übersprungen. Du kannst sie später von github.com/ilyamiro/serpantinum-audio installieren.",
-      "installed": "Serpantinum Audio-Engine {version} installiert",
-      "install_failed": "Installation der Serpantinum Audio-Engine fehlgeschlagen. Der Klangregler funktioniert nicht, bis sie von github.com/ilyamiro/serpantinum-audio installiert wurde.",
-      "installing": "Serpantinum Audio-Engine wird installiert...",
-      "up_to_date": "-> Serpantinum Audio-Engine {version} ist bereits installiert."
-    },
-    "core": {
-      "checksum_failed": "Prüfsummenprüfung des Kerndienste-Downloads fehlgeschlagen, wird übersprungen.",
-      "download_failed": "Serpantinum Kerndienste konnten nicht heruntergeladen werden, wird übersprungen. Du kannst sie später von github.com/ilyamiro/serpantinum-core installieren.",
-      "installed": "Serpantinum Kerndienste {version} installiert",
-      "install_failed": "Installation der Serpantinum Kerndienste fehlgeschlagen. Systemauslastung, Tastatursperr-Indikatoren und die Zwischenablage funktionieren nicht, bis sie von github.com/ilyamiro/serpantinum-core installiert wurden.",
-      "installing": "Serpantinum Kerndienste werden installiert...",
-      "unsupported_arch": "Vorgefertigte Kerndienste-Pakete existieren nur für x86_64, wird übersprungen.",
-      "up_to_date": "-> Serpantinum Kerndienste {version} sind bereits installiert."
-    },
     "gamma": {
-      "checksum_failed": "Prüfsummenprüfung des Blaulichtfilter-Downloads fehlgeschlagen, wird übersprungen.",
-      "download_failed": "Serpantinum Blaulichtfilter konnte nicht heruntergeladen werden, wird übersprungen. Du kannst ihn später von github.com/ilyamiro/serpantinum-gamma installieren.",
+      "installing": "Serpantinum Blaulichtfilter wird installiert...",
+      "up_to_date": "-> Serpantinum Blaulichtfilter {version} ist bereits installiert.",
       "installed": "Serpantinum Blaulichtfilter {version} installiert",
       "install_failed": "Installation des Serpantinum Blaulichtfilters fehlgeschlagen. Er funktioniert nicht, bis er von github.com/ilyamiro/serpantinum-gamma installiert wurde.",
-      "installing": "Serpantinum Blaulichtfilter wird installiert...",
-      "unsupported_arch": "Vorgefertigte Blaulichtfilter-Pakete existieren nur für x86_64, wird übersprungen.",
-      "up_to_date": "-> Serpantinum Blaulichtfilter {version} ist bereits installiert."
+      "download_failed": "Serpantinum Blaulichtfilter konnte nicht heruntergeladen werden, wird übersprungen. Du kannst ihn später von github.com/ilyamiro/serpantinum-gamma installieren.",
+      "checksum_failed": "Prüfsummenprüfung des Blaulichtfilter-Downloads fehlgeschlagen, wird übersprungen.",
+      "unsupported_arch": "Vorgefertigte Blaulichtfilter-Pakete existieren nur für x86_64, wird übersprungen."
     },
-    "ski": {
-      "checksum_failed": "Prüfsummenprüfung des Ski-Downloads fehlgeschlagen, wird übersprungen.",
-      "download_failed": "Ski konnte nicht heruntergeladen werden, wird übersprungen. Du kannst es später von github.com/ilyamiro/Ski installieren.",
-      "installed": "Ski {version} installiert",
-      "install_failed": "Installation von Ski fehlgeschlagen",
-      "installing": "Dateimanager Ski wird installiert...",
-      "unsupported_arch": "Vorgefertigte Ski-Pakete existieren nur für x86_64, wird übersprungen.",
-      "up_to_date": "-> Ski {version} ist bereits installiert."
+    "core": {
+      "installing": "Serpantinum Kerndienste werden installiert...",
+      "up_to_date": "-> Serpantinum Kerndienste {version} sind bereits installiert.",
+      "installed": "Serpantinum Kerndienste {version} installiert",
+      "install_failed": "Installation der Serpantinum Kerndienste fehlgeschlagen. Systemauslastung, Tastatursperr-Indikatoren und die Zwischenablage funktionieren nicht, bis sie von github.com/ilyamiro/serpantinum-core installiert wurden.",
+      "download_failed": "Serpantinum Kerndienste konnten nicht heruntergeladen werden, wird übersprungen. Du kannst sie später von github.com/ilyamiro/serpantinum-core installieren.",
+      "checksum_failed": "Prüfsummenprüfung des Kerndienste-Downloads fehlgeschlagen, wird übersprungen.",
+      "unsupported_arch": "Vorgefertigte Kerndienste-Pakete existieren nur für x86_64, wird übersprungen."
     },
     "uninstall": {
       "stopping": "Selion und seine Dienste werden beendet...",
@@ -2653,6 +2875,9 @@
     "yesterday": "Gestern {time}",
     "short_month_day": "d. MMM",
     "short_month_day_year": "d. MMM yyyy"
+  },
+  "common": {
+    "select": "Auswählen..."
   },
   "gov_alerts": {
     "status": {
@@ -2804,9 +3029,6 @@
       "tomorrow": "Morgen Nebel. Höchstwert {max}, Tiefstwert {min}."
     }
   },
-  "common": {
-    "select": "Auswählen..."
-  },
   "osd": {
     "keyboard_layout": "Tastaturlayout"
   },
@@ -2831,13 +3053,13 @@
     "keep_clipboard_sub": "Wenn deaktiviert — ursprüngliche Zwischenablage wird wiederhergestellt"
   },
   "colors": {
-    "blue": "Blau",
-    "green": "Grün",
-    "monochrome": "Monochrom",
-    "orange": "Orange",
-    "pink": "Rosa",
-    "purple": "Lila",
     "red": "Rot",
-    "yellow": "Gelb"
+    "orange": "Orange",
+    "yellow": "Gelb",
+    "green": "Grün",
+    "blue": "Blau",
+    "purple": "Lila",
+    "pink": "Rosa",
+    "monochrome": "Monochrom"
   }
 }

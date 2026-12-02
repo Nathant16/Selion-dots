@@ -113,6 +113,7 @@ case "$STEP" in
         setup_services
         setup_hibernation
         hand_over_from_easyeffects
+        hand_over_from_cliphist
         printf '[ OK ] %s\n' "$(t "installer.steps.config")"
         ;;
     finalize)

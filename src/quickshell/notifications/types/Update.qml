@@ -6,6 +6,7 @@ import "../"
 
 Notification {
     id: faceRoot
+    styleType: "update"
 
     fullSummary: model ? (model.summary || "Update Available") : "Update Available"
     fullBody: model && model.body !== "" ? model.body : "A new version of Selion is available."

@@ -98,7 +98,7 @@ KEYBOARD_LAYOUTS = ("us,ru", "us", "us,ua", "us,by", "us,kz", "us,de")
 DEFAULT_REQUIRED_PKGS = (
     "kitty", "btop", "zbar", "tesseract", "tesseract-data-eng",
     "wl-clipboard", "qt6-multimedia",
-    "cliphist", "jq", "ddcutil",
+    "jq", "ddcutil", "curl",
     "bluez", "bluez-utils", "networkmanager", "matugen",
     "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "libpulse", "python", "python-pillow", "fprintd",
     "imagemagick", "file",
@@ -956,7 +956,7 @@ def build_preview_state(project_root, state_mode, auth_demo):
         except Exception:
             pass
     required = list(DEFAULT_REQUIRED_PKGS)
-    simulated_missing = {"quickshell", "matugen", "satty", "cliphist", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
+    simulated_missing = {"quickshell", "matugen", "satty", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
     pkg_status = {pkg: (pkg not in simulated_missing) for pkg in required}
     for comp in ("hyprland", "driftwm-bin", "niri", "sway", "mangowm", "umbriel"):
         pkg_status[comp] = comp in ("hyprland", "driftwm-bin", "niri")
@@ -2913,6 +2913,8 @@ class InstallerTUI:
                 self.input_buffer = ""
                 self.input_masked = False
                 self.waiting_input = False
+            elif key == "SPACE":
+                self.input_buffer += " "
             elif len(key) == 1 and ord(key) >= 32:
                 self.input_buffer += key
             return
@@ -3541,6 +3543,9 @@ class InstallerTUI:
                 return False
         elif key == "BACKSPACE":
             self.auth_password = self.auth_password[:-1]
+            self.auth_error = ""
+        elif key == "SPACE":
+            self.auth_password += " "
             self.auth_error = ""
         elif len(key) == 1 and ord(key) >= 32:
             self.auth_password += key

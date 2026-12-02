@@ -77,8 +77,90 @@ Item {
     property int workspacesRevision: 0
     property int _fullscreenRevision: 0
     property bool _ready: false
+    property int _screenCount: 0
+    signal monitorRecoveryCompleted()
 
-    Component.onCompleted: _ready = true
+    function refreshScreenCount() {
+        root._screenCount = root._screensList().length;
+    }
+
+    function scheduleEnsureActiveMonitor() {
+        if (!root._ready) return;
+        root.refreshScreenCount();
+        if (root._screenCount === 0) {
+            ensureActiveDebounceTimer.restart();
+        }
+    }
+
+    function runEnsureActiveMonitor() {
+        if (!ensureActiveMonitorProc.running) {
+            ensureActiveMonitorProc._didRecover = false;
+            ensureActiveMonitorProc.running = true;
+        }
+    }
+
+    Timer {
+        id: ensureActiveDebounceTimer
+        interval: 250
+        repeat: false
+        onTriggered: {
+            root.refreshScreenCount();
+            if (root._screenCount === 0) {
+                root.runEnsureActiveMonitor();
+            }
+        }
+    }
+
+    Timer {
+        id: zeroScreensWatchdog
+        interval: 1500
+        repeat: true
+        running: root._ready && root._screenCount === 0
+        onTriggered: root.runEnsureActiveMonitor()
+    }
+
+    Process {
+        id: ensureActiveMonitorProc
+        property bool _didRecover: false
+        command: {
+            let script = (typeof Caching !== "undefined" && Caching.serpantinumDir)
+                ? (Caching.serpantinumDir + "/scripts/system/monitor_manager.py")
+                : "";
+            if (!script) return ["true"];
+            let cmd = ["python3", script, "ensure-active"];
+            if (root.name && root.name !== "unknown") {
+                cmd.push("--compositor", root.name);
+            }
+            return cmd;
+        }
+        stdout: SplitParser {
+            splitMarker: "\n"
+            onRead: data => {
+                let line = data.trim();
+                if (!line) return;
+                try {
+                    let parsed = JSON.parse(line);
+                    if (parsed && parsed.recovered) {
+                        ensureActiveMonitorProc._didRecover = true;
+                    }
+                } catch (e) {}
+            }
+        }
+        onExited: {
+            if (ensureActiveMonitorProc._didRecover) {
+                ensureActiveMonitorProc._didRecover = false;
+                root.monitorRecoveryCompleted();
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        root.refreshScreenCount();
+        root._ready = true;
+        if (root._screenCount === 0) {
+            ensureActiveDebounceTimer.restart();
+        }
+    }
 
     function _stateSingleton() {
         if (root.name === "niri") return NiriState;
@@ -210,6 +292,16 @@ Item {
             if (root.name === "driftwm" && typeof DriftState !== "undefined" && DriftState.activeOutputName !== "") {
                 let s = screenByName(DriftState.activeOutputName);
                 if (s) return s;
+            }
+            if (root.name === "niri") {
+                let wsMap = NiriState.workspacesMap || {};
+                for (let id in wsMap) {
+                    let ws = wsMap[id];
+                    if (ws && ws.is_focused && ws.output) {
+                        let s = screenByName(ws.output);
+                        if (s) return s;
+                    }
+                }
             }
         } catch (e) {}
 
@@ -459,7 +551,7 @@ Item {
                     Hyprland.dispatch("workspace " + wsId);
                 }
             } else {
-                Quickshell.execDetached(["sh", "-c", "hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null || hyprctl dispatch workspace " + wsId]);
+                Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null)\" = ok ] || hyprctl dispatch workspace " + wsId]);
             }
         }
     }
@@ -507,8 +599,8 @@ Item {
         }
         if (root.name === "hyprland") {
             return enabled
-                ? "hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })' 2>/dev/null || hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })' 2>/dev/null || hyprctl dispatch dpms on"
-                : "hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })' 2>/dev/null || hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })' 2>/dev/null || hyprctl dispatch dpms off";
+                ? "[ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"enable\" })' 2>/dev/null)\" = ok ] || [ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch dpms on"
+                : "[ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"disable\" })' 2>/dev/null)\" = ok ] || [ \"$(hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch dpms off";
         }
         return "";
     }
@@ -664,6 +756,16 @@ Item {
             if (n === "fullscreen" || n === "activewindow" || n === "activewindowv2" || n === "workspace" || n === "workspacev2" || n === "focusedmon") {
                 root._fullscreenRevision++;
             }
+            if (n === "monitorremoved" || n === "monitorremovedv2" || n === "monitoradded" || n === "monitoraddedv2") {
+                root.scheduleEnsureActiveMonitor();
+            }
+        }
+    }
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            root.scheduleEnsureActiveMonitor();
         }
     }
 

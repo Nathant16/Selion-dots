@@ -56,7 +56,9 @@
       "bar_side_modules": "Módulos laterales",
       "fingerprint": "Huellas dactilares",
       "power": "Energía",
-      "packages": "Paquetes adicionales"
+      "packages": "Paquetes adicionales",
+      "notifications_main": "Notificaciones",
+      "notifications_styles": "Estilos"
     },
     "launcher": {
       "position": {
@@ -88,6 +90,20 @@
       "search": {
         "title": "Proveedor de búsqueda web",
         "desc": "Buscador usado cuando la consulta empieza con ?"
+      },
+      "layout": {
+        "title": "Diseño de aplicaciones",
+        "desc": "Mostrar aplicaciones como lista o cuadrícula de iconos",
+        "list": "Lista",
+        "grid": "Cuadrícula"
+      },
+      "grid_names": {
+        "title": "Mostrar nombres de apps",
+        "desc": "Mostrar nombres debajo de los iconos en la cuadrícula o solo los iconos"
+      },
+      "grid_size": {
+        "title": "Tamaño de cuadrícula",
+        "desc": "Número de filas y columnas en la cuadrícula de aplicaciones"
       }
     },
     "notifications": {
@@ -116,8 +132,13 @@
         "desc": "Selecciona el sonido para alertas entrantes"
       },
       "empty_graphic": {
-        "title": "Animación de centro vacío",
-        "desc": "Mostrar el gráfico del gato durmiendo en el centro de notificaciones cuando esté vacío"
+        "title": "Mostrar imagen",
+        "desc": "Muestra una imagen en el centro de notificaciones cuando está vacío",
+        "custom": {
+          "title": "Imagen personalizada",
+          "desc": "Elige la imagen que se muestra en el centro de notificaciones vacío",
+          "reset": "Usar predeterminada"
+        }
       },
       "right_click_close": {
         "title": "Cerrar con clic derecho",
@@ -141,7 +162,47 @@
       },
       "timeout_never": "Nunca",
       "test": "Probar notificación",
-      "test_desc": "Esta es una notificación de prueba"
+      "test_desc": "Esta es una notificación de prueba",
+      "style": {
+        "classic": "Clásico",
+        "material": "Material",
+        "christmas": "Navidad",
+        "preview_summary": "Nuevo mensaje",
+        "preview_body": "Tomemos un café más tarde",
+        "default": {
+          "title": "Notificaciones normales",
+          "desc": "Elige el aspecto de las notificaciones de apps"
+        },
+        "screenshot": {
+          "title": "Notificaciones de capturas",
+          "desc": "Elige el aspecto de los avisos de capturas guardadas"
+        },
+        "weather": {
+          "title": "Notificaciones del tiempo",
+          "desc": "Elige el aspecto de las alertas y previsiones del tiempo"
+        },
+        "battery": {
+          "title": "Notificaciones de batería",
+          "desc": "Elige el aspecto de los avisos de batería"
+        },
+        "update": {
+          "title": "Notificaciones de actualización",
+          "desc": "Elige el aspecto de los avisos de actualización de Serpantinum"
+        },
+        "preview_weather_summary": "Lluvia intensa pronto",
+        "preview_weather_body": "La lluvia empieza en unos 20 minutos",
+        "preview_battery_summary": "Batería baja",
+        "preview_battery_body": "Queda un 15%",
+        "preview_update_summary": "Actualización disponible",
+        "preview_update_body": "Una nueva versión de Serpantinum está lista",
+        "tab": {
+          "default": "Normales",
+          "screenshot": "Captura",
+          "weather": "Tiempo",
+          "battery": "Batería",
+          "update": "Actualización"
+        }
+      }
     },
     "idle": {
       "enabled": {
@@ -281,7 +342,7 @@
       "presets": {
         "save": {
           "title": "Guardar configuración actual",
-          "desc": "Guarda todos los ajustes, widgets y fondos de pantalla como un preajuste",
+          "desc": "Guarda todos los ajustes, widgets, fondos de pantalla y la pantalla de bloqueo como un preajuste",
           "button": "Guardar preajuste"
         },
         "empty": "Aún no hay preajustes. Guarda tu configuración actual para crear uno",
@@ -292,17 +353,24 @@
           "apply": "Aplicar",
           "cancel": "Cancelar"
         },
-        "export": {
-          "button": "Exportar",
-          "dialog": "Exportar preajuste",
-          "title": "Exportar preajuste"
-        },
         "import": {
-          "button": "Importar",
+          "title": "Importar y exportar preajustes",
           "desc": "Añade un preajuste desde un archivo JSON. Usa el botón de exportar de un preajuste para guardar una copia que puedas compartir",
-          "picker": "Seleccionar archivo de preajuste",
-          "title": "Importar y exportar preajustes"
+          "button": "Importar",
+          "picker": "Seleccionar archivo de preajuste"
+        },
+        "export": {
+          "title": "Exportar preajuste",
+          "button": "Exportar",
+          "dialog": "Exportar preajuste"
+        },
+        "system": {
+          "christmas": "Navidad"
         }
+      },
+      "daily_ping": {
+        "title": "Ping diario",
+        "desc": "Envía una solicitud vacía al día para contar usuarios activos. No se adjuntan datos"
       }
     },
     "display": {
@@ -389,10 +457,45 @@
           "custom": "Personalizado",
           "follows_hint": "Sigue el fondo de pantalla",
           "none": "Ningún fondo seleccionado"
+        },
+        "intro": {
+          "mode": {
+            "title": "Animación de bloqueo",
+            "random": "Aleatoria",
+            "custom": "Selección propia",
+            "desc_random": "Usar una animación aleatoria cada vez que se bloquea la pantalla",
+            "desc_custom": "Elegir al azar entre las animaciones seleccionadas. Haz clic en las vistas previas para añadirlas o quitarlas"
+          },
+          "wave": {
+            "name": "Ola"
+          },
+          "christmas": {
+            "name": "Ventisca navideña"
+          },
+          "shatter": {
+            "name": "Fragmentación"
+          },
+          "curl": {
+            "name": "Pliegue de página"
+          },
+          "burn": {
+            "name": "Quemado en brasas"
+          },
+          "drop": {
+            "name": "Gota líquida"
+          },
+          "flip": {
+            "name": "Giro de mosaicos"
+          },
+          "glitch": {
+            "name": "Fusión glitch"
+          }
+        },
+        "wallpaper_blur": {
+          "title": "Desenfoque del fondo",
+          "desc": "Cuánto se desenfoca el fondo de la pantalla de bloqueo"
         }
       },
-      "layout_stage": "Disposición 2D de pantallas",
-      "monitors_detected": "monitor(es)",
       "resolution": {
         "title": "Resolución de pantalla",
         "desc": "Establecer la resolución de la pantalla"
@@ -401,6 +504,8 @@
         "title": "Frecuencia de actualización",
         "desc": "Establecer la frecuencia de actualización de pantalla (Hz)"
       },
+      "layout_stage": "Disposición 2D de pantallas",
+      "monitors_detected": "monitor(es)",
       "layout_drag_hint": "Arrastra las pantallas para organizarlas"
     },
     "bar": {
@@ -414,13 +519,17 @@
               "numbers": "Números",
               "pacman": "Pacman",
               "morph": "Morf",
-              "trace": "Trazo"
+              "trace": "Trazo",
+              "christmas": "Navidad",
+              "christmas_2": "Regalos de Navidad"
             },
             "morph": "Formas expresivas cambiantes",
             "trace": "Nodos conectados con pulso móvil",
             "pills": "Indicadores minimalistas en píldora",
             "numbers": "Índices numerados",
-            "pacman": "Puntos arcade animados"
+            "pacman": "Puntos arcade animados",
+            "christmas": "Guirnalda de bombillas navideñas brillantes",
+            "christmas_2": "Regalos envueltos que se abren en el espacio de trabajo activo"
           },
           "name": "Espacios de trabajo"
         },
@@ -440,18 +549,21 @@
               "classic": "Clásico",
               "material": "Material",
               "badge": "Matriz de puntos",
-              "pill": "Píldora"
+              "pill": "Píldora",
+              "christmas": "Navidad"
             },
             "classic": "Hora y fecha apiladas limpias",
             "material": "Números diagonales en negrita con acento",
-            "badge": "Tarjetas segmentadas tipo cápsula"
+            "badge": "Tarjetas segmentadas tipo cápsula",
+            "christmas": "Reloj festivo con acebo y nevada"
           }
         },
         "info": "Grabación/temporizador",
         "weather": "Clima",
-        "clock": "Reloj",
         "notifications": "Notificaciones",
-        "usage": "Uso del sistema"
+        "usage": "Uso del sistema",
+        "clock": "Reloj",
+        "microphone": "Micrófono"
       },
       "position": {
         "title": "Posición de la barra",
@@ -482,17 +594,17 @@
           "title": "Ocultar escritorios vacíos",
           "desc": "Mostrar solo los escritorios ocupados y el activo"
         },
-        "style": {
-          "title": "Estilo",
-          "desc": "Elige el estilo visual para los indicadores de áreas de trabajo"
+        "per_monitor": {
+          "title": "Numeración por monitor",
+          "desc": "Solo en Hyprland. Numera los espacios de trabajo desde el 1 en cada monitor y define cuántos posee cada uno",
+          "unavailable": "Disponible solo en Hyprland"
         },
         "monitor_count": {
           "desc": "Espacios de trabajo de este monitor"
         },
-        "per_monitor": {
-          "desc": "Solo en Hyprland. Numera los espacios de trabajo desde el 1 en cada monitor y define cuántos posee cada uno",
-          "title": "Numeración por monitor",
-          "unavailable": "Disponible solo en Hyprland"
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige el estilo visual para los indicadores de áreas de trabajo"
         }
       },
       "style": {
@@ -571,8 +683,10 @@
           "circle": "Anillos de progreso limpios",
           "name": {
             "wave": "Onda",
-            "circle": "Círculo"
-          }
+            "circle": "Círculo",
+            "christmas": "Navidad"
+          },
+          "christmas": "Anillos de bolas navideñas con progreso de bastón de caramelo"
         },
         "items": {
           "title": "Estadísticas",
@@ -599,12 +713,14 @@
             "classic": "Clásico",
             "minimal": "Minimalista",
             "text": "Texto",
-            "button": "Botón"
+            "button": "Botón",
+            "christmas": "Navidad"
           },
           "classic": "Píldora con onda de degradado",
           "minimal": "Cápsula tipo iOS/Android con tapa",
           "text": "Texto e icono limpios sin fondo",
-          "button": "Botón interactivo con fondo"
+          "button": "Botón interactivo con fondo",
+          "christmas": "Batería de bastón de caramelo con capa de nieve"
         }
       },
       "wifi": {
@@ -621,10 +737,12 @@
           "desc": "Elige la apariencia visual del módulo de red",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "bt": {
@@ -641,10 +759,12 @@
           "desc": "Elige la apariencia visual del módulo de Bluetooth",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "vol": {
@@ -661,10 +781,16 @@
           "desc": "Elige la apariencia visual del módulo de volumen",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad",
+            "circle": "Círculo",
+            "wave": "Onda"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo",
+          "circle": "Anillo de progreso alrededor del icono del altavoz",
+          "wave": "Anillo de progreso ondulado alrededor del icono del altavoz"
         }
       },
       "kb": {
@@ -677,10 +803,12 @@
           "desc": "Elige la apariencia visual del módulo de teclado",
           "name": {
             "button": "Botón",
-            "text": "Texto"
+            "text": "Texto",
+            "christmas": "Navidad"
           },
           "button": "Botón interactivo con fondo",
-          "text": "Texto e icono limpios sin fondo"
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo"
         }
       },
       "media": {
@@ -715,10 +843,12 @@
           "desc": "Elige la apariencia visual del módulo multimedia",
           "name": {
             "classic": "Clásico",
-            "ambient": "Ambiental"
+            "ambient": "Ambiental",
+            "christmas": "Navidad"
           },
           "classic": "Miniatura del álbum sobre un fondo liso",
-          "ambient": "Portada desenfocada detrás de los controles"
+          "ambient": "Portada desenfocada detrás de los controles",
+          "christmas": "Reproductor nevado con guirnalda y nieve cayendo"
         }
       },
       "thickness": {
@@ -742,15 +872,81 @@
           "desc": "Elige la apariencia visual del módulo de menú",
           "name": {
             "button": "Botón",
-            "icon": "Icono"
+            "icon": "Icono",
+            "christmas": "Navidad"
           },
           "button": "Botones de icono interactivos con fondo",
-          "icon": "Iconos limpios sin fondo"
+          "icon": "Iconos limpios sin fondo",
+          "christmas": "Botones de bolas navideñas con gorro de Papá Noel"
         }
       },
       "height": {
         "title": "Altura de la barra",
         "desc": "Establecer la altura de la barra como porcentaje"
+      },
+      "accent": {
+        "title": "Color de acento",
+        "desc": "Elige qué color del tema usa este módulo"
+      },
+      "weather": {
+        "style": {
+          "title": "Estilo del clima",
+          "desc": "Elige la apariencia del módulo del clima",
+          "name": {
+            "default": "Predeterminado",
+            "christmas": "Navidad"
+          },
+          "default": "Icono del clima con la temperatura actual",
+          "christmas": "Temperatura escarchada con nevada y gorro de Papá Noel"
+        },
+        "show_icon": {
+          "title": "Mostrar icono",
+          "desc": "Mostrar el icono del clima junto a la temperatura"
+        }
+      },
+      "tray": {
+        "style": {
+          "title": "Estilo de la bandeja",
+          "desc": "Elige la apariencia de la bandeja del sistema",
+          "name": {
+            "default": "Predeterminado",
+            "christmas": "Navidad",
+            "halloween": "Halloween"
+          },
+          "default": "Iconos de bandeja simples",
+          "christmas": "Cada aplicación recibe su propia decoración festiva",
+          "halloween": "Calabazas, murciélagos, arañas y fantasmas acechan tus aplicaciones"
+        }
+      },
+      "ring_thickness": {
+        "title": "Grosor del anillo",
+        "desc": "Ancho de la línea del anillo de progreso"
+      },
+      "mic": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige la apariencia visual del módulo de micrófono",
+          "name": {
+            "button": "Botón",
+            "text": "Texto",
+            "christmas": "Navidad",
+            "circle": "Círculo",
+            "wave": "Onda"
+          },
+          "button": "Botón interactivo con fondo",
+          "text": "Texto e icono limpios sin fondo",
+          "christmas": "Píldora festiva con capa de nieve y acebo",
+          "circle": "Anillo de progreso alrededor del icono del micrófono",
+          "wave": "Anillo de progreso ondulado alrededor del icono del micrófono"
+        },
+        "show_icon": {
+          "title": "Mostrar icono",
+          "desc": "Mostrar el icono del micrófono"
+        },
+        "show_percent": {
+          "title": "Mostrar porcentaje",
+          "desc": "Mostrar el porcentaje de volumen del micrófono"
+        }
       }
     },
     "theme": {
@@ -763,10 +959,23 @@
         "title": "Radio de bordes",
         "desc": "Radio de las esquinas para elementos de la interfaz"
       },
+      "element_opacity": {
+        "title": "Opacidad de los elementos",
+        "desc": "Opacidad de la barra, el dock, los widgets y cualquier otro elemento del shell"
+      },
+      "blur_background": {
+        "title": "Añadir un fondo de pantalla desenfocado",
+        "desc": "Desenfoca el fondo de pantalla detrás de cada elemento que usa transparencia",
+        "style": {
+          "blur": "Desenfoque",
+          "liquid": "Cristal líquido"
+        }
+      },
       "colors": {
         "title": "Temas de color",
         "desc": "Selecciona un preajuste de paleta de colores o crea tu propio tema personalizado.",
-        "search": "Buscar temas..."
+        "search": "Buscar temas...",
+        "create": "Crear"
       },
       "wallpaper": {
         "title": "Directorio de fondos de pantalla",
@@ -866,18 +1075,19 @@
         "show_selion": {
           "title": "Mostrar fondos de Selion",
           "desc": "Incluir el paquete de fondos integrado de Selion junto con tus fondos personalizados"
-        }
-      },
-      "element_opacity": {
-        "title": "Opacidad de los elementos",
-        "desc": "Opacidad de la barra, el dock, los widgets y cualquier otro elemento del shell"
-      },
-      "blur_background": {
-        "title": "Añadir un fondo de pantalla desenfocado",
-        "desc": "Desenfoca el fondo de pantalla detrás de cada elemento que usa transparencia",
-        "style": {
-          "blur": "Desenfoque",
-          "liquid": "Cristal líquido"
+        },
+        "search_provider": {
+          "title": "Proveedor de búsqueda de fondos",
+          "desc": "Dónde busca fondos de pantalla en línea el selector de fondos",
+          "ddg": "DuckDuckGo",
+          "wallhaven": "Wallhaven"
+        },
+        "picker_style": {
+          "title": "Estilo del selector",
+          "desc": "Cómo se organizan los fondos en el selector de fondos de pantalla",
+          "classic": "Clásico",
+          "grid": "Cuadrícula",
+          "gallery": "Galería"
         }
       },
       "apps": {
@@ -924,10 +1134,14 @@
         "dark": "Oscuro",
         "fixed": "Fijado por el tema de color seleccionado. Elige Matugen para cambiar de modo"
       },
-      "delete_theme": "Eliminar",
       "apply_to_windows": {
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
+      },
+      "delete_theme": "Eliminar",
+      "christmas_decorations": {
+        "title": "Activar decoraciones navideñas",
+        "desc": "Decora la ventana de red, el panel, el panel del sistema y otras ventanas del shell para las fiestas"
       }
     },
     "file_picker": {
@@ -943,7 +1157,8 @@
         "music": "Música",
         "documents": "Documentos"
       },
-      "done": "Listo"
+      "done": "Listo",
+      "default": "Predeterminado"
     },
     "font_picker": {
       "title": "Seleccionar fuente",
@@ -1052,6 +1267,17 @@
         "picker_cancel": "Cancelar",
         "add_app": "Añadir aplicación"
       },
+      "day": "Día",
+      "week": "Semana",
+      "less_than_prev": "{time} menos que el día anterior",
+      "more_than_prev": "{time} más que el día anterior",
+      "same_as_prev": "Igual que el día anterior",
+      "limit_progress": "{used} de {limit} del límite diario",
+      "limit_reached": "Límite diario de {limit} alcanzado",
+      "peak_hour": "Hora pico",
+      "week_total": "Total semanal",
+      "less": "Menos",
+      "more": "Más",
       "notify": {
         "title": "Bienestar digital",
         "overall_reached": "Has alcanzado tu límite diario total",
@@ -1061,22 +1287,10 @@
         "title": "Límite diario alcanzado",
         "hold": "Mantén pulsado para continuar"
       },
-      "day": "Día",
-      "less": "Menos",
-      "less_than_prev": "{time} menos que el día anterior",
-      "limit_progress": "{used} de {limit} del límite diario",
-      "limit_reached": "Límite diario de {limit} alcanzado",
-      "more": "Más",
-      "more_than_prev": "{time} más que el día anterior",
-      "peak_hour": "Hora pico",
-      "same_as_prev": "Igual que el día anterior",
-      "week": "Semana",
-      "week_total": "Total semanal",
       "same_time": "Mismo período",
       "screen_time": "Tiempo de pantalla"
     },
     "update_available": "Actualización disponible",
-    "autostart": {},
     "osd": {
       "capslock": {
         "title": "Mostrar con Bloq Mayús"
@@ -1156,6 +1370,14 @@
         "title": "Dock flotante",
         "desc": "Desacoplar el dock del borde con esquinas redondeadas"
       },
+      "background": {
+        "title": "Dibujar un fondo detrás de las apps",
+        "desc": "Mostrar el panel del dock detrás de los iconos de las apps"
+      },
+      "icons_only": {
+        "title": "Solo iconos",
+        "desc": "Ocultar el recuadro detrás de cada app y mostrar solo su icono"
+      },
       "transparency": {
         "title": "Transparencia del dock",
         "desc": "Ajustar el nivel de opacidad del fondo del dock"
@@ -1228,18 +1450,10 @@
         "workspace": "Solo espacio de trabajo activo"
       },
       "window_menu": {
-        "untitled": "Sin título",
         "new_window": "Nueva ventana",
         "pin": "Anclar al dock",
-        "unpin": "Desanclar del dock"
-      },
-      "background": {
-        "title": "Dibujar un fondo detrás de las apps",
-        "desc": "Mostrar el panel del dock detrás de los iconos de las apps"
-      },
-      "icons_only": {
-        "title": "Solo iconos",
-        "desc": "Ocultar el recuadro detrás de cada app y mostrar solo su icono"
+        "unpin": "Desanclar del dock",
+        "untitled": "Sin título"
       }
     },
     "lyrics_picker": {
@@ -1302,8 +1516,8 @@
         "title": "Horas de silencio",
         "desc": "Retener las alertas no urgentes durante estas horas. Los avisos oficiales graves, las tormentas eléctricas y el hielo siguen llegando",
         "range": {
-          "desc": "Arrastra los controles para elegir cuándo retener las alertas",
-          "title": "Periodo de silencio"
+          "title": "Periodo de silencio",
+          "desc": "Arrastra los controles para elegir cuándo retener las alertas"
         }
       },
       "kinds": {
@@ -1521,36 +1735,6 @@
         "title": "Nivel de brillo objetivo",
         "desc": "Nivel de brillo de la pantalla en el modo de ahorro de energía"
       },
-      "time_remaining": "~%1 restante",
-      "time_until_full": "~%1 hasta carga completa",
-      "hours_short": "h",
-      "minutes_short": "m",
-      "optimizations": {
-        "title": "Optimizaciones de ahorro de energía",
-        "desc": "Activa o desactiva la gestión de energía del hardware y los ajustes de ahorro de batería",
-        "cpu_boost_title": "Turbo Boost de CPU",
-        "cpu_boost_desc": "Permite que los núcleos del procesador superen la frecuencia base",
-        "wifi_powersave_title": "Ahorro de energía de Wi-Fi",
-        "wifi_powersave_desc": "Reduce el consumo energético del Wi-Fi durante los periodos de inactividad",
-        "device_pm_title": "Gestión de energía en ejecución de dispositivos",
-        "device_pm_desc": "Suspende automáticamente los controladores de bus y dispositivos USB inactivos",
-        "audio_powersave_title": "Ahorro de energía de audio",
-        "audio_powersave_desc": "Apaga el códec de audio cuando no hay sonido",
-        "disk_writeback_title": "Escritura diferida en disco",
-        "disk_writeback_desc": "Vacía los búferes modificados cada 60 s para permitir que la unidad entre en reposo",
-        "nmi_watchdog_title": "Desactivar NMI Watchdog",
-        "nmi_watchdog_desc": "Detiene las interrupciones periódicas del temporizador para alcanzar estados C más profundos",
-        "bluetooth_sleep_title": "Apagado automático de Bluetooth",
-        "bluetooth_sleep_desc": "Apaga la radio Bluetooth cuando no hay dispositivos conectados",
-        "bus_device_pm_title": "Energía de bus y dispositivos (PCIe ASPM y USB)",
-        "bus_device_pm_desc": "Suspensión profunda para PCIe ASPM y USB manteniendo el ratón activo",
-        "network_powersave_title": "Gestión de energía de red (Wi-Fi y Ethernet)",
-        "network_powersave_desc": "Suspender puertos Ethernet inactivos y suspensión estable de Wi-Fi",
-        "storage_kernel_pm_title": "Almacenamiento y temporizadores del kernel (NVMe y Watchdog)",
-        "storage_kernel_pm_desc": "Menos interrupciones del kernel (desactivar NMI) y escritura diferida en SSD",
-        "display_refresh_save_title": "Frecuencia de pantalla a 48 Hz en batería",
-        "display_refresh_save_desc": "Reducir la tasa de refresco a 48 Hz en batería en Hyprland y Sway"
-      },
       "display_refresh": {
         "title": "Reducir la frecuencia de actualización",
         "desc": "Bajar la frecuencia de actualización en modo de ahorro de energía"
@@ -1558,6 +1742,36 @@
       "display_refresh_target": {
         "title": "Frecuencia de actualización objetivo",
         "desc": "Frecuencia de actualización a aplicar en modo de ahorro de energía"
+      },
+      "time_remaining": "~%1 restante",
+      "time_until_full": "~%1 hasta carga completa",
+      "hours_short": "h",
+      "minutes_short": "m",
+      "optimizations": {
+        "title": "Optimizaciones de ahorro de energía",
+        "desc": "Activa o desactiva la gestión de energía del hardware y los ajustes de ahorro de batería",
+        "bus_device_pm_title": "Energía de bus y dispositivos (PCIe ASPM y USB)",
+        "bus_device_pm_desc": "Suspensión profunda para PCIe ASPM y USB manteniendo el ratón activo",
+        "network_powersave_title": "Gestión de energía de red (Wi-Fi y Ethernet)",
+        "network_powersave_desc": "Suspender puertos Ethernet inactivos y suspensión estable de Wi-Fi",
+        "bluetooth_sleep_title": "Apagado automático de Bluetooth",
+        "bluetooth_sleep_desc": "Apaga la radio Bluetooth cuando no hay dispositivos conectados",
+        "storage_kernel_pm_title": "Almacenamiento y temporizadores del kernel (NVMe y Watchdog)",
+        "storage_kernel_pm_desc": "Menos interrupciones del kernel (desactivar NMI) y escritura diferida en SSD",
+        "audio_powersave_title": "Ahorro de energía de audio",
+        "audio_powersave_desc": "Apaga el códec de audio cuando no hay sonido",
+        "display_refresh_save_title": "Frecuencia de pantalla a 48 Hz en batería",
+        "display_refresh_save_desc": "Reducir la tasa de refresco a 48 Hz en batería en Hyprland y Sway",
+        "cpu_boost_title": "Turbo Boost de CPU",
+        "cpu_boost_desc": "Permite que los núcleos del procesador superen la frecuencia base",
+        "wifi_powersave_title": "Ahorro de energía de Wi-Fi",
+        "wifi_powersave_desc": "Reduce el consumo energético del Wi-Fi durante los periodos de inactividad",
+        "device_pm_title": "Gestión de energía en ejecución de dispositivos",
+        "device_pm_desc": "Suspende automáticamente los controladores de bus y dispositivos USB inactivos",
+        "disk_writeback_title": "Escritura diferida en disco",
+        "disk_writeback_desc": "Vacía los búferes modificados cada 60 s para permitir que la unidad entre en reposo",
+        "nmi_watchdog_title": "Desactivar NMI Watchdog",
+        "nmi_watchdog_desc": "Detiene las interrupciones periódicas del temporizador para alcanzar estados C más profundos"
       }
     },
     "wallpaper": {
@@ -1864,6 +2078,7 @@
       }
     },
     "draw": {
+      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Dibujo guardado",
@@ -1872,7 +2087,6 @@
         "failed_title": "Error al exportar",
         "failed_body": "No se pudo guardar el dibujo"
       },
-      "hex": "Hex",
       "palette": "Paleta",
       "palette_default": "Predeterminada"
     },
@@ -2048,7 +2262,10 @@
       "videos": "Videos",
       "history": "Aplicados recientemente",
       "favorites": "Favoritos",
-      "recently_added": "Añadidos recientemente"
+      "recently_added": "Añadidos recientemente",
+      "download_failed": "Error en la descarga",
+      "search_rate_limited": "Límite de búsqueda alcanzado, inténtalo pronto",
+      "search_failed": "Error en la búsqueda"
     },
     "filters": {
       "all": "Todos",
@@ -2178,10 +2395,10 @@
       "digital": "Digital",
       "analog": "Analógico",
       "full": "Completo",
+      "minimal": "Minimalista",
       "round": "Redondo",
       "compact": "Compacto",
       "rect": "Rectangular",
-      "minimal": "Minimalista",
       "rounded": "Redondeado",
       "bars": "Barras",
       "continuous": "Continuo",
@@ -2229,11 +2446,11 @@
       "snakeSpeed": "Velocidad",
       "lyricsLines": "Líneas",
       "lyricsAlignment": "Alineación",
-      "textContent": "Texto",
-      "hideText": "Ocultar texto",
-      "lineThickness": "Grosor",
       "usageStyle": "Estilo",
+      "lineThickness": "Grosor",
       "visualizerStyle": "Estilo del visualizador",
+      "hideText": "Ocultar texto",
+      "textContent": "Texto",
       "updateRate": "Actualizaciones por minuto",
       "perMinute": "/min",
       "showNoLyrics": "Mostrar texto «sin letra»",
@@ -2244,19 +2461,23 @@
       "center": "Centro",
       "right": "Derecha"
     },
+    "style": {
+      "wave": "Onda",
+      "circle": "Círculo"
+    },
     "notes": {
       "empty": "Aún no hay notas"
     },
     "text": {
       "placeholder": "Introduce texto"
     },
-    "style": {
-      "circle": "Círculo",
-      "wave": "Onda"
-    },
     "usageGraph": {
       "average": "Media",
       "peak": "Pico"
+    },
+    "user": {
+      "lock": "Bloquear",
+      "uptime": "Activo · {time}"
     }
   },
   "cli": {
@@ -2356,7 +2577,8 @@
       "stopped": "Demonio de serpantinum detenido.",
       "status_running": "El demonio de serpantinum está en ejecución (PID: {PID}).",
       "status_stopped": "El demonio de serpantinum no está en ejecución.",
-      "unknown_arg": "Argumento desconocido: {ARG}"
+      "unknown_arg": "Argumento desconocido: {ARG}",
+      "opt_vulkan": "Renderizar el shell con Vulkan en lugar de OpenGL"
     },
     "app_name": "Serpantinum",
     "easyeffects": {
@@ -2518,17 +2740,17 @@
       "pkg_count_short": "{count} paq.",
       "hint_fast_forward": "Avance rápido",
       "preview_mode_switched": "Modo de vista previa: {mode}",
+      "menu_keyboard": "Distribución del teclado y atajo",
       "compositors_prompt": " Configuración de compositores > ",
       "compositors_header": " Alterna los compositores compatibles y luego selecciona listo ",
       "sddm_prompt": " Configuración de SDDM > ",
       "sddm_header": " Alterna las opciones y luego selecciona listo ",
-      "main_menu_prompt": " Menú principal > ",
-      "main_menu_header": " Usa las flechas para navegar, enter para seleccionar ",
+      "menu_additional_pkgs": "Paquetes adicionales",
+      "additional_pkgs_title": "=== Seleccionar paquetes adicionales ===",
       "additional_pkgs_header": "  Seleccione paquetes opcionales y luego pulse hecho  ",
       "additional_pkgs_prompt": "  Paquetes adicionales > ",
-      "additional_pkgs_title": "=== Seleccionar paquetes adicionales ===",
-      "menu_additional_pkgs": "Paquetes adicionales",
-      "menu_keyboard": "Distribución del teclado y atajo",
+      "main_menu_prompt": " Menú principal > ",
+      "main_menu_header": " Usa las flechas para navegar, enter para seleccionar ",
       "menu_fast_mirrors": "Espejos rápidos y Chaotic-AUR",
       "complete_keyboard": "Teclado",
       "complete_additional": "Paquetes adic.",
@@ -2575,16 +2797,16 @@
     "deps": {
       "syncing": "Sincronizando y actualizando paquetes del sistema (pacman -syyu)...",
       "syncing_portage": "Sincronizando el árbol de Portage...",
+      "enabling_copr": "Habilitando repositorio COPR {repo}...",
+      "enabling_terra": "Habilitando el repositorio Terra...",
+      "enabling_repo": "Habilitando repositorio {repo}...",
+      "enabling_overlay": "Habilitando overlay de Gentoo {repo}...",
       "all_installed": "-> ¡Todos los paquetes ya están instalados! Omitiendo descarga de paquetes.",
       "missing_count": "-> Se encontraron {count} paquetes faltantes para instalar.",
       "installing_title": "Instalando paquetes del sistema y dependencias...",
       "installing_pkg": "Instalando {pkg}...",
       "install_ok": "{pkg} instalado con éxito",
       "install_failed": "Error al instalar {pkg}",
-      "enabling_copr": "Habilitando repositorio COPR {repo}...",
-      "enabling_repo": "Habilitando repositorio {repo}...",
-      "enabling_overlay": "Habilitando overlay de Gentoo {repo}...",
-      "enabling_terra": "Habilitando el repositorio Terra...",
       "quickshell_outdated": "Quickshell {version} es demasiado antiguo, se requiere {minimum} o superior. Actualizando...",
       "quickshell_still_old": "Quickshell sigue siendo anterior a {minimum}. Actualízalo manualmente; de lo contrario, los ajustes no se abrirán.",
       "ranking_pacman": "Buscando y clasificando los espejos de Pacman más rápidos...",
@@ -2593,6 +2815,24 @@
       "pacman_skip": "Reflector no disponible, omitiendo optimización de espejos de Pacman.",
       "ranking_chaotic": "Configurando y clasificando el repositorio binario Chaotic-AUR...",
       "chaotic_ok": "Espejos de Chaotic-AUR clasificados con éxito."
+    },
+    "ski": {
+      "installing": "Instalando el gestor de archivos Ski...",
+      "up_to_date": "-> Ski {version} ya está instalado.",
+      "installed": "Ski {version} instalado",
+      "install_failed": "Error al instalar Ski",
+      "download_failed": "No se pudo descargar Ski, omitiendo. Puedes instalarlo más tarde desde github.com/ilyamiro/Ski.",
+      "checksum_failed": "La descarga de Ski falló la verificación de suma de comprobación, omitiendo.",
+      "unsupported_arch": "Los paquetes precompilados de Ski solo existen para x86_64, omitiendo."
+    },
+    "audio": {
+      "installing": "Instalando el motor de audio Serpantinum...",
+      "up_to_date": "-> El motor de audio Serpantinum {version} ya está instalado.",
+      "installed": "Motor de audio Serpantinum {version} instalado",
+      "building": "No hay motor de audio precompilado para este sistema, compilándolo desde el código fuente...",
+      "install_failed": "Error al instalar el motor de audio Serpantinum. El ecualizador no funcionará hasta que se instale desde github.com/ilyamiro/serpantinum-audio.",
+      "download_failed": "No se pudo descargar el motor de audio Serpantinum, omitiendo. Puedes instalarlo más tarde desde github.com/ilyamiro/serpantinum-audio.",
+      "checksum_failed": "La descarga del motor de audio falló la verificación de suma de comprobación, omitiendo."
     },
     "deploy": {
       "configuring_sddm": "Configurando el gestor de pantalla SDDM...",
@@ -2603,41 +2843,23 @@
       "sddm_no_backend": "No se encontró Xorg ni un compositor Wayland compatible para la pantalla de inicio de sesión (kwin_wayland/weston) en /usr/local/bin, /usr/bin o /bin.",
       "sddm_skipped": "Se omite la configuración de SDDM: no se encontró un servidor gráfico ni un compositor de inicio de sesión utilizable. El gestor de pantalla actual no se modifica."
     },
-    "audio": {
-      "building": "No hay motor de audio precompilado para este sistema, compilándolo desde el código fuente...",
-      "checksum_failed": "La descarga del motor de audio falló la verificación de suma de comprobación, omitiendo.",
-      "download_failed": "No se pudo descargar el motor de audio Serpantinum, omitiendo. Puedes instalarlo más tarde desde github.com/ilyamiro/serpantinum-audio.",
-      "installed": "Motor de audio Serpantinum {version} instalado",
-      "install_failed": "Error al instalar el motor de audio Serpantinum. El ecualizador no funcionará hasta que se instale desde github.com/ilyamiro/serpantinum-audio.",
-      "installing": "Instalando el motor de audio Serpantinum...",
-      "up_to_date": "-> El motor de audio Serpantinum {version} ya está instalado."
-    },
-    "core": {
-      "checksum_failed": "La descarga de los servicios principales falló la verificación de suma de comprobación, omitiendo.",
-      "download_failed": "No se pudieron descargar los servicios principales de Serpantinum, omitiendo. Puedes instalarlos más tarde desde github.com/ilyamiro/serpantinum-core.",
-      "installed": "Servicios principales de Serpantinum {version} instalados",
-      "install_failed": "Error al instalar los servicios principales de Serpantinum. El uso del sistema, los indicadores de bloqueo del teclado y el portapapeles no funcionarán hasta que se instalen desde github.com/ilyamiro/serpantinum-core.",
-      "installing": "Instalando los servicios principales de Serpantinum...",
-      "unsupported_arch": "Los paquetes precompilados de los servicios principales solo existen para x86_64, omitiendo.",
-      "up_to_date": "-> Los servicios principales de Serpantinum {version} ya están instalados."
-    },
     "gamma": {
-      "checksum_failed": "La descarga del filtro de luz azul falló la verificación de suma de comprobación, omitiendo.",
-      "download_failed": "No se pudo descargar el filtro de luz azul Serpantinum, omitiendo. Puedes instalarlo más tarde desde github.com/ilyamiro/serpantinum-gamma.",
+      "installing": "Instalando el filtro de luz azul Serpantinum...",
+      "up_to_date": "-> El filtro de luz azul Serpantinum {version} ya está instalado.",
       "installed": "Filtro de luz azul Serpantinum {version} instalado",
       "install_failed": "Error al instalar el filtro de luz azul Serpantinum. No funcionará hasta que se instale desde github.com/ilyamiro/serpantinum-gamma.",
-      "installing": "Instalando el filtro de luz azul Serpantinum...",
-      "unsupported_arch": "Los paquetes precompilados del filtro de luz azul solo existen para x86_64, omitiendo.",
-      "up_to_date": "-> El filtro de luz azul Serpantinum {version} ya está instalado."
+      "download_failed": "No se pudo descargar el filtro de luz azul Serpantinum, omitiendo. Puedes instalarlo más tarde desde github.com/ilyamiro/serpantinum-gamma.",
+      "checksum_failed": "La descarga del filtro de luz azul falló la verificación de suma de comprobación, omitiendo.",
+      "unsupported_arch": "Los paquetes precompilados del filtro de luz azul solo existen para x86_64, omitiendo."
     },
-    "ski": {
-      "checksum_failed": "La descarga de Ski falló la verificación de suma de comprobación, omitiendo.",
-      "download_failed": "No se pudo descargar Ski, omitiendo. Puedes instalarlo más tarde desde github.com/ilyamiro/Ski.",
-      "installed": "Ski {version} instalado",
-      "install_failed": "Error al instalar Ski",
-      "installing": "Instalando el gestor de archivos Ski...",
-      "unsupported_arch": "Los paquetes precompilados de Ski solo existen para x86_64, omitiendo.",
-      "up_to_date": "-> Ski {version} ya está instalado."
+    "core": {
+      "installing": "Instalando los servicios principales de Serpantinum...",
+      "up_to_date": "-> Los servicios principales de Serpantinum {version} ya están instalados.",
+      "installed": "Servicios principales de Serpantinum {version} instalados",
+      "install_failed": "Error al instalar los servicios principales de Serpantinum. El uso del sistema, los indicadores de bloqueo del teclado y el portapapeles no funcionarán hasta que se instalen desde github.com/ilyamiro/serpantinum-core.",
+      "download_failed": "No se pudieron descargar los servicios principales de Serpantinum, omitiendo. Puedes instalarlos más tarde desde github.com/ilyamiro/serpantinum-core.",
+      "checksum_failed": "La descarga de los servicios principales falló la verificación de suma de comprobación, omitiendo.",
+      "unsupported_arch": "Los paquetes precompilados de los servicios principales solo existen para x86_64, omitiendo."
     },
     "uninstall": {
       "stopping": "Deteniendo Selion y sus servicios...",
@@ -2653,6 +2875,9 @@
     "yesterday": "Ayer {time}",
     "short_month_day": "d MMM",
     "short_month_day_year": "d MMM yyyy"
+  },
+  "common": {
+    "select": "Seleccionar..."
   },
   "gov_alerts": {
     "status": {
@@ -2804,9 +3029,6 @@
       "tomorrow": "Niebla mañana. Máxima {max}, mínima {min}."
     }
   },
-  "common": {
-    "select": "Seleccionar..."
-  },
   "osd": {
     "keyboard_layout": "Distribución del teclado"
   },
@@ -2831,13 +3053,13 @@
     "keep_clipboard_sub": "Si está desactivado — se restaura el portapapeles original"
   },
   "colors": {
-    "blue": "Azul",
-    "green": "Verde",
-    "monochrome": "Monocromo",
-    "orange": "Naranja",
-    "pink": "Rosa",
-    "purple": "Morado",
     "red": "Rojo",
-    "yellow": "Amarillo"
+    "orange": "Naranja",
+    "yellow": "Amarillo",
+    "green": "Verde",
+    "blue": "Azul",
+    "purple": "Morado",
+    "pink": "Rosa",
+    "monochrome": "Monocromo"
   }
 }

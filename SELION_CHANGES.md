@@ -110,9 +110,9 @@ git merge upstream/master
    }
    ```
 3. **`src/quickshell/guide/display/DisplayMainState.qml`**:
-   Сохраняйте вызов `loadFallbackScreens()` как fallback при пустом списке мониторов.
+   Сохраняйте вызов `loadFallbackScreens()` как fallback при пустом списке мониторов, а также механизм автовосстановления единственного/оставшегося отключённого монитора (`monitor_manager.py ensure-active`, запуск до `quickshell` в `bin/serpantinumd` и `Compositor.qml` при `_screenCount === 0`) без ложного срабатывания во время DPMS-сна.
 4. **`src/assets/languages/*.json`**:
-   Если апстрим добавил новые ключи (например, в `en.json`), запустите валидатор ключей (см. раздел 4). Убедитесь, что новые ключи добавлены во все 23 файла.
+   Если апстрим добавил новые ключи (например, в `en.json`), запустите валидатор ключей (см. раздел 4). Убедитесь, что новые ключи добавлены во все 25 файлов.
 
 ---
 
@@ -127,7 +127,7 @@ find . -name "*.sh" -exec bash -n {} +
 # 2. Проверка синтаксиса всех Python-скриптов
 find . -name "*.py" -exec python3 -m py_compile {} +
 
-# 3. Проверка паритета всех 23 файлов локализации
+# 3. Проверка паритета всех 25 файлов локализации
 python3 -c '
 import json, glob
 en = json.load(open("src/assets/languages/en.json"))
@@ -148,11 +148,11 @@ if errs:
     print("ОШИБКИ ЛОКАЛИЗАЦИИ:\n" + "\n".join(errs))
     exit(1)
 else:
-    print(f"Все 23 языка идентичны! Всего ключей: {len(ek)}")
+    print(f"Все 25 языков идентичны! Всего ключей: {len(ek)}")
 '
 
 # 4. Проверка QML-компонентов Selion
-qmllint src/quickshell/guide/wallpaper/ShowSelionRow.qml src/quickshell/guide/wallpaper/WallpaperTabState.qml
+/usr/lib/qt6/bin/qmllint src/quickshell/guide/wallpaper/ShowSelionRow.qml src/quickshell/guide/wallpaper/WallpaperTabState.qml
 ```
 
 Если все 4 шага прошли без ошибок — райз полностью стабилен и готов к сборке/релизу.

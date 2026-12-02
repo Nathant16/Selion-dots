@@ -52,7 +52,7 @@ SUPPORTED_DISTROS=(
 REQUIRED_PKGS=(
     "kitty" "btop" "zbar" "tesseract" "tesseract-data-eng"
     "wl-clipboard" "qt6-multimedia"
-    "cliphist" "jq" "ddcutil"
+    "jq" "ddcutil" "curl"
     "bluez" "bluez-utils" "networkmanager" "matugen"
     "pipewire" "wireplumber" "pipewire-pulse" "pipewire-alsa" "libpulse" "python" "python-pillow" "fprintd"
     "imagemagick" "file"
