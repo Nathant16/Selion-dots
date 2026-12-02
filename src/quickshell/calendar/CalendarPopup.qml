@@ -4,6 +4,7 @@ import QtQuick.Window
 import "../"
 import "../reusables"
 import "../quickactions/actions"
+import "../bar/faces/christmas"
 
 Item {
     id: window
@@ -20,6 +21,8 @@ Item {
     implicitHeight: vertical ? window.s(980) : window.s(510)
 
     readonly property real panelRadius: Math.min(ThemeBackend.borderRadius, window.s(28))
+    readonly property real calendarCardRadius: Math.min(ThemeBackend.borderRadius, window.s(26))
+    readonly property real calendarNavRadius: Math.max(window.s(8), calendarCardRadius - window.s(12))
     property color backgroundColor: Qt.alpha(ThemeBackend.base, ThemeBackend.elementOpacity)
     property real cornerTopLeft: panelRadius
     property real cornerTopRight: panelRadius
@@ -792,6 +795,17 @@ Item {
             color: window.backgroundColor
             clip: true
 
+            Loader {
+                z: 1
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    CalendarChristmasUnder {
+                        popup: window
+                    }
+                }
+            }
+
             Rectangle {
                 width: parent.width * 0.5; height: width; radius: width / 2
                 x: parent.width * 0.75 - width / 2
@@ -970,7 +984,7 @@ Item {
                     property vector2d radii: Qt.vector2d(window.s(268), window.s(124))
                     property vector2d dash: Qt.vector2d(window.s(4), window.s(12))
                     property real lineWidth: Math.max(1, window.s(2))
-                    property color color: Qt.alpha(window.textAccent, 0.45)
+                    property color color: Qt.alpha(Festive.decorations ? Festive.gold : window.textAccent, 0.45)
 
                     fragmentShader: "file://" + Caching.serpantinumDir + "/assets/shaders/ui/dashed_ellipse.frag.qsb"
 
@@ -991,6 +1005,7 @@ Item {
                     scale: 0.98 + (0.02 * window.secondPulse)
 
                     Text {
+                        id: clockTimeText
                         Layout.alignment: Qt.AlignHCenter
                         text: DateTime.time
                         font.family: ThemeBackend.fontFamily
@@ -1005,6 +1020,33 @@ Item {
                         color: window.text
                         style: Text.Outline
                         styleColor: Qt.alpha(window.crust, 0.4)
+
+                        Loader {
+                            z: 5
+                            active: Festive.decorations
+                            sourceComponent: Component {
+                                Item {
+                                    id: clockHatHost
+                                    enabled: false
+                                    readonly property real hatScale: Math.max(0.62, clockTimeText.font.pixelSize / window.s(72))
+                                    width: clockHat.width
+                                    height: clockHat.height
+                                    x: I18n.rtl ? (clockTimeText.width - width * 0.84) : (-width * 0.16)
+                                    y: clockTimeText.font.pixelSize * 0.2 - height * 0.64
+                                    transform: Scale {
+                                        origin.x: clockHatHost.width / 2
+                                        xScale: I18n.rtl ? -1 : 1
+                                    }
+
+                                    SantaHat {
+                                        id: clockHat
+                                        u: window.s(1.24) * clockHatHost.hatScale
+                                        swaying: window.visible
+                                        baseRotation: -12
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     Text {
@@ -1060,16 +1102,17 @@ Item {
                             height: window.s(86)
 
                             Rectangle {
+                                id: hourCard
                                 anchors.fill: parent
                                 radius: Math.min(window.s(26), ThemeBackend.borderRadius * 1.75)
-                                color: hourGlass.active ? "transparent" : (isHighlighted ? window.textAccent : Qt.alpha(hrMa.containsMouse ? Qt.lighter(window.surface0, 1.12) : window.surface0, 1.0))
+                                color: hourGlass.active ? "transparent" : (isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : Qt.alpha(hrMa.containsMouse ? Qt.lighter(window.surface0, 1.12) : window.surface0, 1.0))
 
                                 GlassFill {
                                     id: hourGlass
                                     anchors.fill: parent
                                     radius: parent.radius
                                     forceClear: true
-                                    tintColor: window ? (isHighlighted ? window.textAccent : window.surface0) : ThemeBackend.surface0
+                                    tintColor: window ? (isHighlighted ? (Festive.decorations ? Festive.green : window.textAccent) : window.surface0) : ThemeBackend.surface0
                                     tintAmount: isHighlighted ? 0.4 : 0.2
                                     tintStrength: 1.0
                                     press: hrMa.pressed ? 0.8 : (hrMa.containsMouse ? 0.25 : 0)
@@ -1088,7 +1131,7 @@ Item {
                                         font.family: ThemeBackend.fontFamily
                                         font.weight: Font.Bold
                                         font.pixelSize: window.s(11.5)
-                                        color: (isHighlighted && !hourGlass.active) ? window.base : (hrMa.containsMouse || isHighlighted ? window.text : window.overlay1)
+                                        color: (isHighlighted && !hourGlass.active) ? (Festive.decorations ? Festive.cream : window.base) : (hrMa.containsMouse || isHighlighted ? window.text : window.overlay1)
                                         Behavior on color { ColorAnimation { duration: 150 } }
                                     }
 
@@ -1097,7 +1140,7 @@ Item {
                                         text: modelData ? (modelData.icon || (window.weatherData && window.weatherData.forecast[window.weatherView] ? window.weatherData.forecast[window.weatherView].icon : "")) : ""
                                         font.family: ThemeBackend.fontFamily
                                         font.pixelSize: window.s(16.5)
-                                        color: (isHighlighted && !hourGlass.active) ? window.base : (modelData ? (modelData.hex || window.text) : window.text)
+                                        color: (isHighlighted && !hourGlass.active) ? (Festive.decorations ? Festive.cream : window.base) : (modelData ? (modelData.hex || window.text) : window.text)
                                     }
 
                                     Text {
@@ -1106,7 +1149,32 @@ Item {
                                         font.family: ThemeBackend.fontFamily
                                         font.weight: Font.Black
                                         font.pixelSize: window.s(12.5)
-                                        color: (isHighlighted && !hourGlass.active) ? window.base : window.text
+                                        color: (isHighlighted && !hourGlass.active) ? (Festive.decorations ? Festive.cream : window.base) : window.text
+                                    }
+                                }
+
+                                Loader {
+                                    z: 5
+                                    anchors.fill: parent
+                                    active: Festive.decorations && isHighlighted
+                                    sourceComponent: Component {
+                                        FestivePillDecor {
+                                            radius: hourCard.radius
+                                            u: window.s(0.85)
+                                            compact: true
+                                            active: true
+                                            running: window.visible
+                                            mirrored: I18n.rtl
+                                            seed: 31
+                                            bulbColor: Festive.red
+                                            bulbPeriod: 1200
+                                            idleRing: 0.55
+                                            activeRing: 0.8
+                                            showHolly: false
+                                            showGarland: false
+                                            showHat: false
+                                            showSparkle: false
+                                        }
                                     }
                                 }
                             }
@@ -1292,15 +1360,15 @@ Item {
                 y: window.vertical ? (parent.height - height - window.s(24)) : ((parent.height - height) / 2)
                 width: window.vertical ? (parent.width - window.s(40)) : window.s(310)
                 height: window.vertical ? window.s(290) : window.s(350)
-                color: calendarGlass.active ? "transparent" : Qt.alpha(window.surface0, 0.2)
-                radius: ThemeBackend.borderRadius
+                color: calendarGlass.active ? "transparent" : (Festive.decorations ? Qt.alpha(Qt.tint(window.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14)), 0.28) : Qt.alpha(window.surface0, 0.2))
+                radius: window.calendarCardRadius
                 z: 10
 
                 GlassFill {
                     id: calendarGlass
                     anchors.fill: parent
                     radius: parent.radius
-                    tintColor: window.surface0
+                    tintColor: Festive.decorations ? Qt.tint(window.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.14)) : window.surface0
                     tintAmount: 0.25
                 }
 
@@ -1322,31 +1390,92 @@ Item {
                         Layout.bottomMargin: window.s(14)
                         layoutDirection: I18n.layoutDirection
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: "󰃭"
-                            iconFontSize: window.s(14)
-                            accentColor: window.surface0
-                            textColor: window.text
                             opacity: window.targetMonthOffset !== 0 ? 1.0 : 0.0
                             visible: opacity > 0
                             Behavior on opacity { NumberAnimation { duration: 250 } }
-                            onClicked: { if (window.targetMonthOffset !== 0) window.setMonthOffset(0) }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: todayJumpBtn.isHoveredOrHighlighted ? Festive.gold : Festive.red
+                                        activeGlow: true
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: todayJumpBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: "󰃭"
+                                iconFontSize: window.s(14)
+                                accentColor: Festive.decorations ? Qt.tint(window.surface0, Qt.rgba(Festive.red.r, Festive.red.g, Festive.red.b, 0.28)) : window.surface0
+                                textColor: Festive.decorations && isHoveredOrHighlighted ? Festive.gold : window.text
+                                onClicked: { if (window.targetMonthOffset !== 0) window.setMonthOffset(0) }
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "bow"
+                                        accentColor: Festive.red
+                                        seed: 67
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: I18n.rtl ? "" : ""
-                            iconFontSize: window.s(14)
-                            accentColor: window.surface0
-                            textColor: window.text
-                            onClicked: window.setMonthOffset(window.targetMonthOffset - 1)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: prevMonthBtn.isHoveredOrHighlighted ? Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.45)) : Festive.green
+                                        activeGlow: prevMonthBtn.isHoveredOrHighlighted
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: prevMonthBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: I18n.rtl ? "" : ""
+                                iconFontSize: window.s(14)
+                                accentColor: Festive.decorations ? Qt.tint(window.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.24)) : window.surface0
+                                textColor: Festive.decorations && isHoveredOrHighlighted ? Festive.gold : window.text
+                                onClicked: window.setMonthOffset(window.targetMonthOffset - 1)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "holly"
+                                        mirrored: I18n.rtl
+                                        accentColor: Festive.red
+                                        seed: 71
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
 
                         Text {
@@ -1364,16 +1493,47 @@ Item {
                             transform: Translate { x: window.calendarContentOffset }
                         }
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: I18n.rtl ? "" : ""
-                            iconFontSize: window.s(14)
-                            accentColor: window.surface0
-                            textColor: window.text
-                            onClicked: window.setMonthOffset(window.targetMonthOffset + 1)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: nextMonthBtn.isHoveredOrHighlighted ? Qt.tint(Festive.green, Qt.rgba(Festive.gold.r, Festive.gold.g, Festive.gold.b, 0.45)) : Festive.green
+                                        activeGlow: nextMonthBtn.isHoveredOrHighlighted
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: nextMonthBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: I18n.rtl ? "" : ""
+                                iconFontSize: window.s(14)
+                                accentColor: Festive.decorations ? Qt.tint(window.surface0, Qt.rgba(Festive.green.r, Festive.green.g, Festive.green.b, 0.24)) : window.surface0
+                                textColor: Festive.decorations && isHoveredOrHighlighted ? Festive.gold : window.text
+                                onClicked: window.setMonthOffset(window.targetMonthOffset + 1)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "holly"
+                                        mirrored: !I18n.rtl
+                                        accentColor: Festive.red
+                                        seed: 73
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -1430,7 +1590,7 @@ Item {
                                 cellHighlighted: isSelected || (!window.hasSelectedDate && isToday)
                                 dotActiveColor: window.mauve
                                 dotFiredColor: window.overlay1
-                                dotOnAccentColor: window.base
+                                dotOnAccentColor: (isToday && Festive.decorations) ? Festive.cream : window.base
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 enabled: true
@@ -1440,7 +1600,12 @@ Item {
                                 horizontalPadding: 0
                                 accentColor: {
                                     if (isSelected) return window.mauve;
-                                    if (isToday) return window.hasSelectedDate ? Qt.alpha(window.textAccent, 0.24) : window.textAccent;
+                                    if (isToday) {
+                                        if (Festive.decorations) {
+                                            return window.hasSelectedDate ? Qt.alpha(Festive.red, 0.28) : Festive.red;
+                                        }
+                                        return window.hasSelectedDate ? Qt.alpha(window.textAccent, 0.24) : window.textAccent;
+                                    }
                                     return (ThemeBackend.liquidGlass && !isCurrentMonth) ? window.surface0 : "transparent";
                                 }
                                 glassTintScale: isSelected ? 2.6 : (isToday ? (window.hasSelectedDate ? 1.5 : 2.6) : 1.0)
@@ -1449,7 +1614,7 @@ Item {
                                         return isCurrentMonth ? window.text : window.subtext0;
                                     }
                                     if (isSelected) return window.base;
-                                    if (isToday) return window.hasSelectedDate ? window.textAccent : window.base;
+                                    if (isToday) return window.hasSelectedDate ? (Festive.decorations ? Festive.red : window.textAccent) : (Festive.decorations ? Festive.cream : window.base);
                                     return isCurrentMonth ? window.text : window.surface0;
                                 }
                                 onClicked: window.selectCalendarDate(cellYear, cellMonth, cellDay, monthDelta)
@@ -1479,16 +1644,48 @@ Item {
                         spacing: window.s(10)
                         layoutDirection: I18n.layoutDirection
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: I18n.rtl ? "" : ""
-                            iconFontSize: window.s(12)
-                            accentColor: window.surface0
-                            textColor: isHoveredOrHighlighted ? window.textAccent : window.overlay1
-                            onClicked: window.setWeatherView(window.targetWeatherView - 1)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: weatherPrevBtn.isHoveredOrHighlighted ? Festive.gold : Festive.blue
+                                        activeGlow: weatherPrevBtn.isHoveredOrHighlighted
+                                        baseOpacity: 0.35
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: weatherPrevBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: I18n.rtl ? "" : ""
+                                iconFontSize: window.s(12)
+                                accentColor: Festive.decorations ? Qt.tint(window.surface0, Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, 0.22)) : window.surface0
+                                textColor: isHoveredOrHighlighted ? (Festive.decorations ? Festive.gold : window.textAccent) : window.overlay1
+                                onClicked: window.setWeatherView(window.targetWeatherView - 1)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "holly"
+                                        mirrored: I18n.rtl
+                                        accentColor: Festive.red
+                                        seed: 83
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
 
                         Text {
@@ -1503,22 +1700,118 @@ Item {
                             color: window.text
                         }
 
-                        IconButton {
+                        Item {
                             Layout.preferredWidth: window.s(28)
                             Layout.preferredHeight: window.s(28)
-                            size: window.s(28)
-                            cornerRadius: window.s(8)
-                            buttonIcon: I18n.rtl ? "" : ""
-                            iconFontSize: window.s(12)
-                            accentColor: window.surface0
-                            textColor: isHoveredOrHighlighted ? window.textAccent : window.overlay1
-                            onClicked: window.setWeatherView(window.targetWeatherView + 1)
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasGlow {
+                                        glowColor: weatherNextBtn.isHoveredOrHighlighted ? Festive.gold : Festive.blue
+                                        activeGlow: weatherNextBtn.isHoveredOrHighlighted
+                                        baseOpacity: 0.35
+                                        running: window.visible
+                                    }
+                                }
+                            }
+
+                            IconButton {
+                                id: weatherNextBtn
+                                anchors.fill: parent
+                                size: window.s(28)
+                                cornerRadius: window.calendarNavRadius
+                                buttonIcon: I18n.rtl ? "" : ""
+                                iconFontSize: window.s(12)
+                                accentColor: Festive.decorations ? Qt.tint(window.surface0, Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, 0.22)) : window.surface0
+                                textColor: isHoveredOrHighlighted ? (Festive.decorations ? Festive.gold : window.textAccent) : window.overlay1
+                                onClicked: window.setWeatherView(window.targetWeatherView + 1)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    CalendarControlChristmasOver {
+                                        detailKind: "holly"
+                                        mirrored: !I18n.rtl
+                                        accentColor: Festive.red
+                                        seed: 89
+                                        running: window.visible
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    ColumnLayout {
+                    Item {
                         Layout.fillWidth: true
-                        spacing: 0
+                        Layout.preferredHeight: weatherHeroCol.implicitHeight
+
+                        Loader {
+                            anchors.fill: parent
+                            active: Festive.decorations && !window.vertical
+                            sourceComponent: Component {
+                                Item {
+                                    id: weatherSnowAccent
+                                    anchors.fill: parent
+                                    enabled: false
+                                    property real driftPhase: 0
+                                    SequentialAnimation on driftPhase {
+                                        running: window.visible && weatherSnowAccent.visible
+                                        loops: Animation.Infinite
+                                        NumberAnimation { to: 1.0; duration: 4800; easing.type: Easing.InOutSine }
+                                        NumberAnimation { to: 0.0; duration: 4800; easing.type: Easing.InOutSine }
+                                    }
+
+                                    FestiveSnowflake {
+                                        size: window.s(15)
+                                        x: I18n.rtl ? (weatherSnowAccent.width - width - window.s(8)) : window.s(8)
+                                        y: window.s(68) - weatherSnowAccent.driftPhase * window.s(3)
+                                        rotation: -14 + weatherSnowAccent.driftPhase * 22
+                                        opacity: 0.28
+                                    }
+
+                                    FestiveSnowflake {
+                                        size: window.s(10)
+                                        x: I18n.rtl ? (weatherSnowAccent.width - width - window.s(32)) : window.s(32)
+                                        y: window.s(86) + weatherSnowAccent.driftPhase * window.s(2.5)
+                                        rotation: 22 - weatherSnowAccent.driftPhase * 26
+                                        opacity: 0.20
+                                    }
+
+                                    Item {
+                                        readonly property real sx: I18n.rtl ? (weatherSnowAccent.width - width - window.s(10)) : window.s(10)
+                                        x: sx
+                                        y: window.s(8)
+                                        width: window.s(5)
+                                        height: width
+                                        opacity: 0.35 + 0.35 * weatherSnowAccent.driftPhase
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: parent.width
+                                            height: window.s(1.2)
+                                            radius: height / 2
+                                            color: Festive.gold
+                                        }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: window.s(1.2)
+                                            height: parent.height
+                                            radius: width / 2
+                                            color: Festive.gold
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            id: weatherHeroCol
+                            anchors.fill: parent
+                            spacing: 0
 
                         Text {
                             Layout.alignment: window.vertical ? Qt.AlignHCenter : Qt.AlignRight
@@ -1561,6 +1854,7 @@ Item {
                             opacity: window.weatherContentOpacity
                             Behavior on opacity { NumberAnimation { duration: 250 } }
                         }
+                        }
                     }
 
                     Item { Layout.fillHeight: true }
@@ -1600,17 +1894,42 @@ Item {
                             scale: 1.0 + 0.1 * lift
                             transformOrigin: Item.Center
                             visible: dayRepeater.count > 0
-                            color: dayHighlightGlass.active ? "transparent" : Qt.alpha(window.textAccent, 0.2)
+                            color: dayHighlightGlass.active ? "transparent" : Qt.alpha(Festive.decorations ? Festive.red : window.textAccent, 0.22)
                             Behavior on color { ColorAnimation { duration: 150 } }
 
                             GlassFill {
                                 id: dayHighlightGlass
                                 anchors.fill: parent
                                 radius: parent.radius
-                                tintColor: window.textAccent
+                                tintColor: Festive.decorations ? Festive.red : window.textAccent
                                 tintAmount: 0.4
                                 shadow: 1
                                 press: 0.35 + 0.65 * dayHighlight.lift
+                            }
+
+                            Loader {
+                                z: 5
+                                anchors.fill: parent
+                                active: Festive.decorations
+                                sourceComponent: Component {
+                                    FestivePillDecor {
+                                        radius: window.s(9)
+                                        u: window.s(0.8)
+                                        compact: true
+                                        active: true
+                                        running: window.visible
+                                        mirrored: I18n.rtl
+                                        seed: 43
+                                        bulbColor: Festive.gold
+                                        bulbPeriod: 1350
+                                        idleRing: 0.55
+                                        activeRing: 0.78
+                                        showHolly: false
+                                        showGarland: false
+                                        showHat: false
+                                        showSparkle: false
+                                    }
+                                }
                             }
                         }
 
@@ -1733,31 +2052,65 @@ Item {
                         Repeater {
                             model: 4
 
-                            ClickButton {
+                            Item {
+                                id: weatherStatSlot
+                                required property int index
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
                                 Layout.preferredHeight: window.vertical ? window.s(38) : window.s(40)
-                                cornerRadius: window.s(9)
-                                horizontalPadding: window.s(8)
 
-                                property var forecast: window.weatherData && window.weatherData.forecast[window.targetWeatherView] ? window.weatherData.forecast[window.targetWeatherView] : null
+                                readonly property var forecast: window.weatherData && window.weatherData.forecast[window.targetWeatherView] ? window.weatherData.forecast[window.targetWeatherView] : null
 
-                                buttonIcon: index === 0 ? "" : index === 1 ? "" : index === 2 ? "" : ""
-                                buttonText: window.weatherData && window.weatherData.offline ? "--" : forecast ? (
-                                    index === 0 ? forecast.wind + (Weather.unit === "imperial" ? "mph" : "m/s") :
-                                    index === 1 ? forecast.humidity + "%" :
-                                    index === 2 ? forecast.pop + "%" :
-                                    forecast.feels_like + "°"
-                                ) : ""
-                                subText: index === 0 ? I18n.t("calendar.weather.wind") : index === 1 ? I18n.t("calendar.weather.humid") : index === 2 ? I18n.t("calendar.weather.rain") : I18n.t("calendar.weather.feels")
+                                Loader {
+                                    anchors.fill: parent
+                                    active: Festive.decorations && statBtn.isHoveredOrHighlighted
+                                    sourceComponent: Component {
+                                        CalendarControlChristmasGlow {
+                                            glowColor: weatherStatSlot.index % 2 === 0 ? Festive.blue : Festive.gold
+                                            activeGlow: true
+                                            running: window.visible
+                                            spreadX: 16
+                                            spreadY: 12
+                                        }
+                                    }
+                                }
 
-                                iconFontSize: window.s(14)
-                                textFontSize: window.s(11.5)
+                                ClickButton {
+                                    id: statBtn
+                                    anchors.fill: parent
+                                    cornerRadius: window.s(9)
+                                    horizontalPadding: window.s(8)
 
-                                accentColor: window.surface0
-                                textColor: isHoveredOrHighlighted ? window.textAccent : window.overlay0
+                                    buttonIcon: weatherStatSlot.index === 0 ? "" : weatherStatSlot.index === 1 ? "" : weatherStatSlot.index === 2 ? "" : ""
+                                    buttonText: window.weatherData && window.weatherData.offline ? "--" : weatherStatSlot.forecast ? (
+                                        weatherStatSlot.index === 0 ? weatherStatSlot.forecast.wind + (Weather.unit === "imperial" ? "mph" : "m/s") :
+                                        weatherStatSlot.index === 1 ? weatherStatSlot.forecast.humidity + "%" :
+                                        weatherStatSlot.index === 2 ? weatherStatSlot.forecast.pop + "%" :
+                                        weatherStatSlot.forecast.feels_like + "°"
+                                    ) : ""
+                                    subText: weatherStatSlot.index === 0 ? I18n.t("calendar.weather.wind") : weatherStatSlot.index === 1 ? I18n.t("calendar.weather.humid") : weatherStatSlot.index === 2 ? I18n.t("calendar.weather.rain") : I18n.t("calendar.weather.feels")
+
+                                    iconFontSize: window.s(14)
+                                    textFontSize: window.s(11.5)
+
+                                    accentColor: Festive.decorations
+                                        ? Qt.tint(window.surface0, Qt.rgba(Festive.blue.r, Festive.blue.g, Festive.blue.b, 0.12))
+                                        : window.surface0
+                                    textColor: isHoveredOrHighlighted ? (Festive.decorations ? Festive.gold : window.textAccent) : window.overlay0
+                                }
                             }
                         }
+                    }
+                }
+            }
+
+            Loader {
+                z: 200
+                anchors.fill: parent
+                active: Festive.decorations
+                sourceComponent: Component {
+                    CalendarChristmasOver {
+                        popup: window
                     }
                 }
             }

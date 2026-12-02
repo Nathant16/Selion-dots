@@ -14,6 +14,7 @@ BAR_DIR = REPO_ROOT / "src" / "quickshell" / "bar"
 NOTIF_DIR = REPO_ROOT / "src" / "quickshell" / "notifications"
 REUSABLES_DIR = REPO_ROOT / "src" / "quickshell" / "reusables"
 WALLPAPER_DIR = REPO_ROOT / "src" / "quickshell" / "wallpaper"
+CALENDAR_DIR = REPO_ROOT / "src" / "quickshell" / "calendar"
 
 
 def _find_qmllint():
@@ -100,6 +101,19 @@ class TestBarModulesQml(unittest.TestCase):
         wp_engine = (WALLPAPER_DIR / "WallpaperEngine.qml").read_text(encoding="utf-8")
         self.assertIn("png jpg jpeg webp bmp mp4 mkv mov webm", wp_engine)
 
+        cal_popup = (CALENDAR_DIR / "CalendarPopup.qml").read_text(encoding="utf-8")
+        for needle in (
+            'import "../bar/faces/christmas"',
+            "CalendarChristmasUnder",
+            "CalendarChristmasOver",
+            "CalendarControlChristmasGlow",
+            "CalendarControlChristmasOver",
+            "weatherSnowAccent",
+            "orbitCanvas",
+            "CalendarDayCell",
+        ):
+            self.assertIn(needle, cal_popup, f"CalendarPopup.qml missing expected element: {needle}")
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -119,6 +133,11 @@ class TestBarModulesQml(unittest.TestCase):
             str(BAR_DIR / "faces" / "left" / "ActionsFace.qml"),
             str(BAR_DIR / "faces" / "vis" / "VisFace.qml"),
             str(BAR_DIR / "faces" / "bat" / "BatFace.qml"),
+            str(CALENDAR_DIR / "CalendarPopup.qml"),
+            str(CALENDAR_DIR / "CalendarChristmasUnder.qml"),
+            str(CALENDAR_DIR / "CalendarChristmasOver.qml"),
+            str(CALENDAR_DIR / "CalendarControlChristmasGlow.qml"),
+            str(CALENDAR_DIR / "CalendarControlChristmasOver.qml"),
         ]
         res = subprocess.run(
             [qmllint, *targets],

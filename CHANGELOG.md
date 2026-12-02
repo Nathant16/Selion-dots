@@ -1,3 +1,9 @@
+### 2.9.1.44
+
+- **Calendar & Weather Panel Christmas Accents (`CalendarPopup.qml`, `bar_modules_qml_test.py`)**:
+  - Restored and adapted panel-level festive decorations (`CalendarChristmasUnder`, `CalendarChristmasOver`, subtle twinkling stars, ambient snow, bottom drift, top pine garland, central clock `SantaHat`, golden dashed orbit, and `FestivePillDecor` on highlighted hour/day pills) inside Selion's custom `CalendarPopup.qml` alongside the 3D weather orbit and reminder day dots.
+  - Added understated Christmas styling across the weather panel (`weatherContainer`): icy `CalendarControlChristmasGlow` and holly accents on day-navigation buttons, gentle floating `FestiveSnowflake` and starlight accents tucked cleanly clear of the temperature readout beside the city/condition block, festive ruby framing on the selected forecast day, and subtle frosted hover glows on the 4 weather metric tiles (`Wind`, `Humid`, `Rain`, `Feels`).
+
 ### 2.9.1.43
 
 - **Settings / Screenshot OCR Language Discovery & Offline Fallback (`ocr_langs.sh`, `ScreenshotTab.qml`, `ocr_langs_test.py`)**:
