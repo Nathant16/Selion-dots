@@ -195,6 +195,7 @@ BarFaceBase {
                 showGarland: !root.isVertical
                 progress: root.playProgress
                 cornerInset: Math.min(root.height / 2, (root.module && root.module.radius !== undefined) ? root.module.radius : ThemeBackend.borderRadius) * 0.8
+                leftInset: (root.albumCoverVisible || root.showIdleNote) ? root.s(22) : 0
                 sideInset: root.s(8)
             }
         }
@@ -206,11 +207,11 @@ BarFaceBase {
     }
 
     component ChristmasHat: SantaHat {
-        u: root.christmasUnit * 0.75
+        u: root.christmasUnit * (root.isCompact ? 0.50 : 0.58)
         swaying: root.christmasRunning
         baseRotation: root.isVertical ? 6 : 14
         x: root.isVertical ? (root.s(root.isCompact ? 26 : 28) - width) / 2 + root.s(1) : -root.s(3)
-        y: -height + root.s(root.isCompact ? 5 : 6)
+        y: root.isVertical ? -height * 0.35 : -height * 0.34 + root.s(1)
         z: 5
     }
 

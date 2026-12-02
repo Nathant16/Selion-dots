@@ -136,8 +136,8 @@ Item {
                 ctx.fillStyle = ig;
                 ctx.fill();
             }
-            ctx.lineWidth = Math.max(0.6, 0.5 * u);
-            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.55);
+            ctx.lineWidth = Math.max(0.9, 0.75 * u);
+            ctx.strokeStyle = Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.78);
             ctx.beginPath();
             ctx.moveTo(x0, bottom(x0));
             for (let x = x0; x <= x1; x += 1) ctx.lineTo(x, bottom(x));
@@ -279,11 +279,11 @@ Item {
 
     SantaHat {
         visible: decor.showHat && decor.width >= decor.u * 24
-        u: decor.u * (decor.compact ? 0.3 : 0.34)
+        u: decor.u * (decor.compact ? 0.22 : 0.32)
         swaying: decor.running && decor.visible
         baseRotation: decor.mirrored ? 18 : -18
         x: decor.mirrored ? decor.width - width * 0.72 - decor.corner * 0.15 : -width * 0.28 + decor.corner * 0.15
-        y: -height * 0.5
+        y: decor.compact ? -decor.u * 1.2 : -height * 0.45
     }
 
     Item {

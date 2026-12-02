@@ -11,6 +11,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GUIDE_BAR_DIR = REPO_ROOT / "src" / "quickshell" / "guide" / "bar"
 BAR_DIR = REPO_ROOT / "src" / "quickshell" / "bar"
+NOTIF_DIR = REPO_ROOT / "src" / "quickshell" / "notifications"
+REUSABLES_DIR = REPO_ROOT / "src" / "quickshell" / "reusables"
+WALLPAPER_DIR = REPO_ROOT / "src" / "quickshell" / "wallpaper"
 
 
 def _find_qmllint():
@@ -61,6 +64,81 @@ class TestBarModulesQml(unittest.TestCase):
             and "Quickshell" not in line
         ]
         self.assertEqual(bad_lines, [], f"qmllint found unresolved types:\n" + "\n".join(bad_lines))
+
+    def test_notification_subdirs_have_valid_qmldir(self):
+        for sub in ("weather", "battery"):
+            sub_dir = NOTIF_DIR / sub
+            qmldir = sub_dir / "qmldir"
+            self.assertTrue(qmldir.is_file(), f"Missing qmldir in {sub_dir}")
+            manifest = qmldir.read_text(encoding="utf-8")
+            for qml in sorted(sub_dir.glob("*.qml")):
+                self.assertIn(
+                    f"{qml.stem} 1.0 {qml.name}",
+                    manifest,
+                    f"{qmldir} missing declaration for {qml.name}",
+                )
+
+    def test_bar_and_christmas_invariants(self):
+        pill_base = (BAR_DIR / "BarPillFaceBase.qml").read_text(encoding="utf-8")
+        self.assertIsNotNone(
+            re.search(r'^\s*import\s+"\.\./"', pill_base, re.MULTILINE),
+            "BarPillFaceBase.qml must import ../ for Festive",
+        )
+
+        bar_qmldir = (BAR_DIR / "qmldir").read_text(encoding="utf-8")
+        for comp in ("BarChristmasUnder", "BarChristmasOver"):
+            self.assertIn(f"{comp} 1.0 {comp}.qml", bar_qmldir)
+            self.assertTrue((BAR_DIR / f"{comp}.qml").is_file())
+
+        bar_mod = (BAR_DIR / "BarModule.qml").read_text(encoding="utf-8")
+        self.assertNotIn("\n    clip: true\n", bar_mod)
+
+        marquee = (REUSABLES_DIR / "display" / "MarqueeText.qml").read_text(encoding="utf-8")
+        self.assertIn("TextMetrics", marquee)
+        self.assertIn("Text.ElideRight", marquee)
+
+        wp_engine = (WALLPAPER_DIR / "WallpaperEngine.qml").read_text(encoding="utf-8")
+        self.assertIn("png jpg jpeg webp bmp mp4 mkv mov webm", wp_engine)
+
+    def test_qmllint_clean_on_notifications_and_edited_bar(self):
+        qmllint = _find_qmllint()
+        if not qmllint:
+            self.skipTest("qmllint not installed")
+
+        targets = [
+            *sorted(str(p) for p in NOTIF_DIR.rglob("*.qml")),
+            str(BAR_DIR / "BarPillFaceBase.qml"),
+            str(BAR_DIR / "BarChristmasUnder.qml"),
+            str(BAR_DIR / "BarChristmasOver.qml"),
+            str(BAR_DIR / "faces" / "christmas" / "FestivePillDecor.qml"),
+            str(BAR_DIR / "faces" / "timedate" / "ChristmasFace.qml"),
+            str(BAR_DIR / "faces" / "weather" / "WeatherFace.qml"),
+            str(BAR_DIR / "faces" / "workspaces" / "ChristmasGiftsFace.qml"),
+            str(BAR_DIR / "faces" / "media" / "MediaFace.qml"),
+            str(BAR_DIR / "faces" / "media" / "MediaChristmasDecor.qml"),
+            str(BAR_DIR / "faces" / "left" / "ActionsFace.qml"),
+            str(BAR_DIR / "faces" / "vis" / "VisFace.qml"),
+            str(BAR_DIR / "faces" / "bat" / "BatFace.qml"),
+        ]
+        res = subprocess.run(
+            [qmllint, *targets],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        combined = f"{res.stdout}\n{res.stderr}"
+        bad_lines = [
+            line
+            for line in combined.splitlines()
+            if (
+                line.startswith("Error:")
+                or "[unresolved-type]" in line
+                or "not a type" in line
+                or "parent.parent.radius" in line
+            )
+            and "Quickshell" not in line
+        ]
+        self.assertEqual(bad_lines, [], f"qmllint found issues:\n" + "\n".join(bad_lines))
 
 
 if __name__ == "__main__":

@@ -54,7 +54,7 @@ REQUIRED_PKGS=(
     "wl-clipboard" "qt6-multimedia"
     "jq" "ddcutil" "curl"
     "bluez" "bluez-utils" "networkmanager" "matugen"
-    "pipewire" "wireplumber" "pipewire-pulse" "pipewire-alsa" "libpulse" "python" "python-pillow" "fprintd"
+    "pipewire" "wireplumber" "pipewire-pulse" "pipewire-alsa" "libpulse" "rtkit" "python" "python-pillow" "fprintd"
     "imagemagick" "file"
     "ffmpeg" "fastfetch" "quickshell" "loupe"
     "grim" "playerctl" "satty" "xdg-desktop-portal" "xdg-desktop-portal-gtk" "power-profiles-daemon" "qt6-wayland" "wlr-randr"

@@ -69,10 +69,11 @@ Notification {
             anchors.fill: parent
 
             WeatherIllustration {
+                readonly property var cardContainer: parent ? parent.parent : null
                 anchors.fill: parent
                 visible: faceRoot.hasKind && !faceRoot.isMaterial
                 kind: faceRoot.kind
-                radius: Math.max(0, parent.parent.radius)
+                radius: Math.max(0, (cardContainer && cardContainer.radius !== undefined) ? cardContainer.radius : faceRoot.s(10))
             }
 
             Loader {
@@ -96,7 +97,7 @@ Notification {
                 visible: !faceRoot.hasKind
                 text: "󰖕"
                 font.family: ThemeBackend.iconFont
-                font.pixelSize: s(24)
+                font.pixelSize: faceRoot.s(24)
                 color: faceRoot.accentColor
             }
         }
@@ -109,7 +110,7 @@ Notification {
             text: I18n.t("notifications.types.weather.title", "Weather")
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
-            font.pixelSize: s(11)
+            font.pixelSize: faceRoot.s(11)
             color: faceRoot.bodyText
             elide: Text.ElideRight
         }

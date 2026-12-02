@@ -52,7 +52,7 @@ setup_sleep_sandbox() {
     cat > "$sb/lock.sh" <<EOF
 #!/usr/bin/env bash
 echo "lock \$*" >> "$sb/log"
-if [[ "\${1:-}" == "--static" ]]; then
+if [[ "\${1:-}" == "--static" || "\${1:-}" == "--sleep" ]]; then
     touch "$sb/runtime/serpantinum/lock/locked"
 fi
 exit 0
@@ -101,7 +101,7 @@ env -i PATH="$sb1/bin:/usr/bin:/bin" HOME="$sb1" \
     bash "$SUSPEND_SH"
 
 log1="$(cat "$sb1/log")"
-expected_s1=$'lock --static\nsystemctl suspend\nlock --reauth\nquickshell -p '"$REPO_ROOT/src/quickshell/Shell.qml"$' ipc --any-display call idle wake\nmonitor ensure-active'
+expected_s1=$'lock --sleep\nsystemctl suspend\nlock --reauth\nquickshell -p '"$REPO_ROOT/src/quickshell/Shell.qml"$' ipc --any-display call idle wake\nmonitor ensure-active'
 assert_eq "suspend.sh lifecycle order" "$expected_s1" "$log1"
 
 echo "== 2. hibernate.sh static locks before hibernate and recovers DPMS/lock after wake =="
@@ -119,7 +119,7 @@ env -i PATH="$sb2/bin:/usr/bin:/bin" HOME="$sb2" \
     bash "$HIBERNATE_SH"
 
 log2="$(cat "$sb2/log")"
-expected_s2=$'lock --static\nsystemctl hibernate\nlock --reauth\nquickshell -p '"$REPO_ROOT/src/quickshell/Shell.qml"$' ipc --any-display call idle wake\nmonitor ensure-active'
+expected_s2=$'lock --sleep\nsystemctl hibernate\nlock --reauth\nquickshell -p '"$REPO_ROOT/src/quickshell/Shell.qml"$' ipc --any-display call idle wake\nmonitor ensure-active'
 assert_eq "hibernate.sh lifecycle order" "$expected_s2" "$log2"
 
 echo "== 3. suspend.sh --locked skips duplicate lock but still recovers on wake =="
@@ -135,9 +135,27 @@ env -i PATH="$sb3/bin:/usr/bin:/bin" HOME="$sb3" \
     bash "$SUSPEND_SH" --locked
 
 log3="$(cat "$sb3/log")"
-assert_not_contains "--locked skips static lock" "lock --static" "$log3"
+assert_not_contains "--locked skips lock creation" "lock --sleep" "$log3"
+assert_contains "--locked still pauses fingerprint/PAM auth" "lock --pause-auth" "$log3"
 assert_contains "--locked still wakes idle IPC" "call idle wake" "$log3"
 assert_contains "--locked still runs ensure-active" "monitor ensure-active" "$log3"
+
+echo "== 3b. suspend.sh still releases PAM/fprintd when lock sentinel already exists =="
+sb3b="$(setup_sleep_sandbox s3b)"
+touch "$sb3b/runtime/serpantinum/lock/locked"
+env -i PATH="$sb3b/bin:/usr/bin:/bin" HOME="$sb3b" \
+    XDG_RUNTIME_DIR="$sb3b/runtime" XDG_CACHE_HOME="$sb3b/cache" XDG_CONFIG_HOME="$sb3b/config" \
+    SERP_LOCK_SCRIPT="$sb3b/lock.sh" \
+    SERP_LOCK_FILE="$sb3b/runtime/serpantinum/lock/locked" \
+    SERP_MONITOR_SCRIPT="$sb3b/monitor_manager.py" \
+    SERP_QUICKSHELL_BIN="$sb3b/bin/quickshell" \
+    SERP_QUICKSHELL_RUNNING="1" \
+    SERP_SYSTEMD_DIR="$sb3b/systemd" \
+    bash "$SUSPEND_SH"
+
+log3b="$(cat "$sb3b/log")"
+expected_s3b=$'lock --sleep\nsystemctl suspend\nlock --reauth\nquickshell -p '"$REPO_ROOT/src/quickshell/Shell.qml"$' ipc --any-display call idle wake\nmonitor ensure-active'
+assert_eq "pre-locked suspend pauses fpPam before suspend" "$expected_s3b" "$log3b"
 
 echo "== 4. failed suspend propagates non-zero and skips wake recovery =="
 sb4="$(setup_sleep_sandbox s4)"
@@ -269,11 +287,14 @@ assert_contains "key_press_enables_dpms enabled" "key_press_enables_dpms = true"
 idle_qml="$(cat "$REPO_ROOT/src/quickshell/idle/Idle.qml")"
 assert_contains "Idle exposes wake IPC" "function wake(): void { idleRoot.handleSystemWake(); }" "$idle_qml"
 assert_contains "Idle handleSystemWake restores DPMS unconditionally" "idleRoot.restoreDpmsAfterWake();" "$idle_qml"
-assert_contains "Idle suspend uses static lock" "idleRoot.lockSession(true);" "$idle_qml"
+assert_contains "Idle suspend uses sleep-safe static lock" "idleRoot.sleepLockSession();" "$idle_qml"
 assert_not_contains "Idle drops unsafe hyprctl repl cursor move" "hl.dsp.cursor.move" "$idle_qml"
 
 lock_qml="$(cat "$REPO_ROOT/src/quickshell/lock/Lock.qml")"
 assert_contains "Lock has wakeRefresh" "function wakeRefresh()" "$lock_qml"
+assert_contains "Lock has sleepPaused guard" "property bool sleepPaused" "$lock_qml"
+assert_contains "Lock has lockForSleep" "function lockForSleep()" "$lock_qml"
+assert_contains "Lock has pauseAuthForSleep" "function pauseAuthForSleep()" "$lock_qml"
 assert_contains "Lock has lockSentinelFallbackTimer" "lockSentinelFallbackTimer" "$lock_qml"
 
 echo "PASS=$PASS FAIL=$FAIL"

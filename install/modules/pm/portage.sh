@@ -61,6 +61,7 @@ declare -A PM_PKG_MAP=(
     [pipewire-pulse]="media-video/pipewire"
     [pipewire-alsa]="media-video/pipewire"
     [libpulse]="media-libs/libpulse"
+    [rtkit]="sys-auth/rtkit"
     [python]="dev-lang/python"
     [python3]="dev-lang/python"
     [python-pillow]="dev-python/pillow"

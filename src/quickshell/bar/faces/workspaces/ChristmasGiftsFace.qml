@@ -51,6 +51,8 @@ Item {
     AxisFlow {
         id: wsLayout
         vertical: face.isVertical
+        anchors.verticalCenter: face.isVertical ? undefined : parent.verticalCenter
+        anchors.horizontalCenter: face.isVertical ? parent.horizontalCenter : undefined
 
         Repeater {
             model: face.widget ? (face.widget.slotModel || face.widget.workspaceCount) : 0

@@ -277,19 +277,21 @@ Item {
 
                 Drift {
                     visible: face.showDate
+                    z: -1
+                    opacity: 0.72
                     x: -face.px * 1
-                    y: parent.height - height + face.px * 0.5
+                    y: parent.height - height + face.px * 1.4
                     width: Math.max(dateText.width, timeRow.width) + face.px * 2
-                    height: face.px * 2.5
+                    height: face.px * 1.9
                 }
 
                 SantaHat {
                     id: hat
-                    u: face.hatU * 0.78
+                    u: face.hatU * (face.isCompact ? 0.56 : 0.68)
                     swaying: face.animate
                     baseRotation: 14
-                    x: -width * 0.36
-                    y: -height + face.px * 5.5
+                    x: -width * 0.32
+                    y: face.isCompact ? -height * 0.36 : -height + face.px * 6.5
                 }
             }
 

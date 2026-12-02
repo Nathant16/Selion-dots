@@ -26,6 +26,8 @@ Scope {
     property bool fpAborting: false
     property bool pwAborting: false
     property string pendingPassword: ""
+    property bool sleepPaused: false
+    property int pamDelayMs: 350
     property bool fpBlocked: false
     property int fpResumeRetries: 0
     property bool noFpPamReady: false
@@ -198,6 +200,7 @@ Scope {
     }
 
     function markFingerprintUnsupported() {
+        if (root.sleepPaused) return;
         if (root.fpResumeRetries > 0 && !root.fpGotInfo && root.fingerprintEnabled && !root.fpBlocked && rootLock.locked && !root.isUnlocking) {
             root.fpResumeRetries--;
             root.fpHolding = false;
@@ -219,7 +222,7 @@ Scope {
             root.startPassword(true);
             return;
         }
-        if (root.fpUnsupported || root.fpBlocked || !rootLock.locked || root.isUnlocking || fpPam.active) return;
+        if (root.sleepPaused || root.fpUnsupported || root.fpBlocked || !rootLock.locked || root.isUnlocking || fpPam.active) return;
         if (lockUI.fpState === "success") return;
         root.fingerprintAvailable = true;
         root.fpGotInfo = false;
@@ -242,7 +245,7 @@ Scope {
     }
 
     function startPassword(force) {
-        if (!rootLock.locked || root.isUnlocking || pam.active || lockUI.lockedOut) return;
+        if (root.sleepPaused || !rootLock.locked || root.isUnlocking || pam.active || lockUI.lockedOut) return;
         if (!force && !root.fpUnsupported && !root.fpHolding) {
             passwordRetryTimer.restart();
             return;
@@ -253,7 +256,7 @@ Scope {
     }
 
     function beginAuth() {
-        if (!rootLock.locked || root.isUnlocking) return;
+        if (root.sleepPaused || !rootLock.locked || root.isUnlocking) return;
         root.startFingerprint();
         if (root.usesNoFpPassword()) root.startPassword(true);
         else passwordStartTimer.restart();
@@ -276,6 +279,7 @@ Scope {
     }
 
     function stopAuth() {
+        pamActionTimer.stop();
         fingerprintRestartTimer.stop();
         fingerprintSettleTimer.stop();
         passwordStartTimer.stop();
@@ -290,10 +294,17 @@ Scope {
         }
     }
 
-    function restartAuth() {
+    function pauseAuthForSleep() {
+        root.sleepPaused = true;
+        root.stopAuth();
+    }
+
+    function restartAuth(delayMs) {
+        root.sleepPaused = false;
+        root.pamDelayMs = delayMs !== undefined ? delayMs : 600;
         root.stopAuth();
         root.fpUnsupported = root.fpBlocked;
-        root.fpResumeRetries = 5;
+        root.fpResumeRetries = 6;
         root.fingerprintAvailable = root.fpBlocked;
         if (lockUI.fpState !== "success" && !root.fpBlocked) lockUI.fpState = "ready";
         pamActionTimer.restart();
@@ -353,7 +364,7 @@ Scope {
 
     function handleFingerprintCompleted(result) {
         root.fpHolding = false;
-        if (root.fpAborting || !rootLock.locked || root.isUnlocking) return;
+        if (root.fpAborting || root.sleepPaused || !rootLock.locked || root.isUnlocking) return;
         if (result === PamResult.Success) {
             fingerprintSettleTimer.stop();
             lockUI.fpState = "success";
@@ -367,6 +378,22 @@ Scope {
 
     function lockStatic() {
         if (rootLock.locked) return;
+        root.sleepPaused = false;
+        root.pamDelayMs = 350;
+        grimLockSnapProcess.running = false;
+        grimTimeoutTimer.stop();
+        root.staticLock = true;
+        root.freezeTimestamp = "";
+        root.doLock();
+    }
+
+    function lockForSleep() {
+        root.sleepPaused = true;
+        pamActionTimer.stop();
+        if (rootLock.locked) {
+            root.stopAuth();
+            return;
+        }
         grimLockSnapProcess.running = false;
         grimTimeoutTimer.stop();
         root.staticLock = true;
@@ -376,6 +403,8 @@ Scope {
 
     function lock() {
         if (rootLock.locked) return;
+        root.sleepPaused = false;
+        root.pamDelayMs = 350;
         root.staticLock = false;
         root.introAnimation = LockIntro.pick(Config.peekSetting("lockscreen", {}));
         let ts = Date.now().toString();
@@ -419,7 +448,9 @@ Scope {
         root._lockSentinelWritten = false;
         lockSentinelFallbackTimer.stop();
         rootLock.locked = true;
-        pamActionTimer.start();
+        if (!root.sleepPaused) {
+            pamActionTimer.start();
+        }
         lockSentinelFallbackTimer.restart();
     }
 
@@ -461,7 +492,7 @@ Scope {
         if (rootLock.locked && !root.isUnlocking) {
             root.staticLock = true;
             root.markLockedWhenShown();
-            root.restartAuth();
+            root.restartAuth(600);
         }
         root.resumeRevision++;
     }
@@ -479,6 +510,7 @@ Scope {
         rootLock.locked = false;
         ShellSurfaces.isLocked = false;
         root.isUnlocking = false;
+        root.sleepPaused = false;
         root._lockSentinelWritten = false;
         passwordLockoutTimer.stop();
         root.stopAuth();
@@ -496,6 +528,12 @@ Scope {
         }
         function activateStatic(): void {
             root.lockStatic();
+        }
+        function activateForSleep(): void {
+            root.lockForSleep();
+        }
+        function pauseAuth(): void {
+            root.pauseAuthForSleep();
         }
         function restartAuth(): void {
             root.wakeRefresh();
@@ -529,7 +567,7 @@ Scope {
 
     Timer {
         id: pamActionTimer
-        interval: 350
+        interval: root.pamDelayMs
         onTriggered: {
             root.beginAuth();
         }

@@ -14,6 +14,7 @@ Item {
     property bool showGarland: true
     property real progress: 0
     property real cornerInset: 0
+    property real leftInset: 0
     property real sideInset: 0
 
     readonly property real hookY: 2 * u
@@ -26,8 +27,9 @@ Item {
     }
 
     readonly property var swagList: {
-        let left = Math.max(0, cornerInset);
-        let w = width - left * 2;
+        let left = Math.max(cornerInset, leftInset);
+        let right = Math.max(0, cornerInset);
+        let w = width - left - right;
         let out = [];
         if (w <= 0) return out;
         let n = Math.max(1, Math.round(w / (44 * u)));

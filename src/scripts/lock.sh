@@ -5,6 +5,8 @@ qs_ensure_cache "lock"
 
 case "$1" in
     --static) action="activateStatic" ;;
+    --sleep) action="activateForSleep" ;;
+    --pause-auth) action="pauseAuth" ;;
     --reauth) action="restartAuth" ;;
     *) action="activate" ;;
 esac

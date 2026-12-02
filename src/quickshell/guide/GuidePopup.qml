@@ -270,7 +270,9 @@ Item {
                 }
                 return { tabIndex: i, subIndex: sIdx };
             }
-            let sIdx = findSubIndex(t, clean);
+        }
+        for (let i = 0; i < tabsModel.length; i++) {
+            let sIdx = findSubIndex(tabsModel[i], clean);
             if (sIdx !== -1) return { tabIndex: i, subIndex: sIdx };
         }
         return { tabIndex: -1, subIndex: -1 };

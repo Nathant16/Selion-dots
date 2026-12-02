@@ -48,19 +48,36 @@ _sleep_timeout_run() {
     fi
 }
 
-serpantinum_pre_sleep_lock() {
-    local lock_script locked_file poll_interval max_steps i
+serpantinum_pause_auth_for_sleep() {
+    local lock_script
     lock_script="$(_sleep_lock_script)"
     [ -f "$lock_script" ] || return 0
-
-    locked_file="$(_sleep_locked_file)"
-    [ -f "$locked_file" ] && return 0
 
     if [ -z "${SERP_LOCK_SCRIPT:-}" ] && ! _sleep_quickshell_running; then
         return 0
     fi
 
-    _sleep_timeout_run 2 bash "$lock_script" --static >/dev/null 2>&1 || return 0
+    _sleep_timeout_run 2 bash "$lock_script" --pause-auth >/dev/null 2>&1 || true
+    return 0
+}
+
+serpantinum_pre_sleep_lock() {
+    local lock_script locked_file poll_interval max_steps i was_locked=false
+    lock_script="$(_sleep_lock_script)"
+    [ -f "$lock_script" ] || return 0
+
+    locked_file="$(_sleep_locked_file)"
+    [ -f "$locked_file" ] && was_locked=true
+
+    if [ -z "${SERP_LOCK_SCRIPT:-}" ] && ! _sleep_quickshell_running; then
+        return 0
+    fi
+
+    _sleep_timeout_run 2 bash "$lock_script" --sleep >/dev/null 2>&1 || return 0
+
+    if [ "$was_locked" = true ]; then
+        return 0
+    fi
 
     poll_interval="${SERP_LOCK_POLL_INTERVAL:-0.1}"
     max_steps="${SERP_LOCK_WAIT_STEPS:-12}"
@@ -134,6 +151,8 @@ serpantinum_run_sleep() {
 
     if [ "$skip_lock" != true ]; then
         serpantinum_pre_sleep_lock
+    else
+        serpantinum_pause_auth_for_sleep
     fi
 
     local rc=1

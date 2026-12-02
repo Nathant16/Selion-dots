@@ -55,7 +55,14 @@ GuideTab {
         for (let i = 0; i < items.length; i++) {
             let l = items[i];
             if (q === "" || l.name.toLowerCase().indexOf(q) !== -1 || l.code.indexOf(q) !== -1) {
-                rows.push({ code: l.code, name: l.name, size: l.size, installed: l.installed });
+                rows.push({
+                    code: l.code,
+                    name: l.name,
+                    size: l.size,
+                    installed: l.installed,
+                    system: l.system,
+                    removable: l.removable
+                });
             }
         }
         if (rows.length > 0) languageModel.append(rows);
@@ -69,20 +76,26 @@ GuideTab {
         for (let j = 0; j < languageModel.count; j++) {
             let row = languageModel.get(j);
             let l = byCode[row.code];
-            if (l && row.installed !== l.installed) languageModel.setProperty(j, "installed", l.installed);
+            if (l) {
+                if (row.installed !== l.installed) languageModel.setProperty(j, "installed", l.installed);
+                if (row.system !== l.system) languageModel.setProperty(j, "system", l.system);
+                if (row.removable !== l.removable) languageModel.setProperty(j, "removable", l.removable);
+            }
         }
     }
 
     function applyList(list) {
         let sorted = list.map(l => ({
             code: l.code,
-            size: l.size,
-            installed: l.installed,
+            size: Number(l.size) || 0,
+            installed: Boolean(l.installed),
+            system: Boolean(l.system),
+            removable: l.removable !== undefined ? Boolean(l.removable) : (l.code !== "eng"),
             name: OcrLanguages.name(l.code)
         }));
         sorted.sort((a, b) => a.name.localeCompare(b.name));
         let current = screenshotTabRoot.allLanguages;
-        let same = sorted.length === current.length && sorted.every((l, i) => l.code === current[i].code);
+        let same = sorted.length === current.length && sorted.every((l, i) => l.code === current[i].code && l.size === current[i].size);
         screenshotTabRoot.allLanguages = sorted;
         if (same) screenshotTabRoot.syncInstalled();
         else screenshotTabRoot.rebuildModel();
@@ -91,8 +104,12 @@ GuideTab {
     function markInstalled(code, value) {
         let items = screenshotTabRoot.allLanguages.slice();
         for (let i = 0; i < items.length; i++) {
-            if (items[i].code === code || (value && items[i].code === "eng")) {
-                items[i] = Object.assign({}, items[i], { installed: value });
+            if (items[i].code === code) {
+                let nextInstalled = value ? true : items[i].system;
+                let nextRemovable = value ? (code !== "eng") : false;
+                items[i] = Object.assign({}, items[i], { installed: nextInstalled, removable: nextRemovable });
+            } else if (value && items[i].code === "eng") {
+                items[i] = Object.assign({}, items[i], { installed: true, removable: false });
             }
         }
         screenshotTabRoot.allLanguages = items;
@@ -138,6 +155,7 @@ GuideTab {
     }
 
     function formatSize(bytes) {
+        if (!(bytes > 0)) return "";
         return (bytes / 1048576).toFixed(1) + " MB";
     }
 
@@ -360,9 +378,11 @@ GuideTab {
                     required property string name
                     required property real size
                     required property bool installed
+                    required property bool system
+                    required property bool removable
 
                     readonly property bool isBusy: screenshotTabRoot.busyCode === languageRow.code
-                    readonly property bool isBase: languageRow.code === "eng" && languageRow.installed
+                    readonly property bool isBase: languageRow.installed && !languageRow.removable
 
                     width: languageList.width
                     height: rootObj.s(48)
@@ -399,7 +419,9 @@ GuideTab {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: languageRow.code + " · " + screenshotTabRoot.formatSize(languageRow.size)
+                                text: languageRow.size > 0
+                                    ? (languageRow.code + " · " + screenshotTabRoot.formatSize(languageRow.size))
+                                    : languageRow.code
                                 elide: Text.ElideRight
                                 color: ThemeBackend.subtext0
                                 font.family: ThemeBackend.fontFamily

@@ -39,6 +39,7 @@ declare -A PM_PKG_MAP=(
     [pipewire-pulse]="pipewire-pulseaudio"
     [pipewire-alsa]="pipewire-alsa"
     [libpulse]="pulseaudio-libs"
+    [rtkit]="rtkit"
     [python]="python3"
     [imagemagick]="ImageMagick"
     [file]="file"

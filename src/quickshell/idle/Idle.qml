@@ -266,7 +266,8 @@ Item {
                     dpmsWakeRetryTimer.stop();
                     suspendTimer.stop();
                     suspendTimer.lockWaitAttempts = 0;
-                    if (idleRoot.lockOnSleep) idleRoot.lockSession(true);
+                    if (idleRoot.lockOnSleep) idleRoot.sleepLockSession();
+                    else idleRoot.pauseLockAuth();
                 }
                 else if (line === "wake") {
                     idleRoot.handleSystemWake();
@@ -382,6 +383,14 @@ Item {
         let cmd = ["bash", Caching.serpantinumDir + "/scripts/lock.sh"];
         if (isStatic === true) cmd.push("--static");
         Quickshell.execDetached(cmd);
+    }
+
+    function sleepLockSession() {
+        Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/lock.sh", "--sleep"]);
+    }
+
+    function pauseLockAuth() {
+        Quickshell.execDetached(["bash", Caching.serpantinumDir + "/scripts/lock.sh", "--pause-auth"]);
     }
 
     function reauthLockSession() {
@@ -505,9 +514,7 @@ Item {
             trigger: function(actionObj) {
                 dpmsWakeRetryTimer.stop();
                 idleRoot.teardownVisualStates();
-                if (!idleRoot.isLocked) {
-                    idleRoot.lockSession(true);
-                }
+                idleRoot.sleepLockSession();
                 idleRoot.runCmd(actionObj.command);
                 suspendTimer.lockWaitAttempts = 0;
                 suspendTimer.restart();

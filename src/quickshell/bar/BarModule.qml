@@ -80,9 +80,11 @@ Rectangle {
         NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
     }
 
+    readonly property bool isLengthAnimating: moduleActive && (isVertical ? Math.abs(height - targetHeight) > 0.5 : Math.abs(width - targetWidth) > 0.5)
+
     radius: ThemeBackend.borderRadius
     color: isGrouped || pillGlass.active ? "transparent" : (isSolid ? (distinctPills ? Qt.alpha(Qt.darker(ThemeBackend.surface0, 1.15), root.barOpacity) : "transparent") : Qt.alpha(ThemeBackend.base, root.barOpacity))
-    clip: true
+    clip: !moduleActive || !barWindow || !barWindow.startupCascadeFinished || isLengthAnimating
 
     WallpaperBlur {
         id: ownBlur

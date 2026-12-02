@@ -103,8 +103,8 @@ BarPillFaceBase {
     readonly property bool batWarn: !isDesktop && !isCharging && batCap > 15 && batCap <= 25
     readonly property color candyA: batLow ? Festive.red : (isCharging ? Festive.green : (batWarn ? Festive.gold : Festive.red))
     readonly property color candyB: batLow ? Qt.darker(Festive.red, 2.1) : Festive.cream
-    readonly property color festiveInk: batLow ? Festive.cream : Qt.darker(candyA, 3.2)
-    readonly property color festiveHalo: batLow ? Qt.alpha(Qt.darker(Festive.red, 2.6), 0.9) : Qt.alpha(Festive.cream, 0.85)
+    readonly property color festiveInk: Festive.cream
+    readonly property color festiveHalo: Qt.rgba(0.06, 0.04, 0.04, 0.72)
     readonly property color festiveBulb: batLow ? Festive.red : (isCharging ? Festive.green : (batWarn ? Festive.gold : Festive.red))
 
     readonly property var batPill: pillLoader.item ? pillLoader.item.pill : null
@@ -288,6 +288,17 @@ BarPillFaceBase {
                     color1: (root.batStyle === "minimal") ? root.calmBatFillColor : Qt.lighter(batPill.accentColor, 1.20)
                     color2: (root.batStyle === "minimal") ? root.calmBatFillColor : batPill.accentColor
                     opacity: batPillGlass.active ? 0.0 : 1.0
+                }
+
+                Rectangle {
+                    anchors.centerIn: contentRow
+                    width: contentRow.width + root.s(10)
+                    height: Math.min(parent.height - root.s(6), contentRow.height + root.s(4))
+                    radius: height / 2
+                    visible: contentRow.festive && contentRow.visible
+                    color: Qt.rgba(0.11, 0.08, 0.07, 0.78)
+                    border.width: 1
+                    border.color: Qt.alpha(Festive.cream, 0.45)
                 }
 
                 Row {
@@ -521,6 +532,17 @@ BarPillFaceBase {
                     color1: (root.batStyle === "minimal") ? root.calmBatFillColor : Qt.lighter(batBtn.accentColor, 1.20)
                     color2: (root.batStyle === "minimal") ? root.calmBatFillColor : batBtn.accentColor
                     opacity: batBtnGlass.active ? 0.0 : 1.0
+                }
+
+                Rectangle {
+                    anchors.centerIn: sideContentBox
+                    width: Math.min(parent.width - root.s(4), sideContentBox.width + root.s(6))
+                    height: Math.min(parent.height - root.s(6), sideContentBox.height + root.s(6))
+                    radius: width / 2
+                    visible: sideBatIconText.festive && sideContentBox.visible
+                    color: Qt.rgba(0.11, 0.08, 0.07, 0.78)
+                    border.width: 1
+                    border.color: Qt.alpha(Festive.cream, 0.45)
                 }
 
                 Item {

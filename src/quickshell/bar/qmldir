@@ -1,4 +1,6 @@
 Bar 1.0 Bar.qml
+BarChristmasOver 1.0 BarChristmasOver.qml
+BarChristmasUnder 1.0 BarChristmasUnder.qml
 BarLayout 1.0 BarLayout.qml
 BarModule 1.0 BarModule.qml
 singleton BarModuleRegistry 1.0 BarModuleRegistry.qml

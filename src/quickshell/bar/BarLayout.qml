@@ -133,11 +133,27 @@ Item {
 
     property var moduleSettings: (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules) ? parseModuleSettings(Config.rawSettings.bar.modules) : defaultModuleSettings
 
+    readonly property bool isChristmasBar: {
+        void configRevisionForVariants;
+        if (typeof Festive !== "undefined" && Festive.decorations) return true;
+        let all = flatStartArr.concat(flatCenterArr, flatEndArr);
+        for (let i = 0; i < all.length; i++) {
+            let v = String(BarModuleRegistry.getModuleVariant(BarModuleRegistry.normalizeId(all[i])) || "");
+            if (v.indexOf("christmas") === 0) return true;
+        }
+        return false;
+    }
+    property int configRevisionForVariants: 0
+
     Connections {
         target: (typeof Config !== "undefined") ? Config : null
         function onSettingsLoaded() {
+            contentWrapper.configRevisionForVariants++;
             let ms = Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.modules ? Config.rawSettings.bar.modules : null;
             contentWrapper.moduleSettings = parseModuleSettings(ms);
+        }
+        function onRawSettingsChanged() {
+            contentWrapper.configRevisionForVariants++;
         }
     }
 
@@ -250,7 +266,9 @@ Item {
     }
 
     property real gap: barWindow ? barWindow.s(2) : 2
-    property real groupGap: barWindow ? -barWindow.s(4) : -4
+    property real groupGap: (contentWrapper.isSolid && !contentWrapper.distinctPills && contentWrapper.isChristmasBar)
+        ? (barWindow ? barWindow.s(5) : 5)
+        : (barWindow ? -barWindow.s(4) : -4)
     property real gap8: barWindow ? barWindow.s(10) : 10
     property real groupPad: (!isSolid || distinctPills) ? (barWindow ? barWindow.s(4) : 4) : 0
 
@@ -580,6 +598,18 @@ Item {
                 { x: scr.width, y: contentWrapper.barAtBottom ? -10000 : 2 * contentWrapper.cornerRadius, w: 10000, h: scr.height + 10000 - 2 * contentWrapper.cornerRadius }
             ];
         }
+    }
+
+    BarChristmasUnder {
+        z: 0
+        layout: contentWrapper
+        solidBg: solidBackground
+    }
+
+    BarChristmasOver {
+        z: 25
+        layout: contentWrapper
+        solidBg: solidBackground
     }
 
     Repeater {

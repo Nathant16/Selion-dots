@@ -173,12 +173,12 @@ BarFaceBase {
                 let _y = weatherLayout.y + perch.y;
                 return Qt.point(_x, _y);
             }
-            u: root.decorU * (root.iconShown ? 0.42 : 0.36)
+            u: root.decorU * (root.iconShown ? 0.30 : 0.27)
             visible: root.isChristmas && !root.isWeatherLoading && perch.visible
             swaying: root.animateDecor
             baseRotation: 14
             x: perchPos.x + perch.width * 0.3 - width * 0.3
-            y: perchPos.y - height + root.decorU * (root.iconShown ? 5 : 4)
+            y: Math.max(-root.s(3), perchPos.y - height * 0.58 + root.decorU * (root.iconShown ? 1.5 : 1.0))
         }
     }
 }

@@ -10,8 +10,8 @@ Item {
     property var apps: []
     property string userDir: ""
     property bool loaded: false
-    readonly property bool busy: applyProcess.running
-    readonly property bool listing: listProcess.running
+    readonly property bool busy: !!(applyProcess && applyProcess.running)
+    readonly property bool listing: !!(listProcess && listProcess.running)
 
     property bool _applyPending: false
     property bool _forcePending: false

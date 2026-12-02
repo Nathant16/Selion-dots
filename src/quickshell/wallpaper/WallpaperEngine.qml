@@ -222,7 +222,17 @@ ShellRoot {
                         "WP=''; FALLBACK=0; " +
                         "if [ -f \"$F1\" ] && [ -s \"$F1\" ]; then " +
                         "    SAVED=\"$(cat \"$F1\" 2>/dev/null)\"; " +
-                        "    if [ -n \"$SAVED\" ] && [ -f \"$SAVED\" ]; then WP=\"$SAVED\"; fi; " +
+                        "    if [ -n \"$SAVED\" ] && [ -f \"$SAVED\" ]; then WP=\"$SAVED\"; " +
+                        "    elif [ -n \"$SAVED\" ]; then " +
+                        "        STEM=\"${SAVED%.*}\"; " +
+                        "        for ext in png jpg jpeg webp bmp mp4 mkv mov webm; do " +
+                        "            if [ -f \"$STEM.$ext\" ]; then " +
+                        "                WP=\"$STEM.$ext\"; NAME=\"${WP##*/}\"; " +
+                        "                printf '%s' \"$WP\" > \"$F1\"; printf '%s\\n' \"$NAME\" > \"$F2\"; " +
+                        "                break; " +
+                        "            fi; " +
+                        "        done; " +
+                        "    fi; " +
                         "fi; " +
                         "STATE_DIR=\"${QS_STATE_DIR:-$HOME/.local/state/serpantinum}\"; " +
                         "if [ ! -s \"$STATE_DIR/qs_colors.json\" ] || [ ! -s \"$STATE_DIR/matugen/palette.json\" ] || [ ! -s \"$STATE_DIR/matugen/apps-state.json\" ]; then FALLBACK=1; fi; " +

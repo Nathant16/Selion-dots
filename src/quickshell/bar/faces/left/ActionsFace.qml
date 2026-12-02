@@ -283,10 +283,10 @@ BarFaceBase {
 
             Loader {
                 active: root.xmas && menuBtn.slot === 0
-                x: (parent.width - width) / 2 - root.s(2.5)
-                y: root.s(-0.5)
+                x: (parent.width - width) / 2 - root.s(2.0)
+                y: root.s(0.5)
                 sourceComponent: SantaHat {
-                    u: root.px * 0.36
+                    u: root.px * 0.30
                     swaying: root.decorActive
                     baseRotation: -12
                 }

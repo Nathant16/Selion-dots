@@ -14,7 +14,13 @@ Item {
     property real speed: 25
     property bool active: true
 
-    readonly property real textWidth: mainText.implicitWidth
+    TextMetrics {
+        id: textMetrics
+        font: mainText.font
+        text: root.text
+    }
+
+    readonly property real textWidth: Math.max(textMetrics.advanceWidth, textMetrics.boundingRect.width)
     readonly property real scrollDistance: textWidth + marqueeSpacing
     readonly property bool canMarquee: active && (textWidth > width) && (width > 0)
     readonly property bool isRunning: scrollAnim.running
@@ -48,8 +54,9 @@ Item {
 
     Item {
         id: marqueeContainer
+        width: !root.canMarquee && root.width > 0 ? root.width : textRow.width
         height: parent.height
-        x: root.canMarquee ? 0 : root.alignedX
+        x: root.canMarquee ? 0 : (root.textWidth > root.width && root.width > 0 ? 0 : root.alignedX)
 
         Row {
             id: textRow
@@ -58,6 +65,9 @@ Item {
 
             Text {
                 id: mainText
+                width: !root.canMarquee && root.width > 0 ? root.width : implicitWidth
+                elide: !root.canMarquee && root.width > 0 ? Text.ElideRight : Text.ElideNone
+                horizontalAlignment: !root.canMarquee && root.textWidth <= root.width ? root.horizontalAlignment : Text.AlignLeft
                 text: root.text
                 color: root.color
                 font.family: ThemeBackend.fontFamily
