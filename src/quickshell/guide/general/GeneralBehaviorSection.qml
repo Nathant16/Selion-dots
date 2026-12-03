@@ -65,4 +65,25 @@ SettingsBlob {
             }
         }
     }
+
+    SettingsRow {
+        visible: Updater.kind === "script"
+        rootObj: sectionRoot.tab.rootObj
+        settingId: "general_auto_update"
+        searchKeywords: "update automatic auto updates background download upgrade self update"
+        icon: "󰚰"
+        title: I18n.t("guide.general.auto_update.title") || "Automatic updates"
+        description: I18n.t("guide.general.auto_update.desc") || "Download updates in the background and install them when the shell restarts"
+
+        Toggle {
+            checked: sectionRoot.tab.autoUpdate
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                sectionRoot.tab.setGeneralSetting("autoUpdate", c);
+            }
+        }
+    }
 }

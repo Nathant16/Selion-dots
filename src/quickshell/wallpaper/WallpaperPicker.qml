@@ -968,8 +968,8 @@ HostedPanel {
                 window.currentFilter = "All";
                 window._silentFilterChange = false;
             } else if (window.currentFilter !== "All" && window.currentFilter !== "History" && window.currentFilter !== "Favorites") {
-                let b = window.bucketMap[window.targetWallName] || "";
-                if (b && b !== window.currentFilter) {
+                let b = window.bucketMap[window.targetWallName] || window.bucketMap[window.getCleanName(window.targetWallName)] || window.bucketMap[window.getCleanBaseName(window.targetWallName)] || "";
+                if (b !== window.currentFilter) {
                     window._silentFilterChange = true;
                     window.currentFilter = "All";
                     window._silentFilterChange = false;
@@ -1866,6 +1866,8 @@ HostedPanel {
         let focusName = (window.currentFilter === "Search" && window.hasSearched) ? window.lastSearchName : window.targetWallName;
         let focusPath = (window.currentFilter === "Search") ? "" : window.targetWallPath;
         let cleanTarget = window.getCleanBaseName(focusName);
+        let fullTarget = window.getCleanName(focusName);
+        let keepIndex = window.initialFocusSet || cleanTarget === "" || window.currentFilter === "Search";
 
         let localModes = ["All", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Monochrome"];
         let isLocalMode = localModes.indexOf(window.currentFilter) !== -1;
@@ -1894,7 +1896,7 @@ HostedPanel {
                 }
             }
 
-            let indexToFocus = targetIndex !== -1 ? targetIndex : (anchorIndex !== -1 ? anchorIndex : (view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0));
+            let indexToFocus = targetIndex !== -1 ? targetIndex : (anchorIndex !== -1 ? anchorIndex : (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0));
             window.jumpToLastOnFilterChange = false;
 
             if (indexToFocus !== -1 && displayModel.count > 0) {
@@ -2086,7 +2088,7 @@ HostedPanel {
         window._lastProxyVersion = window.cacheVersion;
 
         if (window.currentFilter === "History" && window.recentMode === "added") targetIndex = firstValidIndex;
-        let indexToFocus = targetIndex !== -1 ? targetIndex : (window.jumpToLastOnFilterChange && lastValidIndex !== -1 ? lastValidIndex : (displayModel.count > 0 ? (view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0) : -1));
+        let indexToFocus = targetIndex !== -1 ? targetIndex : (window.jumpToLastOnFilterChange && lastValidIndex !== -1 ? lastValidIndex : (displayModel.count > 0 ? (keepIndex && view.currentIndex >= 0 && view.currentIndex < displayModel.count ? view.currentIndex : 0) : -1));
         window.jumpToLastOnFilterChange = false;
 
         if (localModes.indexOf(window.currentFilter) !== -1 && anchorIndex !== -1 && targetIndex === -1 && forceSnap) {

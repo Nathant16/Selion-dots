@@ -823,8 +823,11 @@ Item {
         }
     }
 
+    property bool lastTabRestored: false
+
     function activate(arg) {
         if (arg !== undefined && arg !== null && String(arg) !== "") {
+            lastTabRestored = true;
             gotoTab(arg);
         }
     }
@@ -1249,6 +1252,8 @@ Item {
         id: lastTabWatcher
         path: Caching.getCacheDir("guide") + "/last_tab.txt"
         onLoaded: {
+            if (root.lastTabRestored) return;
+            root.lastTabRestored = true;
             try {
                 let val = text().trim();
                 if (val !== "") {

@@ -21,10 +21,7 @@
         "uptime": "运行时间",
         "default_os": "Linux"
       },
-      "github_repo": "Nathant16/Selion-dots",
-      "update_available_v": "可用更新 v",
-      "changelog": "更新日志",
-      "update_btn": "更新"
+      "github_repo": "Nathant16/Selion-dots"
     },
     "tabs": {
       "welcome": "欢迎",
@@ -371,6 +368,10 @@
       "daily_ping": {
         "title": "每日 ping",
         "desc": "每天发送一次空请求以统计活跃用户。不附带任何数据"
+      },
+      "auto_update": {
+        "title": "自动更新",
+        "desc": "在后台下载更新并在桌面重启时自动安装"
       }
     },
     "display": {
@@ -563,7 +564,8 @@
         "notifications": "通知",
         "usage": "系统占用",
         "clock": "时钟",
-        "microphone": "麦克风"
+        "microphone": "麦克风",
+        "wellbeing": "数字健康"
       },
       "position": {
         "title": "顶栏位置",
@@ -844,11 +846,23 @@
           "name": {
             "classic": "经典",
             "ambient": "氛围",
-            "christmas": "圣诞"
+            "christmas": "圣诞",
+            "mini": "迷你"
           },
           "classic": "纯色背景上的专辑缩略图",
           "ambient": "控制按钮后方的模糊专辑封面",
-          "christmas": "带花环和飘雪的雪景播放器"
+          "christmas": "带花环和飘雪的雪景播放器",
+          "mini": "强调色背景上的专辑封面和播放时间"
+        },
+        "time_mode": {
+          "title": "时间显示",
+          "desc": "显示歌曲已播放或剩余的时间",
+          "elapsed": "已播放",
+          "remaining": "剩余时间"
+        },
+        "show_time": {
+          "title": "显示时间",
+          "desc": "在专辑封面旁显示播放时间"
         }
       },
       "thickness": {
@@ -886,7 +900,8 @@
       },
       "accent": {
         "title": "强调色",
-        "desc": "选择此模块使用的主题颜色"
+        "desc": "选择此模块使用的主题颜色",
+        "custom": "自定义"
       },
       "weather": {
         "style": {
@@ -946,6 +961,26 @@
         "show_percent": {
           "title": "显示百分比",
           "desc": "显示麦克风音量百分比"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "样式",
+          "desc": "选择健康模块的外观",
+          "name": {
+            "pill": "胶囊",
+            "text": "纯文本",
+            "circle": "圆环",
+            "wave": "波浪"
+          },
+          "pill": "胶囊上带进度线的屏幕使用时间",
+          "text": "带进度线的屏幕使用时间，无背景",
+          "circle": "屏幕使用时间图标周围的进度环",
+          "wave": "屏幕使用时间图标周围的波浪进度环"
+        },
+        "show_time": {
+          "title": "显示时间",
+          "desc": "在图标旁显示今日屏幕使用时间"
         }
       }
     },
@@ -1792,9 +1827,53 @@
   "updater": {
     "notification": {
       "app_name": "更新",
-      "action_open_guide": "打开指南",
-      "update_available_title": "有可用更新：v{remote}",
-      "update_available_body": "当前版本：v{local}。点击查看更新日志并升级。"
+      "update_available_title": "有可用更新",
+      "failed_title": "更新失败",
+      "available_body": "Serpantinum {version} 已发布。运行 serpantinum update 进行安装。",
+      "ready_body": "Serpantinum {version} 已就绪，重启以完成更新。",
+      "needs_system_body": "Serpantinum {version} 需要您的密码以完成安装。",
+      "action_restart": "立即重启",
+      "action_update": "更新",
+      "action_details": "查看详情"
+    },
+    "sidebar": {
+      "downloading": "下载中 {pct}%",
+      "ready": "重启以更新",
+      "needs_system": "更新需要密码",
+      "failed": "更新失败"
+    },
+    "about": {
+      "available": "版本 {version} 可用",
+      "available_cli": "在终端中运行 serpantinum update 进行安装。",
+      "downloading": "正在下载更新…",
+      "ready": "版本 {version} 已就绪",
+      "needs_system_title": "更新需要您的密码",
+      "needs_system_desc": "版本 {version} 需要管理员权限以完成安装。",
+      "failed_title": "更新失败",
+      "failed_generic": "无法完成更新。",
+      "needs_installer": "请运行一次安装脚本以启用自动更新。",
+      "rolled_back": "版本 {version} 未能启动，Serpantinum 已回退至 {old}。",
+      "external_nix": "版本 {version} 可用，请更新您的 flake 输入进行安装。",
+      "external_package": "版本 {version} 可用，请通过包管理器进行更新。",
+      "changelog": "更新日志",
+      "restart_now": "立即重启",
+      "update": "更新",
+      "retry": "重试",
+      "show_log": "查看日志",
+      "dismiss": "关闭",
+      "broken_links": "部分 Serpantinum 命令仍指向旧版本。点击“修复”即可解决。",
+      "repair": "修复"
+    },
+    "reasons": {
+      "system_rev": "系统软件包或配置",
+      "quickshell": "更新的 Quickshell 版本",
+      "ski": "更新的 Ski 版本",
+      "migration": "系统迁移 ({id})",
+      "build": "从源码构建 {name}"
+    },
+    "terminal": {
+      "close_prompt": "按 Enter 键关闭此窗口。",
+      "not_found": "未找到终端应用。请打开终端并运行 serpantinum update。"
     }
   },
   "polkit": {
@@ -2078,7 +2157,6 @@
       }
     },
     "draw": {
-      "hex": "十六进制",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "绘图已保存",
@@ -2389,7 +2467,10 @@
       "github": "Github",
       "time": "时间",
       "notes": "笔记",
-      "text": "文本"
+      "text": "文本",
+      "uptime": "运行时间",
+      "calendar": "日历",
+      "wellbeing": "数字健康"
     },
     "variants": {
       "digital": "数字",
@@ -2411,7 +2492,10 @@
       "lyrics": "歌词",
       "simpleLyrics": "简易歌词",
       "circle": "圆环",
-      "graph": "图表"
+      "graph": "图表",
+      "cover": "封面",
+      "month": "月",
+      "week": "周"
     },
     "presets": {
       "minimal": {
@@ -2454,7 +2538,8 @@
       "updateRate": "每分钟更新次数",
       "perMinute": "/分",
       "showNoLyrics": "显示“暂无歌词”文本",
-      "pixelArt": "像素画"
+      "pixelArt": "像素画",
+      "showVisualizer": "显示可视化"
     },
     "align": {
       "left": "靠左",
@@ -2478,6 +2563,23 @@
     "user": {
       "lock": "锁定",
       "uptime": "已运行 · {time}"
+    },
+    "uptime": {
+      "title": "运行时间",
+      "started": "启动于",
+      "today": "今日",
+      "machine": "主机",
+      "days": "天",
+      "hours": "小时",
+      "minutes": "分钟"
+    },
+    "calendarFace": {
+      "week": "第 {week} 周"
+    },
+    "weather": {
+      "now": "现在",
+      "kmh": "公里/时",
+      "mph": "英里/时"
     }
   },
   "cli": {
@@ -2557,7 +2659,47 @@
     "set_desc": "更改设置 (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "执行一次性操作 (idle, notifications, theme, firstlaunch)",
     "settings_desc": "打开设置窗口（可指定标签页）",
-    "error_unknown_app": "错误：未知应用 '{ID}'。"
+    "error_unknown_app": "错误：未知应用 '{ID}'。",
+    "update_desc": "检查、下载、应用或回滚 Serpantinum 更新",
+    "update": {
+      "help_usage": "用法: serpantinum update [check|status|rollback] [选项]",
+      "help_desc": "检查、下载、应用或回滚 Serpantinum 更新。",
+      "help_cmd_update": "检查、下载、按需执行系统步骤并重启",
+      "help_cmd_check": "仅检查可用更新而不下载",
+      "help_cmd_status": "显示当前更新器状态",
+      "help_cmd_rollback": "回滚到上一个已安装的版本",
+      "external_nix": "Serpantinum 由 Nix 管理。请更新您的 flake 输入以安装最新版本。",
+      "external_package": "Serpantinum 由包管理器管理。请通过包管理器更新。",
+      "external_dev": "Serpantinum 正在从开发目录运行。请使用 git 拉取更新。",
+      "needs_installer": "当前安装需要运行安装脚本以切换到自动更新布局。请运行: {cmd}",
+      "checking": "正在检查更新...",
+      "check_failed": "检查更新失败: {error}",
+      "up_to_date": "Serpantinum {version} 已是最新版本。",
+      "available_simple": "发现可用更新: {current} -> {version}",
+      "available_system": "发现可用更新: {current} -> {version} (需要管理员步骤: {reasons})",
+      "downloading": "正在下载 Serpantinum {version}...",
+      "busy": "已有另一个更新正在进行中。",
+      "stage_failed": "下载更新失败: {error}",
+      "running_system_steps": "正在为 Serpantinum {version} 执行系统更新步骤...",
+      "system_failed": "系统更新步骤失败: {error}",
+      "cancelled": "更新已取消。",
+      "ready": "Serpantinum {version} 已就绪。",
+      "restart_prompt": "是否立即重启桌面环境以完成更新？[Y/n]",
+      "restarting": "正在重启 Serpantinum...",
+      "next_login": "更新已就绪，将在下次登录时生效。",
+      "no_previous": "没有可回滚的旧版本。",
+      "rolled_back": "已从 {old} 回滚到 {new}。",
+      "status_state": "状态: {state}",
+      "status_kind": "安装类型: {kind}",
+      "status_current": "当前版本: {version}",
+      "status_target": "目标版本: {version}",
+      "status_tier": "级别: {tier}",
+      "status_error": "错误: {code} ({message})",
+      "status_log": "日志: {path}",
+      "repairing_links": "正在修复 Serpantinum 命令链接，可能需要管理员权限。",
+      "links_repaired": "命令链接已修复。",
+      "repair_failed": "无法修复命令链接。"
+    }
   },
   "daemon": {
     "already_running": "守护进程已在运行。正在退出...",
@@ -2774,7 +2916,8 @@
       "hint_presets": "预设",
       "hint_edit": "编辑",
       "hint_clear": "清空",
-      "hint_all": "切换全选"
+      "hint_all": "切换全选",
+      "self_update_hint": "下次只需运行 serpantinum update，或在桌面提示更新就绪时重启即可。"
     },
     "steps": {
       "prepare": "准备遥测与环境",
@@ -2841,7 +2984,9 @@
       "sddm_no_wayland_compositor": "未找到登录界面支持的 Wayland 合成器（kwin_wayland/weston），SDDM 将使用 X11。",
       "sddm_no_xorg": "未找到 Xorg，SDDM 将使用 {compositor}。",
       "sddm_no_backend": "在 /usr/local/bin、/usr/bin 或 /bin 中既未找到 Xorg，也未找到登录界面支持的 Wayland 合成器（kwin_wayland/weston）。",
-      "sddm_skipped": "已跳过 SDDM 设置：未找到可用的显示服务器或登录合成器。当前显示管理器保持不变。"
+      "sddm_skipped": "已跳过 SDDM 设置：未找到可用的显示服务器或登录合成器。当前显示管理器保持不变。",
+      "waiting_lock": "正在等待后台更新完成...",
+      "links_failed": "无法在 {dir} 中创建命令链接。请运行 serpantinum update 进行修复。"
     },
     "gamma": {
       "installing": "正在安装 Serpantinum 蓝光滤镜...",
@@ -2866,6 +3011,12 @@
       "resetting": "正在将应用主题恢复为系统默认...",
       "removing": "正在删除 Selion 文件...",
       "done": "Selion 已卸载。如果不再需要，请从合成器配置中删除其自动启动行。"
+    },
+    "self_update": {
+      "sudo_prompt": "需要管理员权限以完成系统更新步骤。",
+      "sudo_cancelled": "管理员验证失败或已取消。",
+      "lock_failed": "无法获取更新锁。",
+      "system_done": "系统更新步骤已完成。"
     }
   },
   "datetime": {
@@ -2877,7 +3028,15 @@
     "short_month_day_year": "yyyy年MMMd日"
   },
   "common": {
-    "select": "选择..."
+    "select": "选择...",
+    "color": {
+      "hex": "十六进制",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "选择颜色",
+      "apply": "应用"
+    },
+    "cancel": "取消"
   },
   "gov_alerts": {
     "status": {

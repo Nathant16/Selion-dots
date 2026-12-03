@@ -451,6 +451,7 @@ draw_completion_screen() {
             printf "  - %s%s%s\n" "$C_YELLOW" "$fp" "$RESET"
         done
     fi
+    printf "%s\n" "$(t "installer.ui.self_update_hint")"
     printf "%s\n" "$(t "installer.ui.restart_prompt")"
 
     if [ "${NONINTERACTIVE:-0}" = "1" ] || [ "${AUTO_INSTALL:-0}" = "1" ]; then

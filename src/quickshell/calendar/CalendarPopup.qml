@@ -2083,7 +2083,7 @@ Item {
 
                                     buttonIcon: weatherStatSlot.index === 0 ? "" : weatherStatSlot.index === 1 ? "" : weatherStatSlot.index === 2 ? "" : ""
                                     buttonText: window.weatherData && window.weatherData.offline ? "--" : weatherStatSlot.forecast ? (
-                                        weatherStatSlot.index === 0 ? weatherStatSlot.forecast.wind + (Weather.unit === "imperial" ? "mph" : "m/s") :
+                                        weatherStatSlot.index === 0 ? weatherStatSlot.forecast.wind + " " + (Weather.unit === "imperial" ? I18n.t("widgets.weather.mph", "mph") : I18n.t("widgets.weather.kmh", "km/h")) :
                                         weatherStatSlot.index === 1 ? weatherStatSlot.forecast.humidity + "%" :
                                         weatherStatSlot.index === 2 ? weatherStatSlot.forecast.pop + "%" :
                                         weatherStatSlot.forecast.feels_like + "°"

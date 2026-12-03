@@ -134,6 +134,27 @@ class TestBarModulesQml(unittest.TestCase):
         for needle in ("onHasBtAdapterChanged", "onVisibleChanged", "wakeSettleTimer"):
             self.assertIn(needle, bt_face, f"BtFace.qml missing wake re-sync hook: {needle}")
 
+    def test_selion_merge_and_updater_invariants(self):
+        shell_qml = (REPO_ROOT / "src" / "quickshell" / "Shell.qml").read_text(encoding="utf-8")
+        self.assertIn("Updater.start();", shell_qml)
+        self.assertNotIn("DailyPing", shell_qml)
+        self.assertNotIn("CommunityPresets", shell_qml)
+
+        behavior_qml = (REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml").read_text(encoding="utf-8")
+        self.assertNotIn("section.tab", behavior_qml)
+        self.assertIn("sectionRoot.tab.autoUpdate", behavior_qml)
+
+        about_qml = (REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml").read_text(encoding="utf-8")
+        self.assertIn("Nathant16/Selion-dots", about_qml)
+        self.assertNotIn("ilyamiro/serpantinum", about_qml)
+        self.assertIn("Updater.restartToUpdate()", about_qml)
+
+        net_py = (REPO_ROOT / "src" / "scripts" / "update" / "net.py").read_text(encoding="utf-8")
+        self.assertIn("Nathant16/Selion-dots/releases/latest/download/manifest.json", net_py)
+
+        deploy_local_py = (REPO_ROOT / "src" / "scripts" / "update" / "deploy_local.py").read_text(encoding="utf-8")
+        self.assertIn("Nathant16/Selion-dots", deploy_local_py)
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -156,7 +177,13 @@ class TestBarModulesQml(unittest.TestCase):
             str(BAR_DIR / "faces" / "bt" / "BtFace.qml"),
             str(BAR_DIR / "faces" / "wifi" / "WifiFace.qml"),
             str(BAR_DIR / "faces" / "vol" / "VolFace.qml"),
+            str(BAR_DIR / "faces" / "wellbeing" / "WellbeingFace.qml"),
             str(CALENDAR_DIR / "CalendarPopup.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "Shell.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Updater.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralTab.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml"),
             str(CALENDAR_DIR / "CalendarChristmasUnder.qml"),
             str(CALENDAR_DIR / "CalendarChristmasOver.qml"),
             str(CALENDAR_DIR / "CalendarControlChristmasGlow.qml"),

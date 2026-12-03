@@ -135,6 +135,7 @@ QtObject {
             icon: "󰎈",
             defaultVariant: "classic",
             styleKey: "mediaStyle",
+            accent: "mauve",
             z: 1,
             aliases: [],
             groupable: true,
@@ -161,6 +162,13 @@ QtObject {
                     name: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.name.christmas", "Christmas") : "Christmas",
                     desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.christmas", "Snowy player with a garland and falling snow") : "Snowy player with a garland and falling snow",
                     icon: "󰎈",
+                    face: "faces/media/MediaFace.qml"
+                },
+                "mini": {
+                    id: "mini",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.name.mini", "Mini") : "Mini",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.media.style.mini", "Album art and playback time on an accent background") : "Album art and playback time on an accent background",
+                    icon: "󰝚",
                     face: "faces/media/MediaFace.qml"
                 }
             }
@@ -339,6 +347,49 @@ QtObject {
                 }
             }
         },
+        "wellbeing": {
+            name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.wellbeing", "Wellbeing") : "Wellbeing",
+            icon: "󰄉",
+            defaultVariant: "pill",
+            styleKey: "wellbeingStyle",
+            accent: "teal",
+            z: 1,
+            aliases: [],
+            groupable: true,
+            defaultZone: "right",
+            expandGroupCross: true,
+            face: "faces/wellbeing/WellbeingFace.qml",
+            variants: {
+                "pill": {
+                    id: "pill",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.name.pill", "Pill") : "Pill",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.pill", "Screen time with a progress line on a pill") : "Screen time with a progress line on a pill",
+                    icon: "󰄉",
+                    face: "faces/wellbeing/WellbeingFace.qml"
+                },
+                "text": {
+                    id: "text",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.name.text", "Text") : "Text",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.text", "Screen time with a progress line, no background") : "Screen time with a progress line, no background",
+                    icon: "󰄉",
+                    face: "faces/wellbeing/WellbeingFace.qml"
+                },
+                "circle": {
+                    id: "circle",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.name.circle", "Circle") : "Circle",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.circle", "Progress ring around the screen time icon") : "Progress ring around the screen time icon",
+                    icon: "󰄉",
+                    face: "faces/wellbeing/WellbeingFace.qml"
+                },
+                "wave": {
+                    id: "wave",
+                    name: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.name.wave", "Wave") : "Wave",
+                    desc: typeof I18n !== "undefined" ? I18n.t("guide.bar.wellbeing.style.wave", "Wavy progress ring around the screen time icon") : "Wavy progress ring around the screen time icon",
+                    icon: "󰄉",
+                    face: "faces/wellbeing/WellbeingFace.qml"
+                }
+            }
+        },
         "kb": {
             name: typeof I18n !== "undefined" ? I18n.t("guide.bar.modules.keyboard", "Keyboard") : "Keyboard",
             icon: "󰌌",
@@ -501,7 +552,7 @@ QtObject {
             icon: "󰍬",
             defaultVariant: "button",
             styleKey: "micStyle",
-            accent: "pink",
+            accent: "mauve",
             z: 1,
             aliases: ["microphone"],
             groupable: true,

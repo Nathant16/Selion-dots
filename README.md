@@ -40,7 +40,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Nathant16/Selion-dots/ma
 ```
 
 > [!NOTE]
-> To update, run the command above and choose "6. Update", or click the Update button inside the Settings -> About tab. Your custom configurations, keybindings, and preferences will be preserved.
+> Once installed, Selion checks for releases automatically and asks you to restart when an update is ready. You can also run `serpantinum update` from a terminal (or `serpantinum update rollback` to revert to the previous version). The installer script still works for fresh installs and for upgrading older installs onto the self-updating layout. Your custom configurations, keybindings, and preferences will be preserved.
 
 ### Supported compositors
 

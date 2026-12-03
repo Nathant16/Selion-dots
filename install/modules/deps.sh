@@ -153,7 +153,10 @@ install_fonts() {
         rm -rf "$font_cache"
     fi
 
-    local symbols_src="${PROJECT_ROOT:-"$HOME/.local/share/serpantinum"}/src/assets/fonts/SymbolsNerdFontMono-Regular.ttf"
+    local symbols_src="${PROJECT_ROOT:-"$HOME/.local/share/serpantinum/current"}/src/assets/fonts/SymbolsNerdFontMono-Regular.ttf"
+    if [ ! -f "$symbols_src" ]; then
+        symbols_src="$HOME/.local/share/serpantinum/current/src/assets/fonts/SymbolsNerdFontMono-Regular.ttf"
+    fi
     if [ ! -f "$symbols_src" ]; then
         symbols_src="$HOME/.local/share/serpantinum/src/assets/fonts/SymbolsNerdFontMono-Regular.ttf"
     fi
@@ -251,18 +254,27 @@ MIN_QUICKSHELL_VERSION="0.3.0"
 
 github_latest_release_json() {
     local repo="$1"
+    local req_tag="${2:-}"
+    local api_url="https://api.github.com/repos/$repo/releases/latest"
+    if [ -n "$req_tag" ]; then
+        api_url="https://api.github.com/repos/$repo/releases/tags/$req_tag"
+    fi
     local json=""
-    json="$(curl -fsSL --connect-timeout 15 --retry 2 "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null || true)"
+    json="$(curl -fsSL --connect-timeout 15 --retry 2 "$api_url" 2>/dev/null || true)"
     if [ -n "$json" ] && jq -e '.tag_name? // empty | length > 0' >/dev/null 2>&1 <<< "$json"; then
         printf '%s\n' "$json"
         return 0
     fi
 
     local final_url tag html
-    final_url="$(curl -fsSLI -o /dev/null --connect-timeout 15 --retry 2 -w '%{url_effective}' "https://github.com/$repo/releases/latest" 2>/dev/null || true)"
-    tag="${final_url##*/tag/}"
-    if [ -z "$tag" ] || [ "$tag" = "$final_url" ]; then
-        return 1
+    if [ -n "$req_tag" ]; then
+        tag="$req_tag"
+    else
+        final_url="$(curl -fsSLI -o /dev/null --connect-timeout 15 --retry 2 -w '%{url_effective}' "https://github.com/$repo/releases/latest" 2>/dev/null || true)"
+        tag="${final_url##*/tag/}"
+        if [ -z "$tag" ] || [ "$tag" = "$final_url" ]; then
+            return 1
+        fi
     fi
 
     html="$(curl -fsSL --connect-timeout 15 --retry 2 "https://github.com/$repo/releases/expanded_assets/$tag" 2>/dev/null || true)"

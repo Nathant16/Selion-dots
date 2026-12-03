@@ -21,10 +21,7 @@
         "uptime": "مدت‌زمان روشن‌بودن",
         "default_os": "لینوکس"
       },
-      "github_repo": "Nathant16/Selion-dots",
-      "update_available_v": "به‌روزرسانی موجود است v",
-      "changelog": "تغییرات اخیر",
-      "update_btn": "به‌روزرسانی"
+      "github_repo": "Nathant16/Selion-dots"
     },
     "tabs": {
       "welcome": "خوش‌آمدید",
@@ -371,6 +368,10 @@
       "daily_ping": {
         "title": "پینگ روزانه",
         "desc": "ارسال یک درخواست خالی در روز برای شمارش کاربران فعال. هیچ داده‌ای پیوست نمی‌شود"
+      },
+      "auto_update": {
+        "title": "به‌روزرسانی خودکار",
+        "desc": "بارگیری به‌روزرسانی‌ها در پس‌زمینه و نصب هنگام راه‌اندازی مجدد پوسته"
       }
     },
     "display": {
@@ -563,7 +564,8 @@
         "notifications": "اعلان‌ها",
         "usage": "مصرف سامانه",
         "clock": "ساعت",
-        "microphone": "میکروفون"
+        "microphone": "میکروفون",
+        "wellbeing": "سلامت دیجیتال"
       },
       "position": {
         "title": "موقعیت نوار",
@@ -844,11 +846,23 @@
           "name": {
             "classic": "کلاسیک",
             "ambient": "محیطی",
-            "christmas": "کریسمس"
+            "christmas": "کریسمس",
+            "mini": "کوچک"
           },
           "classic": "تصویر کوچک آلبوم روی پس‌زمینه ساده",
           "ambient": "کاور محو آلبوم پشت دکمه‌ها",
-          "christmas": "پخش‌کننده برفی با ریسه و برف در حال بارش"
+          "christmas": "پخش‌کننده برفی با ریسه و برف در حال بارش",
+          "mini": "کاور آلبوم و زمان پخش روی پس‌زمینه‌ای با رنگ تأکیدی"
+        },
+        "time_mode": {
+          "title": "نمایش زمان",
+          "desc": "نشان دادن زمان سپری‌شده یا باقی‌مانده از آهنگ",
+          "elapsed": "زمان سپری‌شده",
+          "remaining": "زمان باقی‌مانده"
+        },
+        "show_time": {
+          "title": "نمایش زمان",
+          "desc": "نمایش زمان پخش در کنار کاور آلبوم"
         }
       },
       "thickness": {
@@ -886,7 +900,8 @@
       },
       "accent": {
         "title": "رنگ تأکیدی",
-        "desc": "انتخاب کنید این ماژول از کدام رنگ پوسته استفاده کند"
+        "desc": "انتخاب کنید این ماژول از کدام رنگ پوسته استفاده کند",
+        "custom": "سفارشی"
       },
       "weather": {
         "style": {
@@ -946,6 +961,26 @@
         "show_percent": {
           "title": "نمایش درصد",
           "desc": "نمایش درصد صدای میکروفون"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "سبک",
+          "desc": "ظاهر ماژول سلامت دیجیتال را انتخاب کنید",
+          "name": {
+            "pill": "کپسول",
+            "text": "متنی",
+            "circle": "دایره",
+            "wave": "موج"
+          },
+          "pill": "زمان صفحه با خط پیشرفت روی یک قرص",
+          "text": "زمان صفحه با خط پیشرفت، بدون پس‌زمینه",
+          "circle": "حلقه پیشرفت دور نماد زمان صفحه",
+          "wave": "حلقه پیشرفت موج‌دار دور نماد زمان صفحه"
+        },
+        "show_time": {
+          "title": "نمایش زمان",
+          "desc": "نمایش زمان صفحه امروز کنار نماد"
         }
       }
     },
@@ -1792,9 +1827,53 @@
   "updater": {
     "notification": {
       "app_name": "به‌روزرسانی",
-      "action_open_guide": "باز کردن راهنما",
-      "update_available_title": "به‌روزرسانی موجود است: v{remote}",
-      "update_available_body": "نسخه فعلی: v{local}. برای مشاهده تغییرات و به‌روزرسانی کلیک کنید."
+      "update_available_title": "به‌روزرسانی موجود است",
+      "failed_title": "به‌روزرسانی ناموفق بود",
+      "available_body": "Serpantinum {version} در دسترس است. برای نصب، serpantinum update را اجرا کنید.",
+      "ready_body": "Serpantinum {version} آماده است. برای به‌روزرسانی راه‌اندازی مجدد کنید.",
+      "needs_system_body": "Serpantinum {version} برای تکمیل نصب به رمز عبور شما نیاز دارد.",
+      "action_restart": "راه‌اندازی مجدد",
+      "action_update": "به‌روزرسانی",
+      "action_details": "نمایش جزئیات"
+    },
+    "sidebar": {
+      "downloading": "بارگیری {pct}%",
+      "ready": "برای به‌روزرسانی راه‌اندازی مجدد کنید",
+      "needs_system": "نیاز به رمز عبور",
+      "failed": "به‌روزرسانی ناموفق بود"
+    },
+    "about": {
+      "available": "نسخه {version} در دسترس است",
+      "available_cli": "برای نصب، serpantinum update را در ترمینال اجرا کنید.",
+      "downloading": "در حال بارگیری به‌روزرسانی…",
+      "ready": "نسخه {version} آماده است",
+      "needs_system_title": "به‌روزرسانی به رمز عبور نیاز دارد",
+      "needs_system_desc": "نسخه {version} برای تکمیل نصب به دسترسی مدیر نیاز دارد.",
+      "failed_title": "به‌روزرسانی ناموفق بود",
+      "failed_generic": "تکمیل به‌روزرسانی ممکن نشد.",
+      "needs_installer": "برای فعال‌سازی به‌روزرسانی خودکار، یک بار نصب‌کننده را اجرا کنید.",
+      "rolled_back": "نسخه {version} اجرا نشد، بنابراین Serpantinum به {old} بازگشت.",
+      "external_nix": "نسخه {version} در دسترس است. ورودی flake را به‌روزرسانی کنید.",
+      "external_package": "نسخه {version} در دسترس است. از طریق مدیر بسته به‌روزرسانی کنید.",
+      "changelog": "گزارش تغییرات",
+      "restart_now": "راه‌اندازی مجدد",
+      "update": "به‌روزرسانی",
+      "retry": "تلاش مجدد",
+      "show_log": "نمایش گزارش",
+      "dismiss": "بستن",
+      "broken_links": "برخی فرمان‌های Serpantinum هنوز به نسخهٔ قدیمی اشاره می‌کنند. برای رفع آن روی ترمیم کلیک کنید.",
+      "repair": "ترمیم"
+    },
+    "reasons": {
+      "system_rev": "بسته‌ها یا پیکربندی سیستم",
+      "quickshell": "نسخه جدیدتر Quickshell",
+      "ski": "نسخه جدیدتر Ski",
+      "migration": "مهاجرت سیستمی ({id})",
+      "build": "ساخت {name} از کد منبع"
+    },
+    "terminal": {
+      "close_prompt": "برای بستن این پنجره Enter را فشار دهید.",
+      "not_found": "هیچ برنامهٔ ترمینالی پیدا نشد. یک ترمینال باز کنید و serpantinum update را اجرا کنید."
     }
   },
   "polkit": {
@@ -2078,7 +2157,6 @@
       }
     },
     "draw": {
-      "hex": "هگز",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "طرح ذخیره شد",
@@ -2389,7 +2467,10 @@
       "github": "گیت‌هاب",
       "time": "زمان",
       "notes": "یادداشت‌ها",
-      "text": "متن"
+      "text": "متن",
+      "uptime": "زمان کارکرد",
+      "calendar": "تقویم",
+      "wellbeing": "سلامت دیجیتال"
     },
     "variants": {
       "digital": "دیجیتال",
@@ -2411,7 +2492,10 @@
       "lyrics": "متن ترانه",
       "simpleLyrics": "متن ترانه ساده",
       "circle": "دایره",
-      "graph": "نمودار"
+      "graph": "نمودار",
+      "cover": "کاور",
+      "month": "ماه",
+      "week": "هفته"
     },
     "presets": {
       "minimal": {
@@ -2454,7 +2538,8 @@
       "updateRate": "به‌روزرسانی در دقیقه",
       "perMinute": "/دقیقه",
       "showNoLyrics": "نمایش متن «بدون متن ترانه»",
-      "pixelArt": "پیکسل آرت"
+      "pixelArt": "پیکسل آرت",
+      "showVisualizer": "نمایش بصری‌ساز"
     },
     "align": {
       "left": "چپ",
@@ -2478,6 +2563,23 @@
     "user": {
       "lock": "قفل",
       "uptime": "روشن · {time}"
+    },
+    "uptime": {
+      "title": "زمان کارکرد",
+      "started": "شروع",
+      "today": "امروز",
+      "machine": "دستگاه",
+      "days": "ر",
+      "hours": "س",
+      "minutes": "د"
+    },
+    "calendarFace": {
+      "week": "هفته {week}"
+    },
+    "weather": {
+      "now": "اکنون",
+      "kmh": "کیلومتر/ساعت",
+      "mph": "مایل/ساعت"
     }
   },
   "cli": {
@@ -2557,7 +2659,47 @@
     "set_desc": "تغییر یک تنظیم (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "اجرای یک عملیات یک‌باره (idle, notifications, theme, firstlaunch)",
     "settings_desc": "باز کردن پنجره تنظیمات (در صورت نیاز روی یک زبانه مشخص)",
-    "error_unknown_app": "خطا: برنامه ناشناخته '{ID}'."
+    "error_unknown_app": "خطا: برنامه ناشناخته '{ID}'.",
+    "update_desc": "بررسی، بارگیری، اعمال یا بازگردانی به‌روزرسانی‌های Serpantinum",
+    "update": {
+      "help_usage": "استفاده: serpantinum update [check|status|rollback] [گزینه‌ها]",
+      "help_desc": "بررسی، بارگیری، اعمال یا بازگردانی به‌روزرسانی‌های Serpantinum.",
+      "help_cmd_update": "بررسی، بارگیری، اجرای مراحل سیستمی در صورت نیاز و راه‌اندازی مجدد",
+      "help_cmd_check": "بررسی به‌روزرسانی‌های موجود بدون بارگیری",
+      "help_cmd_status": "نمایش وضعیت فعلی به‌روزرسان",
+      "help_cmd_rollback": "بازگشت به نسخه نصب‌شده قبلی",
+      "external_nix": "Serpantinum توسط Nix مدیریت می‌شود. ورودی flake خود را به‌روزرسانی کنید.",
+      "external_package": "Serpantinum توسط مدیر بسته مدیریت می‌شود. از طریق آن به‌روزرسانی کنید.",
+      "external_dev": "Serpantinum از مخزن توسعه اجرا می‌شود. تغییرات را با git دریافت کنید.",
+      "needs_installer": "این نصب برای انتقال به ساختار خودبه‌روزرسان به نصب‌کننده نیاز دارد. اجرا کنید: {cmd}",
+      "checking": "در حال بررسی به‌روزرسانی‌ها...",
+      "check_failed": "بررسی به‌روزرسانی ناموفق بود: {error}",
+      "up_to_date": "Serpantinum {version} در حال حاضر به‌روز است.",
+      "available_simple": "به‌روزرسانی موجود است: {current} -> {version}",
+      "available_system": "به‌روزرسانی موجود است: {current} -> {version} (نیازمند مراحل مدیر: {reasons})",
+      "downloading": "در حال بارگیری Serpantinum {version}...",
+      "busy": "به‌روزرسانی دیگری در حال اجرا است.",
+      "stage_failed": "بارگیری به‌روزرسانی ناموفق بود: {error}",
+      "running_system_steps": "در حال اجرای مراحل سیستمی برای Serpantinum {version}...",
+      "system_failed": "مراحل سیستمی به‌روزرسانی ناموفق بود: {error}",
+      "cancelled": "به‌روزرسانی لغو شد.",
+      "ready": "Serpantinum {version} آماده است.",
+      "restart_prompt": "پوسته اکنون برای تکمیل به‌روزرسانی راه‌اندازی مجدد شود؟ [Y/n]",
+      "restarting": "در حال راه‌اندازی مجدد Serpantinum...",
+      "next_login": "به‌روزرسانی آماده است. در ورود بعدی اعمال خواهد شد.",
+      "no_previous": "نسخه قبلی برای بازگشت موجود نیست.",
+      "rolled_back": "از {old} به {new} بازگردانده شد.",
+      "status_state": "وضعیت: {state}",
+      "status_kind": "نوع نصب: {kind}",
+      "status_current": "نسخه فعلی: {version}",
+      "status_target": "نسخه هدف: {version}",
+      "status_tier": "سطح: {tier}",
+      "status_error": "خطا: {code} ({message})",
+      "status_log": "گزارش: {path}",
+      "repairing_links": "در حال ترمیم پیوندهای فرمان Serpantinum. ممکن است مجوز مدیر لازم باشد.",
+      "links_repaired": "پیوندهای فرمان ترمیم شدند.",
+      "repair_failed": "ترمیم پیوندهای فرمان ممکن نشد."
+    }
   },
   "daemon": {
     "already_running": "دیمن در حال حاضر در حال اجرا است. در حال خروج...",
@@ -2774,7 +2916,8 @@
       "hint_presets": "پیش‌تنظیم‌ها",
       "hint_edit": "ویرایش",
       "hint_clear": "پاک‌سازی",
-      "hint_all": "تغییر همه"
+      "hint_all": "تغییر همه",
+      "self_update_hint": "دفعه بعد دستور serpantinum update را اجرا کنید یا زمانی که پوسته آماده بودن به‌روزرسانی را اعلام کرد راه‌اندازی مجدد کنید."
     },
     "steps": {
       "prepare": "آماده‌سازی داده‌سنجی و محیط",
@@ -2841,7 +2984,9 @@
       "sddm_no_wayland_compositor": "هیچ کامپوزیتور Wayland پشتیبانی‌شده‌ای برای صفحه ورود (kwin_wayland/weston) پیدا نشد، برای SDDM از X11 استفاده می‌شود.",
       "sddm_no_xorg": "Xorg پیدا نشد، برای SDDM از {compositor} استفاده می‌شود.",
       "sddm_no_backend": "نه Xorg و نه کامپوزیتور Wayland پشتیبانی‌شده برای صفحه ورود (kwin_wayland/weston) در /usr/local/bin، /usr/bin یا /bin پیدا شد.",
-      "sddm_skipped": "راه‌اندازی SDDM رد شد: هیچ سرور نمایش یا کامپوزیتور ورود قابل استفاده‌ای پیدا نشد. مدیر نمایش فعلی بدون تغییر باقی می‌ماند."
+      "sddm_skipped": "راه‌اندازی SDDM رد شد: هیچ سرور نمایش یا کامپوزیتور ورود قابل استفاده‌ای پیدا نشد. مدیر نمایش فعلی بدون تغییر باقی می‌ماند.",
+      "waiting_lock": "در انتظار پایان به‌روزرسانی پس‌زمینه...",
+      "links_failed": "ایجاد پیوندهای فرمان در {dir} ممکن نشد. برای ترمیم آن‌ها serpantinum update را اجرا کنید."
     },
     "gamma": {
       "installing": "در حال نصب فیلتر نور آبی Serpantinum...",
@@ -2866,6 +3011,12 @@
       "resetting": "در حال بازگرداندن پوسته‌های برنامه‌ها به پیش‌فرض سیستم...",
       "removing": "در حال حذف فایل‌های Selion...",
       "done": "Selion حذف شد. اگر دیگر به آن نیاز ندارید، خط اجرای خودکار را از پیکربندی کامپوزیتور حذف کنید."
+    },
+    "self_update": {
+      "sudo_prompt": "برای تکمیل مراحل سیستمی به‌روزرسانی به دسترسی مدیر نیاز است.",
+      "sudo_cancelled": "احراز هویت مدیر ناموفق بود یا لغو شد.",
+      "lock_failed": "دریافت قفل به‌روزرسانی ممکن نشد.",
+      "system_done": "مراحل سیستمی به‌روزرسانی به پایان رسید."
     }
   },
   "datetime": {
@@ -2877,7 +3028,15 @@
     "short_month_day_year": "d MMM yyyy"
   },
   "common": {
-    "select": "انتخاب..."
+    "select": "انتخاب...",
+    "color": {
+      "hex": "هگز",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "انتخاب رنگ",
+      "apply": "اعمال"
+    },
+    "cancel": "لغو"
   },
   "gov_alerts": {
     "status": {

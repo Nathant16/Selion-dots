@@ -6,6 +6,7 @@ Item {
     id: root
 
     property string text: ""
+    readonly property string singleLineText: text.replace(/\s*[\r\n]+\s*/g, " ")
     property color color: ThemeBackend.text
     property alias font: mainText.font
     property int horizontalAlignment: Text.AlignLeft
@@ -17,7 +18,7 @@ Item {
     TextMetrics {
         id: textMetrics
         font: mainText.font
-        text: root.text
+        text: root.singleLineText
     }
 
     readonly property real textWidth: Math.max(textMetrics.advanceWidth, textMetrics.boundingRect.width)
@@ -68,7 +69,7 @@ Item {
                 width: !root.canMarquee && root.width > 0 ? root.width : implicitWidth
                 elide: !root.canMarquee && root.width > 0 ? Text.ElideRight : Text.ElideNone
                 horizontalAlignment: !root.canMarquee && root.textWidth <= root.width ? root.horizontalAlignment : Text.AlignLeft
-                text: root.text
+                text: root.singleLineText
                 color: root.color
                 font.family: ThemeBackend.fontFamily
                 font.pixelSize: 12
@@ -76,7 +77,7 @@ Item {
 
             Text {
                 id: cloneText
-                text: root.text
+                text: root.singleLineText
                 color: root.color
                 font.family: mainText.font.family
                 font.pixelSize: mainText.font.pixelSize

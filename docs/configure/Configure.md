@@ -53,6 +53,7 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `general.avatarPath` | `string` | `""` | Absolute path to custom profile picture. |
 | `general.quickactions` | `boolean` | `true` | Enables the floating quick-actions overlay. |
 | `general.muteSfx` | `boolean` | `false` | Mutes all sound effects. |
+| `general.autoUpdate` | `boolean` | `true` | Downloads new releases in the background and installs them on shell restart (script installs only). When off, the shell only notifies you, and `serpantinum update` installs the release. |
 | `general.sfxVolume` | `number` | `100` | UI sound effects volume level (`0` to `100`). |
 | `general.screenshotCaptureOnRelease` | `boolean` | `false` | Immediately captures region when releasing mouse drag without manual shutter confirmation. |
 | `general.weatherInterval` | `number` | `15` | Weather update polling frequency in minutes (`1` to `1440`). |
@@ -125,6 +126,9 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.sysmonStyle` | `string` | `"wave"` | Resource monitor style: `"wave"`, `"circle"`, or `"christmas"`. |
 | `bar.sysmonLineThickness` | `number` | `2` | Ring line thickness for the `"wave"` and `"circle"` styles (`1` to `5`). |
 | `bar.sysmonStats` | `array` | `["cpu", "ram", "temp"]` | Monitored resource metrics: subset of `["cpu", "ram", "temp", "disk"]`. |
+| `bar.wellbeingStyle` | `string` | `"pill"` | Screen time module style: `"pill"`, `"text"`, `"circle"`, or `"wave"`. |
+| `bar.wellbeingLineThickness` | `number` | `2` | Ring line thickness for the `"circle"` and `"wave"` styles (`1` to `5`). |
+| `bar.wellbeingShowTime` | `boolean` | `true` | Displays today's screen time next to the icon. |
 | `bar.batStyle` | `string` | `"classic"` | Battery module visual style: `"classic"`, `"minimal"`, `"text"`, `"button"`, or `"christmas"`. |
 | `bar.batShowPercent` | `boolean` | `true` | Displays numeric percentage charge level. |
 | `bar.batShowIcon` | `boolean` | `true` | Displays battery status glyph. |
@@ -149,7 +153,9 @@ The configuration file is located at `~/.config/serpantinum/settings.json` (or `
 | `bar.mediaShowIcon` | `boolean` | `true` | Displays album art or music icon. |
 | `bar.mediaShowControls` | `boolean` | `true` | Displays previous, play and next buttons. |
 | `bar.mediaHideWhenIdle` | `boolean` | `false` | Hides the media module while nothing is playing. |
-| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, or `"christmas"`. |
+| `bar.mediaStyle` | `string` | `"classic"` | Media module visual style: `"classic"`, `"ambient"`, `"christmas"`, or `"mini"`. |
+| `bar.mediaShowTime` | `boolean` | `true` | Shows the playback time in the `"mini"` media style. Album art stays visible when this and `mediaShowIcon` are both off. |
+| `bar.mediaTimeMode` | `string` | `"elapsed"` | Time shown by the `"mini"` media style: `"elapsed"` or `"remaining"`. |
 | `bar.weatherStyle` | `string` | `"default"` | Weather module visual style: `"default"` or `"christmas"`. |
 | `bar.weatherShowIcon` | `boolean` | `true` | Displays the weather condition icon next to the temperature. |
 

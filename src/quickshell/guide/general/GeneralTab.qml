@@ -28,7 +28,8 @@ GuideTab {
             "avatarPath": "",
             "muteSfx": false,
             "sfxVolume": 100,
-            "quickactions": true
+            "quickactions": true,
+            "autoUpdate": true
         })
     }
 
@@ -41,6 +42,7 @@ GuideTab {
     readonly property bool muteSfx: Boolean(generalSettings.muteSfx !== undefined ? generalSettings.muteSfx : false)
     readonly property real sfxVolume: Number(generalSettings.sfxVolume !== undefined ? generalSettings.sfxVolume : 100)
     readonly property bool quickactions: Boolean(generalSettings.quickactions !== undefined ? generalSettings.quickactions : true)
+    readonly property bool autoUpdate: Boolean(generalSettings.autoUpdate !== undefined ? generalSettings.autoUpdate : true)
     property bool isLocEditOpen: false
 
     property alias langDropdown: profileSection.langDropdown

@@ -21,10 +21,7 @@
         "uptime": "Czas pracy",
         "default_os": "Linux"
       },
-      "github_repo": "Nathant16/Selion-dots",
-      "update_available_v": "Dostępna aktualizacja v",
-      "changelog": "Lista zmian",
-      "update_btn": "Aktualizuj"
+      "github_repo": "Nathant16/Selion-dots"
     },
     "tabs": {
       "welcome": "Witaj",
@@ -371,6 +368,10 @@
       "daily_ping": {
         "title": "Codzienny ping",
         "desc": "Wysyła jedno puste żądanie dziennie, aby policzyć aktywnych użytkowników. Żadne dane nie są dołączane"
+      },
+      "auto_update": {
+        "title": "Automatyczne aktualizacje",
+        "desc": "Pobieraj aktualizacje w tle i instaluj po ponownym uruchomieniu powłoki"
       }
     },
     "display": {
@@ -563,7 +564,8 @@
         "notifications": "Powiadomienia",
         "usage": "Użycie zasobów systemu",
         "clock": "Zegar",
-        "microphone": "Mikrofon"
+        "microphone": "Mikrofon",
+        "wellbeing": "Cyfrowa równowaga"
       },
       "position": {
         "title": "Pozycja paska",
@@ -844,11 +846,23 @@
           "name": {
             "classic": "Klasyczny",
             "ambient": "Ambient",
-            "christmas": "Boże Narodzenie"
+            "christmas": "Boże Narodzenie",
+            "mini": "Mini"
           },
           "classic": "Miniatura albumu na zwykłym tle",
           "ambient": "Rozmyta okładka albumu za przyciskami",
-          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem"
+          "christmas": "Ośnieżony odtwarzacz z girlandą i padającym śniegiem",
+          "mini": "Okładka albumu i czas odtwarzania na tle w kolorze akcentu"
+        },
+        "time_mode": {
+          "title": "Wyświetlanie czasu",
+          "desc": "Pokaż, ile utworu minęło lub ile zostało",
+          "elapsed": "Upłynęło",
+          "remaining": "Pozostało"
+        },
+        "show_time": {
+          "title": "Pokaż czas",
+          "desc": "Wyświetlaj czas odtwarzania obok okładki albumu"
         }
       },
       "thickness": {
@@ -886,7 +900,8 @@
       },
       "accent": {
         "title": "Kolor akcentu",
-        "desc": "Wybierz, którego koloru motywu używa ten moduł"
+        "desc": "Wybierz, którego koloru motywu używa ten moduł",
+        "custom": "Własny"
       },
       "weather": {
         "style": {
@@ -946,6 +961,26 @@
         "show_percent": {
           "title": "Pokaż procent",
           "desc": "Pokaż procent głośności mikrofonu"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Styl",
+          "desc": "Wybierz wygląd modułu cyfrowej równowagi",
+          "name": {
+            "pill": "Pigułka",
+            "text": "Tekst",
+            "circle": "Okrąg",
+            "wave": "Fala"
+          },
+          "pill": "Czas przed ekranem z paskiem postępu na pigułce",
+          "text": "Czas przed ekranem z paskiem postępu, bez tła",
+          "circle": "Pierścień postępu wokół ikony czasu przed ekranem",
+          "wave": "Falisty pierścień postępu wokół ikony czasu przed ekranem"
+        },
+        "show_time": {
+          "title": "Pokaż czas",
+          "desc": "Pokaż dzisiejszy czas przed ekranem obok ikony"
         }
       }
     },
@@ -1792,9 +1827,53 @@
   "updater": {
     "notification": {
       "app_name": "Aktualizacja",
-      "action_open_guide": "Otwórz przewodnik",
-      "update_available_title": "Dostępna aktualizacja: v{remote}",
-      "update_available_body": "Bieżąca wersja: v{local}. Kliknij, aby zobaczyć listę zmian i zaktualizować."
+      "update_available_title": "Dostępna aktualizacja",
+      "failed_title": "Aktualizacja nie powiodła się",
+      "available_body": "Dostępny jest Serpantinum {version}. Uruchom serpantinum update, aby go zainstalować.",
+      "ready_body": "Serpantinum {version} jest gotowy. Uruchom ponownie, aby zaktualizować.",
+      "needs_system_body": "Serpantinum {version} wymaga hasła, aby zakończyć instalację.",
+      "action_restart": "Uruchom ponownie",
+      "action_update": "Aktualizuj",
+      "action_details": "Pokaż szczegóły"
+    },
+    "sidebar": {
+      "downloading": "Pobieranie {pct}%",
+      "ready": "Uruchom ponownie, aby zaktualizować",
+      "needs_system": "Wymagane hasło",
+      "failed": "Błąd aktualizacji"
+    },
+    "about": {
+      "available": "Wersja {version} jest dostępna",
+      "available_cli": "Uruchom serpantinum update w terminalu, aby go zainstalować.",
+      "downloading": "Pobieranie aktualizacji…",
+      "ready": "Wersja {version} jest gotowa",
+      "needs_system_title": "Aktualizacja wymaga hasła",
+      "needs_system_desc": "Wersja {version} wymaga uprawnień administratora do zakończenia instalacji.",
+      "failed_title": "Aktualizacja nie powiodła się",
+      "failed_generic": "Nie udało się zakończyć aktualizacji.",
+      "needs_installer": "Uruchom instalator raz, aby włączyć automatyczne aktualizacje.",
+      "rolled_back": "Wersja {version} nie uruchomiła się, więc Serpantinum wrócił do {old}.",
+      "external_nix": "Wersja {version} jest dostępna. Zaktualizuj flake input.",
+      "external_package": "Wersja {version} jest dostępna. Zaktualizuj przez menedżer pakietów.",
+      "changelog": "Lista zmian",
+      "restart_now": "Uruchom ponownie",
+      "update": "Aktualizuj",
+      "retry": "Ponów",
+      "show_log": "Pokaż dziennik",
+      "dismiss": "Ukryj",
+      "broken_links": "Niektóre polecenia Serpantinum nadal wskazują na starą wersję. Kliknij Napraw, aby to naprawić.",
+      "repair": "Napraw"
+    },
+    "reasons": {
+      "system_rev": "Pakiety lub konfiguracja systemu",
+      "quickshell": "Nowsza wersja Quickshell",
+      "ski": "Nowsza wersja Ski",
+      "migration": "Migracja systemu ({id})",
+      "build": "Kompilacja {name} ze źródeł"
+    },
+    "terminal": {
+      "close_prompt": "Naciśnij Enter, aby zamknąć to okno.",
+      "not_found": "Nie znaleziono aplikacji terminala. Otwórz terminal i uruchom serpantinum update."
     }
   },
   "polkit": {
@@ -2078,7 +2157,6 @@
       }
     },
     "draw": {
-      "hex": "Hex",
       "notification": {
         "app_name": "DrawAction",
         "saved_title": "Rysunek zapisany",
@@ -2389,7 +2467,10 @@
       "github": "GitHub",
       "time": "Czas",
       "notes": "Notatki",
-      "text": "Tekst"
+      "text": "Tekst",
+      "uptime": "Czas pracy",
+      "calendar": "Kalendarz",
+      "wellbeing": "Cyfrowa równowaga"
     },
     "variants": {
       "digital": "Cyfrowy",
@@ -2411,7 +2492,10 @@
       "lyrics": "Tekst utworu",
       "simpleLyrics": "Prosty tekst utworu",
       "circle": "Okrąg",
-      "graph": "Wykres"
+      "graph": "Wykres",
+      "cover": "Okładka",
+      "month": "Miesiąc",
+      "week": "Tydzień"
     },
     "presets": {
       "minimal": {
@@ -2454,7 +2538,8 @@
       "updateRate": "Odświeżenia na minutę",
       "perMinute": "/min",
       "showNoLyrics": "Pokazuj tekst „brak tekstu utworu”",
-      "pixelArt": "Pixel art"
+      "pixelArt": "Pixel art",
+      "showVisualizer": "Pokaż wizualizer"
     },
     "align": {
       "left": "Do lewej",
@@ -2478,6 +2563,23 @@
     "user": {
       "lock": "Zablokuj",
       "uptime": "Działa · {time}"
+    },
+    "uptime": {
+      "title": "Czas pracy",
+      "started": "Uruchomiono",
+      "today": "Dziś",
+      "machine": "Komputer",
+      "days": "d",
+      "hours": "h",
+      "minutes": "min"
+    },
+    "calendarFace": {
+      "week": "Tydzień {week}"
+    },
+    "weather": {
+      "now": "Teraz",
+      "kmh": "km/h",
+      "mph": "mph"
     }
   },
   "cli": {
@@ -2557,7 +2659,47 @@
     "set_desc": "Zmień ustawienie (notifications, idle, dock, sfx, theme, lang, wallpaper)",
     "trigger_desc": "Uruchom jednorazową akcję (idle, notifications, theme, firstlaunch)",
     "settings_desc": "Otwórz okno ustawień (opcjonalnie na wybranej karcie)",
-    "error_unknown_app": "Błąd: nieznana aplikacja '{ID}'."
+    "error_unknown_app": "Błąd: nieznana aplikacja '{ID}'.",
+    "update_desc": "Sprawdzanie, pobieranie, instalowanie lub cofanie aktualizacji Serpantinum",
+    "update": {
+      "help_usage": "Użycie: serpantinum update [check|status|rollback] [opcje]",
+      "help_desc": "Sprawdzanie, pobieranie, instalowanie lub cofanie aktualizacji Serpantinum.",
+      "help_cmd_update": "Sprawdź, pobierz, wykonaj kroki systemowe jeśli trzeba i uruchom ponownie",
+      "help_cmd_check": "Sprawdź dostępne aktualizacje bez pobierania",
+      "help_cmd_status": "Pokaż bieżący stan aktualizacji",
+      "help_cmd_rollback": "Cofnij do poprzedniej zainstalowanej wersji",
+      "external_nix": "Serpantinum jest zarządzany przez Nix. Zaktualizuj flake input.",
+      "external_package": "Serpantinum jest zarządzany przez menedżer pakietów. Zaktualizuj go przez niego.",
+      "external_dev": "Serpantinum działa z kopii deweloperskiej. Pobierz zmiany przez git.",
+      "needs_installer": "Ta instalacja wymaga instalatora do przejścia na układ samoaktualizacji. Uruchom: {cmd}",
+      "checking": "Sprawdzanie aktualizacji...",
+      "check_failed": "Nie udało się sprawdzić aktualizacji: {error}",
+      "up_to_date": "Serpantinum {version} jest już aktualny.",
+      "available_simple": "Dostępna aktualizacja: {current} -> {version}",
+      "available_system": "Dostępna aktualizacja: {current} -> {version} (wymaga kroków systemowych: {reasons})",
+      "downloading": "Pobieranie Serpantinum {version}...",
+      "busy": "Inna aktualizacja jest już w toku.",
+      "stage_failed": "Pobieranie aktualizacji nie powiodło się: {error}",
+      "running_system_steps": "Wykonywanie kroków systemowych dla Serpantinum {version}...",
+      "system_failed": "Kroki systemowe nie powiodły się: {error}",
+      "cancelled": "Aktualizacja anulowana.",
+      "ready": "Serpantinum {version} jest gotowy.",
+      "restart_prompt": "Uruchomić ponownie powłokę teraz, aby zakończyć aktualizację? [Y/n]",
+      "restarting": "Ponowne uruchamianie Serpantinum...",
+      "next_login": "Aktualizacja gotowa. Zostanie zastosowana przy następnym logowaniu.",
+      "no_previous": "Brak poprzedniej wersji do cofnięcia.",
+      "rolled_back": "Cofnięto z {old} do {new}.",
+      "status_state": "Stan: {state}",
+      "status_kind": "Typ instalacji: {kind}",
+      "status_current": "Bieżąca wersja: {version}",
+      "status_target": "Docelowa wersja: {version}",
+      "status_tier": "Poziom: {tier}",
+      "status_error": "Błąd: {code} ({message})",
+      "status_log": "Dziennik: {path}",
+      "repairing_links": "Naprawianie dowiązań poleceń Serpantinum. Mogą być wymagane uprawnienia administratora.",
+      "links_repaired": "Dowiązania poleceń zostały naprawione.",
+      "repair_failed": "Nie udało się naprawić dowiązań poleceń."
+    }
   },
   "daemon": {
     "already_running": "Demon jest już uruchomiony. Kończenie pracy...",
@@ -2774,7 +2916,8 @@
       "hint_presets": "Szablony",
       "hint_edit": "Edytuj",
       "hint_clear": "Wyczyść",
-      "hint_all": "Przełącz wszystko"
+      "hint_all": "Przełącz wszystko",
+      "self_update_hint": "Następnym razem uruchom serpantinum update lub po prostu uruchom ponownie powłokę, gdy poinformuje o gotowej aktualizacji."
     },
     "steps": {
       "prepare": "Przygotuj telemetrię i środowisko",
@@ -2841,7 +2984,9 @@
       "sddm_no_wayland_compositor": "Nie znaleziono obsługiwanego kompozytora Wayland dla ekranu logowania (kwin_wayland/weston), SDDM używa X11.",
       "sddm_no_xorg": "Nie znaleziono Xorg, SDDM używa {compositor}.",
       "sddm_no_backend": "Nie znaleziono ani Xorg, ani obsługiwanego kompozytora Wayland dla ekranu logowania (kwin_wayland/weston) w /usr/local/bin, /usr/bin ani /bin.",
-      "sddm_skipped": "Pominięto konfigurację SDDM: nie znaleziono użytecznego serwera wyświetlania ani kompozytora ekranu logowania. Obecny menedżer logowania pozostaje bez zmian."
+      "sddm_skipped": "Pominięto konfigurację SDDM: nie znaleziono użytecznego serwera wyświetlania ani kompozytora ekranu logowania. Obecny menedżer logowania pozostaje bez zmian.",
+      "waiting_lock": "Oczekiwanie na zakończenie aktualizacji w tle...",
+      "links_failed": "Nie udało się utworzyć dowiązań poleceń w {dir}. Uruchom serpantinum update, aby je naprawić."
     },
     "gamma": {
       "installing": "Instalowanie filtra światła niebieskiego Serpantinum...",
@@ -2866,6 +3011,12 @@
       "resetting": "Przywracanie domyślnego systemowego wyglądu aplikacji...",
       "removing": "Usuwanie plików Selion...",
       "done": "Selion zostało odinstalowane. Usuń wiersz autostartu z konfiguracji kompozytora, jeśli nie jest już potrzebny."
+    },
+    "self_update": {
+      "sudo_prompt": "Do zakończenia systemowych kroków aktualizacji wymagane są uprawnienia administratora.",
+      "sudo_cancelled": "Uwierzytelnianie administratora nie powiodło się lub zostało anulowane.",
+      "lock_failed": "Nie udało się uzyskać blokady aktualizacji.",
+      "system_done": "Systemowe kroki aktualizacji zakończone."
     }
   },
   "datetime": {
@@ -2877,7 +3028,15 @@
     "short_month_day_year": "d MMM yyyy"
   },
   "common": {
-    "select": "Wybierz..."
+    "select": "Wybierz...",
+    "color": {
+      "hex": "Hex",
+      "rgb": "RGB",
+      "hsl": "HSL",
+      "title": "Wybierz kolor",
+      "apply": "Zastosuj"
+    },
+    "cancel": "Anuluj"
   },
   "gov_alerts": {
     "status": {

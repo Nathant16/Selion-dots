@@ -349,8 +349,11 @@ install_wallpapers() {
     # Pre-index wallpapers for fast loading in WallpaperPicker
     local run_dir="${XDG_RUNTIME_DIR:-"/run/user/$(id -u)"}/serpantinum/wallpaper"
     mkdir -p "$run_dir"
-    local p_root="${PROJECT_ROOT:-"$HOME/.local/share/serpantinum"}"
+    local p_root="${PROJECT_ROOT:-"$HOME/.local/share/serpantinum/current"}"
     local indexer_script="$p_root/src/scripts/wallpaper/recursive_index.py"
+    if [ ! -f "$indexer_script" ]; then
+        indexer_script="$HOME/.local/share/serpantinum/current/src/scripts/wallpaper/recursive_index.py"
+    fi
     if [ ! -f "$indexer_script" ]; then
         indexer_script="$HOME/.local/share/serpantinum/src/scripts/wallpaper/recursive_index.py"
     fi
@@ -427,7 +430,7 @@ resolve_sddm_backend() {
 
 configure_sddm_cursor() {
     local conf="$1" theme=""
-    if [ -d /usr/share/icons/Windows-11M-Dark/cursors ] || [ -d "$TARGET_BASE/src/assets/cursors/Windows-11M-Dark/cursors" ]; then
+    if [ -d /usr/share/icons/Windows-11M-Dark/cursors ] || [ -d "$TARGET_BASE/current/src/assets/cursors/Windows-11M-Dark/cursors" ] || [ -d "$TARGET_BASE/src/assets/cursors/Windows-11M-Dark/cursors" ]; then
         theme="Windows-11M-Dark"
     elif [ -d /usr/share/icons/Adwaita/cursors ]; then
         theme="Adwaita"
@@ -822,6 +825,24 @@ remove_settings_desktop_entry() {
     fi
 }
 
+ensure_bin_symlink() {
+    local link_path="$1"
+    local target="$2"
+    local use_sudo="${3:-0}"
+
+    if [ -L "$link_path" ] && [ "$(readlink "$link_path" 2>/dev/null || true)" = "$target" ]; then
+        return 0
+    fi
+
+    if [ "$use_sudo" = "1" ]; then
+        sudo mkdir -p "$(dirname "$link_path")" 2>/dev/null || true
+        sudo ln -sfn "$target" "$link_path"
+    else
+        mkdir -p "$(dirname "$link_path")"
+        ln -sfn "$target" "$link_path"
+    fi
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -831,235 +852,155 @@ deploy_package() {
     shift 5
     local COMPOSITORS=("$@")
 
-    local TARGET_BASE="$HOME/.local/share/serpantinum"
+    local TARGET_BASE="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
+    local CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+    local STATE_DIR="${QS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum}"
     local BIN_DIR="$HOME/.local/bin"
+    local SYS_BIN="${SERPANTINUM_SYSTEM_PREFIX:-/usr/local}/bin"
 
     local is_update=false
     if [[ "$INSTALL_STATE" == "current" && "$IS_REINSTALL" != "true" ]]; then
         is_update=true
     fi
 
-    local do_full_deploy=true
+    local target_ver
+    target_ver="${TARGET_VERSION:-$(cat "$REPO_ROOT/version.txt" 2>/dev/null | xargs)}"
+    [ -n "$target_ver" ] || target_ver="2.0.0"
 
-    if [ "$IS_REINSTALL" != "true" ] && [ -n "$OLD_COMMIT" ] && [ "$OLD_COMMIT" != "unknown" ] && [ -d "$REPO_ROOT/.git" ]; then
-        if git -C "$REPO_ROOT" cat-file -e "$OLD_COMMIT" 2>/dev/null; then
-            do_full_deploy=false
-        fi
+    local libexec_dir
+    libexec_dir="$(daemon_libexec_dir)"
+
+    local deploy_args=(
+        deploy-local
+        --root "$REPO_ROOT"
+        --version "$target_ver"
+        --commit "$NEW_COMMIT"
+        --libexec "$libexec_dir"
+        --base "$TARGET_BASE"
+        --state "$STATE_DIR"
+        --wait-message "$(t "installer.deploy.waiting_lock")"
+        --activate
+    )
+    if [[ "$INSTALL_STATE" == "fresh" ]]; then
+        deploy_args+=(--fresh)
     fi
 
-    if [ "$do_full_deploy" = true ]; then
-        rm -rf "$TARGET_BASE"
-        mkdir -p "$TARGET_BASE/bin" "$TARGET_BASE/src" "$BIN_DIR"
+    python3 -I "$REPO_ROOT/src/scripts/update/engine.py" "${deploy_args[@]}" >/dev/null
 
-        if [ -d "$REPO_ROOT/bin" ] && [ "$(ls -A "$REPO_ROOT/bin" 2>/dev/null)" ]; then
-            cp -r "$REPO_ROOT/bin/." "$TARGET_BASE/bin/"
-            chmod +x "$TARGET_BASE/bin/"* 2>/dev/null || true
+    local CURRENT_TREE="$TARGET_BASE/current"
+    if [ ! -d "$CURRENT_TREE/src" ]; then
+        CURRENT_TREE="$REPO_ROOT"
+    fi
+
+    for cfg in "${EXTRA_CONFIGS[@]}"; do
+        local src_cfg="$REPO_ROOT/config/$cfg"
+        local dest_cfg="$CONFIG_HOME/$cfg"
+        if [ "$is_update" != "true" ] || [ ! -e "$dest_cfg" ]; then
+            if [ -d "$src_cfg" ]; then
+                mkdir -p "$dest_cfg"
+                cp -r "$src_cfg/." "$dest_cfg/"
+            elif [ -f "$src_cfg" ]; then
+                mkdir -p "$(dirname "$dest_cfg")"
+                cp "$src_cfg" "$dest_cfg"
+            fi
+        fi
+    done
+
+    for comp in "${COMPOSITORS[@]}"; do
+        local target_config_name
+        case "$comp" in
+            hyprland) target_config_name="hypr" ;;
+            driftwm) target_config_name="driftwm" ;;
+            niri) target_config_name="niri" ;;
+            sway) target_config_name="sway" ;;
+            mango) target_config_name="mango" ;;
+            umbriel) target_config_name="umbriel" ;;
+            *) target_config_name="$comp" ;;
+        esac
+
+        local TARGET_CONFIG_DIR="$CONFIG_HOME/$target_config_name"
+        local BACKUP_BASE="$CONFIG_HOME/${target_config_name}_backup"
+        local BACKUP_DIR="$BACKUP_BASE/backup_$(date +%Y%m%d_%H%M%S)"
+        local SRC_COMP_DIR=""
+        if [ -d "$REPO_ROOT/compositors/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositors/$comp" 2>/dev/null)" ]; then
+            SRC_COMP_DIR="$REPO_ROOT/compositors/$comp"
+        elif [ -d "$REPO_ROOT/compositor/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositor/$comp" 2>/dev/null)" ]; then
+            SRC_COMP_DIR="$REPO_ROOT/compositor/$comp"
         fi
 
-        if [ -d "$REPO_ROOT/src" ] && [ "$(ls -A "$REPO_ROOT/src" 2>/dev/null)" ]; then
-            cp -r "$REPO_ROOT/src/." "$TARGET_BASE/src/"
-            find "$TARGET_BASE/src/scripts" -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} + 2>/dev/null || true
-            chmod +x "$TARGET_BASE/src/scripts/system/battery" 2>/dev/null || true
-        fi
-
-        for cfg in "${EXTRA_CONFIGS[@]}"; do
-            local src_cfg="$REPO_ROOT/config/$cfg"
-            local dest_cfg="$HOME/.config/$cfg"
-            if [ "$is_update" != "true" ] || [ ! -e "$dest_cfg" ]; then
-                if [ -d "$src_cfg" ]; then
-                    mkdir -p "$dest_cfg"
-                    cp -r "$src_cfg/." "$dest_cfg/"
-                elif [ -f "$src_cfg" ]; then
-                    mkdir -p "$(dirname "$dest_cfg")"
-                    cp "$src_cfg" "$dest_cfg"
+        if [ -n "$SRC_COMP_DIR" ]; then
+            if [ "$is_update" = "true" ] && [ -d "$TARGET_CONFIG_DIR" ]; then
+                # During update: copy updated repo files, strictly preserving userprefs and custom files
+                find "$SRC_COMP_DIR" -type f | while IFS= read -r src_file; do
+                    local rel_path="${src_file#$SRC_COMP_DIR/}"
+                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]]; then
+                        if [ ! -e "$TARGET_CONFIG_DIR/$rel_path" ]; then
+                            mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
+                            cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
+                        fi
+                        continue
+                    fi
+                    mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
+                    cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
+                done
+            else
+                # Fresh install or reinstall:
+                if [ -d "$TARGET_CONFIG_DIR" ] && [ "$(ls -A "$TARGET_CONFIG_DIR" 2>/dev/null)" ]; then
+                    mkdir -p "$BACKUP_DIR"
+                    cp -a "$TARGET_CONFIG_DIR/." "$BACKUP_DIR/" 2>/dev/null || true
                 fi
-            fi
-        done
 
-        for comp in "${COMPOSITORS[@]}"; do
-            local target_config_name
-            case "$comp" in
-                hyprland) target_config_name="hypr" ;;
-                driftwm) target_config_name="driftwm" ;;
-                niri) target_config_name="niri" ;;
-                sway) target_config_name="sway" ;;
-                mango) target_config_name="mango" ;;
-                umbriel) target_config_name="umbriel" ;;
-                *) target_config_name="$comp" ;;
-            esac
-
-            local TARGET_CONFIG_DIR="$HOME/.config/$target_config_name"
-            local SRC_COMP_DIR=""
-            if [ -d "$REPO_ROOT/compositors/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositors/$comp" 2>/dev/null)" ]; then
-                SRC_COMP_DIR="$REPO_ROOT/compositors/$comp"
-            elif [ -d "$REPO_ROOT/compositor/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositor/$comp" 2>/dev/null)" ]; then
-                SRC_COMP_DIR="$REPO_ROOT/compositor/$comp"
-            fi
-
-            if [ -n "$SRC_COMP_DIR" ]; then
                 mkdir -p "$TARGET_CONFIG_DIR"
+                cp -r "$SRC_COMP_DIR/." "$TARGET_CONFIG_DIR/"
 
-                if [ "$is_update" = "true" ]; then
-                    # During update: copy updated repo files, strictly preserving userprefs
-                    find "$SRC_COMP_DIR" -type f | while IFS= read -r src_file; do
-                        local rel_path="${src_file#$SRC_COMP_DIR/}"
-                        if [[ "$rel_path" == *userprefs* ]]; then
-                            if [ ! -e "$TARGET_CONFIG_DIR/$rel_path" ]; then
-                                mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
-                                cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
-                            fi
-                            continue
-                        fi
-                        mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
-                        cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
-                    done
-                else
-                    # Fresh install or reinstall:
-                    cp -r "$SRC_COMP_DIR/." "$TARGET_CONFIG_DIR/"
+                find "$TARGET_CONFIG_DIR" -type f -o -type l | while IFS= read -r dest_file; do
+                    local rel_path="${dest_file#$TARGET_CONFIG_DIR/}"
+                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]]; then
+                        continue
+                    fi
+                    if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
+                        rm -f "$dest_file"
+                    fi
+                done
 
-                    find "$TARGET_CONFIG_DIR" -type f -o -type l | while IFS= read -r dest_file; do
-                        local rel_path="${dest_file#$TARGET_CONFIG_DIR/}"
-                        if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]]; then
-                            continue
-                        fi
-                        if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
-                            rm -f "$dest_file"
-                        fi
-                    done
-
-                    find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
-                fi
+                find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
             fi
-        done
-    else
-        mkdir -p "$TARGET_BASE/bin" "$TARGET_BASE/src" "$BIN_DIR"
-
-        local changed_files=""
-        local deleted_files=""
-
-        if [ "$OLD_COMMIT" != "$NEW_COMMIT" ]; then
-            changed_files=$(git -C "$REPO_ROOT" diff --name-only --no-renames --diff-filter=AM "$OLD_COMMIT" "$NEW_COMMIT" 2>/dev/null || true)
-            deleted_files=$(git -C "$REPO_ROOT" diff --name-only --no-renames --diff-filter=D "$OLD_COMMIT" "$NEW_COMMIT" 2>/dev/null || true)
         fi
+    done
 
-        if [ -n "$deleted_files" ]; then
-            while IFS= read -r file; do
-                [[ -z "$file" ]] && continue
-                if [[ "$file" == bin/* ]]; then
-                    rm -f "$TARGET_BASE/$file"
-                elif [[ "$file" == src/* ]]; then
-                    rm -f "$TARGET_BASE/$file"
-                elif [[ "$file" == config/* ]]; then
-                    if [ "$is_update" != "true" ]; then
-                        local rel_cfg="${file#config/}"
-                        local cfg_name="${rel_cfg%%/*}"
-                        for cfg in "${EXTRA_CONFIGS[@]}"; do
-                            if [[ "$cfg" == "$cfg_name" ]]; then
-                                rm -f "$HOME/.config/$rel_cfg"
-                            fi
-                        done
-                    fi
-                elif [[ "$file" == compositors/* || "$file" == compositor/* ]]; then
-                    if [ "$is_update" != "true" ]; then
-                        local comp_part="${file#compositor*/}"
-                        local comp_name="${comp_part%%/*}"
-                        local comp_file="${comp_part#*/}"
-                        for comp in "${COMPOSITORS[@]}"; do
-                            if [[ "$comp" == "$comp_name" ]]; then
-                                local target_config_name
-                                case "$comp" in
-                                    hyprland) target_config_name="hypr" ;;
-                                    driftwm) target_config_name="driftwm" ;;
-                                    niri) target_config_name="niri" ;;
-                                    sway) target_config_name="sway" ;;
-                                    mango) target_config_name="mango" ;;
-                                    umbriel) target_config_name="umbriel" ;;
-                                    *) target_config_name="$comp" ;;
-                                esac
-                                rm -f "$HOME/.config/$target_config_name/$comp_file"
-                            fi
-                        done
-                    fi
-                fi
-            done <<< "$deleted_files"
+    local pair name rel target links_failed=false
+    for pair in \
+        "serpantinum:bin/serpantinum" \
+        "serpantinumd:bin/serpantinumd" \
+        "serpantinum-core:libexec/serpantinum-core" \
+        "serpantinum-audio:libexec/serpantinum-audio" \
+        "serpantinum-gamma:libexec/serpantinum-gamma"
+    do
+        name="${pair%%:*}"
+        rel="${pair#*:}"
+        target="$TARGET_BASE/current/$rel"
+        ensure_bin_symlink "$BIN_DIR/$name" "$target" 0
+        if ! ensure_bin_symlink "$SYS_BIN/$name" "$target" 1 2>/dev/null; then
+            links_failed=true
         fi
-
-        if [ -n "$changed_files" ]; then
-            while IFS= read -r file; do
-                [[ -z "$file" ]] && continue
-                if [[ "$file" == bin/* ]]; then
-                    mkdir -p "$(dirname "$TARGET_BASE/$file")"
-                    cp "$REPO_ROOT/$file" "$TARGET_BASE/$file"
-                    chmod +x "$TARGET_BASE/$file" 2>/dev/null || true
-                elif [[ "$file" == src/* ]]; then
-                    mkdir -p "$(dirname "$TARGET_BASE/$file")"
-                    cp "$REPO_ROOT/$file" "$TARGET_BASE/$file"
-                    if [[ "$file" == *.sh || "$file" == *.py || "$file" == "src/scripts/system/battery" ]]; then
-                        chmod +x "$TARGET_BASE/$file" 2>/dev/null || true
-                    fi
-                elif [[ "$file" == config/* ]]; then
-                    local rel_cfg="${file#config/}"
-                    local cfg_name="${rel_cfg%%/*}"
-                    for cfg in "${EXTRA_CONFIGS[@]}"; do
-                        if [[ "$cfg" == "$cfg_name" ]]; then
-                            local dest_file="$HOME/.config/$rel_cfg"
-                            if [ "$is_update" != "true" ] || [ ! -e "$dest_file" ]; then
-                                mkdir -p "$(dirname "$dest_file")"
-                                cp "$REPO_ROOT/$file" "$dest_file"
-                            fi
-                        fi
-                    done
-                elif [[ "$file" == compositors/* || "$file" == compositor/* ]]; then
-                    local comp_part="${file#compositor*/}"
-                    local comp_name="${comp_part%%/*}"
-                    local comp_file="${comp_part#*/}"
-                    for comp in "${COMPOSITORS[@]}"; do
-                        if [[ "$comp" == "$comp_name" ]]; then
-                            local target_config_name
-                            case "$comp" in
-                                hyprland) target_config_name="hypr" ;;
-                                driftwm) target_config_name="driftwm" ;;
-                                niri) target_config_name="niri" ;;
-                                sway) target_config_name="sway" ;;
-                                mango) target_config_name="mango" ;;
-                                umbriel) target_config_name="umbriel" ;;
-                                *) target_config_name="$comp" ;;
-                            esac
-                            local dest_target="$HOME/.config/$target_config_name/$comp_file"
-                            if [[ "$comp_file" != *userprefs* ]] || [ ! -e "$dest_target" ]; then
-                                mkdir -p "$(dirname "$dest_target")"
-                                cp "$REPO_ROOT/$file" "$dest_target"
-                            fi
-                        fi
-                    done
-                fi
-            done <<< "$changed_files"
-        fi
+    done
+    if [ "$links_failed" = true ]; then
+        echo -e "\e[33m[ WARN ]\e[0m $(t "installer.deploy.links_failed" "dir=$SYS_BIN")"
+        FAILED_PKGS+=("serpantinum-links")
     fi
 
-    if [ -f "$REPO_ROOT/version.txt" ]; then
-        rm -f "$TARGET_BASE/src/version.txt"
-        cp "$REPO_ROOT/version.txt" "$TARGET_BASE/src/version.txt"
+    hash -r
+    restart_daemon_if_running serpantinum-core '(^|/)serpantinum-core$' quit
+    restart_daemon_if_running serpantinum-audio '(^|/)serpantinum-audio daemon$' ctl quit
+
+    if [ -f "$CURRENT_TREE/bin/serpantinum_theme_sync.py" ]; then
+        ln -sf "$CURRENT_TREE/bin/serpantinum_theme_sync.py" "$BIN_DIR/serpantinum_theme_sync.py"
+        sudo ln -sf "$CURRENT_TREE/bin/serpantinum_theme_sync.py" "$SYS_BIN/serpantinum_theme_sync.py" 2>/dev/null || true
+        chmod +x "$CURRENT_TREE/bin/serpantinum_theme_sync.py" "$BIN_DIR/serpantinum_theme_sync.py" 2>/dev/null || true
+        python3 "$CURRENT_TREE/bin/serpantinum_theme_sync.py" 2>/dev/null || true
     fi
 
-    if [ -f "$TARGET_BASE/bin/serpantinum" ]; then
-        ln -sf "$TARGET_BASE/bin/serpantinum" "$BIN_DIR/serpantinum"
-        sudo ln -sf "$TARGET_BASE/bin/serpantinum" /usr/local/bin/serpantinum 2>/dev/null || true
-    fi
-
-    if [ -f "$TARGET_BASE/bin/serpantinumd" ]; then
-        ln -sf "$TARGET_BASE/bin/serpantinumd" "$BIN_DIR/serpantinumd"
-        sudo ln -sf "$TARGET_BASE/bin/serpantinumd" /usr/local/bin/serpantinumd 2>/dev/null || true
-    fi
-
-    if [ -f "$TARGET_BASE/bin/serpantinum_theme_sync.py" ]; then
-        ln -sf "$TARGET_BASE/bin/serpantinum_theme_sync.py" "$BIN_DIR/serpantinum_theme_sync.py"
-        sudo ln -sf "$TARGET_BASE/bin/serpantinum_theme_sync.py" /usr/local/bin/serpantinum_theme_sync.py 2>/dev/null || true
-        chmod +x "$TARGET_BASE/bin/serpantinum_theme_sync.py" "$BIN_DIR/serpantinum_theme_sync.py" 2>/dev/null || true
-        python3 "$TARGET_BASE/bin/serpantinum_theme_sync.py" 2>/dev/null || true
-    fi
-
-    configure_kitty_config "$REPO_ROOT" "$TARGET_BASE"
+    configure_kitty_config "$REPO_ROOT" "$CURRENT_TREE"
 
     # Set default user shell to fish if installed
     if command -v fish >/dev/null 2>&1; then
@@ -1073,35 +1014,35 @@ deploy_package() {
     fi
 
     # Deploy battery & power optimization tools (helper must remain root-owned)
-    if [ -f "$TARGET_BASE/src/scripts/system/apply-power-profile.sh" ]; then
-        sudo cp "$TARGET_BASE/src/scripts/system/apply-power-profile.sh" /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
+    if [ -f "$CURRENT_TREE/src/scripts/system/apply-power-profile.sh" ]; then
+        sudo cp "$CURRENT_TREE/src/scripts/system/apply-power-profile.sh" /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
         sudo chown root:root /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
         sudo chmod 755 /usr/local/bin/apply-power-profile.sh 2>/dev/null || true
     fi
-    if [ -f "$TARGET_BASE/src/scripts/system/battery" ]; then
-        sudo cp "$TARGET_BASE/src/scripts/system/battery" /usr/local/bin/battery 2>/dev/null || true
+    if [ -f "$CURRENT_TREE/src/scripts/system/battery" ]; then
+        sudo cp "$CURRENT_TREE/src/scripts/system/battery" /usr/local/bin/battery 2>/dev/null || true
         sudo chown root:root /usr/local/bin/battery 2>/dev/null || true
         sudo chmod 755 /usr/local/bin/battery 2>/dev/null || true
         sudo ln -sf /usr/local/bin/battery /usr/local/bin/power 2>/dev/null || true
     fi
-    if [ -f "$TARGET_BASE/src/scripts/system/monitor_manager.py" ]; then
-        sudo cp "$TARGET_BASE/src/scripts/system/monitor_manager.py" /usr/local/bin/serpantinum-monitor 2>/dev/null || true
+    if [ -f "$CURRENT_TREE/src/scripts/system/monitor_manager.py" ]; then
+        sudo cp "$CURRENT_TREE/src/scripts/system/monitor_manager.py" /usr/local/bin/serpantinum-monitor 2>/dev/null || true
         sudo chown root:root /usr/local/bin/serpantinum-monitor 2>/dev/null || true
         sudo chmod 755 /usr/local/bin/serpantinum-monitor 2>/dev/null || true
     fi
 
     # Deploy USB mouse power rules (disable autosuspend on mice/receivers)
-    if [ -f "$TARGET_BASE/src/assets/udev/50-usb-mouse-power.rules" ]; then
+    if [ -f "$CURRENT_TREE/src/assets/udev/50-usb-mouse-power.rules" ]; then
         sudo mkdir -p /etc/udev/rules.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/udev/50-usb-mouse-power.rules" /etc/udev/rules.d/50-usb-mouse-power.rules 2>/dev/null || true
+        sudo cp "$CURRENT_TREE/src/assets/udev/50-usb-mouse-power.rules" /etc/udev/rules.d/50-usb-mouse-power.rules 2>/dev/null || true
         sudo udevadm control --reload-rules 2>/dev/null || true
         sudo udevadm trigger --subsystem-match=usb 2>/dev/null || true
     fi
 
     # Deploy battery threshold rules only on machines with a battery
-    if has_laptop_battery && [ -f "$TARGET_BASE/src/assets/udev/51-battery-threshold.rules" ]; then
+    if has_laptop_battery && [ -f "$CURRENT_TREE/src/assets/udev/51-battery-threshold.rules" ]; then
         sudo mkdir -p /etc/udev/rules.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/udev/51-battery-threshold.rules" /etc/udev/rules.d/51-battery-threshold.rules 2>/dev/null || true
+        sudo cp "$CURRENT_TREE/src/assets/udev/51-battery-threshold.rules" /etc/udev/rules.d/51-battery-threshold.rules 2>/dev/null || true
         sudo udevadm control --reload-rules 2>/dev/null || true
         sudo udevadm trigger --subsystem-match=power_supply 2>/dev/null || true
     else
@@ -1112,8 +1053,8 @@ deploy_package() {
     if [ -d /etc/sudoers.d ]; then
         local sudoers_tmp
         sudoers_tmp="$(mktemp /tmp/serpantinum-sudoers.XXXXXX)"
-        if [ -f "$TARGET_BASE/src/assets/sudoers/99-serpantinum-power" ]; then
-            cp "$TARGET_BASE/src/assets/sudoers/99-serpantinum-power" "$sudoers_tmp"
+        if [ -f "$CURRENT_TREE/src/assets/sudoers/99-serpantinum-power" ]; then
+            cp "$CURRENT_TREE/src/assets/sudoers/99-serpantinum-power" "$sudoers_tmp"
         else
             printf '%%wheel ALL=(ALL) NOPASSWD: /usr/local/bin/apply-power-profile.sh\n' > "$sudoers_tmp"
         fi
@@ -1128,19 +1069,19 @@ deploy_package() {
     fi
 
     # Deploy polkit rules for reboot/poweroff, powerprofilesctl, and fprintd passwordless management
-    if [ -f "$TARGET_BASE/src/assets/polkit/48-selion-reboot.rules" ]; then
+    if [ -f "$CURRENT_TREE/src/assets/polkit/48-selion-reboot.rules" ]; then
         sudo mkdir -p /etc/polkit-1/rules.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/polkit/48-selion-reboot.rules" /etc/polkit-1/rules.d/48-selion-reboot.rules 2>/dev/null || true
+        sudo cp "$CURRENT_TREE/src/assets/polkit/48-selion-reboot.rules" /etc/polkit-1/rules.d/48-selion-reboot.rules 2>/dev/null || true
         sudo chmod 644 /etc/polkit-1/rules.d/48-selion-reboot.rules 2>/dev/null || true
     fi
-    if [ -f "$TARGET_BASE/src/assets/polkit/49-power-profiles.rules" ]; then
+    if [ -f "$CURRENT_TREE/src/assets/polkit/49-power-profiles.rules" ]; then
         sudo mkdir -p /etc/polkit-1/rules.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/polkit/49-power-profiles.rules" /etc/polkit-1/rules.d/49-power-profiles.rules 2>/dev/null || true
+        sudo cp "$CURRENT_TREE/src/assets/polkit/49-power-profiles.rules" /etc/polkit-1/rules.d/49-power-profiles.rules 2>/dev/null || true
         sudo chmod 644 /etc/polkit-1/rules.d/49-power-profiles.rules 2>/dev/null || true
     fi
-    if [ -f "$TARGET_BASE/src/assets/polkit/50-net.reactivated.fprint.rules" ]; then
+    if [ -f "$CURRENT_TREE/src/assets/polkit/50-net.reactivated.fprint.rules" ]; then
         sudo mkdir -p /etc/polkit-1/rules.d 2>/dev/null || true
-        sudo cp "$TARGET_BASE/src/assets/polkit/50-net.reactivated.fprint.rules" /etc/polkit-1/rules.d/50-net.reactivated.fprint.rules 2>/dev/null || true
+        sudo cp "$CURRENT_TREE/src/assets/polkit/50-net.reactivated.fprint.rules" /etc/polkit-1/rules.d/50-net.reactivated.fprint.rules 2>/dev/null || true
         sudo chmod 644 /etc/polkit-1/rules.d/50-net.reactivated.fprint.rules 2>/dev/null || true
     fi
 
@@ -1153,7 +1094,7 @@ deploy_package() {
     fi
 
     # Deploy Selion fontconfig rules and ensure Twemoji fallback availability
-    local fontconfig_dir="$TARGET_BASE/src/assets/fontconfig"
+    local fontconfig_dir="$CURRENT_TREE/src/assets/fontconfig"
     if [ -d "$fontconfig_dir" ]; then
         local fontconfig_avail="/usr/share/fontconfig/conf.avail"
         [ -d "$fontconfig_avail" ] || fontconfig_avail="/etc/fonts/conf.avail"
@@ -1187,7 +1128,7 @@ deploy_package() {
     remove_settings_desktop_entry
 
     # Deploy custom Windows-11M-Dark cursor theme
-    local cursor_src="$TARGET_BASE/src/assets/cursors/Windows-11M-Dark"
+    local cursor_src="$CURRENT_TREE/src/assets/cursors/Windows-11M-Dark"
     if [ -d "$cursor_src" ]; then
         local user_icons="$HOME/.local/share/icons"
         local legacy_icons="$HOME/.icons"
@@ -1212,7 +1153,7 @@ EOF_CUR
             gsettings set org.gnome.desktop.interface cursor-theme 'Windows-11M-Dark' 2>/dev/null || true
             gsettings set org.gnome.desktop.interface cursor-size 32 2>/dev/null || true
         fi
-        for gtk_dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
+        for gtk_dir in "$CONFIG_HOME/gtk-3.0" "$CONFIG_HOME/gtk-4.0"; do
             mkdir -p "$gtk_dir" 2>/dev/null || true
             local ini="$gtk_dir/settings.ini"
             if [ -f "$ini" ]; then
@@ -1229,8 +1170,8 @@ EOF_GTK
             fi
         done
 
-        mkdir -p "$HOME/.config/environment.d" 2>/dev/null || true
-        cat << 'EOF_ENV' > "$HOME/.config/environment.d/10-cursor.conf"
+        mkdir -p "$CONFIG_HOME/environment.d" 2>/dev/null || true
+        cat << 'EOF_ENV' > "$CONFIG_HOME/environment.d/10-cursor.conf"
 XCURSOR_THEME=Windows-11M-Dark
 XCURSOR_SIZE=32
 HYPRCURSOR_THEME=Windows-11M-Dark
@@ -1251,8 +1192,8 @@ EOF_ENV
     fi
 
     # Prevent wlroots direct scanout flicker/washed-out fullscreen switches (e.g. Sway)
-    mkdir -p "$HOME/.config/environment.d" 2>/dev/null || true
-    cat << 'EOF_WLR_ENV' > "$HOME/.config/environment.d/20-wlroots-display.conf"
+    mkdir -p "$CONFIG_HOME/environment.d" 2>/dev/null || true
+    cat << 'EOF_WLR_ENV' > "$CONFIG_HOME/environment.d/20-wlroots-display.conf"
 WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
 EOF_WLR_ENV
     if command -v systemctl &>/dev/null; then
@@ -1263,13 +1204,13 @@ EOF_WLR_ENV
     fi
 
     # Initial theme and border synchronization for all compositors
-    if [ -f "$TARGET_BASE/src/scripts/theming/sync_compositor_theme.py" ]; then
-        python3 "$TARGET_BASE/src/scripts/theming/sync_compositor_theme.py" 2>/dev/null || true
+    if [ -f "$CURRENT_TREE/src/scripts/theming/sync_compositor_theme.py" ]; then
+        python3 "$CURRENT_TREE/src/scripts/theming/sync_compositor_theme.py" 2>/dev/null || true
     fi
 
     # Detect GPU setup and sync compositor GPU environment profiles
-    if [ -f "$TARGET_BASE/src/scripts/system/gpu_env.py" ]; then
-        python3 "$TARGET_BASE/src/scripts/system/gpu_env.py" --apply >/dev/null 2>&1 || true
+    if [ -f "$CURRENT_TREE/src/scripts/system/gpu_env.py" ]; then
+        python3 "$CURRENT_TREE/src/scripts/system/gpu_env.py" --apply >/dev/null 2>&1 || true
     fi
 
     # Automatic theme, fonts and cursor integration for Flatpak sandboxed applications
@@ -1288,7 +1229,7 @@ EOF_WLR_ENV
         fi
     fi
 
-    configure_keyboard_layout "$KEYBOARD_LAYOUT" "$KEYBOARD_TOGGLE"
+    configure_keyboard_layout "${KEYBOARD_LAYOUT:-us,ru}" "${KEYBOARD_TOGGLE:-alt_shift}"
     configure_driftwm_bookmarks "${COMPOSITORS[@]}"
     setup_pam_service
 }
