@@ -23,6 +23,7 @@ BarPillFaceBase {
     readonly property bool isCircleStyle: volStyle === "circle" || isWaveStyle
 
     pillStyle: volStyle
+    useImplicitPillLength: !root.isVertical && !root.isCircleStyle
     revealDelay: isVertical ? 0 : 100
     acceptedTextButtons: Qt.LeftButton | Qt.RightButton
     pillSourceComponent: root.isCircleStyle ? circleComponent : (root.isVertical ? sideButtonComponent : topButtonComponent)
@@ -108,7 +109,6 @@ BarPillFaceBase {
 
             property real targetWidth: (root.showIcon || root.showPercent) ? implicitWidth : 0
             width: targetWidth
-            Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 
             Timer { running: !root.isPreview && (!module || module.moduleActive) && root.showLayout && !volPill.initAnimTrigger; interval: 250; onTriggered: volPill.initAnimTrigger = true }
             opacity: initAnimTrigger ? 1.0 : 0.0

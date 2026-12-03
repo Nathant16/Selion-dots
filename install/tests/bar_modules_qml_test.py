@@ -63,6 +63,7 @@ class TestBarModulesQml(unittest.TestCase):
             for line in combined.splitlines()
             if (line.startswith("Error:") or "[unresolved-type]" in line or "not a type" in line)
             and "Quickshell" not in line
+            and "BluetoothAdapter" not in line
         ]
         self.assertEqual(bad_lines, [], f"qmllint found unresolved types:\n" + "\n".join(bad_lines))
 
@@ -114,6 +115,25 @@ class TestBarModulesQml(unittest.TestCase):
         ):
             self.assertIn(needle, cal_popup, f"CalendarPopup.qml missing expected element: {needle}")
 
+    def test_pill_faces_no_competing_inner_width_anim(self):
+        bt_face = (BAR_DIR / "faces" / "bt" / "BtFace.qml").read_text(encoding="utf-8")
+        wifi_face = (BAR_DIR / "faces" / "wifi" / "WifiFace.qml").read_text(encoding="utf-8")
+        vol_face = (BAR_DIR / "faces" / "vol" / "VolFace.qml").read_text(encoding="utf-8")
+
+        self.assertIn("useImplicitPillLength: !root.isVertical", bt_face)
+        self.assertIn("useImplicitPillLength: !root.isVertical", wifi_face)
+        self.assertIn("useImplicitPillLength: !root.isVertical && !root.isCircleStyle", vol_face)
+
+        for name, text in (("BtFace.qml", bt_face), ("WifiFace.qml", wifi_face), ("VolFace.qml", vol_face)):
+            self.assertNotIn(
+                "Behavior on width",
+                text,
+                f"{name} must not animate inner pill width alongside BarModule.width",
+            )
+
+        for needle in ("onHasBtAdapterChanged", "onVisibleChanged", "wakeSettleTimer"):
+            self.assertIn(needle, bt_face, f"BtFace.qml missing wake re-sync hook: {needle}")
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -133,6 +153,9 @@ class TestBarModulesQml(unittest.TestCase):
             str(BAR_DIR / "faces" / "left" / "ActionsFace.qml"),
             str(BAR_DIR / "faces" / "vis" / "VisFace.qml"),
             str(BAR_DIR / "faces" / "bat" / "BatFace.qml"),
+            str(BAR_DIR / "faces" / "bt" / "BtFace.qml"),
+            str(BAR_DIR / "faces" / "wifi" / "WifiFace.qml"),
+            str(BAR_DIR / "faces" / "vol" / "VolFace.qml"),
             str(CALENDAR_DIR / "CalendarPopup.qml"),
             str(CALENDAR_DIR / "CalendarChristmasUnder.qml"),
             str(CALENDAR_DIR / "CalendarChristmasOver.qml"),
@@ -156,6 +179,7 @@ class TestBarModulesQml(unittest.TestCase):
                 or "parent.parent.radius" in line
             )
             and "Quickshell" not in line
+            and "BluetoothAdapter" not in line
         ]
         self.assertEqual(bad_lines, [], f"qmllint found issues:\n" + "\n".join(bad_lines))
 

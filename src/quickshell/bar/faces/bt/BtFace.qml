@@ -17,6 +17,7 @@ BarPillFaceBase {
     property bool showName: Boolean(readSetting("btShowName", "bt.showName", true))
 
     pillStyle: btStyle
+    useImplicitPillLength: !root.isVertical
     pillVisibleCondition: root.hasBtAdapter
     pillSourceComponent: root.isVertical ? sideButtonComponent : topButtonComponent
 
@@ -30,6 +31,22 @@ BarPillFaceBase {
 
     Component.onCompleted: {
         updateBtData();
+    }
+
+    onHasBtAdapterChanged: {
+        updateBtData();
+        if (hasBtAdapter) wakeSettleTimer.restart();
+    }
+
+    onVisibleChanged: {
+        if (visible) updateBtData();
+    }
+
+    Timer {
+        id: wakeSettleTimer
+        interval: 250
+        repeat: false
+        onTriggered: root.updateBtData()
     }
 
     Connections {
@@ -104,7 +121,10 @@ BarPillFaceBase {
         Connections {
             target: Bluetooth
             ignoreUnknownSignals: true
-            function onDefaultAdapterChanged() { root.updateBtData(); }
+            function onDefaultAdapterChanged() {
+                root.updateBtData();
+                wakeSettleTimer.restart();
+            }
         }
         Connections {
             target: Bluetooth.defaultAdapter || null
@@ -190,9 +210,8 @@ BarPillFaceBase {
             accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
             textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
-            property real targetWidth: (!root.hasBtAdapter || (!root.showIcon && !root.showName)) ? 0 : implicitWidth
+            property real targetWidth: (root.showIcon || root.showName) ? implicitWidth : 0
             width: targetWidth
-            Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 
             opacity: initAnimTrigger ? 1.0 : 0.0
             transform: Translate { y: btPill.initAnimTrigger ? 0 : s(15); Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } } }

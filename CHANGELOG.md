@@ -1,3 +1,10 @@
+### 2.9.1.45
+
+- **Top Bar Bluetooth / Wi-Fi / Volume Pill Width Sync on Sleep/Wake (`BtFace.qml`, `WifiFace.qml`, `VolFace.qml`, `bar_modules_qml_test.py`)**:
+  - Fixed the Bluetooth bar pill (`btPill`) rendering squished and clipped on the left after suspend/wake or rapid adapter/device transitions: enabled `useImplicitPillLength` (`!root.isVertical` for `BtFace`/`WifiFace`, `!root.isVertical && !root.isCircleStyle` for `VolFace`) so `BarModule` tracks the pill's true `implicitWidth`, and removed the competing inner `480ms` `Behavior on width` that could freeze mid-animation when `BarModule` hid on transient `Bluetooth.defaultAdapter === null`.
+  - Added `onHasBtAdapterChanged`, `onVisibleChanged`, and a `250ms` `wakeSettleTimer` in `BtFace.qml` so Bluetooth adapter/device state re-syncs cleanly after resume.
+  - Added `test_pill_faces_no_competing_inner_width_anim` and `qmllint` coverage for `BtFace.qml`, `WifiFace.qml`, and `VolFace.qml` in `install/tests/bar_modules_qml_test.py`.
+
 ### 2.9.1.44
 
 - **Calendar & Weather Panel Christmas Accents (`CalendarPopup.qml`, `bar_modules_qml_test.py`)**:

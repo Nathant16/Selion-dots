@@ -16,6 +16,7 @@ BarPillFaceBase {
     property bool showName: Boolean(readSetting("wifiShowName", "wifi.showName", true))
 
     pillStyle: wifiStyle
+    useImplicitPillLength: !root.isVertical
     pillSourceComponent: root.isVertical ? sideButtonComponent : topButtonComponent
 
     readonly property bool isDesktop: !SystemInfo.hasBatSupply
@@ -288,7 +289,6 @@ BarPillFaceBase {
 
             property real targetWidth: (root.showIcon || root.showName) ? implicitWidth : 0
             width: targetWidth
-            Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.OutQuint } }
 
             opacity: initAnimTrigger ? 1.0 : 0.0
             transform: Translate { y: wifiPill.initAnimTrigger ? 0 : s(15); Behavior on y { NumberAnimation { duration: 620; easing.type: Easing.OutQuint } } }
