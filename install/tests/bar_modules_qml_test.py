@@ -159,6 +159,11 @@ class TestBarModulesQml(unittest.TestCase):
         self.assertIn("resolveNonOverlappingPosition(", disp_state)
         self.assertIn("resolveRateForResolution(", disp_state)
         self.assertIn("Math.round(num * 10000) / 10000", disp_state)
+        self.assertIn("overlapsNew", disp_state)
+
+        mig_repair = REPO_ROOT / "src" / "scripts" / "update" / "migrations" / "0001-repair-monitor-layout.sh"
+        self.assertTrue(mig_repair.is_file())
+        self.assertIn("# scope: user", mig_repair.read_text(encoding="utf-8"))
 
         disp_card = (REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMonitorCard.qml").read_text(encoding="utf-8")
         self.assertIn("target: resDropdown", disp_card)

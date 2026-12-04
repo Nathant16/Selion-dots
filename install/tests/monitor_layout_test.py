@@ -586,6 +586,118 @@ class TestMonitorFailSafeRecovery(unittest.TestCase):
             self.assertIn('position = "2560x0"', written)
             self.assertIn('mode = "1280x720@60"', written)
 
+    def test_repair_monitors_fixes_overlaps_across_compositors_and_syncs_live_fallback(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_home = Path(tmp)
+            cfg = fake_home / ".config"
+            settings_file = cfg / "serpantinum" / "settings.json"
+            settings_file.parent.mkdir(parents=True, exist_ok=True)
+            settings_file.write_text(
+                json.dumps({
+                    "display": {
+                        "monitors": {
+                            "DP-1": {"resolution": "2560x1440", "framerate": "165", "scale": 1.0, "x": 0, "y": 0},
+                            "DP-2": {"resolution": "1920x1080", "framerate": "60", "scale": 1.0, "x": 0, "y": 0},
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+
+            # Seed overlapping layouts across all 6 compositors
+            files = {
+                "hypr/default/monitors.lua": (
+                    'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.0,\n})\n\n'
+                    'hl.monitor({\n    output = "DP-2",\n    mode = "1920x1080@60",\n    position = "0x0",\n    scale = 1.0,\n})\n'
+                ),
+                "sway/default/monitors": (
+                    'output "DP-1" {\n    mode 2560x1440@165Hz\n    scale 1.0\n    position 0 0\n}\n'
+                    'output "DP-2" {\n    mode 1920x1080@60Hz\n    scale 1.0\n    position 0 0\n}\n'
+                ),
+                "niri/default/monitors.kdl": (
+                    'output "DP-1" {\n    mode "2560x1440@165"\n    scale 1.0\n    position x=0 y=0\n}\n'
+                    'output "DP-2" {\n    mode "1920x1080@60"\n    scale 1.0\n    position x=0 y=0\n}\n'
+                ),
+                "mango/default/monitors.conf": (
+                    "monitor_rule=name:DP-1,width:2560,height:1440,refresh:165,scale:1,x:0,y:0\n"
+                    "monitor_rule=name:DP-2,width:1920,height:1080,refresh:60,scale:1,x:0,y:0\n"
+                ),
+                "driftwm/config.toml": (
+                    'mod_key = "super"\n\n[[outputs]]\nname = "DP-1"\nscale = 1.0\nposition = [0, 0]\nmode = "2560x1440@165"\n\n'
+                    '[[outputs]]\nname = "DP-2"\nscale = 1.0\nposition = [0, 0]\nmode = "1920x1080@60"\n'
+                ),
+                "umbriel/config/monitors.toml": (
+                    '[output."DP-1"]\nmode = "2560x1440@165"\nscale = 1.0\nposition = [0, 0]\n\n'
+                    '[output."DP-2"]\nmode = "1920x1080@60"\nscale = 1.0\nposition = [0, 0]\n'
+                ),
+            }
+            for rel, body in files.items():
+                p = cfg / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(body, encoding="utf-8")
+
+            live_map = {
+                "DP-1": {
+                    "name": "DP-1",
+                    "active": True,
+                    "dimensions": "1920x1080",
+                    "framerate": "120",
+                    "scale": 1.0,
+                    "x": 0,
+                    "y": 0,
+                    "resolutions_map": {"2560x1440": ["180", "165", "120", "60"], "1920x1080": ["120", "60"]},
+                },
+                "DP-2": {
+                    "name": "DP-2",
+                    "active": True,
+                    "dimensions": "1920x1080",
+                    "framerate": "60",
+                    "scale": 1.0,
+                    "x": 0,
+                    "y": 0,
+                    "resolutions_map": {"1920x1080": ["60"]},
+                },
+            }
+
+            hypr_calls = []
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_file)}), \
+                 mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=live_map), \
+                 mock.patch.object(monitor_manager, "_run_hyprctl_monitor", side_effect=lambda *a, **kw: hypr_calls.append(a) or True):
+                res = monitor_manager.repair_monitors({}, comp_override="hyprland", apply_live=True)
+
+            self.assertEqual(res["repaired_configs"]["hyprland"]["DP-2"], [2560, 0])
+            self.assertEqual(res["repaired_settings"]["DP-2"], [2560, 0])
+            self.assertEqual(res["applied_outputs"], ["DP-2", "DP-1"])
+            self.assertEqual(hypr_calls[0][:4], ("DP-2", "1920x1080@60", "2560x0", 1.0))
+            self.assertEqual(hypr_calls[1][:4], ("DP-1", "2560x1440@165", "0x0", 1.0))
+
+            self.assertIn('position = "2560x0"', (cfg / "hypr/default/monitors.lua").read_text(encoding="utf-8"))
+            self.assertIn("position 2560 0", (cfg / "sway/default/monitors").read_text(encoding="utf-8"))
+            self.assertIn("position x=2560 y=0", (cfg / "niri/default/monitors.kdl").read_text(encoding="utf-8"))
+            self.assertIn("x:2560,y:0", (cfg / "mango/default/monitors.conf").read_text(encoding="utf-8"))
+            self.assertIn("position = [2560, 0]", (cfg / "driftwm/config.toml").read_text(encoding="utf-8"))
+            self.assertIn("position = [2560, 0]", (cfg / "umbriel/config/monitors.toml").read_text(encoding="utf-8"))
+            saved_after = json.loads(settings_file.read_text(encoding="utf-8"))["display"]["monitors"]
+            self.assertEqual(saved_after["DP-2"]["x"], 2560)
+            self.assertEqual(saved_after["DP-2"]["y"], 0)
+
+            # Second pass must be an idempotent no-op when non-overlapping & live matches saved
+            clean_live = {
+                "DP-1": dict(live_map["DP-1"], dimensions="2560x1440", framerate="165"),
+                "DP-2": dict(live_map["DP-2"], x=2560, y=0),
+            }
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_file)}), \
+                 mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=clean_live):
+                res2 = monitor_manager.repair_monitors({}, comp_override="hyprland", apply_live=True)
+            self.assertEqual(res2["repaired_configs"], {})
+            self.assertEqual(res2["repaired_settings"], {})
+            self.assertEqual(res2["applied_outputs"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

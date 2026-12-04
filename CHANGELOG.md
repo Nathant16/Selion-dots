@@ -1,3 +1,10 @@
+### 2.9.1.48
+
+- **Automatic Monitor Layout Repair on Updates & Multi-Path Upgrade Hardening (`monitor_manager.py`, `0001-repair-monitor-layout.sh`, `deploy.sh`, `DisplayMainState.qml`, `SELION_CHANGES.md`, `monitor_layout_test.py`, `test_installer_integration.py`, `bar_modules_qml_test.py`)**:
+  - Added `monitor_manager.py repair [--apply]` and the tracked user migration `src/scripts/update/migrations/0001-repair-monitor-layout.sh` (`# scope: user`) so updating automatically repairs previously corrupted overlapping monitor coordinates (such as `DP-1` and `DP-2` both stuck at `(0, 0)`) across `settings.json` and all 6 compositor config files (`hypr`, `sway`, `niri`, `mango`, `driftwm`, `umbriel`), and re-applies saved valid resolution/rate/position to the live compositor when hardware/wake fallbacks drifted.
+  - Added `XDG_DATA_HOME/serpantinum/current/src/scripts/system` to `monitor_manager.py`'s `sys.path` so `/usr/local/bin/serpantinum-monitor` imports `monitors_detector` under versioned `current/` installs, and updated `_shiftFlushSiblingsForResize` in `DisplayMainState.qml` to shift overlapping active siblings cleanly when a monitor's resolution or scale increases.
+  - Extended `install/modules/deploy.sh` (`deploy_package`) to preserve Umbriel `config/monitors.toml` alongside Hyprland/Sway/Niri/Mango/DriftWM monitor configs across both `current` updates and `legacy` / non-reinstall runs, run `monitor_manager.py repair` automatically, and documented display/installer invariants in `SELION_CHANGES.md`.
+
 ### 2.9.1.47
 
 - **Display Resolution, Refresh Rate & Multi-Monitor Fixes (`monitor_manager.py`, `DisplayMainState.qml`, `DisplayMonitorCard.qml`, `Compositor.qml`, `deploy.sh`, `monitor_layout_test.py`, `bar_modules_qml_test.py`, `test_installer_integration.py`)**:

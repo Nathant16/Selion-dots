@@ -548,7 +548,12 @@ class TestInstallerIntegration(unittest.TestCase):
             sys_prefix = root / "usr_local"
             make_stub_sudo(stub_bin)
             env = self._base_env(root, stub_bin, sys_prefix)
-            repo = make_installer_repo(root, version="2.9.1.47", system_rev=1)
+            env.pop("QS_SETTINGS", None)
+            repo = make_installer_repo(root, version="2.9.1.48", system_rev=1)
+            sys_dir = repo / "src" / "scripts" / "system"
+            sys_dir.mkdir(parents=True, exist_ok=True)
+            for fname in ("monitor_manager.py", "monitors_detector.py"):
+                shutil.copy2(REPO / "src" / "scripts" / "system" / fname, sys_dir / fname)
             make_fake_libexec(root / "home" / ".local" / "share" / "serpantinum" / "bin")
 
             # Seed repo with default templates for all compositors
@@ -558,20 +563,25 @@ class TestInstallerIntegration(unittest.TestCase):
                 "niri/default/monitors.kdl": "// default niri\n",
                 "mango/default/monitors.conf": "# default mango\n",
                 "driftwm/config.toml": 'mod_key = "super"\n\n[keybindings]\n"mod+q" = "close-window"\n',
+                "umbriel/config/monitors.toml": "# default umbriel\n",
             }
             for rel, body in comp_files.items():
                 fp = repo / "compositors" / rel
                 fp.parent.mkdir(parents=True, exist_ok=True)
                 fp.write_text(body, encoding="utf-8")
 
-            # Seed user config files representing custom monitor resolutions & layout
+            # Seed user config files representing custom monitor resolutions & overlapping layout to repair
             cfg = root / "home" / ".config"
             user_files = {
-                "hypr/default/monitors.lua": 'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.0,\n})\n',
+                "hypr/default/monitors.lua": (
+                    'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.0,\n})\n\n'
+                    'hl.monitor({\n    output = "DP-2",\n    mode = "1920x1080@60",\n    position = "0x0",\n    scale = 1.0,\n})\n'
+                ),
                 "sway/default/monitors": 'output "DP-1" {\n    mode 2560x1440@165Hz\n    position 0 0\n}\n',
                 "niri/default/monitors.kdl": 'output "DP-1" {\n    mode "2560x1440@165"\n    position x=0 y=0\n}\n',
                 "mango/default/monitors.conf": "monitor_rule=name:DP-1,width:2560,height:1440,refresh:165,scale:1,x:0,y:0\n",
                 "driftwm/config.toml": 'mod_key = "alt"\n\n[[outputs]]\nname = "DP-1"\nmode = "2560x1440@165"\nposition = [0, 0]\n\n[keybindings]\n"mod+q" = "close-window"\n',
+                "umbriel/config/monitors.toml": '[output."DP-1"]\nmode = "2560x1440@165"\nposition = [0, 0]\n',
             }
             for rel, body in user_files.items():
                 fp = cfg / rel
@@ -588,15 +598,19 @@ class TestInstallerIntegration(unittest.TestCase):
                 'configure_keyboard_layout() { :; }\n'
                 'configure_driftwm_bookmarks() { :; }\n'
                 'setup_pam_service() { :; }\n'
-                'deploy_package "$REPO_ROOT" "old" "new" "false" "current" hyprland sway niri mango driftwm\n'
+                'deploy_package "$REPO_ROOT" "old" "new" "false" "current" hyprland sway niri mango driftwm umbriel\n'
+                'deploy_package "$REPO_ROOT" "old" "new" "false" "legacy" hyprland sway niri mango driftwm umbriel\n'
             )
             proc = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
 
-            self.assertIn('mode = "2560x1440@165"', (cfg / "hypr" / "default" / "monitors.lua").read_text(encoding="utf-8"))
+            hypr_text = (cfg / "hypr" / "default" / "monitors.lua").read_text(encoding="utf-8")
+            self.assertIn('mode = "2560x1440@165"', hypr_text)
+            self.assertIn('position = "2560x0"', hypr_text)
             self.assertIn("mode 2560x1440@165Hz", (cfg / "sway" / "default" / "monitors").read_text(encoding="utf-8"))
             self.assertIn('mode "2560x1440@165"', (cfg / "niri" / "default" / "monitors.kdl").read_text(encoding="utf-8"))
             self.assertIn("width:2560,height:1440", (cfg / "mango" / "default" / "monitors.conf").read_text(encoding="utf-8"))
+            self.assertIn('mode = "2560x1440@165"', (cfg / "umbriel" / "config" / "monitors.toml").read_text(encoding="utf-8"))
             drift_text = (cfg / "driftwm" / "config.toml").read_text(encoding="utf-8")
             self.assertIn('mod_key = "super"', drift_text)
             self.assertIn('[[outputs]]', drift_text)

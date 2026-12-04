@@ -24,8 +24,12 @@ import time
 from pathlib import Path
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
-_SHARE_SYS_DIR = Path.home() / ".local" / "share" / "serpantinum" / "src" / "scripts" / "system"
-for _p in (_SCRIPT_DIR, _SHARE_SYS_DIR):
+_DATA_ROOT = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share")) / "serpantinum"
+for _p in (
+    _SCRIPT_DIR,
+    _DATA_ROOT / "current" / "src" / "scripts" / "system",
+    _DATA_ROOT / "src" / "scripts" / "system",
+):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
@@ -164,6 +168,81 @@ def _logical_box_dims(res, scale_val, transform="normal"):
         w, h = h, w
     sc = _normalize_scale(scale_val if scale_val is not None else 1.0)
     return max(1, int(round(w / sc))), max(1, int(round(h / sc)))
+
+
+def _parse_mode_res_rate(mode_str):
+    if not mode_str:
+        return None, None
+    s = str(mode_str).strip()
+    if "@" in s:
+        res_part, rate_part = s.split("@", 1)
+    else:
+        res_part, rate_part = s, ""
+    res_part = res_part.strip()
+    if not re.match(r"^\d+x\d+$", res_part):
+        return None, None
+    rate_clean = None
+    if rate_part:
+        rm = re.match(r"([0-9]+(?:\.[0-9]+)?)", rate_part.strip())
+        if rm:
+            try:
+                rate_clean = str(int(round(float(rm.group(1)))))
+            except (TypeError, ValueError):
+                rate_clean = None
+    return res_part, rate_clean
+
+
+def _parse_pos_pair(pos_str):
+    if pos_str is None:
+        return None
+    s = str(pos_str).strip().lower()
+    if not s or s == "auto":
+        return None
+    m = re.match(r"^(-?\d+)[x,\s]+(-?\d+)$", s)
+    if not m:
+        return None
+    return (int(m.group(1)), int(m.group(2)))
+
+
+def _resolve_overlaps_in_entries(entries):
+    """Return {name: (new_x, new_y)} for enabled entries that overlap an earlier output."""
+    candidates = []
+    for idx, entry in enumerate(entries):
+        if entry.get("disabled") or entry.get("mirror"):
+            continue
+        pos = entry.get("pos")
+        if pos is None:
+            continue
+        mw, mh = _logical_box_dims(entry.get("res"), entry.get("scale", 1.0), entry.get("transform", "normal"))
+        candidates.append((idx, entry, pos[0], pos[1], mw, mh))
+
+    if len(candidates) < 2:
+        return {}
+
+    candidates.sort(
+        key=lambda item: (
+            item[2],
+            item[3],
+            0 if _is_internal_panel(item[1]["name"]) else 1,
+            _sort_output_key(item[1]["name"]),
+            item[0],
+        )
+    )
+
+    placed = []
+    moved = {}
+    for _, entry, cx, cy, mw, mh in candidates:
+        overlaps = any(cx < bx2 and (cx + mw) > bx1 and cy < by2 and (cy + mh) > by1 for bx1, by1, bx2, by2 in placed)
+        nx, ny = cx, cy
+        if overlaps:
+            max_right = max(bx2 for _, _, bx2, _ in placed)
+            nx = int(max_right)
+            if any(nx < bx2 and (nx + mw) > bx1 and ny < by2 and (ny + mh) > by1 for bx1, by1, bx2, by2 in placed):
+                ny = 0
+            if (nx, ny) != (cx, cy):
+                moved[entry["name"]] = (nx, ny)
+        placed.append((nx, ny, nx + mw, ny + mh))
+    return moved
 
 
 def _resolve_non_overlapping_pos(name, pos, res, scale_val, live_map, fallback_cfg=None):
@@ -1384,6 +1463,368 @@ def _saved_display_monitors():
     return mons if isinstance(mons, dict) else {}
 
 
+def _load_compositor_config_entries(comp, saved_cfg):
+    """Parse configured monitor entries for the requested compositor."""
+    cfg_root = Path.home() / ".config"
+    entries = []
+
+    if comp == "hyprland":
+        cfg_path = cfg_root / "hypr" / "default" / "monitors.lua"
+        if not cfg_path.is_file():
+            return cfg_path, "", entries
+        text = cfg_path.read_text(encoding="utf-8")
+        for _, _, blk in _find_hypr_spans(text):
+            om = re.search(r'output\s*=\s*["\']([^"\']*)["\']', blk)
+            name = om.group(1).strip() if om else ""
+            if not name:
+                continue
+            mm = re.search(r'mode\s*=\s*["\']([^"\']+)["\']', blk)
+            pm = re.search(r'position\s*=\s*["\']([^"\']+)["\']', blk)
+            sm = re.search(r'scale\s*=\s*([0-9.]+)', blk)
+            dm = re.search(r'disabled\s*=\s*(true|false)', blk)
+            mode_str = mm.group(1) if mm else ""
+            res, rate = _parse_mode_res_rate(mode_str)
+            saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+            eff_res = res or (str(saved_m["resolution"]) if saved_m.get("resolution") else None)
+            entries.append({
+                "name": name,
+                "mode": mode_str,
+                "res": eff_res,
+                "rate": rate,
+                "pos": _parse_pos_pair(pm.group(1) if pm else ""),
+                "scale": _normalize_scale(float(sm.group(1)) if sm else saved_m.get("scale", 1.0)),
+                "disabled": bool(dm and dm.group(1) == "true"),
+                "mirror": bool(re.search(r'\bmirror\s*=', blk)),
+            })
+        return cfg_path, text, entries
+
+    if comp == "sway":
+        cfg_path = cfg_root / "sway" / "default" / "monitors"
+        if not cfg_path.is_file():
+            return cfg_path, "", entries
+        text = cfg_path.read_text(encoding="utf-8")
+        header_re = re.compile(r'^[ \t]*output\s+(?:"([^"]+)"|(\S+))\s*\{', re.MULTILINE)
+        for _, _, blk in _find_brace_blocks(text, header_re):
+            hm = header_re.match(blk)
+            name = (hm.group(1) or hm.group(2) or "").strip() if hm else ""
+            if not name or name == "*":
+                continue
+            mm = re.search(r'^\s*mode\s+(\S+)', blk, re.MULTILINE)
+            pm = re.search(r'^\s*(?:position|pos)\s+(-?\d+)\s+(-?\d+)', blk, re.MULTILINE)
+            sm = re.search(r'^\s*scale\s+([0-9.]+)', blk, re.MULTILINE)
+            mode_str = mm.group(1) if mm else ""
+            res, rate = _parse_mode_res_rate(mode_str)
+            saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+            entries.append({
+                "name": name,
+                "mode": mode_str,
+                "res": res or (str(saved_m["resolution"]) if saved_m.get("resolution") else None),
+                "rate": rate,
+                "pos": (int(pm.group(1)), int(pm.group(2))) if pm else None,
+                "scale": _normalize_scale(float(sm.group(1)) if sm else saved_m.get("scale", 1.0)),
+                "disabled": bool(re.search(r'^\s*disable\b', blk, re.MULTILINE)),
+                "mirror": False,
+            })
+        return cfg_path, text, entries
+
+    if comp == "niri":
+        cfg_path = cfg_root / "niri" / "default" / "monitors.kdl"
+        if not cfg_path.is_file():
+            return cfg_path, "", entries
+        text = cfg_path.read_text(encoding="utf-8")
+        header_re = re.compile(r'^[ \t]*output\s+"([^"]+)"\s*\{', re.MULTILINE)
+        for _, _, blk in _find_brace_blocks(text, header_re):
+            hm = header_re.match(blk)
+            name = hm.group(1).strip() if hm else ""
+            if not name:
+                continue
+            mm = re.search(r'^\s*mode\s+"([^"]+)"', blk, re.MULTILINE)
+            pm = re.search(r'^\s*position\s+x=(-?\d+)\s+y=(-?\d+)', blk, re.MULTILINE)
+            sm = re.search(r'^\s*scale\s+([0-9.]+)', blk, re.MULTILINE)
+            mode_str = mm.group(1) if mm else ""
+            res, rate = _parse_mode_res_rate(mode_str)
+            saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+            entries.append({
+                "name": name,
+                "mode": mode_str,
+                "res": res or (str(saved_m["resolution"]) if saved_m.get("resolution") else None),
+                "rate": rate,
+                "pos": (int(pm.group(1)), int(pm.group(2))) if pm else None,
+                "scale": _normalize_scale(float(sm.group(1)) if sm else saved_m.get("scale", 1.0)),
+                "disabled": bool(re.search(r'^\s*off\b', blk, re.MULTILINE)),
+                "mirror": False,
+            })
+        return cfg_path, text, entries
+
+    if comp == "mango":
+        cfg_path = cfg_root / "mango" / "default" / "monitors.conf"
+        if not cfg_path.is_file():
+            return cfg_path, "", entries
+        text = cfg_path.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if not re.match(r'^\s*(?:monitor_rule|monitor)\s*=', line):
+                continue
+            nm = re.search(r'(?:^|,|=)\s*(?:name:)?([A-Za-z0-9_.-]+)(?:,|$)', line)
+            if not nm:
+                continue
+            name = nm.group(1)
+            wm = re.search(r'(?:^|,)\s*width:(\d+)', line)
+            hm = re.search(r'(?:^|,)\s*height:(\d+)', line)
+            rm = re.search(r'(?:^|,)\s*refresh:([0-9.]+)', line)
+            sm = re.search(r'(?:^|,)\s*scale:([0-9.]+)', line)
+            xm = re.search(r'(?:^|,)\s*x:(-?\d+)', line)
+            ym = re.search(r'(?:^|,)\s*y:(-?\d+)', line)
+            saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+            res = f"{wm.group(1)}x{hm.group(1)}" if (wm and hm) else (str(saved_m["resolution"]) if saved_m.get("resolution") else None)
+            rate = str(int(round(float(rm.group(1))))) if rm else None
+            entries.append({
+                "name": name,
+                "mode": f"{res}@{rate}" if (res and rate) else (res or ""),
+                "res": res,
+                "rate": rate,
+                "pos": (int(xm.group(1)), int(ym.group(1))) if (xm and ym) else None,
+                "scale": _normalize_scale(float(sm.group(1)) if sm else saved_m.get("scale", 1.0)),
+                "disabled": bool(re.search(r'(?:^|,)\s*disable:1(?:,|$)', line)),
+                "mirror": False,
+            })
+        return cfg_path, text, entries
+
+    if comp == "driftwm":
+        cfg_path = cfg_root / "driftwm" / "config.toml"
+        if not cfg_path.is_file():
+            return cfg_path, "", entries
+        text = cfg_path.read_text(encoding="utf-8")
+        for blk in re.findall(r'(\[\[outputs\]\](?:(?!\n\[).)*)', text, re.DOTALL):
+            nm = re.search(r'(?m)^\s*name\s*=\s*"([^"]+)"', blk)
+            if not nm:
+                continue
+            name = nm.group(1)
+            mm = re.search(r'(?m)^\s*mode\s*=\s*"([^"]+)"', blk)
+            sm = re.search(r'(?m)^\s*scale\s*=\s*([0-9.]+)', blk)
+            pm = re.search(r'(?m)^\s*position\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]', blk)
+            mode_str = mm.group(1) if mm else ""
+            res, rate = _parse_mode_res_rate(mode_str)
+            saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+            entries.append({
+                "name": name,
+                "mode": mode_str,
+                "res": res or (str(saved_m["resolution"]) if saved_m.get("resolution") else None),
+                "rate": rate,
+                "pos": (int(pm.group(1)), int(pm.group(2))) if pm else None,
+                "scale": _normalize_scale(float(sm.group(1)) if sm else saved_m.get("scale", 1.0)),
+                "disabled": False,
+                "mirror": False,
+            })
+        return cfg_path, text, entries
+
+    if comp == "umbriel":
+        cfg_path = cfg_root / "umbriel" / "config" / "monitors.toml"
+        if not cfg_path.is_file():
+            return cfg_path, "", entries
+        text = cfg_path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        cur_name = None
+        cur_data = {}
+
+        def _flush_umb():
+            if not cur_name:
+                return
+            saved_m = saved_cfg.get(cur_name, {}) if isinstance(saved_cfg.get(cur_name), dict) else {}
+            mode_str = cur_data.get("mode", "")
+            res, rate = _parse_mode_res_rate(mode_str)
+            entries.append({
+                "name": cur_name,
+                "mode": mode_str,
+                "res": res or (str(saved_m["resolution"]) if saved_m.get("resolution") else None),
+                "rate": rate,
+                "pos": cur_data.get("pos"),
+                "scale": _normalize_scale(cur_data.get("scale", saved_m.get("scale", 1.0))),
+                "disabled": cur_data.get("disabled", False),
+                "mirror": False,
+            })
+
+        for line in lines:
+            st = line.strip()
+            mh = re.match(r'^\[output\.(?:"([^"]+)"|([A-Za-z0-9_.-]+))\]\s*$', st)
+            if mh:
+                _flush_umb()
+                cur_name = mh.group(1) or mh.group(2)
+                cur_data = {}
+                continue
+            if st.startswith("["):
+                _flush_umb()
+                cur_name = None
+                cur_data = {}
+                continue
+            if cur_name:
+                if re.match(r'^enabled\s*=\s*false\b', st):
+                    cur_data["disabled"] = True
+                mm = re.match(r'^mode\s*=\s*"([^"]+)"', st)
+                if mm:
+                    cur_data["mode"] = mm.group(1)
+                pm = re.match(r'^position\s*=\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*\]', st)
+                if pm:
+                    cur_data["pos"] = (int(pm.group(1)), int(pm.group(2)))
+                sm = re.match(r'^scale\s*=\s*([0-9.]+)', st)
+                if sm:
+                    cur_data["scale"] = float(sm.group(1))
+        _flush_umb()
+        return cfg_path, text, entries
+
+    return None, "", entries
+
+
+def _rewrite_compositor_overlaps(comp, cfg_path, text, entries, moved):
+    updated = text
+    by_name = {e["name"]: e for e in entries}
+    for name, pos in moved.items():
+        e = by_name.get(name)
+        if not e:
+            continue
+        mode_str = e.get("mode") or "preferred"
+        sc = e.get("scale", 1.0)
+        disabled = bool(e.get("disabled", False))
+        if comp == "hyprland":
+            updated = _upsert_hypr_block(updated, name, mode_str, f"{pos[0]}x{pos[1]}", sc, disabled=disabled)
+        elif comp == "sway":
+            updated = _persist_sway_text(updated, name, mode_str, sc, pos, disabled=disabled)
+        elif comp == "niri":
+            updated = _persist_niri_text(updated, name, mode_str, sc, pos, disabled=disabled)
+        elif comp == "mango":
+            updated = _persist_mango_text(updated, name, e.get("res"), e.get("rate"), sc, pos, disabled=disabled)
+        elif comp == "driftwm":
+            updated = _persist_driftwm_entry(updated, name, mode_str if e.get("mode") else None, sc, f"[{pos[0]}, {pos[1]}]", update_mode=bool(e.get("mode")), update_scale=False)
+        elif comp == "umbriel":
+            updated = _persist_umbriel_text(updated, name, e.get("mode", ""), sc, pos, enabled=(not disabled))
+
+    if updated != text and cfg_path is not None:
+        cfg_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+def repair_monitors(env=None, comp_override=None, apply_live=False):
+    """Repair overlapping saved monitor layouts across compositor configs/settings and optionally sync live outputs."""
+    if env is None:
+        env = _resolve_env()
+    saved_cfg = _saved_display_monitors()
+
+    repaired_configs = {}
+    parsed_by_comp = {}
+    for comp in ("hyprland", "sway", "niri", "mango", "driftwm", "umbriel"):
+        cfg_path, text, entries = _load_compositor_config_entries(comp, saved_cfg)
+        if not entries:
+            continue
+        moved = _resolve_overlaps_in_entries(entries)
+        if moved:
+            if _rewrite_compositor_overlaps(comp, cfg_path, text, entries, moved):
+                repaired_configs[comp] = {n: list(p) for n, p in moved.items()}
+            for entry in entries:
+                if entry["name"] in moved:
+                    entry["pos"] = moved[entry["name"]]
+        parsed_by_comp[comp] = entries
+
+    # Repair overlapping enabled entries stored in settings.json itself
+    settings_entries = []
+    for name, cfg in saved_cfg.items():
+        if not isinstance(cfg, dict):
+            continue
+        if cfg.get("powerEnabled") is False:
+            continue
+        if cfg.get("x") is None or cfg.get("y") is None:
+            continue
+        settings_entries.append({
+            "name": name,
+            "res": str(cfg["resolution"]) if cfg.get("resolution") else None,
+            "scale": _normalize_scale(cfg.get("scale", 1.0)),
+            "pos": (int(round(cfg["x"])), int(round(cfg["y"]))),
+            "disabled": False,
+            "mirror": False,
+        })
+    settings_moved = _resolve_overlaps_in_entries(settings_entries)
+
+    target_comp = (comp_override or detect_compositor(env)).lower()
+    settings_patches = {}
+    for name, (nx, ny) in settings_moved.items():
+        settings_patches[name] = {"name": name, "x": nx, "y": ny}
+    for comp_name, comp_moved in repaired_configs.items():
+        if comp_name == target_comp:
+            continue
+        for name, (nx, ny) in comp_moved.items():
+            settings_patches.setdefault(name, {"name": name, "x": nx, "y": ny})
+    for name, (nx, ny) in (repaired_configs.get(target_comp) or {}).items():
+        settings_patches[name] = {"name": name, "x": nx, "y": ny}
+    if settings_patches:
+        update_serpantinum_settings_batch(list(settings_patches.values()))
+
+    applied_outputs = []
+    if apply_live and target_comp != "generic":
+        live_map = _live_monitors_map(env)
+        entries = parsed_by_comp.get(target_comp, [])
+        # Build targets from active compositor config merged with saved display settings
+        by_name = {e["name"]: e for e in entries}
+        comp_moved_names = set((repaired_configs.get(target_comp) or {}).keys())
+        apply_items = []
+        for name, live in live_map.items():
+            if not live.get("active", True):
+                continue
+            cfg_e = by_name.get(name)
+            if cfg_e and cfg_e.get("disabled"):
+                continue
+            if cfg_e and cfg_e.get("mirror"):
+                continue
+
+            saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
+            cfg_res = (cfg_e.get("res") if cfg_e else None) or (str(saved_m["resolution"]) if saved_m.get("resolution") else None)
+            cfg_rate = cfg_e.get("rate") if cfg_e else None
+            if not cfg_rate and saved_m.get("framerate"):
+                _, cfg_rate = _parse_mode_res_rate(f"1920x1080@{saved_m['framerate']}")
+            eff_res, eff_rate = _resolve_mode_for_monitor(cfg_res, cfg_rate, live)
+
+            cfg_pos = (cfg_e.get("pos") if cfg_e else None)
+            if cfg_pos is None and saved_m.get("x") is not None and saved_m.get("y") is not None:
+                cfg_pos = (int(round(saved_m["x"])), int(round(saved_m["y"])))
+
+            cfg_scale = cfg_e.get("scale") if (cfg_e and cfg_e.get("scale") is not None) else (
+                _normalize_scale(saved_m["scale"]) if saved_m.get("scale") is not None else live.get("scale", 1.0)
+            )
+
+            live_res = live.get("dimensions")
+            try:
+                live_rate = int(round(float(live.get("framerate", 60))))
+            except (TypeError, ValueError):
+                live_rate = 60
+            try:
+                eff_rate_int = int(round(float(eff_rate))) if eff_rate else live_rate
+            except (TypeError, ValueError):
+                eff_rate_int = live_rate
+            live_pos = (int(round(live.get("x", 0))), int(round(live.get("y", 0))))
+            live_scale = float(live.get("scale", 1.0) or 1.0)
+
+            needs_mode = bool(eff_res and (eff_res != live_res or (eff_rate and abs(eff_rate_int - live_rate) > 1)))
+            needs_pos = bool(cfg_pos is not None and (cfg_pos != live_pos or name in comp_moved_names))
+            needs_scale = abs(float(cfg_scale) - live_scale) > 0.01
+
+            if needs_mode or needs_pos or needs_scale:
+                pos_to_use = cfg_pos if cfg_pos is not None else live_pos
+                apply_items.append((name, eff_res or live_res, eff_rate or str(live_rate), _normalize_scale(cfg_scale), pos_to_use))
+
+        # Apply outputs moving further right/down before resizing outputs to avoid transient overlap
+        apply_items.sort(key=lambda item: (item[4][0], item[4][1]), reverse=True)
+        handler = _SET_HANDLERS.get(target_comp, apply_generic)
+        for name, res_v, rate_v, scale_v, (px, py) in apply_items:
+            handler(name, res_v, rate_v, scale_v, env, x=px, y=py)
+            applied_outputs.append(name)
+
+    return {
+        "success": True,
+        "compositor": target_comp,
+        "repaired_configs": repaired_configs,
+        "repaired_settings": {n: list(p) for n, p in settings_moved.items()},
+        "applied_outputs": applied_outputs,
+    }
+
+
 def _is_internal_panel(name):
     return str(name or "").strip().lower().startswith(("edp-", "lvds-", "dsi-"))
 
@@ -1585,12 +2026,21 @@ def main():
     ensure_parser.add_argument("--compositor", help="Override target compositor")
     ensure_parser.add_argument("--wait", type=float, default=0.0, help="Max seconds to wait at startup for compositor outputs")
 
+    repair_parser = subparsers.add_parser("repair", help="Repair overlapping saved monitor layouts and optionally sync live outputs")
+    repair_parser.add_argument("--compositor", help="Override target compositor")
+    repair_parser.add_argument("--apply", action="store_true", help="Also apply repaired/saved modes and positions to the running compositor")
+
     args = parser.parse_args()
     env = _resolve_env()
     comp = (args.compositor or detect_compositor(env)).lower()
 
     if args.action == "ensure-active":
         res = ensure_active_monitor(env=env, comp_override=args.compositor, wait_seconds=args.wait)
+        print(json.dumps(res))
+        return
+
+    if args.action == "repair":
+        res = repair_monitors(env=env, comp_override=args.compositor, apply_live=args.apply)
         print(json.dumps(res))
         return
 

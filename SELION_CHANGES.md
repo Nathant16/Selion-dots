@@ -115,10 +115,14 @@ git merge upstream/master
        sourceComponent: TransitionModeRow { tab: wallpaperTabRoot }
    }
    ```
-3. **`src/quickshell/guide/display/DisplayMainState.qml`**:
-   Сохраняйте вызов `loadFallbackScreens()` как fallback при пустом списке мониторов, а также механизм автовосстановления единственного/оставшегося отключённого монитора (`monitor_manager.py ensure-active`, запуск до `quickshell` в `bin/serpantinumd` и `Compositor.qml` при `_screenCount === 0`) без ложного срабатывания во время DPMS-сна.
-4. **`src/assets/languages/*.json`**:
-   Если апстрим добавил новые ключи (например, в `en.json`), запустите валидатор ключей (см. раздел 4). Убедитесь, что новые ключи добавлены во все 25 файлов.
+3. **`src/quickshell/guide/display/DisplayMainState.qml`**, **`DisplayMonitorCard.qml`**, **`Compositor.qml`**, **`monitor_manager.py`**:
+   - Сохраняйте `loadFallbackScreens()`, автовосстановление `ensure-active` (`bin/serpantinumd` + `Compositor.qml` при `_screenCount === 0`) без ложного срабатывания во время DPMS-сна.
+   - Сохраняйте декларативные `Binding` у `resDropdown`/`rateDropdown`, валидацию `resolution@rate` (`resolveRateForResolution` / `_resolve_mode_for_monitor`), защиту от наложения `(0, 0)` при включении/ресайзе (`resolveNonOverlappingPosition` / `_shiftFlushSiblingsForResize` / `_resolve_non_overlapping_pos`), 4 знака после запятой для fractional scale, одиночный вызов `hl.monitor({ ... }); return "ok"` без двойного modeset и команду `monitor_manager.py repair`.
+4. **`install/modules/deploy.sh`** и **`src/scripts/update/migrations/0001-repair-monitor-layout.sh`**:
+   - Никогда не перезаписывайте пользовательские конфиги мониторов (`default/monitors.lua`, `default/monitors`, `default/monitors.kdl`, `default/monitors.conf`, `config/monitors.toml` и блоки `[[outputs]]` в `driftwm/config.toml`) при обновлении (`current`, `legacy` и не-reinstall прогонах).
+   - После каждого обновления не-reinstall прогоны `deploy_package` и пользовательская миграция `0001-repair-monitor-layout.sh` выполняют `monitor_manager.py repair [--apply]` для исправления перекрывающихся экранов и синхронизации активных режимов.
+5. **`src/assets/languages/*.json`**:
+   Если апстрим добавил новые ключи (например, в `en.json`), запустите валидатор ключей (см. раздел 4). Убедитесь, что новые ключи добавлены во все файлы локализации.
 
 ---
 
@@ -158,7 +162,12 @@ else:
 '
 
 # 4. Проверка QML-компонентов Selion
-/usr/lib/qt6/bin/qmllint src/quickshell/guide/wallpaper/ShowSelionRow.qml src/quickshell/guide/wallpaper/WallpaperTabState.qml
+/usr/lib/qt6/bin/qmllint src/quickshell/guide/display/DisplayMainState.qml src/quickshell/guide/display/DisplayMainTab.qml src/quickshell/guide/display/DisplayMonitorCard.qml src/quickshell/singletons/system/Compositor.qml src/quickshell/guide/wallpaper/ShowSelionRow.qml src/quickshell/guide/wallpaper/WallpaperTabState.qml
+
+# 5. Полный прогон автотестов Selion (мониторы, инсталлятор, self-update, QML)
+python3 -m unittest discover -s install/tests -p '*_test.py' -v
+python3 -m unittest discover -s install/tests/update -p 'test_*.py' -v
+for s in install/tests/*_test.sh; do bash "$s"; done
 ```
 
-Если все 4 шага прошли без ошибок — райз полностью стабилен и готов к сборке/релизу.
+Если все 5 шагов прошли без ошибок — райз полностью стабилен и готов к сборке/релизу.

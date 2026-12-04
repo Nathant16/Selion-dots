@@ -523,10 +523,10 @@ GuideTab {
         let newBox = displayTabRoot.logicalBoxFor(changedItem);
         let dx = newBox.logW - oldBox.logW;
         let dy = newBox.logH - oldBox.logH;
-        if (dx === 0 && dy === 0) return;
 
         let shifted = [];
         let changedAny = false;
+        let maxRight = newBox.x + newBox.logW;
         for (let i = 0; i < updatedList.length; i++) {
             let m = updatedList[i];
             if (!m || !m.name) continue;
@@ -534,14 +534,29 @@ GuideTab {
             let nx = b.x;
             let ny = b.y;
             if (m.name !== changedMonName) {
-                if (Math.abs(b.x - (oldBox.x + oldBox.logW)) <= 4) {
+                let wasFlushRight = Math.abs(b.x - (oldBox.x + oldBox.logW)) <= 4;
+                let wasFlushBelow = Math.abs(b.y - (oldBox.y + oldBox.logH)) <= 4;
+                if (wasFlushRight && dx !== 0) {
                     nx += dx;
                     changedAny = true;
                 }
-                if (Math.abs(b.y - (oldBox.y + oldBox.logH)) <= 4) {
+                if (wasFlushBelow && dy !== 0) {
                     ny += dy;
                     changedAny = true;
                 }
+                let overlapsNew = m.active !== false
+                    && nx < (newBox.x + newBox.logW)
+                    && (nx + b.logW) > newBox.x
+                    && ny < (newBox.y + newBox.logH)
+                    && (ny + b.logH) > newBox.y;
+                if (overlapsNew) {
+                    nx = maxRight;
+                    ny = newBox.y;
+                    changedAny = true;
+                }
+            }
+            if (nx + b.logW > maxRight) {
+                maxRight = nx + b.logW;
             }
             shifted.push({ name: m.name, x: nx, y: ny });
         }

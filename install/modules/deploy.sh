@@ -843,6 +843,65 @@ ensure_bin_symlink() {
     fi
 }
 
+_is_preserved_monitor_relpath() {
+    local comp="$1"
+    local rel_path="$2"
+    case "$rel_path" in
+        default/monitors.lua|default/monitors|default/monitors.kdl|default/monitors.conf)
+            return 0
+            ;;
+        config/monitors.toml)
+            [ "$comp" = "umbriel" ] && return 0
+            ;;
+    esac
+    return 1
+}
+
+_extract_driftwm_outputs() {
+    local cfg_file="$1"
+    [ -f "$cfg_file" ] || return 0
+    python3 - "$cfg_file" <<'PY' 2>/dev/null || true
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+blocks = re.findall(r'(\[\[outputs\]\](?:(?!\n\[).)*)', text, re.DOTALL)
+if blocks:
+    print("\n".join(b.strip() for b in blocks))
+PY
+}
+
+_inject_driftwm_outputs() {
+    local target_file="$1"
+    local outputs_text="$2"
+    [ -f "$target_file" ] && [ -n "$outputs_text" ] || return 0
+    python3 - "$target_file" "$outputs_text" <<'PY' 2>/dev/null || true
+import re, sys
+path, outputs_text = sys.argv[1], sys.argv[2].strip()
+text = open(path, encoding="utf-8").read()
+text = re.sub(r'\n*\[\[outputs\]\](?:(?!\n\[).)*', '', text, flags=re.DOTALL)
+kb = re.search(r'\n\[keybindings\]', text)
+if kb:
+    pos = kb.start()
+    text = text[:pos].rstrip() + "\n\n" + outputs_text + "\n" + text[pos:]
+else:
+    text = text.rstrip() + "\n\n" + outputs_text + "\n"
+open(path, "w", encoding="utf-8").write(text)
+PY
+}
+
+_copy_with_driftwm_outputs_preserved() {
+    local comp="$1"
+    local rel_path="$2"
+    local src_file="$3"
+    local dest_file="$4"
+    local saved_drift_outputs=""
+    if [[ "$comp" == "driftwm" && "$rel_path" == "config.toml" && -f "$dest_file" ]]; then
+        saved_drift_outputs="$(_extract_driftwm_outputs "$dest_file")"
+    fi
+    mkdir -p "$(dirname "$dest_file")"
+    cp "$src_file" "$dest_file"
+    _inject_driftwm_outputs "$dest_file" "$saved_drift_outputs"
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -933,49 +992,35 @@ deploy_package() {
                 # During update: copy updated repo files, strictly preserving userprefs, custom, and monitor configs
                 find "$SRC_COMP_DIR" -type f | while IFS= read -r src_file; do
                     local rel_path="${src_file#$SRC_COMP_DIR/}"
-                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* || \
-                          "$rel_path" == "default/monitors.lua" || "$rel_path" == "default/monitors" || \
-                          "$rel_path" == "default/monitors.kdl" || "$rel_path" == "default/monitors.conf" ]]; then
+                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]] || _is_preserved_monitor_relpath "$comp" "$rel_path"; then
                         if [ ! -e "$TARGET_CONFIG_DIR/$rel_path" ]; then
                             mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
                             cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
                         fi
                         continue
                     fi
-                    local saved_drift_outputs=""
-                    if [[ "$comp" == "driftwm" && "$rel_path" == "config.toml" && -f "$TARGET_CONFIG_DIR/$rel_path" ]]; then
-                        saved_drift_outputs="$(python3 - "$TARGET_CONFIG_DIR/$rel_path" <<'PY' 2>/dev/null || true
-import re, sys
-text = open(sys.argv[1], encoding="utf-8").read()
-blocks = re.findall(r'(\[\[outputs\]\](?:(?!\n\[).)*)', text, re.DOTALL)
-if blocks:
-    print("\n".join(b.strip() for b in blocks))
-PY
-)"
-                    fi
-                    mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
-                    cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
-                    if [ -n "$saved_drift_outputs" ]; then
-                        python3 - "$TARGET_CONFIG_DIR/$rel_path" "$saved_drift_outputs" <<'PY' 2>/dev/null || true
-import re, sys
-path, outputs_text = sys.argv[1], sys.argv[2].strip()
-text = open(path, encoding="utf-8").read()
-text = re.sub(r'\n*\[\[outputs\]\](?:(?!\n\[).)*', '', text, flags=re.DOTALL)
-kb = re.search(r'\n\[keybindings\]', text)
-if kb:
-    pos = kb.start()
-    text = text[:pos].rstrip() + "\n\n" + outputs_text + "\n" + text[pos:]
-else:
-    text = text.rstrip() + "\n\n" + outputs_text + "\n"
-open(path, "w", encoding="utf-8").write(text)
-PY
-                    fi
+                    _copy_with_driftwm_outputs_preserved "$comp" "$rel_path" "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
                 done
             else
-                # Fresh install or reinstall:
+                # Fresh install, legacy upgrade, or reinstall:
+                local saved_drift_outputs=""
+                local saved_monitors_dir=""
                 if [ -d "$TARGET_CONFIG_DIR" ] && [ "$(ls -A "$TARGET_CONFIG_DIR" 2>/dev/null)" ]; then
                     mkdir -p "$BACKUP_DIR"
                     cp -a "$TARGET_CONFIG_DIR/." "$BACKUP_DIR/" 2>/dev/null || true
+                    if [ "$IS_REINSTALL" != "true" ]; then
+                        saved_monitors_dir="$(mktemp -d)"
+                        if [ "$comp" = "driftwm" ] && [ -f "$TARGET_CONFIG_DIR/config.toml" ]; then
+                            saved_drift_outputs="$(_extract_driftwm_outputs "$TARGET_CONFIG_DIR/config.toml")"
+                        fi
+                        local mrel
+                        for mrel in default/monitors.lua default/monitors default/monitors.kdl default/monitors.conf config/monitors.toml; do
+                            if _is_preserved_monitor_relpath "$comp" "$mrel" && [ -f "$TARGET_CONFIG_DIR/$mrel" ]; then
+                                mkdir -p "$(dirname "$saved_monitors_dir/$mrel")"
+                                cp -a "$TARGET_CONFIG_DIR/$mrel" "$saved_monitors_dir/$mrel" 2>/dev/null || true
+                            fi
+                        done
+                    fi
                 fi
 
                 mkdir -p "$TARGET_CONFIG_DIR"
@@ -986,15 +1031,34 @@ PY
                     if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]]; then
                         continue
                     fi
+                    if [ "$IS_REINSTALL" != "true" ] && _is_preserved_monitor_relpath "$comp" "$rel_path"; then
+                        continue
+                    fi
                     if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
                         rm -f "$dest_file"
                     fi
                 done
 
+                if [ -n "$saved_monitors_dir" ]; then
+                    find "$saved_monitors_dir" -type f | while IFS= read -r saved_m; do
+                        local mrel="${saved_m#$saved_monitors_dir/}"
+                        mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$mrel")"
+                        cp -a "$saved_m" "$TARGET_CONFIG_DIR/$mrel" 2>/dev/null || true
+                    done
+                    rm -rf "$saved_monitors_dir" 2>/dev/null || true
+                fi
+                if [ -n "$saved_drift_outputs" ] && [ -f "$TARGET_CONFIG_DIR/config.toml" ]; then
+                    _inject_driftwm_outputs "$TARGET_CONFIG_DIR/config.toml" "$saved_drift_outputs"
+                fi
+
                 find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
             fi
         fi
     done
+
+    if [ "$IS_REINSTALL" != "true" ] && [ -f "$CURRENT_TREE/src/scripts/system/monitor_manager.py" ]; then
+        python3 "$CURRENT_TREE/src/scripts/system/monitor_manager.py" repair >/dev/null 2>&1 || true
+    fi
 
     local pair name rel target links_failed=false
     for pair in \
