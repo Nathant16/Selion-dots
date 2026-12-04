@@ -155,6 +155,19 @@ class TestBarModulesQml(unittest.TestCase):
         deploy_local_py = (REPO_ROOT / "src" / "scripts" / "update" / "deploy_local.py").read_text(encoding="utf-8")
         self.assertIn("Nathant16/Selion-dots", deploy_local_py)
 
+        disp_state = (REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMainState.qml").read_text(encoding="utf-8")
+        self.assertIn("resolveNonOverlappingPosition(", disp_state)
+        self.assertIn("resolveRateForResolution(", disp_state)
+        self.assertIn("Math.round(num * 10000) / 10000", disp_state)
+
+        disp_card = (REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMonitorCard.qml").read_text(encoding="utf-8")
+        self.assertIn("target: resDropdown", disp_card)
+        self.assertIn("target: rateDropdown", disp_card)
+        self.assertIn("resolveFramerateForResolution(", disp_card)
+
+        comp_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml").read_text(encoding="utf-8")
+        self.assertIn('return "ok"', comp_qml)
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -181,9 +194,13 @@ class TestBarModulesQml(unittest.TestCase):
             str(CALENDAR_DIR / "CalendarPopup.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "Shell.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Updater.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMainState.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMainTab.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMonitorCard.qml"),
             str(CALENDAR_DIR / "CalendarChristmasUnder.qml"),
             str(CALENDAR_DIR / "CalendarChristmasOver.qml"),
             str(CALENDAR_DIR / "CalendarControlChristmasGlow.qml"),

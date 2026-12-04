@@ -48,6 +48,7 @@ GuideTab {
     property double scaleLockUntilMs: 0
     property double layoutLockUntilMs: 0
     property double powerLockUntilMs: 0
+    property double modeLockUntilMs: 0
 
     function isScaleLockedFor(monName) {
         if (!monName) return false;
@@ -57,6 +58,10 @@ GuideTab {
             if (Date.now() < displayTabRoot.scaleLockUntilMs) return true;
         }
         return false;
+    }
+
+    function isModeLocked() {
+        return monitorApplyProc.running || displayTabRoot.queuedApplyCmds.length > 0 || Date.now() < displayTabRoot.modeLockUntilMs;
     }
 
     function logicalBoxFor(m) {
@@ -94,8 +99,57 @@ GuideTab {
     function normalizeScaleFactor(rawScale) {
         let num = Number(rawScale);
         if (isNaN(num) || num <= 0) return 1.0;
-        let clampedPct = Math.max(50, Math.min(300, Math.round(num * 100)));
-        return Math.round(clampedPct) / 100.0;
+        return Math.max(0.5, Math.min(3.0, Math.round(num * 10000) / 10000));
+    }
+
+    function _patchDisplaySettings(patchesByMon) {
+        let current = JSON.parse(JSON.stringify(displayTabRoot.displaySettings || displayTabRoot.defaultDisplaySettings));
+        if (!current.monitors) current.monitors = {};
+        for (let monName in patchesByMon) {
+            if (!Object.prototype.hasOwnProperty.call(patchesByMon, monName)) continue;
+            if (!current.monitors[monName]) current.monitors[monName] = {};
+            let patch = patchesByMon[monName];
+            for (let k in patch) {
+                if (Object.prototype.hasOwnProperty.call(patch, k) && patch[k] !== undefined) {
+                    current.monitors[monName][k] = patch[k];
+                }
+            }
+        }
+        displayTabRoot.displaySettings = current;
+    }
+
+    function resolveNonOverlappingPosition(monName, candX, candY, targetMon) {
+        let monBox = displayTabRoot.logicalBoxFor(targetMon);
+        let maxRight = 0;
+        let overlaps = false;
+        let hasOtherActive = false;
+        for (let i = 0; i < displayTabRoot.monitorsList.length; i++) {
+            let m = displayTabRoot.monitorsList[i];
+            if (!m || !m.name || m.name === monName || m.active === false) continue;
+            hasOtherActive = true;
+            let b = displayTabRoot.logicalBoxFor(m);
+            if (b.x + b.logW > maxRight) maxRight = b.x + b.logW;
+            if (candX < (b.x + b.logW) && (candX + monBox.logW) > b.x && candY < (b.y + b.logH) && (candY + monBox.logH) > b.y) {
+                overlaps = true;
+            }
+        }
+        if (hasOtherActive && overlaps) {
+            return { x: maxRight, y: 0 };
+        }
+        return { x: candX, y: candY };
+    }
+
+    function resolveRateForResolution(monObj, resStr, preferredRate) {
+        let rMap = (monObj && monObj.resolutions_map) ? monObj.resolutions_map : null;
+        let rates = (rMap && resStr && rMap[resStr] && rMap[resStr].length > 0) ? rMap[resStr] : [];
+        let prefStr = (preferredRate !== undefined && preferredRate !== null) ? String(preferredRate) : "";
+        if (rates.length > 0) {
+            if (prefStr !== "" && rates.indexOf(prefStr) !== -1) return prefStr;
+            if (monObj && monObj.framerate && rates.indexOf(String(monObj.framerate)) !== -1) return String(monObj.framerate);
+            return String(rates[0]);
+        }
+        if (prefStr !== "") return prefStr;
+        return (monObj && monObj.framerate) ? String(monObj.framerate) : "60";
     }
 
     function syncMonitorModels(mList) {
@@ -250,6 +304,9 @@ GuideTab {
             if (Date.now() < displayTabRoot.powerLockUntilMs) {
                 displayTabRoot.powerLockUntilMs = Date.now() + 500;
             }
+            if (Date.now() < displayTabRoot.modeLockUntilMs) {
+                displayTabRoot.modeLockUntilMs = Date.now() + 500;
+            }
             reloadMonitorsDebounceTimer.interval = 350;
             reloadMonitorsDebounceTimer.restart();
         }
@@ -359,20 +416,39 @@ GuideTab {
 
         displayTabRoot.powerLockUntilMs = Date.now() + 2500;
 
+        let resStr = mon ? (mon.dimensions || "1920x1080") : "1920x1080";
+        let rateStr = displayTabRoot.resolveRateForResolution(mon, resStr, mon ? mon.framerate : "60");
+        let scaleVal = displayTabRoot.normalizeScaleFactor(mon && mon.scale !== undefined ? mon.scale : 1.0);
+        let px = (mon && mon.x !== undefined && mon.x !== null) ? Math.round(Number(mon.x)) : 0;
+        let py = (mon && mon.y !== undefined && mon.y !== null) ? Math.round(Number(mon.y)) : 0;
+        if (nextEnabled && mon) {
+            let safePos = displayTabRoot.resolveNonOverlappingPosition(monName, px, py, mon);
+            px = safePos.x;
+            py = safePos.y;
+        }
+
         let updatedList = displayTabRoot.monitorsList.map(function(m) {
             if (!m || m.name !== monName) return m;
             let copy = Object.assign({}, m);
             copy.active = nextEnabled;
+            if (nextEnabled) {
+                copy.x = px;
+                copy.y = py;
+            }
             return copy;
         });
         displayTabRoot.syncMonitorModels(updatedList);
-        displayTabRoot.updateMonitorSetting(monName, "powerEnabled", nextEnabled);
-
-        let resStr = mon ? (mon.dimensions || "1920x1080") : "1920x1080";
-        let rateStr = mon ? (mon.framerate || "60") : "60";
-        let scaleVal = displayTabRoot.normalizeScaleFactor(mon && mon.scale !== undefined ? mon.scale : 1.0);
-        let px = (mon && mon.x !== undefined && mon.x !== null) ? Math.round(Number(mon.x)) : 0;
-        let py = (mon && mon.y !== undefined && mon.y !== null) ? Math.round(Number(mon.y)) : 0;
+        let patchObj = { powerEnabled: nextEnabled };
+        if (nextEnabled) {
+            patchObj.x = px;
+            patchObj.y = py;
+            patchObj.resolution = resStr;
+            patchObj.framerate = rateStr;
+            patchObj.scale = scaleVal;
+        }
+        let patches = {};
+        patches[monName] = patchObj;
+        displayTabRoot._patchDisplaySettings(patches);
 
         let cmd = [
             "python3",
@@ -413,17 +489,14 @@ GuideTab {
         });
         displayTabRoot.syncMonitorModels(updatedList);
 
-        let current = Config.getSetting("display", defaultDisplaySettings);
-        if (!current.monitors) current.monitors = {};
+        let patches = {};
         let payload = [];
         for (let j = 0; j < updatedList.length; j++) {
             let m = updatedList[j];
             if (!m || !m.name) continue;
-            if (!current.monitors[m.name]) current.monitors[m.name] = {};
             let px = (m.x !== undefined && m.x !== null) ? Math.round(Number(m.x)) : 0;
             let py = (m.y !== undefined && m.y !== null) ? Math.round(Number(m.y)) : 0;
-            current.monitors[m.name].x = px;
-            current.monitors[m.name].y = py;
+            patches[m.name] = { x: px, y: py };
             payload.push({
                 name: m.name,
                 x: px,
@@ -433,8 +506,7 @@ GuideTab {
                 scale: m.scale !== undefined ? Number(m.scale) : 1.0
             });
         }
-        Config.setSetting("display", current);
-        displayTabRoot.displaySettings = JSON.parse(JSON.stringify(current));
+        displayTabRoot._patchDisplaySettings(patches);
 
         displayTabRoot.enqueueMonitorApply([
             "python3",
@@ -480,10 +552,11 @@ GuideTab {
 
     function applyMonitorResolution(monName, resStr, rateStr) {
         if (!monName || !resStr) return;
+        displayTabRoot.modeLockUntilMs = Date.now() + 2500;
         let mon = displayTabRoot.monitorsByName[monName] || displayTabRoot.monitorsList.find(m => m.name === monName);
         let oldBox = mon ? displayTabRoot.logicalBoxFor(mon) : null;
         let scaleVal = displayTabRoot.normalizeScaleFactor(mon ? (mon.scale !== undefined ? mon.scale : 1.0) : 1.0);
-        let rStr = rateStr || (mon ? mon.framerate : "60") || "60";
+        let rStr = displayTabRoot.resolveRateForResolution(mon, resStr, rateStr);
 
         let updatedList = displayTabRoot.monitorsList.map(function(m) {
             if (!m || m.name !== monName) return m;
@@ -502,11 +575,16 @@ GuideTab {
             "--resolution", resStr,
             "--framerate", rStr,
             "--scale", scaleVal.toString()
-        ].concat(displayTabRoot._compositorArgs());
+        ];
+        if (mon && mon.x !== undefined && mon.x !== null && mon.y !== undefined && mon.y !== null) {
+            cmd.push("--x", Math.round(Number(mon.x)).toString(), "--y", Math.round(Number(mon.y)).toString());
+        }
+        cmd = cmd.concat(displayTabRoot._compositorArgs());
         displayTabRoot.enqueueMonitorApply(cmd);
 
-        displayTabRoot.updateMonitorSetting(monName, "resolution", resStr);
-        if (rStr) displayTabRoot.updateMonitorSetting(monName, "framerate", rStr);
+        let patches = {};
+        patches[monName] = { resolution: resStr, framerate: rStr };
+        displayTabRoot._patchDisplaySettings(patches);
         displayTabRoot._shiftFlushSiblingsForResize(monName, oldBox, updatedList);
     }
 
@@ -552,10 +630,16 @@ GuideTab {
             "set",
             "--name", monName,
             "--scale", cleanScale.toString()
-        ].concat(displayTabRoot._compositorArgs());
+        ];
+        if (mon && mon.x !== undefined && mon.x !== null && mon.y !== undefined && mon.y !== null) {
+            cmd.push("--x", Math.round(Number(mon.x)).toString(), "--y", Math.round(Number(mon.y)).toString());
+        }
+        cmd = cmd.concat(displayTabRoot._compositorArgs());
         displayTabRoot.enqueueMonitorApply(cmd);
 
-        displayTabRoot.updateMonitorSetting(monName, "scale", cleanScale);
+        let patches = {};
+        patches[monName] = { scale: cleanScale };
+        displayTabRoot._patchDisplaySettings(patches);
         displayTabRoot._shiftFlushSiblingsForResize(monName, oldBox, updatedList);
     }
 
@@ -647,7 +731,7 @@ GuideTab {
 
     function scheduleExternalMonitorReload() {
         displayTabRoot.refreshDisplaySettings();
-        if (displayTabRoot.visible && !monitorApplyProc.running && displayTabRoot.queuedApplyCmds.length === 0 && displayTabRoot.pendingMonScaleName === "" && Date.now() >= displayTabRoot.scaleLockUntilMs && Date.now() >= displayTabRoot.layoutLockUntilMs && Date.now() >= displayTabRoot.powerLockUntilMs) {
+        if (displayTabRoot.visible && !monitorApplyProc.running && displayTabRoot.queuedApplyCmds.length === 0 && displayTabRoot.pendingMonScaleName === "" && Date.now() >= displayTabRoot.scaleLockUntilMs && Date.now() >= displayTabRoot.layoutLockUntilMs && Date.now() >= displayTabRoot.powerLockUntilMs && Date.now() >= displayTabRoot.modeLockUntilMs) {
             reloadMonitorsDebounceTimer.interval = 260;
             reloadMonitorsDebounceTimer.restart();
         }
@@ -692,6 +776,7 @@ GuideTab {
         function onMonitorRecoveryCompleted() {
             displayTabRoot.powerLockUntilMs = 0;
             displayTabRoot.layoutLockUntilMs = 0;
+            displayTabRoot.modeLockUntilMs = 0;
             displayTabRoot.refreshDisplaySettings();
             if (displayTabRoot.visible) {
                 displayTabRoot.reloadMonitors();

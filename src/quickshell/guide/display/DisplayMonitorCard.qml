@@ -31,6 +31,24 @@ Rectangle {
         return 1.0;
     }
 
+    function resolveFramerateForResolution(resStr, preferredRate) {
+        if (monDelegate.tab && typeof monDelegate.tab.resolveRateForResolution === "function") {
+            return monDelegate.tab.resolveRateForResolution(monDelegate.monitorInfo, resStr, preferredRate);
+        }
+        return preferredRate ? String(preferredRate) : "60";
+    }
+
+    function resolveEffectiveFramerate() {
+        let curRes = (monitorInfo && monitorInfo.dimensions) ? monitorInfo.dimensions : "";
+        if (monitorInfo && monitorInfo.active !== false && monitorInfo.framerate) {
+            return resolveFramerateForResolution(curRes, monitorInfo.framerate);
+        }
+        if (monSettings && monSettings.framerate) {
+            return resolveFramerateForResolution(curRes, monSettings.framerate);
+        }
+        return resolveFramerateForResolution(curRes, (monitorInfo && monitorInfo.framerate) ? monitorInfo.framerate : "60");
+    }
+
     property bool monitorPowered: (monitorInfo && monitorInfo.active !== undefined) ? (monitorInfo.active !== false) : ((monSettings && monSettings.powerEnabled !== undefined) ? Boolean(monSettings.powerEnabled) : true)
     property bool filterEnabled: monSettings && monSettings.enabled !== undefined ? monSettings.enabled : false
     property bool filterAuto: monSettings && monSettings.auto !== undefined ? monSettings.auto : false
@@ -38,7 +56,7 @@ Rectangle {
     property int scheduleEnd: monSettings && monSettings.scheduleEnd !== undefined ? Gamma.normalizeHour(monSettings.scheduleEnd, 5) : 5
     property real currentTemp: monSettings && monSettings.temperature !== undefined ? monSettings.temperature : 50
     property real currentScale: resolveEffectiveScale()
-    property string currentFramerate: (monSettings && monSettings.framerate) ? String(monSettings.framerate) : (monitorInfo && monitorInfo.framerate ? String(monitorInfo.framerate) : "60")
+    property string currentFramerate: resolveEffectiveFramerate()
 
     readonly property var validHyprlandScales: {
         if (!monDelegate.tab || monDelegate.tab.compositor !== "hyprland") return [];
@@ -171,8 +189,11 @@ Rectangle {
                 currentScale = nextScale;
             }
         }
-        if (monSettings.framerate !== undefined) {
-            currentFramerate = String(monSettings.framerate);
+        if (!monDelegate.tab.isModeLocked()) {
+            let nextRate = resolveEffectiveFramerate();
+            if (currentFramerate !== nextRate) {
+                currentFramerate = nextRate;
+            }
         }
     }
 
@@ -187,8 +208,11 @@ Rectangle {
                 currentScale = nextScale;
             }
         }
-        if (monSettings.framerate === undefined && monitorInfo.framerate) {
-            currentFramerate = String(monitorInfo.framerate);
+        if (!monDelegate.tab.isModeLocked()) {
+            let nextRate = resolveEffectiveFramerate();
+            if (currentFramerate !== nextRate) {
+                currentFramerate = nextRate;
+            }
         }
     }
 
@@ -453,16 +477,23 @@ Rectangle {
                         implicitHeight: rootObj.s(32)
                         cornerRadius: rootObj.s(6)
                         options: (monDelegate.monitorInfo.modes && monDelegate.monitorInfo.modes.length > 0) ? monDelegate.monitorInfo.modes : [monDelegate.monitorInfo.dimensions || "1920x1080"]
-                        currentIndex: {
-                            let cur = monDelegate.monitorInfo.dimensions || "1920x1080";
-                            let idx = options.indexOf(cur);
-                            return idx >= 0 ? idx : 0;
-                        }
                         accentColor: ThemeBackend.mauve
                         baseColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         onSelected: function(idx, val) {
-                            monDelegate.tab.applyMonitorResolution(monDelegate.monName, val, monDelegate.currentFramerate || "60");
+                            let nextRate = monDelegate.resolveFramerateForResolution(val, monDelegate.currentFramerate);
+                            monDelegate.currentFramerate = nextRate;
+                            monDelegate.tab.applyMonitorResolution(monDelegate.monName, val, nextRate);
+                        }
+
+                        Binding {
+                            target: resDropdown
+                            property: "currentIndex"
+                            value: {
+                                let cur = monDelegate.monitorInfo.dimensions || "1920x1080";
+                                let idx = resDropdown.options.indexOf(cur);
+                                return idx >= 0 ? idx : 0;
+                            }
                         }
                     }
                 }
@@ -481,19 +512,24 @@ Rectangle {
                         implicitHeight: rootObj.s(32)
                         cornerRadius: rootObj.s(6)
                         options: monDelegate.framerateLabels
-                        currentIndex: {
-                            let cur = monDelegate.currentFramerate;
-                            let idx = monDelegate.availableFramerates.indexOf(cur);
-                            return idx >= 0 ? idx : 0;
-                        }
                         accentColor: ThemeBackend.mauve
                         baseColor: ThemeBackend.surface0
                         textColor: ThemeBackend.text
                         onSelected: function(idx, val) {
                             if (monDelegate.availableFramerates && monDelegate.availableFramerates[idx]) {
-                                let selectedRate = monDelegate.availableFramerates[idx];
+                                let selectedRate = String(monDelegate.availableFramerates[idx]);
                                 monDelegate.currentFramerate = selectedRate;
                                 monDelegate.tab.applyMonitorFramerate(monDelegate.monName, selectedRate);
+                            }
+                        }
+
+                        Binding {
+                            target: rateDropdown
+                            property: "currentIndex"
+                            value: {
+                                let cur = monDelegate.currentFramerate;
+                                let idx = monDelegate.availableFramerates.indexOf(cur);
+                                return idx >= 0 ? idx : 0;
                             }
                         }
                     }

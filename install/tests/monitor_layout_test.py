@@ -262,6 +262,7 @@ class TestMonitorsDetector(unittest.TestCase):
              mock.patch.object(monitors_detector, "get_umbriel_outputs", return_value=None), \
              mock.patch.object(monitors_detector, "get_niri_outputs", return_value=None), \
              mock.patch.object(monitors_detector, "get_hyprland_monitors", return_value=None), \
+             mock.patch.object(monitors_detector, "_saved_monitor_prefs", return_value={}), \
              mock.patch.object(monitors_detector.subprocess, "run", side_effect=OSError("no driftwm")):
             drm_res = monitors_detector.detect_monitors({})
         self.assertEqual([(m["name"], m["x"]) for m in drm_res], [("DP-1", 0), ("DP-2", 2560), ("HDMI-A-1", 4480)])
@@ -484,6 +485,106 @@ class TestMonitorFailSafeRecovery(unittest.TestCase):
         self.assertEqual(len(mons), 1)
         self.assertEqual(mons[0]["name"], "HDMI-A-1")
         self.assertFalse(mons[0]["active"])
+
+    def test_recovery_reads_monitors_detector_modes_and_rates_map(self):
+        candidate = {
+            "name": "DP-1",
+            "active": False,
+            "dimensions": "1920x1080",
+            "framerate": "120",
+            "scale": 1.0,
+            "x": 0,
+            "y": 0,
+            "modes": ["2560x1440", "1920x1080"],
+            "resolutions_map": {"2560x1440": ["165", "144"], "1920x1080": ["120", "60"]},
+        }
+        saved = {"DP-1": {"resolution": "2560x1440", "framerate": "165", "scale": 1.0}}
+        res, rate, sc, pos = monitor_manager._resolve_recovery_params(candidate, saved)
+        self.assertEqual((res, rate, sc, pos), ("2560x1440", "165", 1.0, (0, 0)))
+
+    def test_resolve_mode_clamps_unsupported_framerate_and_non_overlap_power(self):
+        live_dp1 = {
+            "name": "DP-1",
+            "active": True,
+            "dimensions": "2560x1440",
+            "framerate": "165",
+            "scale": 1.0,
+            "x": 0,
+            "y": 0,
+            "resolutions_map": {
+                "2560x1440": ["165", "144", "120", "60"],
+                "1920x1080": ["120", "60"],
+            },
+        }
+        res, rate = monitor_manager._resolve_mode_for_monitor("1920x1080", "165", live_dp1)
+        self.assertEqual((res, rate), ("1920x1080", "120"))
+
+        live_map = {
+            "DP-1": live_dp1,
+            "DP-2": {"name": "DP-2", "active": False, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 0, "y": 0},
+        }
+        safe_pos = monitor_manager._resolve_non_overlapping_pos("DP-2", (0, 0), "1920x1080", 1.0, live_map)
+        self.assertEqual(safe_pos, (2560, 0))
+
+    def test_hyprland_eval_returns_ok_without_double_modeset_and_preserves_live_pos(self):
+        from types import SimpleNamespace
+        calls = []
+
+        def fake_run(cmd, **_kwargs):
+            calls.append(cmd)
+            if cmd[:2] == ["hyprctl", "eval"]:
+                return SimpleNamespace(returncode=0, stdout="ok\n", stderr="")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        with mock.patch.object(monitor_manager.subprocess, "run", side_effect=fake_run):
+            ok = monitor_manager._run_hyprctl_monitor("DP-1", "2560x1440@165", "0x0", 1.0, {}, disabled=False)
+        self.assertTrue(ok)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][:2], ["hyprctl", "eval"])
+        self.assertIn('return "ok"', calls[0][2])
+
+        # Fallback when eval returns unknown/error (legacy .conf Hyprland)
+        calls.clear()
+
+        def fake_legacy_run(cmd, **_kwargs):
+            calls.append(cmd)
+            if cmd[:2] == ["hyprctl", "eval"]:
+                return SimpleNamespace(returncode=0, stdout="unknown request\n", stderr="")
+            return SimpleNamespace(returncode=0, stdout="ok\n", stderr="")
+
+        with mock.patch.object(monitor_manager.subprocess, "run", side_effect=fake_legacy_run):
+            ok = monitor_manager._run_hyprctl_monitor("DP-1", "2560x1440@165", "0x0", 1.0, {}, disabled=None)
+        self.assertTrue(ok)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1][:3], ["hyprctl", "keyword", "monitor"])
+
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_home = Path(tmp)
+            cfg_dir = fake_home / ".config" / "hypr" / "default"
+            cfg_dir.mkdir(parents=True, exist_ok=True)
+            cfg_file = cfg_dir / "monitors.lua"
+            cfg_file.write_text('hl.monitor({\n    output = "",\n    mode = "preferred",\n    position = "auto",\n    scale = 1.0,\n})\n', encoding="utf-8")
+            live_dp2 = {
+                "DP-2": {
+                    "name": "DP-2",
+                    "active": True,
+                    "dimensions": "1920x1080",
+                    "framerate": "60",
+                    "scale": 1.0,
+                    "x": 2560,
+                    "y": 0,
+                    "resolutions_map": {"1920x1080": ["60"], "1280x720": ["60"]},
+                }
+            }
+            with mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=live_dp2), \
+                 mock.patch.object(monitor_manager, "_run_hyprctl_monitor", return_value=True) as mock_h:
+                monitor_manager.apply_hyprland("DP-2", "1280x720", "165", 1.0, {}, x=None, y=None)
+            mock_h.assert_called_once_with("DP-2", "1280x720@60", "2560x0", 1.0, {}, disabled=None)
+            written = cfg_file.read_text(encoding="utf-8")
+            self.assertIn('position = "2560x0"', written)
+            self.assertIn('mode = "1280x720@60"', written)
 
 
 if __name__ == "__main__":

@@ -930,18 +930,46 @@ deploy_package() {
 
         if [ -n "$SRC_COMP_DIR" ]; then
             if [ "$is_update" = "true" ] && [ -d "$TARGET_CONFIG_DIR" ]; then
-                # During update: copy updated repo files, strictly preserving userprefs and custom files
+                # During update: copy updated repo files, strictly preserving userprefs, custom, and monitor configs
                 find "$SRC_COMP_DIR" -type f | while IFS= read -r src_file; do
                     local rel_path="${src_file#$SRC_COMP_DIR/}"
-                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]]; then
+                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* || \
+                          "$rel_path" == "default/monitors.lua" || "$rel_path" == "default/monitors" || \
+                          "$rel_path" == "default/monitors.kdl" || "$rel_path" == "default/monitors.conf" ]]; then
                         if [ ! -e "$TARGET_CONFIG_DIR/$rel_path" ]; then
                             mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
                             cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
                         fi
                         continue
                     fi
+                    local saved_drift_outputs=""
+                    if [[ "$comp" == "driftwm" && "$rel_path" == "config.toml" && -f "$TARGET_CONFIG_DIR/$rel_path" ]]; then
+                        saved_drift_outputs="$(python3 - "$TARGET_CONFIG_DIR/$rel_path" <<'PY' 2>/dev/null || true
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+blocks = re.findall(r'(\[\[outputs\]\](?:(?!\n\[).)*)', text, re.DOTALL)
+if blocks:
+    print("\n".join(b.strip() for b in blocks))
+PY
+)"
+                    fi
                     mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
                     cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
+                    if [ -n "$saved_drift_outputs" ]; then
+                        python3 - "$TARGET_CONFIG_DIR/$rel_path" "$saved_drift_outputs" <<'PY' 2>/dev/null || true
+import re, sys
+path, outputs_text = sys.argv[1], sys.argv[2].strip()
+text = open(path, encoding="utf-8").read()
+text = re.sub(r'\n*\[\[outputs\]\](?:(?!\n\[).)*', '', text, flags=re.DOTALL)
+kb = re.search(r'\n\[keybindings\]', text)
+if kb:
+    pos = kb.start()
+    text = text[:pos].rstrip() + "\n\n" + outputs_text + "\n" + text[pos:]
+else:
+    text = text.rstrip() + "\n\n" + outputs_text + "\n"
+open(path, "w", encoding="utf-8").write(text)
+PY
+                    fi
                 done
             else
                 # Fresh install or reinstall:

@@ -127,6 +127,74 @@ def _live_monitors_map(env):
         return {}
 
 
+def _resolve_mode_for_monitor(res, rate, live_entry=None):
+    """Validate resolution/refresh rate against live supported modes when known."""
+    eff_res = str(res) if res else (str(live_entry.get("dimensions")) if live_entry and live_entry.get("dimensions") else None)
+    eff_rate = str(rate) if rate else (str(live_entry.get("framerate")) if live_entry and live_entry.get("framerate") else None)
+    if eff_res and isinstance(live_entry, dict):
+        rates_map = live_entry.get("resolutions_map") or live_entry.get("resolutionRates") or {}
+        supported = [str(r) for r in (rates_map.get(eff_res) or []) if r]
+        if supported:
+            norm_rate = None
+            if eff_rate:
+                try:
+                    norm_rate = str(int(round(float(eff_rate))))
+                except (TypeError, ValueError):
+                    norm_rate = eff_rate
+            if eff_rate in supported:
+                pass
+            elif norm_rate and norm_rate in supported:
+                eff_rate = norm_rate
+            else:
+                live_rate = str(live_entry.get("framerate")) if live_entry.get("framerate") else None
+                eff_rate = live_rate if (live_rate in supported) else supported[0]
+    return eff_res, eff_rate
+
+
+def _logical_box_dims(res, scale_val, transform="normal"):
+    w, h = 1920, 1080
+    if res and "x" in str(res):
+        try:
+            w_s, h_s = str(res).split("x", 1)
+            w, h = max(1, int(float(w_s))), max(1, int(float(h_s)))
+        except (TypeError, ValueError):
+            w, h = 1920, 1080
+    tr = str(transform or "normal").lower()
+    if "90" in tr or "270" in tr:
+        w, h = h, w
+    sc = _normalize_scale(scale_val if scale_val is not None else 1.0)
+    return max(1, int(round(w / sc))), max(1, int(round(h / sc)))
+
+
+def _resolve_non_overlapping_pos(name, pos, res, scale_val, live_map, fallback_cfg=None):
+    """Avoid placing a re-enabled monitor directly on top of already active displays."""
+    other_boxes = []
+    for other_name, other in (live_map or {}).items():
+        if not other_name or other_name == name or not isinstance(other, dict):
+            continue
+        if other.get("active") is False:
+            continue
+        ow, oh = _logical_box_dims(other.get("dimensions"), other.get("scale", 1.0), other.get("transform", "normal"))
+        ox = int(round(other.get("x", 0) or 0))
+        oy = int(round(other.get("y", 0) or 0))
+        other_boxes.append((ox, oy, ox + ow, oy + oh))
+
+    cx, cy = (int(pos[0]), int(pos[1])) if pos is not None else (
+        int(round((fallback_cfg or {}).get("x", 0) or 0)),
+        int(round((fallback_cfg or {}).get("y", 0) or 0)),
+    )
+    if not other_boxes:
+        return (cx, cy)
+
+    mw, mh = _logical_box_dims(res, scale_val)
+    overlaps = any(cx < bx2 and (cx + mw) > bx1 and cy < by2 and (cy + mh) > by1 for bx1, by1, bx2, by2 in other_boxes)
+    if not overlaps:
+        return (cx, cy)
+
+    max_right = max(bx2 for _, _, bx2, _ in other_boxes)
+    return (int(max_right), 0)
+
+
 def _read_settings_with_backup(settings_path: Path) -> dict:
     for candidate in (settings_path, Path(f"{settings_path}.bak")):
         if not candidate.exists():
@@ -580,17 +648,19 @@ def _run_hyprctl_monitor(name, mode_str, pos_str, scale_val, env, disabled=None)
     ]
     if disabled is not None:
         fields.append(f'disabled = {"true" if disabled else "false"}')
-    lua_cmd = "hl.monitor({ " + ", ".join(fields) + " })"
+    lua_cmd = "hl.monitor({ " + ", ".join(fields) + ' }); return "ok"'
     try:
         r = subprocess.run(["hyprctl", "eval", lua_cmd], env=env, capture_output=True, text=True, timeout=2)
-        if r.returncode == 0 and r.stdout.strip().lower() == "ok":
+        out_l = (r.stdout + r.stderr).strip().lower()
+        if r.returncode == 0 and "ok" in out_l and "error" not in out_l and "unknown" not in out_l and "invalid" not in out_l:
             return True
     except Exception:
         pass
     try:
         spec = f"{name},disable" if disabled else f"{name},{mode_str or 'preferred'},{pos_str or 'auto'},{scale_val}"
         r = subprocess.run(["hyprctl", "keyword", "monitor", spec], env=env, capture_output=True, text=True, timeout=2)
-        return r.returncode == 0 and "unknown" not in (r.stdout + r.stderr).lower()
+        out_l = (r.stdout + r.stderr).strip().lower()
+        return r.returncode == 0 and "unknown" not in out_l and "invalid" not in out_l and not out_l.startswith("err")
     except Exception:
         return False
 
@@ -603,12 +673,13 @@ def apply_hyprland(name, resolution, framerate, scale, env, x=None, y=None):
     old_mode, old_pos, _, old_disabled = _hypr_existing_fields(existing, name)
     is_disabled = (not live.get("active", True)) if live else old_disabled
 
-    res = resolution or live.get("dimensions")
-    rate = framerate or live.get("framerate")
+    res, rate = _resolve_mode_for_monitor(resolution, framerate, live)
     rate_str = f"@{rate}" if rate else ""
     mode_str = f"{res}{rate_str}" if res else (old_mode or "preferred")
     scale_val = _normalize_scale(scale)
-    pos_str = f"{int(round(x))}x{int(round(y))}" if (x is not None and y is not None) else (old_pos or "auto")
+    live_pos = f"{int(round(live['x']))}x{int(round(live['y']))}" if (live and live.get("active", True) and live.get("x") is not None and live.get("y") is not None) else None
+    eff_old_pos = old_pos if (old_pos and old_pos != "auto") else None
+    pos_str = f"{int(round(x))}x{int(round(y))}" if (x is not None and y is not None) else (eff_old_pos or live_pos or old_pos or "auto")
 
     if not _run_hyprctl_monitor(name, mode_str, pos_str, scale_val, env, disabled=True if is_disabled else None):
         pos = (int(round(x)), int(round(y))) if (x is not None and y is not None) else None
@@ -652,8 +723,7 @@ def apply_power_hyprland(name, enabled, res, rate, scale_val, pos, env):
     existing = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
     old_mode, old_pos, old_scale, _ = _hypr_existing_fields(existing, name)
     live = _live_monitors_map(env).get(name, {})
-    eff_res = res or live.get("dimensions")
-    eff_rate = rate or live.get("framerate")
+    eff_res, eff_rate = _resolve_mode_for_monitor(res, rate, live)
     mode_str = f"{eff_res}@{eff_rate}" if (eff_res and eff_rate) else (old_mode or eff_res or "preferred")
     pos_str = f"{int(pos[0])}x{int(pos[1])}" if pos is not None else (old_pos or "auto")
     sc = _normalize_scale(scale_val if scale_val is not None else (old_scale or 1.0))
@@ -1346,8 +1416,8 @@ def _pick_recovery_candidate(candidates, saved_cfg):
 def _resolve_recovery_params(candidate, saved_cfg):
     name = candidate["name"]
     saved_m = saved_cfg.get(name, {}) if isinstance(saved_cfg.get(name), dict) else {}
-    avail_res = [str(r) for r in (candidate.get("resolutions") or []) if r]
-    rates_map = candidate.get("resolutionRates") or {}
+    avail_res = [str(r) for r in (candidate.get("resolutions") or candidate.get("modes") or []) if r]
+    rates_map = candidate.get("resolutionRates") or candidate.get("resolutions_map") or {}
 
     saved_res = str(saved_m["resolution"]) if saved_m.get("resolution") else None
     live_res = str(candidate["dimensions"]) if candidate.get("dimensions") else None
@@ -1525,16 +1595,21 @@ def main():
         return
 
     if args.action == "set":
+        live_m = _live_monitors_map(env).get(args.name, {})
+        eff_res = args.resolution
+        eff_rate = args.framerate
+        if args.resolution or args.framerate:
+            eff_res, eff_rate = _resolve_mode_for_monitor(args.resolution, args.framerate, live_m)
         update_serpantinum_settings_batch([{
             "name": args.name,
-            "resolution": args.resolution,
-            "framerate": args.framerate,
+            "resolution": eff_res,
+            "framerate": eff_rate,
             "scale": args.scale,
             "x": args.x,
             "y": args.y,
         }])
         handler = _SET_HANDLERS.get(comp, apply_generic)
-        handler(args.name, args.resolution, args.framerate, args.scale, env, x=args.x, y=args.y)
+        handler(args.name, eff_res, eff_rate, args.scale, env, x=args.x, y=args.y)
         print(json.dumps({"success": True, "compositor": comp, "output": args.name}))
         return
 
@@ -1572,12 +1647,16 @@ def main():
             sys.exit(1)
 
         live_m = live_map.get(args.name, {})
-        res = args.resolution or live_m.get("dimensions")
-        rate = args.framerate or live_m.get("framerate")
+        res, rate = _resolve_mode_for_monitor(args.resolution, args.framerate, live_m)
         sc = _normalize_scale(args.scale if args.scale is not None else live_m.get("scale", 1.0))
-        pos = (int(args.x), int(args.y)) if (args.x is not None and args.y is not None) else (
+        req_pos = (int(args.x), int(args.y)) if (args.x is not None and args.y is not None) else (
             (int(live_m.get("x", 0)), int(live_m.get("y", 0))) if live_m else None
         )
+        if enabled:
+            saved_m = _saved_display_monitors().get(args.name, {})
+            pos = _resolve_non_overlapping_pos(args.name, req_pos, res, sc, live_map, fallback_cfg=saved_m)
+        else:
+            pos = req_pos
         update_serpantinum_settings_batch([{
             "name": args.name,
             "resolution": res,

@@ -541,6 +541,67 @@ class TestInstallerIntegration(unittest.TestCase):
             self.assertIn("Waiting for background update", proc.stderr)
             self.assertTrue((base / "current").is_symlink())
 
+    def test_update_preserves_monitor_configs_across_compositors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stub_bin = root / "stub_bin"
+            sys_prefix = root / "usr_local"
+            make_stub_sudo(stub_bin)
+            env = self._base_env(root, stub_bin, sys_prefix)
+            repo = make_installer_repo(root, version="2.9.1.47", system_rev=1)
+            make_fake_libexec(root / "home" / ".local" / "share" / "serpantinum" / "bin")
+
+            # Seed repo with default templates for all compositors
+            comp_files = {
+                "hyprland/default/monitors.lua": 'hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1.0 })\n',
+                "sway/default/monitors": "output * {\n    scale 1.0\n}\n",
+                "niri/default/monitors.kdl": "// default niri\n",
+                "mango/default/monitors.conf": "# default mango\n",
+                "driftwm/config.toml": 'mod_key = "super"\n\n[keybindings]\n"mod+q" = "close-window"\n',
+            }
+            for rel, body in comp_files.items():
+                fp = repo / "compositors" / rel
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_text(body, encoding="utf-8")
+
+            # Seed user config files representing custom monitor resolutions & layout
+            cfg = root / "home" / ".config"
+            user_files = {
+                "hypr/default/monitors.lua": 'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.0,\n})\n',
+                "sway/default/monitors": 'output "DP-1" {\n    mode 2560x1440@165Hz\n    position 0 0\n}\n',
+                "niri/default/monitors.kdl": 'output "DP-1" {\n    mode "2560x1440@165"\n    position x=0 y=0\n}\n',
+                "mango/default/monitors.conf": "monitor_rule=name:DP-1,width:2560,height:1440,refresh:165,scale:1,x:0,y:0\n",
+                "driftwm/config.toml": 'mod_key = "alt"\n\n[[outputs]]\nname = "DP-1"\nmode = "2560x1440@165"\nposition = [0, 0]\n\n[keybindings]\n"mod+q" = "close-window"\n',
+            }
+            for rel, body in user_files.items():
+                fp = cfg / rel
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_text(body, encoding="utf-8")
+
+            script = (
+                "set -euo pipefail\n"
+                f'REPO_ROOT="{repo}"\n'
+                f'source "{repo}/src/scripts/i18n.sh"\n'
+                f'source "{repo}/install/modules/daemons.sh"\n'
+                f'source "{repo}/install/modules/deps.sh"\n'
+                f'source "{repo}/install/modules/deploy.sh"\n'
+                'configure_keyboard_layout() { :; }\n'
+                'configure_driftwm_bookmarks() { :; }\n'
+                'setup_pam_service() { :; }\n'
+                'deploy_package "$REPO_ROOT" "old" "new" "false" "current" hyprland sway niri mango driftwm\n'
+            )
+            proc = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+
+            self.assertIn('mode = "2560x1440@165"', (cfg / "hypr" / "default" / "monitors.lua").read_text(encoding="utf-8"))
+            self.assertIn("mode 2560x1440@165Hz", (cfg / "sway" / "default" / "monitors").read_text(encoding="utf-8"))
+            self.assertIn('mode "2560x1440@165"', (cfg / "niri" / "default" / "monitors.kdl").read_text(encoding="utf-8"))
+            self.assertIn("width:2560,height:1440", (cfg / "mango" / "default" / "monitors.conf").read_text(encoding="utf-8"))
+            drift_text = (cfg / "driftwm" / "config.toml").read_text(encoding="utf-8")
+            self.assertIn('mod_key = "super"', drift_text)
+            self.assertIn('[[outputs]]', drift_text)
+            self.assertIn('mode = "2560x1440@165"', drift_text)
+
 
 if __name__ == "__main__":
     unittest.main()

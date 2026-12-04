@@ -1,3 +1,10 @@
+### 2.9.1.47
+
+- **Display Resolution, Refresh Rate & Multi-Monitor Fixes (`monitor_manager.py`, `DisplayMainState.qml`, `DisplayMonitorCard.qml`, `Compositor.qml`, `deploy.sh`, `monitor_layout_test.py`, `bar_modules_qml_test.py`, `test_installer_integration.py`)**:
+  - Preserved persisted compositor monitor configs (`default/monitors.lua`, `default/monitors`, `default/monitors.kdl`, `default/monitors.conf`, and `driftwm/config.toml` `[[outputs]]` blocks) across `install/modules/deploy.sh` updates so updates never reset monitor resolutions, refresh rates, scales, or layouts back to `preferred` / `auto`.
+  - Fixed Hyprland double modesets in `_run_hyprctl_monitor` (`monitor_manager.py`) and `Compositor.qml` (`hl.monitor(...); return "ok"` before keyword fallback), preserved live `(x, y)` coordinates when resolution/scale changes omit `--x`/`--y`, and fixed `_resolve_recovery_params()` to read `monitors_detector`'s `"modes"` and `"resolutions_map"` keys.
+  - Added mode/refresh-rate validation (`_resolve_mode_for_monitor` & `resolveRateForResolution`) and declarative `Binding` items for `resDropdown`/`rateDropdown` in `DisplayMonitorCard.qml` (preventing `Dropdown` clicks from breaking QML index bindings or sending unsupported `resolution@framerate` combinations like `1920x1080@165`), synced `currentFramerate` to live active monitor output, fixed 4-decimal `1/120` fractional scale precision in `normalizeScaleFactor()`, guarded `set-power` / `applyMonitorPower` against overlapping `(0, 0)` monitor stacking, and removed concurrent `Config.setSetting` overwrites racing `monitor_manager.py`.
+
 ### 2.9.1.46
 
 - **Upstream Merge (`v2.7.0..v2.7.1`, `838617d5`) & Self-Update Integration**: Merged upstream Serpantinum updates while keeping Selion architecture, exclusions, and multi-compositor support intact:
