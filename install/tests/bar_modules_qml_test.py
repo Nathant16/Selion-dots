@@ -157,9 +157,13 @@ class TestBarModulesQml(unittest.TestCase):
 
         disp_state = (REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMainState.qml").read_text(encoding="utf-8")
         self.assertIn("resolveNonOverlappingPosition(", disp_state)
+        self.assertIn("_findContiguousPosition(", disp_state)
         self.assertIn("resolveRateForResolution(", disp_state)
         self.assertIn("Math.round(num * 10000) / 10000", disp_state)
         self.assertIn("overlapsNew", disp_state)
+        self.assertIn("suppressMonitorSyncUntil(", disp_state)
+        self.assertIn("onMonitorRecoveryCompleted()", disp_state)
+        self.assertNotIn("resolution: m.dimensions", disp_state)
 
         mig_repair = REPO_ROOT / "src" / "scripts" / "update" / "migrations" / "0001-repair-monitor-layout.sh"
         self.assertTrue(mig_repair.is_file())
@@ -172,6 +176,14 @@ class TestBarModulesQml(unittest.TestCase):
 
         comp_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml").read_text(encoding="utf-8")
         self.assertIn('return "ok"', comp_qml)
+        self.assertIn("function runMonitorSync(", comp_qml)
+        self.assertIn("function scheduleMonitorSync(", comp_qml)
+        self.assertIn("function suppressMonitorSyncUntil(", comp_qml)
+        self.assertIn('"repair", "--apply"', comp_qml)
+        self.assertIn("root.scheduleMonitorSync(1200)", comp_qml)
+
+        idle_qml = (REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml").read_text(encoding="utf-8")
+        self.assertIn("Compositor.runMonitorSync()", idle_qml)
 
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
@@ -200,6 +212,7 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "Shell.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Updater.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml"),

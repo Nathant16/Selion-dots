@@ -1,3 +1,10 @@
+### 2.9.1.49
+
+- **Post-Hibernate Monitor Sync, Contiguous 2D Gap/Stack Prevention & Layout Mode Preservation (`monitor_manager.py`, `Compositor.qml`, `Idle.qml`, `DisplayMainState.qml`, `monitor_layout_test.py`, `bar_modules_qml_test.py`)**:
+  - Updated `apply_layout_*` across all 6 compositors (`hyprland`, `sway`, `niri`, `mango`, `driftwm`, `umbriel`), `apply_hyprland`, and `set-power` in `monitor_manager.py` (via shared `_resolve_layout_item_spec`) plus `DisplayMainState.qml` (`applyMonitorLayout` / `applyMonitorPower`) to stop overwriting saved compositor configs and `settings.json` with transient live fallback modes (such as `1920x1080@120` over a saved `2560x1440@165`) when only monitor positions or power states change.
+  - Added startup (`1200ms`), output hotplug (`monitoradded` / `screenCount` delta), and post-wake/post-hibernate (`Idle.qml` `dpmsWakeRetryTimer` stages at `1800ms`/`4000ms`) debounced `Compositor.runMonitorSync()` calls running `monitor_manager.py repair --apply` (with `suppressMonitorSyncUntil()` UI locks), restoring saved QHD/HiDPI modes after GPU/DisplayPort link training settles and un-stacking `(0, 0)` wake collisions.
+  - Replaced pure overlap-only checks in `_resolve_overlaps_in_entries`, `_resolve_non_overlapping_pos`, `resolveNonOverlappingPosition`, and `_shiftFlushSiblingsForResize` with edge-adjacency geometry (`_boxes_overlap`, `_boxes_touch`, `_attach_to_placed` / `_findContiguousPosition`) so monitors neither overlap nor drift apart with uncrossable cursor gaps or diagonal corner-only contacts, while preserving valid left/right/vertical/L-shaped layouts and keeping live fallbacks flush without erasing saved higher resolutions.
+
 ### 2.9.1.48
 
 - **Automatic Monitor Layout Repair on Updates & Multi-Path Upgrade Hardening (`monitor_manager.py`, `0001-repair-monitor-layout.sh`, `deploy.sh`, `DisplayMainState.qml`, `SELION_CHANGES.md`, `monitor_layout_test.py`, `test_installer_integration.py`, `bar_modules_qml_test.py`)**:

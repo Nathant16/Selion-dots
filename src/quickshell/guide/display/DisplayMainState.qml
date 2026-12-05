@@ -118,25 +118,119 @@ GuideTab {
         displayTabRoot.displaySettings = current;
     }
 
+    function _boxesOverlap(a, b) {
+        return a.x < (b.x + b.logW) && (a.x + a.logW) > b.x && a.y < (b.y + b.logH) && (a.y + a.logH) > b.y;
+    }
+
+    function _boxesTouch(a, b) {
+        let ax2 = a.x + a.logW;
+        let ay2 = a.y + a.logH;
+        let bx2 = b.x + b.logW;
+        let by2 = b.y + b.logH;
+        let horiz = (ax2 === b.x || bx2 === a.x) && Math.min(ay2, by2) > Math.max(a.y, b.y);
+        let vert = (ay2 === b.y || by2 === a.y) && Math.min(ax2, bx2) > Math.max(a.x, b.x);
+        return horiz || vert;
+    }
+
+    function _findContiguousPosition(candX, candY, logW, logH, placedBoxes) {
+        if (!placedBoxes || placedBoxes.length === 0) {
+            return { x: candX, y: candY };
+        }
+        let exactOrigin = false;
+        let rightmost = placedBoxes[0];
+        for (let i = 0; i < placedBoxes.length; i++) {
+            let b = placedBoxes[i];
+            if (candX === b.x && candY === b.y) exactOrigin = true;
+            if ((b.x + b.logW) > (rightmost.x + rightmost.logW) || ((b.x + b.logW) === (rightmost.x + rightmost.logW) && b.y < rightmost.y)) {
+                rightmost = b;
+            }
+        }
+
+        let cands = [];
+        let seen = {};
+        function tryAdd(nx, ny) {
+            let ix = Math.round(nx);
+            let iy = Math.round(ny);
+            let key = ix + "," + iy;
+            if (seen[key]) return;
+            seen[key] = true;
+            let candBox = { x: ix, y: iy, logW: logW, logH: logH };
+            let touchesAny = false;
+            for (let j = 0; j < placedBoxes.length; j++) {
+                let pb = placedBoxes[j];
+                if (displayTabRoot._boxesOverlap(candBox, pb)) return;
+                if (displayTabRoot._boxesTouch(candBox, pb)) touchesAny = true;
+            }
+            if (touchesAny) {
+                cands.push({ x: ix, y: iy });
+            }
+        }
+
+        for (let k = 0; k < placedBoxes.length; k++) {
+            let box = placedBoxes[k];
+            let sharesY = Math.min(candY + logH, box.y + box.logH) > Math.max(candY, box.y);
+            let sharesX = Math.min(candX + logW, box.x + box.logW) > Math.max(candX, box.x);
+            let yOpts = sharesY ? [candY, box.y, box.y + box.logH - logH] : [box.y, box.y + box.logH - logH];
+            let xOpts = sharesX ? [candX, box.x, box.x + box.logW - logW] : [box.x, box.x + box.logW - logW];
+            for (let yi = 0; yi < yOpts.length; yi++) {
+                tryAdd(box.x + box.logW, yOpts[yi]);
+                tryAdd(box.x - logW, yOpts[yi]);
+            }
+            for (let xi = 0; xi < xOpts.length; xi++) {
+                tryAdd(xOpts[xi], box.y + box.logH);
+                tryAdd(xOpts[xi], box.y - logH);
+            }
+        }
+        tryAdd(rightmost.x + rightmost.logW, rightmost.y);
+
+        if (cands.length === 0) {
+            return { x: rightmost.x + rightmost.logW, y: rightmost.y };
+        }
+
+        if (exactOrigin) {
+            let bestRight = null;
+            for (let r = 0; r < cands.length; r++) {
+                let cp = cands[r];
+                if (cp.y === candY && cp.x > candX) {
+                    if (!bestRight || cp.x < bestRight.x) {
+                        bestRight = cp;
+                    }
+                }
+            }
+            if (bestRight) return bestRight;
+        }
+
+        let best = cands[0];
+        let bestDist = (best.x - candX) * (best.x - candX) + (best.y - candY) * (best.y - candY);
+        for (let c = 1; c < cands.length; c++) {
+            let p = cands[c];
+            let d = (p.x - candX) * (p.x - candX) + (p.y - candY) * (p.y - candY);
+            if (d < bestDist || (d === bestDist && (Math.abs(p.y) < Math.abs(best.y) || (Math.abs(p.y) === Math.abs(best.y) && p.x < best.x)))) {
+                best = p;
+                bestDist = d;
+            }
+        }
+        return best;
+    }
+
     function resolveNonOverlappingPosition(monName, candX, candY, targetMon) {
         let monBox = displayTabRoot.logicalBoxFor(targetMon);
-        let maxRight = 0;
-        let overlaps = false;
-        let hasOtherActive = false;
+        let otherBoxes = [];
         for (let i = 0; i < displayTabRoot.monitorsList.length; i++) {
             let m = displayTabRoot.monitorsList[i];
             if (!m || !m.name || m.name === monName || m.active === false) continue;
-            hasOtherActive = true;
-            let b = displayTabRoot.logicalBoxFor(m);
-            if (b.x + b.logW > maxRight) maxRight = b.x + b.logW;
-            if (candX < (b.x + b.logW) && (candX + monBox.logW) > b.x && candY < (b.y + b.logH) && (candY + monBox.logH) > b.y) {
-                overlaps = true;
-            }
+            otherBoxes.push(displayTabRoot.logicalBoxFor(m));
         }
-        if (hasOtherActive && overlaps) {
-            return { x: maxRight, y: 0 };
+        if (otherBoxes.length === 0) {
+            return { x: candX, y: candY };
         }
-        return { x: candX, y: candY };
+        let candBox = { x: candX, y: candY, logW: monBox.logW, logH: monBox.logH };
+        let overlaps = otherBoxes.some(b => displayTabRoot._boxesOverlap(candBox, b));
+        let touches = otherBoxes.some(b => displayTabRoot._boxesTouch(candBox, b));
+        if (!overlaps && touches) {
+            return { x: candX, y: candY };
+        }
+        return displayTabRoot._findContiguousPosition(candX, candY, monBox.logW, monBox.logH, otherBoxes);
     }
 
     function resolveRateForResolution(monObj, resStr, preferredRate) {
@@ -307,12 +401,18 @@ GuideTab {
             if (Date.now() < displayTabRoot.modeLockUntilMs) {
                 displayTabRoot.modeLockUntilMs = Date.now() + 500;
             }
+            if (typeof Compositor !== "undefined" && Compositor.suppressMonitorSyncUntil) {
+                Compositor.suppressMonitorSyncUntil(1200);
+            }
             reloadMonitorsDebounceTimer.interval = 350;
             reloadMonitorsDebounceTimer.restart();
         }
     }
 
     function enqueueMonitorApply(cmd) {
+        if (typeof Compositor !== "undefined" && Compositor.suppressMonitorSyncUntil) {
+            Compositor.suppressMonitorSyncUntil(3500);
+        }
         if (monitorApplyProc.running) {
             let nextQueue = displayTabRoot.queuedApplyCmds.slice();
             nextQueue.push(cmd);
@@ -416,13 +516,25 @@ GuideTab {
 
         displayTabRoot.powerLockUntilMs = Date.now() + 2500;
 
-        let resStr = mon ? (mon.dimensions || "1920x1080") : "1920x1080";
-        let rateStr = displayTabRoot.resolveRateForResolution(mon, resStr, mon ? mon.framerate : "60");
-        let scaleVal = displayTabRoot.normalizeScaleFactor(mon && mon.scale !== undefined ? mon.scale : 1.0);
-        let px = (mon && mon.x !== undefined && mon.x !== null) ? Math.round(Number(mon.x)) : 0;
-        let py = (mon && mon.y !== undefined && mon.y !== null) ? Math.round(Number(mon.y)) : 0;
+        let savedMon = (displayTabRoot.displaySettings && displayTabRoot.displaySettings.monitors && displayTabRoot.displaySettings.monitors[monName])
+            ? displayTabRoot.displaySettings.monitors[monName]
+            : null;
+        let savedRes = (savedMon && savedMon.resolution) ? String(savedMon.resolution) : "";
+        let rMap = (mon && mon.resolutions_map) ? mon.resolutions_map : null;
+        let canUseSavedRes = savedRes !== "" && (!nextEnabled || (mon && mon.active === false && !rMap) || (rMap && rMap[savedRes] && rMap[savedRes].length > 0));
+        let resStr = canUseSavedRes ? savedRes : (mon ? (mon.dimensions || "1920x1080") : "1920x1080");
+        let savedRate = (savedMon && savedMon.framerate) ? String(savedMon.framerate) : "";
+        let rateStr = displayTabRoot.resolveRateForResolution(mon, resStr, savedRate !== "" ? savedRate : (mon ? mon.framerate : "60"));
+        let scaleVal = displayTabRoot.normalizeScaleFactor(
+            (!nextEnabled && savedMon && savedMon.scale !== undefined)
+                ? savedMon.scale
+                : ((mon && mon.scale !== undefined) ? mon.scale : ((savedMon && savedMon.scale !== undefined) ? savedMon.scale : 1.0))
+        );
+        let px = (mon && mon.x !== undefined && mon.x !== null) ? Math.round(Number(mon.x)) : ((savedMon && savedMon.x !== undefined) ? Math.round(Number(savedMon.x)) : 0);
+        let py = (mon && mon.y !== undefined && mon.y !== null) ? Math.round(Number(mon.y)) : ((savedMon && savedMon.y !== undefined) ? Math.round(Number(savedMon.y)) : 0);
         if (nextEnabled && mon) {
-            let safePos = displayTabRoot.resolveNonOverlappingPosition(monName, px, py, mon);
+            let boxTarget = Object.assign({}, mon, { dimensions: resStr, scale: scaleVal });
+            let safePos = displayTabRoot.resolveNonOverlappingPosition(monName, px, py, boxTarget);
             px = safePos.x;
             py = safePos.y;
         }
@@ -432,6 +544,9 @@ GuideTab {
             let copy = Object.assign({}, m);
             copy.active = nextEnabled;
             if (nextEnabled) {
+                copy.dimensions = resStr;
+                copy.framerate = rateStr;
+                copy.scale = scaleVal;
                 copy.x = px;
                 copy.y = py;
             }
@@ -456,12 +571,13 @@ GuideTab {
             "set-power",
             "--name", monName,
             "--enabled", nextEnabled ? "1" : "0",
-            "--resolution", resStr,
-            "--framerate", rateStr,
-            "--scale", scaleVal.toString(),
             "--x", px.toString(),
             "--y", py.toString()
-        ].concat(displayTabRoot._compositorArgs());
+        ];
+        if (nextEnabled) {
+            cmd.push("--resolution", resStr, "--framerate", rateStr, "--scale", scaleVal.toString());
+        }
+        cmd = cmd.concat(displayTabRoot._compositorArgs());
         displayTabRoot.enqueueMonitorApply(cmd);
     }
 
@@ -500,10 +616,7 @@ GuideTab {
             payload.push({
                 name: m.name,
                 x: px,
-                y: py,
-                resolution: m.dimensions || "1920x1080",
-                framerate: m.framerate || "60",
-                scale: m.scale !== undefined ? Number(m.scale) : 1.0
+                y: py
             });
         }
         displayTabRoot._patchDisplaySettings(patches);
@@ -524,7 +637,7 @@ GuideTab {
         let dx = newBox.logW - oldBox.logW;
         let dy = newBox.logH - oldBox.logH;
 
-        let shifted = [];
+        let candidateItems = [];
         let changedAny = false;
         let maxRight = newBox.x + newBox.logW;
         for (let i = 0; i < updatedList.length; i++) {
@@ -558,8 +671,35 @@ GuideTab {
             if (nx + b.logW > maxRight) {
                 maxRight = nx + b.logW;
             }
-            shifted.push({ name: m.name, x: nx, y: ny });
+            candidateItems.push({ name: m.name, x: nx, y: ny, logW: b.logW, logH: b.logH, active: m.active !== false });
         }
+
+        // Guarantee every active sibling stays contiguous and non-overlapping against newBox + siblings
+        let placedBoxes = [newBox];
+        let shifted = [];
+        for (let j = 0; j < candidateItems.length; j++) {
+            let item = candidateItems[j];
+            if (item.name === changedMonName || !item.active) {
+                shifted.push({ name: item.name, x: item.x, y: item.y });
+                continue;
+            }
+            let candBox = { x: item.x, y: item.y, logW: item.logW, logH: item.logH };
+            let overlapsAny = placedBoxes.some(pb => displayTabRoot._boxesOverlap(candBox, pb));
+            let touchesAny = placedBoxes.some(pb => displayTabRoot._boxesTouch(candBox, pb));
+            let fx = item.x;
+            let fy = item.y;
+            if (overlapsAny || !touchesAny) {
+                let attached = displayTabRoot._findContiguousPosition(item.x, item.y, item.logW, item.logH, placedBoxes);
+                if (attached.x !== item.x || attached.y !== item.y) {
+                    changedAny = true;
+                }
+                fx = attached.x;
+                fy = attached.y;
+            }
+            placedBoxes.push({ x: fx, y: fy, logW: item.logW, logH: item.logH });
+            shifted.push({ name: item.name, x: fx, y: fy });
+        }
+
         if (changedAny) {
             displayTabRoot.applyMonitorLayout(shifted);
         }
@@ -755,6 +895,13 @@ GuideTab {
     Connections {
         target: Quickshell
         function onScreensChanged() {
+            displayTabRoot.scheduleExternalMonitorReload();
+        }
+    }
+
+    Connections {
+        target: Compositor
+        function onMonitorRecoveryCompleted() {
             displayTabRoot.scheduleExternalMonitorReload();
         }
     }

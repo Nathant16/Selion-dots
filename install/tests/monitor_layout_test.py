@@ -698,6 +698,244 @@ class TestMonitorFailSafeRecovery(unittest.TestCase):
             self.assertEqual(res2["repaired_settings"], {})
             self.assertEqual(res2["applied_outputs"], [])
 
+    def test_resolve_overlaps_closes_gaps_and_diagonal_corners_while_preserving_valid_layouts(self):
+        # Horizontal gap (DP-1 1920x1080 at 0,0 and DP-2 at 2560,0) snaps flush
+        self.assertEqual(
+            monitor_manager._resolve_overlaps_in_entries([
+                {"name": "DP-1", "res": "1920x1080", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+                {"name": "DP-2", "res": "1920x1080", "scale": 1.0, "pos": (2560, 0), "disabled": False, "mirror": False},
+            ]),
+            {"DP-2": (1920, 0)},
+        )
+
+        # Vertical gap preserves vertical stacking rather than flipping horizontal
+        self.assertEqual(
+            monitor_manager._resolve_overlaps_in_entries([
+                {"name": "DP-1", "res": "1920x1080", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+                {"name": "DP-2", "res": "1920x1080", "scale": 1.0, "pos": (0, 1440), "disabled": False, "mirror": False},
+            ]),
+            {"DP-2": (0, 1080)},
+        )
+
+        # Diagonal corner-only contact (0px shared edge) snaps flush so cursor can cross
+        self.assertEqual(
+            monitor_manager._resolve_overlaps_in_entries([
+                {"name": "DP-1", "res": "1920x1080", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+                {"name": "DP-2", "res": "1920x1080", "scale": 1.0, "pos": (1920, 1080), "disabled": False, "mirror": False},
+            ]),
+            {"DP-2": (1920, 0)},
+        )
+
+        # Exact-origin 3-monitor stack packs side-by-side left to right
+        self.assertEqual(
+            monitor_manager._resolve_overlaps_in_entries([
+                {"name": "DP-1", "res": "2560x1440", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+                {"name": "DP-2", "res": "1920x1080", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+                {"name": "DP-3", "res": "1920x1080", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+            ]),
+            {"DP-2": (2560, 0), "DP-3": (4480, 0)},
+        )
+
+        # Valid flush left, flush bottom, and 3-monitor L-shape remain completely untouched
+        self.assertEqual(
+            monitor_manager._resolve_overlaps_in_entries([
+                {"name": "DP-1", "res": "2560x1440", "scale": 1.0, "pos": (-2560, 0), "disabled": False, "mirror": False},
+                {"name": "DP-2", "res": "1920x1080", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+            ]),
+            {},
+        )
+        self.assertEqual(
+            monitor_manager._resolve_overlaps_in_entries([
+                {"name": "DP-1", "res": "2560x1440", "scale": 1.0, "pos": (0, 0), "disabled": False, "mirror": False},
+                {"name": "DP-2", "res": "1920x1080", "scale": 1.0, "pos": (0, 1440), "disabled": False, "mirror": False},
+                {"name": "DP-3", "res": "1920x1080", "scale": 1.0, "pos": (2560, 0), "disabled": False, "mirror": False},
+            ]),
+            {},
+        )
+
+        # Re-enabling DP-2 when DP-1 shrunk closes the gap instead of sticking at 2560,0
+        live_map = {
+            "DP-1": {"name": "DP-1", "active": True, "dimensions": "1920x1080", "framerate": "120", "scale": 1.0, "x": 0, "y": 0},
+        }
+        self.assertEqual(
+            monitor_manager._resolve_non_overlapping_pos("DP-2", (2560, 0), "1920x1080", 1.0, live_map),
+            (1920, 0),
+        )
+
+    def test_set_layout_never_clobbers_saved_qhd_with_live_fhd_fallback(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_home = Path(tmp)
+            cfg = fake_home / ".config"
+            settings_file = cfg / "serpantinum" / "settings.json"
+            settings_file.parent.mkdir(parents=True, exist_ok=True)
+            settings_file.write_text(
+                json.dumps({
+                    "display": {
+                        "monitors": {
+                            "DP-1": {"resolution": "2560x1440", "framerate": "165", "scale": 1.25, "x": 0, "y": 0},
+                            "DP-2": {"resolution": "1920x1080", "framerate": "60", "scale": 1.0, "x": 2048, "y": 0},
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            seed_files = {
+                "hypr/default/monitors.lua": (
+                    'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.25,\n})\n\n'
+                    'hl.monitor({\n    output = "DP-2",\n    mode = "1920x1080@60",\n    position = "2048x0",\n    scale = 1.0,\n})\n'
+                ),
+                "sway/default/monitors": (
+                    'output "DP-1" {\n    mode 2560x1440@165Hz\n    scale 1.25\n    position 0 0\n}\n'
+                    'output "DP-2" {\n    mode 1920x1080@60Hz\n    scale 1.0\n    position 2048 0\n}\n'
+                ),
+                "niri/default/monitors.kdl": (
+                    'output "DP-1" {\n    mode "2560x1440@165"\n    scale 1.25\n    position x=0 y=0\n}\n'
+                    'output "DP-2" {\n    mode "1920x1080@60"\n    scale 1.0\n    position x=2048 y=0\n}\n'
+                ),
+                "mango/default/monitors.conf": (
+                    "monitor_rule=name:DP-1,width:2560,height:1440,refresh:165,scale:1.25,x:0,y:0\n"
+                    "monitor_rule=name:DP-2,width:1920,height:1080,refresh:60,scale:1,x:2048,y:0\n"
+                ),
+                "driftwm/config.toml": (
+                    '[[outputs]]\nname = "DP-1"\nscale = 1.25\nposition = [0, 0]\nmode = "2560x1440@165"\n\n'
+                    '[[outputs]]\nname = "DP-2"\nscale = 1.0\nposition = [2048, 0]\nmode = "1920x1080@60"\n'
+                ),
+                "umbriel/config/monitors.toml": (
+                    '[output."DP-1"]\nmode = "2560x1440@165"\nscale = 1.25\nposition = [0, 0]\n\n'
+                    '[output."DP-2"]\nmode = "1920x1080@60"\nscale = 1.0\nposition = [2048, 0]\n'
+                ),
+            }
+            for rel, body in seed_files.items():
+                p = cfg / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(body, encoding="utf-8")
+
+            degraded_live = {
+                "DP-1": {"name": "DP-1", "active": True, "dimensions": "1920x1080", "framerate": "120", "scale": 1.0, "x": 0, "y": 0},
+                "DP-2": {"name": "DP-2", "active": True, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 1920, "y": 0},
+            }
+            layout_items = [{"name": "DP-1", "x": 0, "y": 0}, {"name": "DP-2", "x": 2048, "y": 0}]
+
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_file)}), \
+                 mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=degraded_live), \
+                 mock.patch.object(monitor_manager, "_run_hyprctl_monitor", return_value=True), \
+                 mock.patch.object(monitor_manager.subprocess, "run"):
+                for handler in (
+                    monitor_manager.apply_layout_hyprland,
+                    monitor_manager.apply_layout_sway,
+                    monitor_manager.apply_layout_niri,
+                    monitor_manager.apply_layout_mango,
+                    monitor_manager.apply_layout_driftwm,
+                    monitor_manager.apply_layout_umbriel,
+                ):
+                    handler(layout_items, {}, degraded_live)
+
+                with mock.patch.object(sys, "argv", ["monitor_manager.py", "set-layout", "--compositor", "hyprland", "--layout", json.dumps(layout_items)]):
+                    monitor_manager.main()
+
+            self.assertIn('mode = "2560x1440@165"', (cfg / "hypr/default/monitors.lua").read_text(encoding="utf-8"))
+            self.assertIn("scale = 1.25", (cfg / "hypr/default/monitors.lua").read_text(encoding="utf-8"))
+            self.assertIn("mode 2560x1440@165Hz", (cfg / "sway/default/monitors").read_text(encoding="utf-8"))
+            self.assertIn('mode "2560x1440@165"', (cfg / "niri/default/monitors.kdl").read_text(encoding="utf-8"))
+            self.assertIn("width:2560,height:1440,refresh:165,scale:1.25", (cfg / "mango/default/monitors.conf").read_text(encoding="utf-8"))
+            self.assertIn('mode = "2560x1440@165"', (cfg / "driftwm/config.toml").read_text(encoding="utf-8"))
+            self.assertIn('mode = "2560x1440@165"', (cfg / "umbriel/config/monitors.toml").read_text(encoding="utf-8"))
+            saved_after = json.loads(settings_file.read_text(encoding="utf-8"))["display"]["monitors"]
+            self.assertEqual(saved_after["DP-1"]["resolution"], "2560x1440")
+            self.assertEqual(saved_after["DP-1"]["framerate"], "165")
+            self.assertEqual(saved_after["DP-2"]["x"], 2048)
+
+    def test_repair_monitors_packs_hotplugged_stack_and_transient_unavailable_qhd(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_home = Path(tmp)
+            cfg = fake_home / ".config"
+            settings_file = cfg / "serpantinum" / "settings.json"
+            settings_file.parent.mkdir(parents=True, exist_ok=True)
+            settings_file.write_text(
+                json.dumps({
+                    "display": {
+                        "monitors": {
+                            "DP-1": {"resolution": "2560x1440", "framerate": "165", "scale": 1.0, "x": 0, "y": 0},
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            hypr_cfg = cfg / "hypr" / "default" / "monitors.lua"
+            hypr_cfg.parent.mkdir(parents=True, exist_ok=True)
+            hypr_cfg.write_text(
+                'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.0,\n})\n',
+                encoding="utf-8",
+            )
+
+            # Part A: Hotplugged DP-2 starts at (0, 0) overlapping DP-1 -> moved live to (2560, 0)
+            hotplug_live = {
+                "DP-1": {"name": "DP-1", "active": True, "dimensions": "2560x1440", "framerate": "165", "scale": 1.0, "x": 0, "y": 0, "resolutions_map": {"2560x1440": ["165", "60"]}},
+                "DP-2": {"name": "DP-2", "active": True, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 0, "y": 0, "resolutions_map": {"1920x1080": ["60"]}},
+            }
+            hypr_calls = []
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_file)}), \
+                 mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=hotplug_live), \
+                 mock.patch.object(monitor_manager, "_run_hyprctl_monitor", side_effect=lambda *a, **kw: hypr_calls.append(a) or True):
+                res_a = monitor_manager.repair_monitors({}, comp_override="hyprland", apply_live=True)
+            self.assertEqual(res_a["applied_outputs"], ["DP-2"])
+            self.assertEqual(hypr_calls[0][:4], ("DP-2", "1920x1080@60", "2560x0", 1.0))
+
+            # Part B: Saved QHD at 2560 gap, live DRM temporarily lacks 2560x1440 -> closes live gap to 1920x0 without erasing saved 2560x1440, then restores QHD once DRM exposes it again
+            settings_file.write_text(
+                json.dumps({
+                    "display": {
+                        "monitors": {
+                            "DP-1": {"resolution": "2560x1440", "framerate": "165", "scale": 1.0, "x": 0, "y": 0},
+                            "DP-2": {"resolution": "1920x1080", "framerate": "60", "scale": 1.0, "x": 2560, "y": 0},
+                        }
+                    }
+                }),
+                encoding="utf-8",
+            )
+            hypr_cfg.write_text(
+                'hl.monitor({\n    output = "DP-1",\n    mode = "2560x1440@165",\n    position = "0x0",\n    scale = 1.0,\n})\n\n'
+                'hl.monitor({\n    output = "DP-2",\n    mode = "1920x1080@60",\n    position = "2560x0",\n    scale = 1.0,\n})\n',
+                encoding="utf-8",
+            )
+            drm_limited = {
+                "DP-1": {"name": "DP-1", "active": True, "dimensions": "1920x1080", "framerate": "120", "scale": 1.0, "x": 0, "y": 0, "resolutions_map": {"1920x1080": ["120", "60"]}},
+                "DP-2": {"name": "DP-2", "active": True, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 2560, "y": 0, "resolutions_map": {"1920x1080": ["60"]}},
+            }
+            hypr_calls.clear()
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_file)}), \
+                 mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=drm_limited), \
+                 mock.patch.object(monitor_manager, "_run_hyprctl_monitor", side_effect=lambda *a, **kw: hypr_calls.append(a) or True):
+                res_b1 = monitor_manager.repair_monitors({}, comp_override="hyprland", apply_live=True)
+            self.assertEqual(res_b1["applied_outputs"], ["DP-2"])
+            self.assertEqual(hypr_calls[0][:4], ("DP-2", "1920x1080@60", "1920x0", 1.0))
+            self.assertIn('mode = "2560x1440@165"', hypr_cfg.read_text(encoding="utf-8"))
+            self.assertEqual(json.loads(settings_file.read_text(encoding="utf-8"))["display"]["monitors"]["DP-1"]["resolution"], "2560x1440")
+
+            # Now DP link training finishes and 2560x1440 becomes available again -> restores 2560x1440@165 + DP-2 at 2560x0
+            drm_recovered = {
+                "DP-1": {"name": "DP-1", "active": True, "dimensions": "1920x1080", "framerate": "120", "scale": 1.0, "x": 0, "y": 0, "resolutions_map": {"2560x1440": ["165", "120"], "1920x1080": ["120", "60"]}},
+                "DP-2": {"name": "DP-2", "active": True, "dimensions": "1920x1080", "framerate": "60", "scale": 1.0, "x": 1920, "y": 0, "resolutions_map": {"1920x1080": ["60"]}},
+            }
+            hypr_calls.clear()
+            with mock.patch.dict(os.environ, {"QS_SETTINGS": str(settings_file)}), \
+                 mock.patch.object(monitor_manager.Path, "home", return_value=fake_home), \
+                 mock.patch.object(monitor_manager, "_live_monitors_map", return_value=drm_recovered), \
+                 mock.patch.object(monitor_manager, "_run_hyprctl_monitor", side_effect=lambda *a, **kw: hypr_calls.append(a) or True):
+                res_b2 = monitor_manager.repair_monitors({}, comp_override="hyprland", apply_live=True)
+            self.assertEqual(res_b2["applied_outputs"], ["DP-2", "DP-1"])
+            self.assertEqual(hypr_calls[0][:4], ("DP-2", "1920x1080@60", "2560x0", 1.0))
+            self.assertEqual(hypr_calls[1][:4], ("DP-1", "2560x1440@165", "0x0", 1.0))
+
 
 if __name__ == "__main__":
     unittest.main()

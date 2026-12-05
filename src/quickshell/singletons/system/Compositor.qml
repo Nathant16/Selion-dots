@@ -78,17 +78,48 @@ Item {
     property int _fullscreenRevision: 0
     property bool _ready: false
     property int _screenCount: 0
+    property double _suppressMonitorSyncUntilMs: 0
     signal monitorRecoveryCompleted()
 
     function refreshScreenCount() {
         root._screenCount = root._screensList().length;
     }
 
+    function suppressMonitorSyncUntil(durationMs) {
+        let dur = Math.max(0, Number(durationMs) || 0);
+        let target = Date.now() + dur;
+        if (target > root._suppressMonitorSyncUntilMs) {
+            root._suppressMonitorSyncUntilMs = target;
+        }
+        if (monitorSyncDebounceTimer.running) {
+            monitorSyncDebounceTimer.stop();
+        }
+    }
+
+    function scheduleMonitorSync(delayMs) {
+        if (!root._ready) return;
+        if (Date.now() < root._suppressMonitorSyncUntilMs) return;
+        monitorSyncDebounceTimer.interval = delayMs !== undefined ? delayMs : 650;
+        monitorSyncDebounceTimer.restart();
+    }
+
+    function runMonitorSync() {
+        if (!root._ready) return;
+        if (Date.now() < root._suppressMonitorSyncUntilMs) return;
+        if (!monitorSyncProc.running) {
+            monitorSyncProc._didSync = false;
+            monitorSyncProc.running = true;
+        }
+    }
+
     function scheduleEnsureActiveMonitor() {
         if (!root._ready) return;
+        let prevCount = root._screenCount;
         root.refreshScreenCount();
         if (root._screenCount === 0) {
             ensureActiveDebounceTimer.restart();
+        } else if (root._screenCount !== prevCount) {
+            root.scheduleMonitorSync(650);
         }
     }
 
@@ -96,6 +127,53 @@ Item {
         if (!ensureActiveMonitorProc.running) {
             ensureActiveMonitorProc._didRecover = false;
             ensureActiveMonitorProc.running = true;
+        }
+    }
+
+    Timer {
+        id: monitorSyncDebounceTimer
+        interval: 650
+        repeat: false
+        onTriggered: root.runMonitorSync()
+    }
+
+    Process {
+        id: monitorSyncProc
+        property bool _didSync: false
+        command: {
+            let script = (typeof Caching !== "undefined" && Caching.serpantinumDir)
+                ? (Caching.serpantinumDir + "/scripts/system/monitor_manager.py")
+                : "";
+            if (!script) return ["true"];
+            let cmd = ["python3", script, "repair", "--apply"];
+            if (root.name && root.name !== "unknown") {
+                cmd.push("--compositor", root.name);
+            }
+            return cmd;
+        }
+        stdout: SplitParser {
+            splitMarker: "\n"
+            onRead: data => {
+                let line = data.trim();
+                if (!line) return;
+                try {
+                    let parsed = JSON.parse(line);
+                    if (parsed) {
+                        let hasApplied = parsed.applied_outputs && parsed.applied_outputs.length > 0;
+                        let hasCfg = parsed.repaired_configs && Object.keys(parsed.repaired_configs).length > 0;
+                        let hasSettings = parsed.repaired_settings && Object.keys(parsed.repaired_settings).length > 0;
+                        if (hasApplied || hasCfg || hasSettings) {
+                            monitorSyncProc._didSync = true;
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+        onExited: {
+            if (monitorSyncProc._didSync) {
+                monitorSyncProc._didSync = false;
+                root.monitorRecoveryCompleted();
+            }
         }
     }
 
@@ -160,6 +238,7 @@ Item {
         if (root._screenCount === 0) {
             ensureActiveDebounceTimer.restart();
         }
+        root.scheduleMonitorSync(1200);
     }
 
     function _stateSingleton() {
@@ -779,6 +858,9 @@ Item {
             }
             if (n === "monitorremoved" || n === "monitorremovedv2" || n === "monitoradded" || n === "monitoraddedv2") {
                 root.scheduleEnsureActiveMonitor();
+                if (n === "monitoradded" || n === "monitoraddedv2") {
+                    root.scheduleMonitorSync(650);
+                }
             }
         }
     }

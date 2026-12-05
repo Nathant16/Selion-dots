@@ -204,8 +204,65 @@ def _parse_pos_pair(pos_str):
     return (int(m.group(1)), int(m.group(2)))
 
 
+def _boxes_overlap(a, b):
+    """Return True when two logical rectangles (x1, y1, x2, y2) intersect with positive area."""
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def _boxes_touch(a, b):
+    """Return True when two logical rectangles share a non-zero edge segment."""
+    horiz_touch = (a[2] == b[0] or b[2] == a[0]) and min(a[3], b[3]) > max(a[1], b[1])
+    vert_touch = (a[3] == b[1] or b[3] == a[1]) and min(a[2], b[2]) > max(a[0], b[0])
+    return horiz_touch or vert_touch
+
+
+def _attach_to_placed(cx, cy, mw, mh, placed):
+    """Attach rectangle (mw x mh) flush to existing placed boxes without overlaps or gaps."""
+    exact_origin = any(cx == bx1 and cy == by1 for bx1, by1, _, _ in placed)
+    cands = []
+    seen = set()
+
+    def _add(nx, ny):
+        key = (int(nx), int(ny))
+        if key in seen:
+            return
+        seen.add(key)
+        box = (key[0], key[1], key[0] + mw, key[1] + mh)
+        if any(_boxes_overlap(box, b) for b in placed):
+            return
+        if not any(_boxes_touch(box, b) for b in placed):
+            return
+        cands.append(key)
+
+    for bx1, by1, bx2, by2 in placed:
+        shares_y = min(cy + mh, by2) > max(cy, by1)
+        shares_x = min(cx + mw, bx2) > max(cx, bx1)
+        y_opts = ([cy] if shares_y else []) + [by1, by2 - mh]
+        x_opts = ([cx] if shares_x else []) + [bx1, bx2 - mw]
+        for ny in y_opts:
+            _add(bx2, ny)
+            _add(bx1 - mw, ny)
+        for nx in x_opts:
+            _add(nx, by2)
+            _add(nx, by1 - mh)
+
+    # Guaranteed fallback flush on the rightmost placed edge
+    rightmost = max(placed, key=lambda b: (b[2], -b[1]))
+    _add(rightmost[2], rightmost[1])
+
+    if not cands:
+        return (int(rightmost[2]), int(rightmost[1]))
+
+    if exact_origin:
+        same_row_right = [p for p in cands if p[1] == cy and p[0] > cx]
+        if same_row_right:
+            return min(same_row_right, key=lambda p: ((p[0] - cx) ** 2, p[0]))
+
+    return min(cands, key=lambda p: ((p[0] - cx) ** 2 + (p[1] - cy) ** 2, abs(p[1]), abs(p[0]), p[0], p[1]))
+
+
 def _resolve_overlaps_in_entries(entries):
-    """Return {name: (new_x, new_y)} for enabled entries that overlap an earlier output."""
+    """Return {name: (new_x, new_y)} for enabled entries that overlap or sit disconnected from siblings."""
     candidates = []
     for idx, entry in enumerate(entries):
         if entry.get("disabled") or entry.get("mirror"):
@@ -232,13 +289,15 @@ def _resolve_overlaps_in_entries(entries):
     placed = []
     moved = {}
     for _, entry, cx, cy, mw, mh in candidates:
-        overlaps = any(cx < bx2 and (cx + mw) > bx1 and cy < by2 and (cy + mh) > by1 for bx1, by1, bx2, by2 in placed)
+        cand_box = (cx, cy, cx + mw, cy + mh)
+        if not placed:
+            placed.append(cand_box)
+            continue
+        overlaps = any(_boxes_overlap(cand_box, b) for b in placed)
+        touches = any(_boxes_touch(cand_box, b) for b in placed)
         nx, ny = cx, cy
-        if overlaps:
-            max_right = max(bx2 for _, _, bx2, _ in placed)
-            nx = int(max_right)
-            if any(nx < bx2 and (nx + mw) > bx1 and ny < by2 and (ny + mh) > by1 for bx1, by1, bx2, by2 in placed):
-                ny = 0
+        if overlaps or not touches:
+            nx, ny = _attach_to_placed(cx, cy, mw, mh, placed)
             if (nx, ny) != (cx, cy):
                 moved[entry["name"]] = (nx, ny)
         placed.append((nx, ny, nx + mw, ny + mh))
@@ -246,7 +305,7 @@ def _resolve_overlaps_in_entries(entries):
 
 
 def _resolve_non_overlapping_pos(name, pos, res, scale_val, live_map, fallback_cfg=None):
-    """Avoid placing a re-enabled monitor directly on top of already active displays."""
+    """Place a re-enabled monitor flush alongside active displays without overlaps or dead gaps."""
     other_boxes = []
     for other_name, other in (live_map or {}).items():
         if not other_name or other_name == name or not isinstance(other, dict):
@@ -266,12 +325,61 @@ def _resolve_non_overlapping_pos(name, pos, res, scale_val, live_map, fallback_c
         return (cx, cy)
 
     mw, mh = _logical_box_dims(res, scale_val)
-    overlaps = any(cx < bx2 and (cx + mw) > bx1 and cy < by2 and (cy + mh) > by1 for bx1, by1, bx2, by2 in other_boxes)
-    if not overlaps:
+    cand_box = (cx, cy, cx + mw, cy + mh)
+    if not any(_boxes_overlap(cand_box, b) for b in other_boxes) and any(_boxes_touch(cand_box, b) for b in other_boxes):
         return (cx, cy)
 
-    max_right = max(bx2 for _, _, bx2, _ in other_boxes)
-    return (int(max_right), 0)
+    return _attach_to_placed(cx, cy, mw, mh, other_boxes)
+
+
+def _resolve_layout_item_spec(item, cfg_entry, saved_entry, live, rate_suffix="", fallback_rate=None):
+    """Resolve persisted mode/scale for layout writes without letting transient live fallback overwrite saved QHD/HiDPI config."""
+    cfg_entry = cfg_entry or {}
+    saved_entry = saved_entry or {}
+    live = live or {}
+
+    explicit_res = item.get("resolution")
+    explicit_rate = item.get("framerate")
+    explicit_scale = item.get("scale")
+
+    cfg_mode = str(cfg_entry.get("mode") or "")
+    cfg_res = cfg_entry.get("res")
+    cfg_rate = cfg_entry.get("rate")
+    saved_res = str(saved_entry["resolution"]) if saved_entry.get("resolution") else None
+    saved_rate = None
+    if saved_entry.get("framerate"):
+        _, saved_rate = _parse_mode_res_rate(f"1920x1080@{saved_entry['framerate']}")
+
+    res = explicit_res or cfg_res or saved_res
+    if not res and cfg_mode != "preferred":
+        res = live.get("dimensions")
+
+    if explicit_res or explicit_rate:
+        rate = explicit_rate or cfg_rate or saved_rate or live.get("framerate") or fallback_rate
+    else:
+        rate = cfg_rate or saved_rate
+        if not rate and res and res == live.get("dimensions"):
+            rate = live.get("framerate")
+        if not rate and not cfg_res and cfg_mode != "preferred":
+            rate = live.get("framerate") or fallback_rate
+
+    if res and rate:
+        _, clean_rate = _parse_mode_res_rate(f"1920x1080@{rate}")
+        rate = clean_rate or str(rate)
+        mode_str = f"{res}@{rate}{rate_suffix}"
+    elif res:
+        mode_str = str(res)
+    elif cfg_mode:
+        mode_str = cfg_mode
+    else:
+        mode_str = ""
+
+    raw_scale = explicit_scale if explicit_scale is not None else (
+        cfg_entry.get("scale") if cfg_entry.get("scale") is not None else (
+            saved_entry.get("scale") if saved_entry.get("scale") is not None else live.get("scale", 1.0)
+        )
+    )
+    return res, rate, mode_str, _normalize_scale(raw_scale)
 
 
 def _read_settings_with_backup(settings_path: Path) -> dict:
@@ -637,18 +745,28 @@ def apply_driftwm(name, resolution, framerate, scale, env, x=None, y=None):
 
 def apply_layout_driftwm(items, env, live_map):
     config_file = Path.home() / ".config" / "driftwm" / "config.toml"
+    saved_cfg = _saved_display_monitors()
+    _, _, cfg_entries = _load_compositor_config_entries("driftwm", saved_cfg)
+    cfg_by_name = {e["name"]: e for e in cfg_entries}
     if config_file.exists():
         try:
             text = config_file.read_text(encoding="utf-8")
             for item in items:
                 name = item["name"]
                 live = live_map.get(name, {})
-                res = item.get("resolution") or live.get("dimensions")
-                rate = item.get("framerate") or live.get("framerate") or "60"
-                mode_str = f"{res}@{rate}" if res else None
-                sc = _normalize_scale(item["scale"] if item.get("scale") is not None else live.get("scale", 1.0))
+                _, _, mode_str, sc = _resolve_layout_item_spec(
+                    item, cfg_by_name.get(name), saved_cfg.get(name), live, fallback_rate="60"
+                )
                 pos_repr = f"[{int(round(item['x']))}, {int(round(item['y']))}]"
-                text = _persist_driftwm_entry(text, name, mode_str, sc, pos_repr, update_mode=bool(item.get("resolution")), update_scale=(item.get("scale") is not None))
+                text = _persist_driftwm_entry(
+                    text,
+                    name,
+                    mode_str or None,
+                    sc,
+                    pos_repr,
+                    update_mode=bool(item.get("resolution")),
+                    update_scale=(item.get("scale") is not None),
+                )
             config_file.write_text(text, encoding="utf-8")
         except Exception as e:
             sys.stderr.write(f"Warning: failed to update driftwm config.toml layout: {e}\n")
@@ -749,13 +867,30 @@ def apply_hyprland(name, resolution, framerate, scale, env, x=None, y=None):
     live = _live_monitors_map(env).get(name, {})
     cfg_path = Path.home() / ".config" / "hypr" / "default" / "monitors.lua"
     existing = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
-    old_mode, old_pos, _, old_disabled = _hypr_existing_fields(existing, name)
+    old_mode, old_pos, old_scale, old_disabled = _hypr_existing_fields(existing, name)
     is_disabled = (not live.get("active", True)) if live else old_disabled
 
-    res, rate = _resolve_mode_for_monitor(resolution, framerate, live)
-    rate_str = f"@{rate}" if rate else ""
-    mode_str = f"{res}{rate_str}" if res else (old_mode or "preferred")
-    scale_val = _normalize_scale(scale)
+    if explicit_mode:
+        res, rate = _resolve_mode_for_monitor(resolution, framerate, live)
+        rate_str = f"@{rate}" if rate else ""
+        mode_str = f"{res}{rate_str}" if res else (old_mode or "preferred")
+    else:
+        saved_m = _saved_display_monitors().get(name, {})
+        old_res, old_rate = _parse_mode_res_rate(old_mode)
+        saved_res = str(saved_m["resolution"]) if saved_m.get("resolution") else None
+        saved_rate = str(saved_m["framerate"]) if saved_m.get("framerate") else None
+        if old_res or saved_res:
+            res, rate = _resolve_mode_for_monitor(old_res or saved_res, old_rate or saved_rate, live)
+            rate_str = f"@{rate}" if rate else ""
+            mode_str = f"{res}{rate_str}" if res else (old_mode or "preferred")
+        elif old_mode:
+            mode_str = old_mode
+        else:
+            res, rate = _resolve_mode_for_monitor(None, None, live)
+            rate_str = f"@{rate}" if rate else ""
+            mode_str = f"{res}{rate_str}" if res else "preferred"
+
+    scale_val = _normalize_scale(scale if scale is not None else (old_scale if old_scale is not None else live.get("scale", 1.0)))
     live_pos = f"{int(round(live['x']))}x{int(round(live['y']))}" if (live and live.get("active", True) and live.get("x") is not None and live.get("y") is not None) else None
     eff_old_pos = old_pos if (old_pos and old_pos != "auto") else None
     pos_str = f"{int(round(x))}x{int(round(y))}" if (x is not None and y is not None) else (eff_old_pos or live_pos or old_pos or "auto")
@@ -774,18 +909,18 @@ def apply_hyprland(name, resolution, framerate, scale, env, x=None, y=None):
 
 def apply_layout_hyprland(items, env, live_map):
     cfg_path = Path.home() / ".config" / "hypr" / "default" / "monitors.lua"
-    existing = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
+    saved_cfg = _saved_display_monitors()
+    _, existing, cfg_entries = _load_compositor_config_entries("hyprland", saved_cfg)
+    cfg_by_name = {e["name"]: e for e in cfg_entries}
     updated = existing
 
     for item in items:
         name = item["name"]
         live = live_map.get(name, {})
-        old_mode, _, old_scale, old_disabled = _hypr_existing_fields(updated, name)
+        _, _, _, old_disabled = _hypr_existing_fields(updated, name)
         is_disabled = (not live.get("active", True)) if live else old_disabled
-        res = item.get("resolution") or live.get("dimensions")
-        rate = item.get("framerate") or live.get("framerate")
-        mode_str = f"{res}@{rate}" if (res and rate) else (res or old_mode or "preferred")
-        sc = _normalize_scale(item["scale"] if item.get("scale") is not None else (live.get("scale") if live.get("scale") is not None else (old_scale or 1.0)))
+        _, _, mode_str, sc = _resolve_layout_item_spec(item, cfg_by_name.get(name), saved_cfg.get(name), live)
+        mode_str = mode_str or "preferred"
         pos_str = f"{int(round(item['x']))}x{int(round(item['y']))}"
         _run_hyprctl_monitor(name, mode_str, pos_str, sc, env, disabled=True if is_disabled else None)
         updated = _upsert_hypr_block(updated, name, mode_str, pos_str, sc, disabled=is_disabled)
@@ -902,7 +1037,9 @@ def apply_sway(name, resolution, framerate, scale, env, x=None, y=None):
 
 def apply_layout_sway(items, env, live_map):
     cfg_path = Path.home() / ".config" / "sway" / "default" / "monitors"
-    updated = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
+    saved_cfg = _saved_display_monitors()
+    _, updated, cfg_entries = _load_compositor_config_entries("sway", saved_cfg)
+    cfg_by_name = {e["name"]: e for e in cfg_entries}
     sway_cmds = []
 
     for item in items:
@@ -910,10 +1047,9 @@ def apply_layout_sway(items, env, live_map):
         live = live_map.get(name, {})
         _, old_disabled = _sway_existing_fields(updated, name)
         is_disabled = (not live.get("active", True)) if live else old_disabled
-        res = item.get("resolution") or live.get("dimensions")
-        rate = item.get("framerate") or live.get("framerate")
-        mode_str = f"{res}@{rate}Hz" if (res and rate) else (res or "")
-        sc = _normalize_scale(item["scale"] if item.get("scale") is not None else live.get("scale", 1.0))
+        _, _, mode_str, sc = _resolve_layout_item_spec(
+            item, cfg_by_name.get(name), saved_cfg.get(name), live, rate_suffix="Hz"
+        )
         pos = (int(round(item["x"])), int(round(item["y"])))
         sway_cmds.append(f'output "{name}" position {pos[0]} {pos[1]}')
         updated = _persist_sway_text(updated, name, mode_str, sc, pos, disabled=is_disabled)
@@ -1049,17 +1185,16 @@ def apply_niri(name, resolution, framerate, scale, env, x=None, y=None):
 
 def apply_layout_niri(items, env, live_map):
     cfg_path = Path.home() / ".config" / "niri" / "default" / "monitors.kdl"
-    updated = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
+    saved_cfg = _saved_display_monitors()
+    _, updated, cfg_entries = _load_compositor_config_entries("niri", saved_cfg)
+    cfg_by_name = {e["name"]: e for e in cfg_entries}
 
     for item in items:
         name = item["name"]
         live = live_map.get(name, {})
         _, old_disabled = _niri_existing_fields(updated, name)
         is_disabled = (not live.get("active", True)) if live else old_disabled
-        res = item.get("resolution") or live.get("dimensions")
-        rate = item.get("framerate") or live.get("framerate")
-        mode_str = f"{res}@{rate}" if (res and rate) else (res or "")
-        sc = _normalize_scale(item["scale"] if item.get("scale") is not None else live.get("scale", 1.0))
+        _, _, mode_str, sc = _resolve_layout_item_spec(item, cfg_by_name.get(name), saved_cfg.get(name), live)
         pos = (int(round(item["x"])), int(round(item["y"])))
         try:
             subprocess.run(["niri", "msg", "output", name, "position", "set", "--", str(pos[0]), str(pos[1])], env=env, capture_output=True, timeout=2)
@@ -1184,15 +1319,15 @@ def apply_mango(name, resolution, framerate, scale, env, x=None, y=None):
 def apply_layout_mango(items, env, live_map):
     _apply_wlr_randr_positions(items, env)
     cfg_path = Path.home() / ".config" / "mango" / "default" / "monitors.conf"
-    updated = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
+    saved_cfg = _saved_display_monitors()
+    _, updated, cfg_entries = _load_compositor_config_entries("mango", saved_cfg)
+    cfg_by_name = {e["name"]: e for e in cfg_entries}
     for item in items:
         name = item["name"]
         live = live_map.get(name, {})
         _, old_disabled = _mango_existing_fields(updated, name)
         is_disabled = (not live.get("active", True)) if live else old_disabled
-        res = item.get("resolution") or live.get("dimensions")
-        rate = item.get("framerate") or live.get("framerate")
-        sc = _normalize_scale(item["scale"] if item.get("scale") is not None else live.get("scale", 1.0))
+        res, rate, _, sc = _resolve_layout_item_spec(item, cfg_by_name.get(name), saved_cfg.get(name), live)
         pos = (int(round(item["x"])), int(round(item["y"])))
         updated = _persist_mango_text(updated, name, res, rate, sc, pos, disabled=is_disabled)
     try:
@@ -1360,14 +1495,13 @@ def apply_layout_umbriel(items, env, live_map):
     cfg_path = Path.home() / ".config" / "umbriel" / "config" / "monitors.toml"
     try:
         cfg_path.parent.mkdir(parents=True, exist_ok=True)
-        updated = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
+        saved_cfg = _saved_display_monitors()
+        _, updated, cfg_entries = _load_compositor_config_entries("umbriel", saved_cfg)
+        cfg_by_name = {e["name"]: e for e in cfg_entries}
         for item in items:
             name = item["name"]
             live = live_map.get(name, {})
-            res = item.get("resolution") or live.get("dimensions")
-            rate = item.get("framerate") or live.get("framerate")
-            mode_str = f"{res}@{rate}" if (res and rate) else (res or "")
-            sc = _normalize_scale(item["scale"] if item.get("scale") is not None else live.get("scale", 1.0))
+            _, _, mode_str, sc = _resolve_layout_item_spec(item, cfg_by_name.get(name), saved_cfg.get(name), live)
             pos = (int(round(item["x"])), int(round(item["y"])))
             is_enabled = live.get("active", True) if live else None
             updated = _persist_umbriel_text(updated, name, mode_str, sc, pos, enabled=is_enabled)
@@ -1764,7 +1898,8 @@ def repair_monitors(env=None, comp_override=None, apply_live=False):
         # Build targets from active compositor config merged with saved display settings
         by_name = {e["name"]: e for e in entries}
         comp_moved_names = set((repaired_configs.get(target_comp) or {}).keys())
-        apply_items = []
+        planned = []
+        live_targets = []
         for name, live in live_map.items():
             if not live.get("active", True):
                 continue
@@ -1781,7 +1916,7 @@ def repair_monitors(env=None, comp_override=None, apply_live=False):
                 _, cfg_rate = _parse_mode_res_rate(f"1920x1080@{saved_m['framerate']}")
             eff_res, eff_rate = _resolve_mode_for_monitor(cfg_res, cfg_rate, live)
 
-            cfg_pos = (cfg_e.get("pos") if cfg_e else None)
+            cfg_pos = cfg_e.get("pos") if cfg_e else None
             if cfg_pos is None and saved_m.get("x") is not None and saved_m.get("y") is not None:
                 cfg_pos = (int(round(saved_m["x"])), int(round(saved_m["y"])))
 
@@ -1794,20 +1929,62 @@ def repair_monitors(env=None, comp_override=None, apply_live=False):
                 live_rate = int(round(float(live.get("framerate", 60))))
             except (TypeError, ValueError):
                 live_rate = 60
+            avail_map = live.get("resolutions_map") or live.get("resolutionRates") or {}
+            can_apply_mode = bool(eff_res) and (not avail_map or eff_res in avail_map)
+            actual_res = eff_res if (can_apply_mode and eff_res) else live_res
             try:
                 eff_rate_int = int(round(float(eff_rate))) if eff_rate else live_rate
             except (TypeError, ValueError):
                 eff_rate_int = live_rate
             live_pos = (int(round(live.get("x", 0))), int(round(live.get("y", 0))))
             live_scale = float(live.get("scale", 1.0) or 1.0)
+            base_pos = cfg_pos if cfg_pos is not None else live_pos
 
-            needs_mode = bool(eff_res and (eff_res != live_res or (eff_rate and abs(eff_rate_int - live_rate) > 1)))
-            needs_pos = bool(cfg_pos is not None and (cfg_pos != live_pos or name in comp_moved_names))
-            needs_scale = abs(float(cfg_scale) - live_scale) > 0.01
+            live_targets.append({
+                "name": name,
+                "res": actual_res,
+                "scale": _normalize_scale(cfg_scale),
+                "pos": base_pos,
+                "transform": live.get("transform", "normal"),
+                "disabled": False,
+                "mirror": False,
+            })
+            planned.append({
+                "name": name,
+                "eff_res": eff_res,
+                "eff_rate": eff_rate,
+                "eff_rate_int": eff_rate_int,
+                "can_apply_mode": can_apply_mode,
+                "cfg_pos": cfg_pos,
+                "cfg_scale": cfg_scale,
+                "live_res": live_res,
+                "live_rate": live_rate,
+                "live_pos": live_pos,
+                "live_scale": live_scale,
+                "base_pos": base_pos,
+            })
+
+        live_moved = _resolve_overlaps_in_entries(live_targets)
+        apply_items = []
+        for item in planned:
+            name = item["name"]
+            target_pos = live_moved.get(name, item["base_pos"])
+            needs_mode = bool(
+                item["can_apply_mode"]
+                and item["eff_res"]
+                and (item["eff_res"] != item["live_res"] or (item["eff_rate"] and abs(item["eff_rate_int"] - item["live_rate"]) > 1))
+            )
+            needs_pos = bool(
+                target_pos != item["live_pos"]
+                or name in comp_moved_names
+                or (item["cfg_pos"] is not None and item["cfg_pos"] != item["live_pos"])
+            )
+            needs_scale = abs(float(item["cfg_scale"]) - item["live_scale"]) > 0.01
 
             if needs_mode or needs_pos or needs_scale:
-                pos_to_use = cfg_pos if cfg_pos is not None else live_pos
-                apply_items.append((name, eff_res or live_res, eff_rate or str(live_rate), _normalize_scale(cfg_scale), pos_to_use))
+                res_to_use = item["eff_res"] if item["can_apply_mode"] else None
+                rate_to_use = item["eff_rate"] if (item["can_apply_mode"] and item["eff_res"]) else None
+                apply_items.append((name, res_to_use, rate_to_use, _normalize_scale(item["cfg_scale"]), target_pos))
 
         # Apply outputs moving further right/down before resizing outputs to avoid transient overlap
         apply_items.sort(key=lambda item: (item[4][0], item[4][1]), reverse=True)
@@ -2080,8 +2257,32 @@ def main():
                 "framerate": item.get("framerate"),
                 "scale": item.get("scale"),
             })
-        update_serpantinum_settings_batch(clean_items)
         live_map = _live_monitors_map(env)
+        saved_cfg = _saved_display_monitors()
+        _, _, cfg_entries = _load_compositor_config_entries(comp, saved_cfg)
+        cfg_by_name = {e["name"]: e for e in cfg_entries}
+        layout_entries = []
+        for item in clean_items:
+            n = item["name"]
+            live_m = live_map.get(n, {})
+            cfg_e = cfg_by_name.get(n, {})
+            res_l, _, _, sc_l = _resolve_layout_item_spec(item, cfg_e, saved_cfg.get(n), live_m)
+            is_dis = (not live_m.get("active", True)) if live_m else bool(cfg_e.get("disabled", False))
+            layout_entries.append({
+                "name": n,
+                "res": res_l,
+                "scale": sc_l,
+                "pos": (item["x"], item["y"]),
+                "transform": live_m.get("transform", "normal"),
+                "disabled": is_dis,
+                "mirror": bool(cfg_e.get("mirror", False)),
+            })
+        layout_moved = _resolve_overlaps_in_entries(layout_entries)
+        for item in clean_items:
+            if item["name"] in layout_moved:
+                item["x"], item["y"] = layout_moved[item["name"]]
+
+        update_serpantinum_settings_batch(clean_items)
         handler = _LAYOUT_HANDLERS.get(comp, apply_layout_generic)
         handler(clean_items, env, live_map)
         print(json.dumps({"success": True, "compositor": comp, "outputs": [i["name"] for i in clean_items]}))
@@ -2096,14 +2297,18 @@ def main():
             print(json.dumps({"success": False, "compositor": comp, "output": args.name, "error": "Cannot disable the last active monitor"}))
             sys.exit(1)
 
+        saved_m = _saved_display_monitors().get(args.name, {})
         live_m = live_map.get(args.name, {})
-        res, rate = _resolve_mode_for_monitor(args.resolution, args.framerate, live_m)
-        sc = _normalize_scale(args.scale if args.scale is not None else live_m.get("scale", 1.0))
+        req_res = args.resolution or (str(saved_m["resolution"]) if saved_m.get("resolution") else None)
+        req_rate = args.framerate or (str(saved_m["framerate"]) if saved_m.get("framerate") else None)
+        res, rate = _resolve_mode_for_monitor(req_res, req_rate, live_m)
+        sc = _normalize_scale(args.scale if args.scale is not None else (saved_m["scale"] if saved_m.get("scale") is not None else live_m.get("scale", 1.0)))
         req_pos = (int(args.x), int(args.y)) if (args.x is not None and args.y is not None) else (
-            (int(live_m.get("x", 0)), int(live_m.get("y", 0))) if live_m else None
+            (int(saved_m["x"]), int(saved_m["y"])) if (saved_m.get("x") is not None and saved_m.get("y") is not None) else (
+                (int(live_m.get("x", 0)), int(live_m.get("y", 0))) if live_m else None
+            )
         )
         if enabled:
-            saved_m = _saved_display_monitors().get(args.name, {})
             pos = _resolve_non_overlapping_pos(args.name, req_pos, res, sc, live_map, fallback_cfg=saved_m)
         else:
             pos = req_pos

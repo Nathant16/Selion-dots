@@ -449,6 +449,7 @@ Item {
             Compositor.wakeDisplays(false);
             if (stageIndex >= 1) {
                 Compositor.runEnsureActiveMonitor();
+                Compositor.runMonitorSync();
             }
             stageIndex++;
             if (stageIndex < idleRoot._wakeRetryDelays.length) {
