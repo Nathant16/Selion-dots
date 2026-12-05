@@ -1,8 +1,10 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "../../"
 import ".."
+import "../../reusables"
 import "../../reusables/canvas"
 import "../../reusables/canvas/CanvasGeometry.js" as CanvasGeometry
 

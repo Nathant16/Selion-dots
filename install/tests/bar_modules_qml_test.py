@@ -241,9 +241,15 @@ class TestBarModulesQml(unittest.TestCase):
             str(CALENDAR_DIR / "CalendarChristmasOver.qml"),
             str(CALENDAR_DIR / "CalendarControlChristmasGlow.qml"),
             str(CALENDAR_DIR / "CalendarControlChristmasOver.qml"),
+            str(REUSABLES_DIR / "display" / "WallpaperBlur.qml"),
+            str(REUSABLES_DIR / "display" / "WallpaperLayerProvider.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "RedactorWorkspace.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "RedactorWindow.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "WidgetRedactor.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "WidgetProxy.qml"),
         ]
         res = subprocess.run(
-            [qmllint, *targets],
+            [qmllint, "-I", str(REPO_ROOT / "src" / "quickshell"), *targets],
             capture_output=True,
             text=True,
             timeout=20,
@@ -256,12 +262,44 @@ class TestBarModulesQml(unittest.TestCase):
                 line.startswith("Error:")
                 or "[unresolved-type]" in line
                 or "not a type" in line
+                or "was not found" in line
                 or "parent.parent.radius" in line
             )
             and "Quickshell" not in line
             and "BluetoothAdapter" not in line
         ]
         self.assertEqual(bad_lines, [], f"qmllint found issues:\n" + "\n".join(bad_lines))
+
+    def test_qmllint_all_quickshell_files_no_missing_imports(self):
+        qmllint = _find_qmllint()
+        if not qmllint:
+            self.skipTest("qmllint not installed")
+
+        qs_root = REPO_ROOT / "src" / "quickshell"
+        all_qml = sorted(str(p) for p in qs_root.rglob("*.qml"))
+        res = subprocess.run(
+            [qmllint, "-I", str(qs_root), *all_qml],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        combined = f"{res.stdout}\n{res.stderr}"
+        bad_lines = [
+            line
+            for line in combined.splitlines()
+            if (
+                line.startswith("Error:")
+                or "was not found" in line
+                or "not a type" in line
+                or "Failed to import" in line
+                or "[syntax]" in line
+            )
+            and not any(
+                allowed in line
+                for allowed in ("Quickshell", "QtQuick", "AuthFlow", "BluetoothAdapter", "qs:@")
+            )
+        ]
+        self.assertEqual(bad_lines, [], f"qmllint found import/syntax errors:\n" + "\n".join(bad_lines))
 
 
 if __name__ == "__main__":

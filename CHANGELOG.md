@@ -1,3 +1,9 @@
+### 2.9.1.53
+
+- **Widget Redactor QML Import Crash Fix (`RedactorWorkspace.qml`, `bar_modules_qml_test.py`)**:
+  - Restored `import QtQuick.Layouts` and `import "../../reusables"` in `src/quickshell/widgets/redactor/RedactorWorkspace.qml` (dropped during the `2.9.1.51` merge conflict resolution), fixing Quickshell startup failure `WallpaperLayerProvider is not a type` / `WallpaperBlur is not a type`.
+  - Added full-tree `qmllint` import and syntax validation (`test_qmllint_all_quickshell_files_no_missing_imports`) covering every `.qml` file under `src/quickshell/` alongside explicit coverage for `RedactorWorkspace.qml`, `WallpaperBlur.qml`, and `WallpaperLayerProvider.qml`.
+
 ### 2.9.1.52
 
 - **Versioned Self-Update Path Isolation & Grouped Notification Type Routing (`bin/serpantinum`, `bin/serpantinumd`, `activation.py`, `NotificationBox.qml`, `daemon_singleton_test.sh`, `test_activation_migrations.py`, `bar_modules_qml_test.py`)**:
