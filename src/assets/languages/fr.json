@@ -565,6 +565,7 @@
         "usage": "Utilisation système",
         "clock": "Horloge",
         "microphone": "Microphone",
+        "dock": "Dock",
         "wellbeing": "Bien-être"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Afficher le temps",
           "desc": "Afficher le temps d'écran du jour à côté de l'icône"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applications",
+          "desc": "Ajouter, supprimer ou réorganiser les applications affichées dans le dock de la barre",
+          "empty": "Aucune application configurée pour le dock de la barre"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Choisir une image",
+      "video_title": "Choisir une vidéo",
       "input_placeholder": "Rechercher...",
       "not_found": "Aucun fichier trouvé",
       "no_file_selected": "Aucun fichier sélectionné",
@@ -1189,6 +1198,7 @@
         "home": "Dossier personnel",
         "downloads": "Téléchargements",
         "pictures": "Images",
+        "videos": "Vidéos",
         "music": "Musique",
         "documents": "Documents"
       },
@@ -2460,6 +2470,7 @@
       "music": "Musique",
       "weather": "Météo",
       "image": "Image",
+      "video": "Vidéo",
       "visualizer": "Visualiseur",
       "user": "Utilisateur",
       "usage": "Utilisation",
@@ -2540,7 +2551,8 @@
       "perMinute": "/min",
       "showNoLyrics": "Afficher le texte « aucune parole »",
       "pixelArt": "Pixel art",
-      "showVisualizer": "Afficher le visualiseur"
+      "showVisualizer": "Afficher le visualiseur",
+      "muted": "Muet"
     },
     "align": {
       "left": "Gauche",

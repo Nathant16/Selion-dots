@@ -565,6 +565,7 @@
         "usage": "Sistem istifadəsi",
         "clock": "Saat",
         "microphone": "Mikrofon",
+        "dock": "Tətbiq rəfi",
         "wellbeing": "Rəqəmsal rifah"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Vaxtı göstər",
           "desc": "Bugünkü ekran vaxtını ikonun yanında göstər"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Tətbiqlər",
+          "desc": "Panel tətbiq rəfində göstərilən tətbiqləri əlavə edin, silin və ya yenidən sıralayın",
+          "empty": "Panel tətbiq rəfinə heç bir tətbiq əlavə edilməyib"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Şəkil seç",
+      "video_title": "Video seçin",
       "input_placeholder": "Axtar...",
       "not_found": "Fayl tapılmadı",
       "no_file_selected": "Fayl seçilməyib",
@@ -1189,6 +1198,7 @@
         "home": "Ev qovluğu",
         "downloads": "Endirilənlər",
         "pictures": "Şəkillər",
+        "videos": "Videolar",
         "music": "Musiqi",
         "documents": "Sənədlər"
       },
@@ -2460,6 +2470,7 @@
       "music": "Musiqi",
       "weather": "Hava",
       "image": "Şəkil",
+      "video": "Video",
       "visualizer": "Səs görüntüləyicisi",
       "user": "İstifadəçi",
       "usage": "İstifadə",
@@ -2540,7 +2551,8 @@
       "perMinute": "/dəq",
       "showNoLyrics": "\"Mahnı sözü yoxdur\" mətnini göstər",
       "pixelArt": "Piksel sənəti",
-      "showVisualizer": "Vizualizatoru göstər"
+      "showVisualizer": "Vizualizatoru göstər",
+      "muted": "Səssiz"
     },
     "align": {
       "left": "Sol",

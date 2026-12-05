@@ -565,6 +565,7 @@
         "usage": "システム使用率",
         "clock": "時計",
         "microphone": "マイク",
+        "dock": "ドック",
         "wellbeing": "ウェルビーイング"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "時間を表示",
           "desc": "アイコンの横に今日の使用時間を表示"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "アプリケーション",
+          "desc": "バードックに表示するアプリケーションの追加、削除、並べ替え",
+          "empty": "バードックに設定されたアプリケーションがありません"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "画像を選択",
+      "video_title": "動画を選択",
       "input_placeholder": "検索...",
       "not_found": "ファイルが見つかりません",
       "no_file_selected": "ファイルが選択されていません",
@@ -1189,6 +1198,7 @@
         "home": "ホーム",
         "downloads": "ダウンロード",
         "pictures": "ピクチャ",
+        "videos": "動画",
         "music": "ミュージック",
         "documents": "ドキュメント"
       },
@@ -2460,6 +2470,7 @@
       "music": "音楽",
       "weather": "天気",
       "image": "画像",
+      "video": "動画",
       "visualizer": "ビジュアライザー",
       "user": "ユーザー",
       "usage": "リソース使用率",
@@ -2540,7 +2551,8 @@
       "perMinute": "/分",
       "showNoLyrics": "「歌詞なし」テキストを表示",
       "pixelArt": "ドット絵",
-      "showVisualizer": "ビジュアライザーを表示"
+      "showVisualizer": "ビジュアライザーを表示",
+      "muted": "ミュート"
     },
     "align": {
       "left": "左揃え",

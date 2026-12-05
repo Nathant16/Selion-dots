@@ -824,6 +824,8 @@ Item {
     }
 
     property bool lastTabRestored: false
+    property string pendingTabTarget: ""
+    property int tabTargetToken: 0
 
     function activate(arg) {
         if (arg !== undefined && arg !== null && String(arg) !== "") {
@@ -859,10 +861,12 @@ Item {
     function gotoTab(tabName, subTabName) {
         if (tabName === undefined || tabName === null || tabName === "") return;
         tabName = String(tabName);
+        let extraTarget = "";
         if (!subTabName && tabName.indexOf(":") !== -1) {
             let parts = tabName.split(":");
             tabName = parts[0];
             subTabName = parts[1];
+            if (parts.length > 2) extraTarget = parts.slice(2).join(":");
         }
         let r = resolveIndices(tabName, subTabName);
         let num = parseInt(tabName);
@@ -876,6 +880,10 @@ Item {
         let t = tabsModel[r.tabIndex];
         expandedTab = (t.subtabs && t.subtabs.length > 0) ? r.tabIndex : -1;
         selectSub(Math.max(0, r.subIndex));
+        if (extraTarget !== "") {
+            pendingTabTarget = extraTarget;
+            tabTargetToken++;
+        }
     }
 
     function getTabProgress(idx) {
@@ -1130,6 +1138,7 @@ Item {
             clearSearchHaystacks();
             rebuildSearchIndex();
             pendingHighlightItem = null;
+            pendingTabTarget = "";
             introBase = 0.0;
             introSidebar = 0.0;
             introContent = 0.0;

@@ -210,6 +210,14 @@ class TestBarModulesQml(unittest.TestCase):
         sysinfo_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "info" / "SystemInfo.qml").read_text(encoding="utf-8")
         self.assertIn("property string osId", sysinfo_qml)
 
+        for excluded in (
+            REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "CommunityPresets.qml",
+            REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "WhatsNew.qml",
+            REPO_ROOT / "src" / "quickshell" / "whatsnew" / "ReleaseNotes.qml",
+            REPO_ROOT / "services" / "presets-worker" / "README.md",
+        ):
+            self.assertFalse(excluded.exists(), f"Excluded upstream file reintroduced: {excluded}")
+
         app_matcher_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "AppMatcher.qml").read_text(encoding="utf-8")
         self.assertIn("function iconSourceSize(", app_matcher_qml)
         self.assertIn("Math.max(64,", app_matcher_qml)
@@ -217,6 +225,8 @@ class TestBarModulesQml(unittest.TestCase):
         for rel in (
             "launcher/Launcher.qml",
             "dock/DockItemButton.qml",
+            "bar/faces/dock/BarDockButton.qml",
+            "guide/bar/modules/BarDockCard.qml",
             "reusables/inputs/SearchableListPicker.qml",
             "guide/DockTab.qml",
             "popouts/DockAppMenu.qml",
@@ -284,6 +294,15 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "AppMatcher.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "launcher" / "Launcher.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "dock" / "DockItemButton.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "bar" / "faces" / "dock" / "BarDockButton.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "bar" / "faces" / "dock" / "BarDockFace.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "bar" / "modules" / "BarDockCard.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "bar" / "modules" / "BarDockAppPicker.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "bar" / "BarModulesTab.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "video" / "VideoFaceBase.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "video" / "VideoFaceRect.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "video" / "VideoFaceRounded.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "video" / "VideoFaceRound.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "reusables" / "inputs" / "SearchableListPicker.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "DockTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "popouts" / "DockAppMenu.qml"),

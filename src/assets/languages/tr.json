@@ -565,6 +565,7 @@
         "usage": "Sistem kullanımı",
         "clock": "Saat",
         "microphone": "Mikrofon",
+        "dock": "Dock",
         "wellbeing": "Dijital Denge"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Süreyi göster",
           "desc": "Bugünkü ekran süresini simgenin yanında göster"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Uygulamalar",
+          "desc": "Çubuk dock üzerinde gösterilen uygulamaları ekleyin, kaldırın veya sıralayın",
+          "empty": "Çubuk dock için yapılandırılmış uygulama yok"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Görsel seçin",
+      "video_title": "Video seç",
       "input_placeholder": "Ara...",
       "not_found": "Dosya bulunamadı",
       "no_file_selected": "Dosya seçilmedi",
@@ -1189,6 +1198,7 @@
         "home": "Ev",
         "downloads": "İndirilenler",
         "pictures": "Resimler",
+        "videos": "Videolar",
         "music": "Müzik",
         "documents": "Belgeler"
       },
@@ -2460,6 +2470,7 @@
       "music": "Müzik",
       "weather": "Hava Durumu",
       "image": "Görsel",
+      "video": "Video",
       "visualizer": "Görselleştirici",
       "user": "Kullanıcı",
       "usage": "Kullanım",
@@ -2540,7 +2551,8 @@
       "perMinute": "/dk",
       "showNoLyrics": "\"Şarkı sözü yok\" metnini göster",
       "pixelArt": "Piksel sanatı",
-      "showVisualizer": "Görselleştiriciyi göster"
+      "showVisualizer": "Görselleştiriciyi göster",
+      "muted": "Sessiz"
     },
     "align": {
       "left": "Sol",

@@ -565,6 +565,7 @@
         "usage": "Systeemgebruik",
         "clock": "Klok",
         "microphone": "Microfoon",
+        "dock": "Dock",
         "wellbeing": "Welzijn"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Tijd tonen",
           "desc": "Toon de schermtijd van vandaag naast het pictogram"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applicaties",
+          "desc": "Applicaties in het balk-dock toevoegen, verwijderen of herordenen",
+          "empty": "Geen applicaties geconfigureerd voor het balk-dock"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Afbeelding kiezen",
+      "video_title": "Video kiezen",
       "input_placeholder": "Zoeken...",
       "not_found": "Geen bestanden gevonden",
       "no_file_selected": "Geen bestand geselecteerd",
@@ -1189,6 +1198,7 @@
         "home": "Persoonlijke map",
         "downloads": "Downloads",
         "pictures": "Afbeeldingen",
+        "videos": "Video's",
         "music": "Muziek",
         "documents": "Documenten"
       },
@@ -2460,6 +2470,7 @@
       "music": "Muziek",
       "weather": "Weer",
       "image": "Afbeelding",
+      "video": "Video",
       "visualizer": "Visualisator",
       "user": "Gebruiker",
       "usage": "Gebruik",
@@ -2540,7 +2551,8 @@
       "perMinute": "/min",
       "showNoLyrics": "Tekst \"geen songtekst\" tonen",
       "pixelArt": "Pixelart",
-      "showVisualizer": "Visualizer tonen"
+      "showVisualizer": "Visualizer tonen",
+      "muted": "Gedempt"
     },
     "align": {
       "left": "Links",

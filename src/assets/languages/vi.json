@@ -565,6 +565,7 @@
         "usage": "Mức sử dụng hệ thống",
         "clock": "Đồng hồ",
         "microphone": "Micrô",
+        "dock": "Dock",
         "wellbeing": "Sức khỏe số"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Hiện thời gian",
           "desc": "Hiển thị thời gian sử dụng hôm nay cạnh biểu tượng"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Ứng dụng",
+          "desc": "Thêm, xóa hoặc sắp xếp lại các ứng dụng hiển thị trong dock trên thanh",
+          "empty": "Không có ứng dụng nào được cấu hình cho dock trên thanh"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Chọn hình ảnh",
+      "video_title": "Chọn video",
       "input_placeholder": "Tìm kiếm...",
       "not_found": "Không tìm thấy tệp nào",
       "no_file_selected": "Chưa chọn tệp nào",
@@ -1189,6 +1198,7 @@
         "home": "Thư mục cá nhân",
         "downloads": "Tải xuống",
         "pictures": "Hình ảnh",
+        "videos": "Video",
         "music": "Âm nhạc",
         "documents": "Tài liệu"
       },
@@ -2460,6 +2470,7 @@
       "music": "Nhạc",
       "weather": "Thời tiết",
       "image": "Hình ảnh",
+      "video": "Video",
       "visualizer": "Trình trực quan hóa",
       "user": "Người dùng",
       "usage": "Mức sử dụng",
@@ -2540,7 +2551,8 @@
       "perMinute": "/phút",
       "showNoLyrics": "Hiển thị chữ \"không có lời bài hát\"",
       "pixelArt": "Nghệ thuật pixel",
-      "showVisualizer": "Hiện bộ hiển thị âm thanh"
+      "showVisualizer": "Hiện bộ hiển thị âm thanh",
+      "muted": "Tắt tiếng"
     },
     "align": {
       "left": "Trái",

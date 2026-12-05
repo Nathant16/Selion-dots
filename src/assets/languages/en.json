@@ -565,6 +565,7 @@
         "usage": "System usage",
         "clock": "Clock",
         "microphone": "Microphone",
+        "dock": "Dock",
         "wellbeing": "Wellbeing"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Show time",
           "desc": "Display today's screen time next to the icon"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Applications",
+          "desc": "Add, remove or reorder applications displayed in the bar dock",
+          "empty": "No applications configured for the bar dock"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Choose image",
+      "video_title": "Choose video",
       "input_placeholder": "Search...",
       "not_found": "No files found",
       "no_file_selected": "No file selected",
@@ -1189,6 +1198,7 @@
         "home": "Home",
         "downloads": "Downloads",
         "pictures": "Pictures",
+        "videos": "Videos",
         "music": "Music",
         "documents": "Documents"
       },
@@ -2460,6 +2470,7 @@
       "music": "Music",
       "weather": "Weather",
       "image": "Image",
+      "video": "Video",
       "visualizer": "Visualizer",
       "user": "User",
       "usage": "Usage",
@@ -2540,7 +2551,8 @@
       "perMinute": "/min",
       "showNoLyrics": "Show \"no lyrics\" text",
       "pixelArt": "Pixel art",
-      "showVisualizer": "Show visualizer"
+      "showVisualizer": "Show visualizer",
+      "muted": "Muted"
     },
     "align": {
       "left": "Left",

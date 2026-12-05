@@ -565,6 +565,7 @@
         "usage": "Korištenje sustava",
         "clock": "Sat",
         "microphone": "Mikrofon",
+        "dock": "Dock",
         "wellbeing": "Dobrobit"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Prikaži vrijeme",
           "desc": "Prikaži današnje vrijeme pred zaslonom pokraj ikone"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplikacije",
+          "desc": "Dodajte, uklonite ili promijenite redoslijed aplikacija u docku na traci",
+          "empty": "Nijedna aplikacija nije konfigurirana za dock na traci"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Odaberi sliku",
+      "video_title": "Odaberite video",
       "input_placeholder": "Pretraži...",
       "not_found": "Nema pronađenih datoteka",
       "no_file_selected": "Nije odabrana datoteka",
@@ -1189,6 +1198,7 @@
         "home": "Početna mapa",
         "downloads": "Preuzimanja",
         "pictures": "Slike",
+        "videos": "Videozapisi",
         "music": "Glazba",
         "documents": "Dokumenti"
       },
@@ -2460,6 +2470,7 @@
       "music": "Glazba",
       "weather": "Vrijeme",
       "image": "Slika",
+      "video": "Video",
       "visualizer": "Vizualizator",
       "user": "Korisnik",
       "usage": "Korištenje",
@@ -2540,7 +2551,8 @@
       "perMinute": "/min",
       "showNoLyrics": "Show \"no lyrics\" text",
       "pixelArt": "Piksel art",
-      "showVisualizer": "Prikaži vizualizator"
+      "showVisualizer": "Prikaži vizualizator",
+      "muted": "Bez zvuka"
     },
     "align": {
       "left": "Lijevo",

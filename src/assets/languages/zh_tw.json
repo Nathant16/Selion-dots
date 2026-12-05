@@ -565,6 +565,7 @@
         "usage": "系統使用量",
         "clock": "時鐘",
         "microphone": "麥克風",
+        "dock": "Dock",
         "wellbeing": "數位健康"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "顯示時間",
           "desc": "在圖示旁顯示今日螢幕使用時間"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "應用程式",
+          "desc": "新增、移除或重新排序工具列 Dock 中顯示的應用程式",
+          "empty": "尚未為工具列 Dock 設定任何應用程式"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "選擇圖片",
+      "video_title": "選擇影片",
       "input_placeholder": "搜尋...",
       "not_found": "找不到任何檔案",
       "no_file_selected": "未選取任何檔案",
@@ -1189,6 +1198,7 @@
         "home": "家目錄",
         "downloads": "下載",
         "pictures": "圖片",
+        "videos": "影片",
         "music": "音樂",
         "documents": "文件"
       },
@@ -2460,6 +2470,7 @@
       "music": "音樂",
       "weather": "天氣",
       "image": "圖片",
+      "video": "影片",
       "visualizer": "視覺效果",
       "user": "使用者",
       "usage": "使用量",
@@ -2540,7 +2551,8 @@
       "perMinute": "/分",
       "showNoLyrics": "顯示「無歌詞」文字",
       "pixelArt": "像素畫",
-      "showVisualizer": "顯示視覺化"
+      "showVisualizer": "顯示視覺化",
+      "muted": "靜音"
     },
     "align": {
       "left": "靠左",

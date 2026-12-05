@@ -1,3 +1,10 @@
+### 2.9.1.55
+
+- **Upstream Merge (`b96832f1..9033d035`, Upstream `v2.7.2`) & Selion Adaptations**:
+  - **Bar Dock Module (`BarDockFace.qml`, `BarDockButton.qml`, `BarDockCard.qml`, `BarDockAppPicker.qml`, `BarModuleRegistry.qml`, `BarModulesSettings.qml`, `BarModulesTab.qml`, `Bar.qml`, `DockWindow*.qml`, `DockAppMenu*.qml`)**: Integrated upstream's pinned/running application dock module for the bar with shared `AppMatcher.iconSourceSize` + `mipmap: true` sharp icons, `DockAppMenuController` source isolation (`"dock"` vs `"bardock"`), and preserved `BarModulesTab.qml`'s Bluetooth adapter visibility guard (`isModuleChipVisible`) alongside `applyPendingTarget()` deep linking.
+  - **Video Desktop Widget (`WidgetRegistry.qml`, `VideoFace*.qml`, `ImagePicker.qml`, `RedactorImagePickerHost.qml`)**: Added the `video` desktop widget (`rect`, `rounded`, `round` variants, muted toggle, `QtMultimedia` playback) and video file picker mode (`qt6-multimedia`).
+  - **Exclusions & Parity (`SELION_CHANGES.md`, `src/assets/languages/*.json`)**: Kept `CommunityPresets.qml`, `WhatsNew.qml`, `whatsnew/ReleaseNotes.qml`, and `services/presets-worker/` excluded, and merged new `dock` and `video` localization strings across all 25 locale files (`2221` keys in 100% parity).
+
 ### 2.9.1.54
 
 - **Crisp App Icons Across Shell & Settings (`AppMatcher.qml`, `Launcher.qml`, `DockItemButton.qml`, `DockTab.qml`, `DockAppMenu.qml`, `SearchableListPicker.qml`, `Wellbeing*.qml`, `Default.qml`, `NotificationBox.qml`, `Polkit.qml`, `TrayFace.qml`)**:

@@ -565,6 +565,7 @@
         "usage": "Коришћење система",
         "clock": "Сат",
         "microphone": "Микрофон",
+        "dock": "Док",
         "wellbeing": "Добробит"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Прикажи време",
           "desc": "Прикажи данашње време пред екраном поред иконе"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Апликације",
+          "desc": "Додајте, уклоните или промените редослед апликација у доку на траци",
+          "empty": "Ниједна апликација није подешена за док на траци"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Изабери слику",
+      "video_title": "Izaberite video",
       "input_placeholder": "Претражи...",
       "not_found": "Нема пронађених датотека",
       "no_file_selected": "Није изабрана датотека",
@@ -1189,6 +1198,7 @@
         "home": "Почетна фасцикла",
         "downloads": "Преузимања",
         "pictures": "Слике",
+        "videos": "Video zapisi",
         "music": "Глазба",
         "documents": "Документи"
       },
@@ -2460,6 +2470,7 @@
       "music": "Глазба",
       "weather": "Време",
       "image": "Слика",
+      "video": "Video",
       "visualizer": "Визуализатор",
       "user": "Корисник",
       "usage": "Коришћење",
@@ -2540,7 +2551,8 @@
       "perMinute": "/мин",
       "showNoLyrics": "Show \"no lyrics\" text",
       "pixelArt": "Пиксел арт",
-      "showVisualizer": "Прикажи визуализатор"
+      "showVisualizer": "Прикажи визуализатор",
+      "muted": "Bez zvuka"
     },
     "align": {
       "left": "Лево",

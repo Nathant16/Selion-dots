@@ -8,9 +8,9 @@ import "modules"
 
 BarModulesSettings {
     id: barModulesRoot
-    deferredStages: 12
+    deferredStages: 13
 
-    readonly property var configurableModules: ["left", "workspaces", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
+    readonly property var configurableModules: ["left", "workspaces", "dock", "timedate", "vis", "sysmon", "wellbeing", "bat", "wifi", "bt", "vol", "mic", "kb", "media", "weather", "tray"]
     readonly property var moduleOrder: {
         let regIds = BarModuleRegistry.moduleIds();
         return configurableModules.filter(id => regIds.indexOf(id) !== -1);
@@ -19,7 +19,10 @@ BarModulesSettings {
     property bool selectionRestored: false
 
     function selectModule(id) {
-        if (selectedModule === id) return;
+        if (selectedModule === id) {
+            modulesFlick.contentY = 0;
+            return;
+        }
         selectedModule = id;
         modulesFlick.contentY = 0;
         selectedModuleFile.setText(id + "\n");
@@ -38,6 +41,23 @@ BarModulesSettings {
         }
     }
 
+    function applyPendingTarget() {
+        if (!rootObj || !rootObj.pendingTabTarget) return false;
+        const target = String(rootObj.pendingTabTarget);
+        if (moduleOrder.indexOf(target) !== -1 && isModuleChipVisible(target)) {
+            rootObj.pendingTabTarget = "";
+            selectModule(target);
+            return true;
+        }
+        return false;
+    }
+
+    Connections {
+        target: barModulesRoot.rootObj || null
+        ignoreUnknownSignals: true
+        function onTabTargetTokenChanged() { barModulesRoot.applyPendingTarget(); }
+    }
+
     function handleHorizontalKey(dir) {
         const visibleOrder = moduleOrder.filter(id => isModuleChipVisible(id));
         const n = visibleOrder.length;
@@ -45,6 +65,21 @@ BarModulesSettings {
         const i = visibleOrder.indexOf(selectedModule);
         selectModule(visibleOrder[(i + dir + n) % n]);
         return true;
+    }
+
+    function openDockAppPicker() {
+        barDockAppPicker.openAppsPicker();
+    }
+
+    onVisibleChanged: {
+        if (!visible && barDockAppPicker.opened) {
+            barDockAppPicker.close();
+        }
+    }
+
+    BarDockAppPicker {
+        id: barDockAppPicker
+        tab: barModulesRoot
     }
 
     FileView {
@@ -55,9 +90,11 @@ BarModulesSettings {
     }
 
     Component.onCompleted: {
-        const id = selectedModuleFile.text().trim();
-        if (barModulesRoot.moduleOrder.indexOf(id) !== -1 && barModulesRoot.isModuleChipVisible(id)) {
-            selectedModule = id;
+        if (!applyPendingTarget()) {
+            const id = selectedModuleFile.text().trim();
+            if (barModulesRoot.moduleOrder.indexOf(id) !== -1 && barModulesRoot.isModuleChipVisible(id)) {
+                selectedModule = id;
+            }
         }
         selectionRestored = true;
     }
@@ -151,6 +188,7 @@ BarModulesSettings {
 
         ModuleSlot { moduleId: "left"; sourceComponent: BarMenuCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "workspaces"; stage: 1; sourceComponent: BarWorkspacesCard { tab: barModulesRoot } }
+        ModuleSlot { moduleId: "dock"; stage: 13; sourceComponent: BarDockCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "timedate"; stage: 2; sourceComponent: BarTimeDateCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "vis"; stage: 3; sourceComponent: BarVisualizerCard { tab: barModulesRoot } }
         ModuleSlot { moduleId: "sysmon"; stage: 4; sourceComponent: BarSysmonCard { tab: barModulesRoot } }

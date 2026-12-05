@@ -565,6 +565,7 @@
         "usage": "Użycie zasobów systemu",
         "clock": "Zegar",
         "microphone": "Mikrofon",
+        "dock": "Dok",
         "wellbeing": "Cyfrowa równowaga"
       },
       "position": {
@@ -982,6 +983,13 @@
           "title": "Pokaż czas",
           "desc": "Pokaż dzisiejszy czas przed ekranem obok ikony"
         }
+      },
+      "dock": {
+        "apps": {
+          "title": "Aplikacje",
+          "desc": "Dodaj, usuń lub zmień kolejność aplikacji wyświetlanych w doku na pasku",
+          "empty": "Brak skonfigurowanych aplikacji dla doku na pasku"
+        }
       }
     },
     "theme": {
@@ -1181,6 +1189,7 @@
     },
     "file_picker": {
       "title": "Wybierz obraz",
+      "video_title": "Wybierz wideo",
       "input_placeholder": "Szukaj...",
       "not_found": "Nie znaleziono plików",
       "no_file_selected": "Nie wybrano pliku",
@@ -1189,6 +1198,7 @@
         "home": "Katalog domowy",
         "downloads": "Pobrane",
         "pictures": "Obrazy",
+        "videos": "Wideo",
         "music": "Muzyka",
         "documents": "Dokumenty"
       },
@@ -2460,6 +2470,7 @@
       "music": "Muzyka",
       "weather": "Pogoda",
       "image": "Obraz",
+      "video": "Wideo",
       "visualizer": "Wizualizator",
       "user": "Użytkownik",
       "usage": "Użycie zasobów",
@@ -2540,7 +2551,8 @@
       "perMinute": "/min",
       "showNoLyrics": "Pokazuj tekst „brak tekstu utworu”",
       "pixelArt": "Pixel art",
-      "showVisualizer": "Pokaż wizualizer"
+      "showVisualizer": "Pokaż wizualizer",
+      "muted": "Wyciszono"
     },
     "align": {
       "left": "Do lewej",
