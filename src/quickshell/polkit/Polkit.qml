@@ -171,10 +171,8 @@ Scope {
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
                             smooth: true
-                            sourceSize: Qt.size(
-                                Math.max(1, Math.ceil((width > 0 ? width : polkitWindow.s(28)) * (Screen.devicePixelRatio || 1))),
-                                Math.max(1, Math.ceil((height > 0 ? height : polkitWindow.s(28)) * (Screen.devicePixelRatio || 1)))
-                            )
+                            mipmap: true
+                            sourceSize: AppMatcher.iconSourceSize(Math.max(width, height) > 0 ? Math.max(width, height) : polkitWindow.s(28), Screen.devicePixelRatio)
                             source: polkitWindow.resolvedIconPath
                             visible: source !== "" && status === Image.Ready
                         }

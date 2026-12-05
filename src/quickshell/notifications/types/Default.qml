@@ -22,10 +22,8 @@ Notification {
                     return AppMatcher.iconSource(ic);
                 }
                 smooth: true
-                sourceSize: {
-                    let s = Math.max(1, Math.ceil((Math.max(width, height) > 0 ? Math.max(width, height) : 32) * (Screen.devicePixelRatio || 1)));
-                    return Qt.size(s, s);
-                }
+                mipmap: true
+                sourceSize: AppMatcher.iconSourceSize(Math.max(width, height) > 0 ? Math.max(width, height) : s(32), Screen.devicePixelRatio)
                 fillMode: Image.PreserveAspectFit
                 visible: status === Image.Ready && source !== "" && !AppMatcher.iconMissing(source)
             }

@@ -1867,13 +1867,11 @@ ShellOverlayWindow {
                                                     return AppMatcher.iconSource(model.icon);
                                                 }
 
-                                                sourceSize: {
-                                                    let sz = Math.max(1, Math.ceil((width > 0 ? width : 36) * (Screen.devicePixelRatio || 1)));
-                                                    return Qt.size(sz, sz);
-                                                }
+                                                sourceSize: AppMatcher.iconSourceSize(width > 0 ? width : launcherWindow.s(24), Screen.devicePixelRatio)
                                                 fillMode: Image.PreserveAspectFit
                                                 asynchronous: true
                                                 smooth: true
+                                                mipmap: true
 
                                                 onStatusChanged: {
                                                     if (status === Image.Error) {
@@ -2158,7 +2156,7 @@ ShellOverlayWindow {
                                             if (model.fontIcon && model.fontIcon !== "") return "";
                                             return AppMatcher.iconSource(model.icon);
                                         }
-                                        sourceSize: Qt.size(64, 64)
+                                        sourceSize: AppMatcher.iconSourceSize(width > 0 ? width : launcherWindow.s(36), Screen.devicePixelRatio)
                                         fillMode: Image.PreserveAspectFit
                                         asynchronous: true
                                         smooth: true

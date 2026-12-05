@@ -42,10 +42,9 @@ GuideScrollView {
                 anchors.margins: view.rootObj.s(4)
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
-                sourceSize: {
-                    let s = Math.max(1, Math.ceil(view.rootObj.s(24) * (Screen.devicePixelRatio || 1)));
-                    return Qt.size(s, s);
-                }
+                smooth: true
+                mipmap: true
+                sourceSize: AppMatcher.iconSourceSize(view.rootObj.s(24), Screen.devicePixelRatio)
                 visible: status === Image.Ready && !AppMatcher.iconMissing(source)
                 source: view.tab.iconSource(appLabel.info.icon)
             }

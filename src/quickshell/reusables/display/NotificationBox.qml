@@ -818,10 +818,8 @@ Item {
                                                         return AppMatcher.iconSource(ic);
                                                     }
                                                     smooth: true
-                                                    sourceSize: {
-                                                        let sz = Math.max(1, Math.ceil((Math.max(width, height) > 0 ? Math.max(width, height) : 32) * (Screen.devicePixelRatio || 1)));
-                                                        return Qt.size(sz, sz);
-                                                    }
+                                                    mipmap: true
+                                                    sourceSize: AppMatcher.iconSourceSize(Math.max(width, height) > 0 ? Math.max(width, height) : root.s(32), Screen.devicePixelRatio)
                                                     fillMode: Image.PreserveAspectFit
                                                     visible: groupWrapper.customType === "default" && status === Image.Ready && source !== "" && !AppMatcher.iconMissing(source)
                                                 }

@@ -14,6 +14,8 @@ Item {
     property string hostname: ""
     property string avatarPath: ""
     property string osName: ""
+    property string osId: ""
+    property string osIdLike: ""
     property string kernelVersion: ""
     property string uptime: ""
     property int uptimeSeconds: 0
@@ -94,6 +96,7 @@ Item {
             "hostname": root.hostname,
             "avatarPath": root.avatarPath,
             "osName": root.osName,
+            "osId": root.osId,
             "kernelVersion": root.kernelVersion,
             "uptime": root.uptime,
             "uptimeSeconds": root.uptimeSeconds,
@@ -158,6 +161,8 @@ Item {
             if (!txt) return;
             let pretty = "";
             let name = "";
+            let idVal = "";
+            let idLikeVal = "";
             let lines = txt.split(/\r?\n/);
             for (let i = 0; i < lines.length; i++) {
                 let line = lines[i].trim();
@@ -166,10 +171,20 @@ Item {
                     pretty = root.parseOsReleaseValue(line.slice("PRETTY_NAME=".length));
                 } else if (line.startsWith("NAME=")) {
                     name = root.parseOsReleaseValue(line.slice("NAME=".length));
+                } else if (line.startsWith("ID=")) {
+                    idVal = root.parseOsReleaseValue(line.slice("ID=".length)).toLowerCase().trim();
+                } else if (line.startsWith("ID_LIKE=")) {
+                    idLikeVal = root.parseOsReleaseValue(line.slice("ID_LIKE=".length)).toLowerCase().trim();
                 }
             }
             if (pretty || name) {
                 root.osName = pretty || name;
+            }
+            if (idVal !== "") {
+                root.osId = idVal;
+            }
+            if (idLikeVal !== "") {
+                root.osIdLike = idLikeVal;
             }
         }
     }

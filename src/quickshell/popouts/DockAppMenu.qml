@@ -189,8 +189,8 @@ PopoutMenuWindow {
                     height: dockAppMenuWindow.s(20)
                     source: AppMatcher.iconSource(DockAppMenuController.appIcon)
                     smooth: true
-                    sourceSize.width: Math.max(1, Math.ceil(width * (Screen.devicePixelRatio || 1)))
-                    sourceSize.height: Math.max(1, Math.ceil(height * (Screen.devicePixelRatio || 1)))
+                    mipmap: true
+                    sourceSize: AppMatcher.iconSourceSize(width > 0 ? width : dockAppMenuWindow.s(20), Screen.devicePixelRatio)
                     fillMode: Image.PreserveAspectFit
                     visible: status === Image.Ready && !AppMatcher.iconMissing(source)
                 }

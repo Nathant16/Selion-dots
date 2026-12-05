@@ -202,6 +202,39 @@ class TestBarModulesQml(unittest.TestCase):
         self.assertIn("iconPath: memberData.iconPath", notif_box)
         self.assertNotIn('text: "󰚰"\n                                                    font.family: ThemeBackend.fontFamily', notif_box)
 
+        about_qml = (REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml").read_text(encoding="utf-8")
+        self.assertNotIn("⛁", about_qml)
+        self.assertIn("resolveOsIcon", about_qml)
+        self.assertIn("SystemInfo.osId", about_qml)
+
+        sysinfo_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "info" / "SystemInfo.qml").read_text(encoding="utf-8")
+        self.assertIn("property string osId", sysinfo_qml)
+
+        app_matcher_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "AppMatcher.qml").read_text(encoding="utf-8")
+        self.assertIn("function iconSourceSize(", app_matcher_qml)
+        self.assertIn("Math.max(64,", app_matcher_qml)
+
+        for rel in (
+            "launcher/Launcher.qml",
+            "dock/DockItemButton.qml",
+            "reusables/inputs/SearchableListPicker.qml",
+            "guide/DockTab.qml",
+            "popouts/DockAppMenu.qml",
+            "guide/wellbeing/WellbeingHeader.qml",
+            "guide/wellbeing/WellbeingBottomPanel.qml",
+            "guide/wellbeing/WellbeingSettingsView.qml",
+            "guide/wellbeing/WellbeingWeekDetails.qml",
+            "guide/wellbeing/WellbeingLimitOverlay.qml",
+            "widgets/faces/wellbeing/WellbeingFace.qml",
+            "notifications/types/Default.qml",
+            "reusables/display/NotificationBox.qml",
+            "polkit/Polkit.qml",
+            "bar/faces/tray/TrayFace.qml",
+        ):
+            src = (REPO_ROOT / "src" / "quickshell" / rel).read_text(encoding="utf-8")
+            self.assertIn("AppMatcher.iconSourceSize(", src, f"{rel} missing AppMatcher.iconSourceSize(")
+            self.assertIn("mipmap: true", src, f"{rel} missing mipmap: true")
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -232,6 +265,7 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "reusables" / "display" / "NotificationBox.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "info" / "SystemInfo.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "display" / "DisplayMainState.qml"),
@@ -247,6 +281,19 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "RedactorWindow.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "WidgetRedactor.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "widgets" / "redactor" / "WidgetProxy.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "AppMatcher.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "launcher" / "Launcher.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "dock" / "DockItemButton.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "reusables" / "inputs" / "SearchableListPicker.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "DockTab.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "popouts" / "DockAppMenu.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingHeader.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingBottomPanel.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingSettingsView.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingWeekDetails.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingLimitOverlay.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "polkit" / "Polkit.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "bar" / "faces" / "tray" / "TrayFace.qml"),
         ]
         res = subprocess.run(
             [qmllint, "-I", str(REPO_ROOT / "src" / "quickshell"), *targets],

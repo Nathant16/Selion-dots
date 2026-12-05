@@ -327,10 +327,8 @@ GuideTab {
                                                 fillMode: Image.PreserveAspectFit
                                                 asynchronous: true
                                                 smooth: true
-                                                sourceSize: {
-                                                    let s = Math.max(1, Math.ceil(dockTabRoot.rootObj.s(24) * (Screen.devicePixelRatio || 1)));
-                                                    return Qt.size(s, s);
-                                                }
+                                                mipmap: true
+                                                sourceSize: AppMatcher.iconSourceSize(dockTabRoot.rootObj.s(24), Screen.devicePixelRatio)
                                                 property bool failedLoad: false
 
                                                 visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)

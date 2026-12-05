@@ -520,10 +520,7 @@ Item {
                                         asynchronous: true
                                         smooth: true
                                         mipmap: true
-                                        sourceSize: {
-                                            let s = Math.max(1, Math.ceil(root.u(26) * (Screen.devicePixelRatio || 1)));
-                                            return Qt.size(s, s);
-                                        }
+                                        sourceSize: AppMatcher.iconSourceSize(width > 0 ? width : root.u(20), Screen.devicePixelRatio)
                                         visible: appChip.modelData.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
                                         source: AppMatcher.iconSource(appChip.modelData.icon || "")
                                     }

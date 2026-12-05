@@ -35,6 +35,37 @@ GuideTab {
         if (visible) activateTab();
     }
 
+    function resolveOsIcon(osId, osIdLike, osName) {
+        let distroIcons = {
+            "arch": "󰣇",
+            "cachyos": "󰣇",
+            "endeavouros": "󰣇",
+            "artix": "󰣇",
+            "garuda": "󰣇",
+            "manjaro": "",
+            "nixos": "󱄅",
+            "fedora": "󰣛",
+            "debian": "󰣚",
+            "ubuntu": "",
+            "linuxmint": "󰣭",
+            "mint": "󰣭",
+            "gentoo": "󰣨",
+            "opensuse": "",
+            "opensuse-tumbleweed": "",
+            "opensuse-leap": "",
+            "suse": "",
+            "alpine": "",
+            "void": ""
+        };
+        let exact = String(osId || "").toLowerCase().trim();
+        if (exact !== "" && distroIcons[exact] !== undefined) return distroIcons[exact];
+        let tokens = (String(osIdLike || "") + " " + String(osName || "")).toLowerCase().split(/[\s,/_-]+/);
+        for (let i = 0; i < tokens.length; i++) {
+            if (tokens[i] !== "" && distroIcons[tokens[i]] !== undefined) return distroIcons[tokens[i]];
+        }
+        return "󰌽";
+    }
+
     Component.onCompleted: {
         if (visible) activateTab();
     }
@@ -510,7 +541,7 @@ GuideTab {
                     Repeater {
                         id: sysRepeater
                         model: [
-                            { icon: "⛁", label: I18n.t("guide.about.system.os_name"), value: (typeof SystemInfo !== "undefined" && SystemInfo.osName !== "") ? SystemInfo.osName : I18n.t("guide.about.system.default_os") },
+                            { icon: (typeof SystemInfo !== "undefined") ? aboutTabRoot.resolveOsIcon(SystemInfo.osId, SystemInfo.osIdLike, SystemInfo.osName) : "󰌽", label: I18n.t("guide.about.system.os_name"), value: (typeof SystemInfo !== "undefined" && SystemInfo.osName !== "") ? SystemInfo.osName : I18n.t("guide.about.system.default_os") },
                             { icon: "󰌽", label: I18n.t("guide.about.system.kernel_version"), value: (typeof SystemInfo !== "undefined" && SystemInfo.kernelVersion !== "") ? SystemInfo.kernelVersion : I18n.t("guide.about.unknown") },
                             { icon: "󰧨", label: I18n.t("guide.about.system.desktop"), value: (typeof Compositor !== "undefined" && Compositor.name && Compositor.name !== "unknown") ? ({ "hyprland": "Hyprland", "niri": "Niri", "sway": "Sway", "mango": "Mango", "umbriel": "Umbriel", "driftwm": "DriftWM" }[Compositor.name] || Compositor.name) : ((typeof SystemInfo !== "undefined" && SystemInfo.desktopEnv !== "") ? SystemInfo.desktopEnv : I18n.t("guide.about.unknown")) },
                             { icon: "󰆍", label: I18n.t("guide.about.system.shell"), value: (typeof SystemInfo !== "undefined" && SystemInfo.shell !== "") ? SystemInfo.shell : I18n.t("guide.about.unknown") },

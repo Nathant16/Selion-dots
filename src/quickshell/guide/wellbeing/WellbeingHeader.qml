@@ -62,10 +62,8 @@ RowLayout {
         visible: header.inApp && header.tab.selectedAppIcon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
         source: AppMatcher.iconSource(header.tab.selectedAppIcon)
         smooth: true
-        sourceSize: {
-            let sz = Math.max(1, Math.ceil(rootObj.s(22) * (Screen.devicePixelRatio || 1)));
-            return Qt.size(sz, sz);
-        }
+        mipmap: true
+        sourceSize: AppMatcher.iconSourceSize(rootObj.s(22), Screen.devicePixelRatio)
         Layout.preferredWidth: rootObj.s(22)
         Layout.preferredHeight: rootObj.s(22)
         Layout.alignment: Qt.AlignVCenter

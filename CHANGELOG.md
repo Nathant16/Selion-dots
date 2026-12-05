@@ -1,3 +1,10 @@
+### 2.9.1.54
+
+- **Crisp App Icons Across Shell & Settings (`AppMatcher.qml`, `Launcher.qml`, `DockItemButton.qml`, `DockTab.qml`, `DockAppMenu.qml`, `SearchableListPicker.qml`, `Wellbeing*.qml`, `Default.qml`, `NotificationBox.qml`, `Polkit.qml`, `TrayFace.qml`)**:
+  - Added `AppMatcher.iconSourceSize(logicalSize, dpr)` (supersampling `≥ 64 px` at `4×` below `32 px` and `2×` above, capped at `256 px`) so `image://icon/...` theme lookups no longer pick `16×16` bitmaps for `20–30 px` UI slots (such as `zen-browser` or `com.ayugram.desktop`), and enabled `mipmap: true` (`smooth: true`) uniformly across Launcher (list & grid), Dock, DockAppMenu, SearchableListPicker, Wellbeing views, Notification popups/center, Polkit, and themed Tray icons.
+- **Settings About OS Icon (`AboutTab.qml`, `SystemInfo.qml`, `bar_modules_qml_test.py`)**:
+  - Added `SystemInfo.osId` / `SystemInfo.osIdLike` parsing from `/etc/os-release` and `AboutTab.resolveOsIcon()` replacing the misaligned fallback Unicode glyph `"⛁"` with crisp Nerd Font distro logos (`󰣇` on Arch/derivatives, `󱄅` NixOS, `󰣛` Fedora, `󰣚` Debian, `` Ubuntu, `󰣭` Mint, `󰣨` Gentoo, `` Manjaro, `` openSUSE, `` Alpine, `` Void, and `󰌽` fallback).
+
 ### 2.9.1.53
 
 - **Widget Redactor QML Import Crash Fix (`RedactorWorkspace.qml`, `bar_modules_qml_test.py`)**:

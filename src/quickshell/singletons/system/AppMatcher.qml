@@ -137,6 +137,13 @@ Item {
         return "image://icon/" + ic.replace(/\.(png|svg|xpm|ico)$/i, "");
     }
 
+    function iconSourceSize(logicalSize, dpr) {
+        let phys = Math.max(1, Math.ceil((Number(logicalSize) || 32) * Math.max(1, Number(dpr) || 1)));
+        let mult = phys < 32 ? 4 : 2;
+        let sz = Math.min(256, Math.max(64, phys * mult));
+        return Qt.size(sz, sz);
+    }
+
     property var missingIconCache: ({})
 
     function iconMissing(source) {

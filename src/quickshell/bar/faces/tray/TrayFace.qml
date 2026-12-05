@@ -187,9 +187,12 @@ BarFaceBase {
                     source: modelData.icon || ""
                     fillMode: Image.PreserveAspectFit
                     smooth: true
+                    mipmap: true
                     sourceSize: {
                         let s = Math.max(1, Math.ceil(root.iconSize * (Screen.devicePixelRatio || 1)));
-                        return Qt.size(s, s);
+                        return String(source || "").startsWith("image://icon/")
+                            ? AppMatcher.iconSourceSize(root.iconSize, Screen.devicePixelRatio)
+                            : Qt.size(s, s);
                     }
 
                     layer.enabled: true

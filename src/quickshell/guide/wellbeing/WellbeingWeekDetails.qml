@@ -96,10 +96,8 @@ Item {
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
                         smooth: true
-                        sourceSize: {
-                            let s = Math.max(1, Math.ceil(rootObj.s(32) * (Screen.devicePixelRatio || 1)));
-                            return Qt.size(s, s);
-                        }
+                        mipmap: true
+                        sourceSize: AppMatcher.iconSourceSize(rootObj.s(24), Screen.devicePixelRatio)
                         visible: model.icon !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
                         source: {
                             let ic = model.icon || "";
