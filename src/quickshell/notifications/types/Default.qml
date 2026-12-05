@@ -37,7 +37,7 @@ Notification {
 		anchors.verticalCenterOffset: faceRoot.isMaterial ? height / 2 - (baselineOffset + fallbackMetrics.tightBoundingRect.y + fallbackMetrics.tightBoundingRect.height / 2) : -1
                 visible: !notifIcon.visible && !faceRoot.isChristmas
                 text: "󰋽"
-                font.family: ThemeBackend.fontFamily
+                font.family: ThemeBackend.iconFont
                 font.pixelSize: s(22)
                 color: faceRoot.isMaterial ? faceRoot.accentColor : faceRoot.bodyText
 

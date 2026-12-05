@@ -782,12 +782,21 @@ Item {
                                                 }
 
                                                 Text {
+                                                    id: groupUpdateGlyph
                                                     anchors.centerIn: parent
+                                                    anchors.horizontalCenterOffset: Math.round(width / 2 - (groupUpdateMetrics.tightBoundingRect.x + groupUpdateMetrics.tightBoundingRect.width / 2))
+                                                    anchors.verticalCenterOffset: Math.round(height / 2 - (baselineOffset + groupUpdateMetrics.tightBoundingRect.y + groupUpdateMetrics.tightBoundingRect.height / 2))
                                                     visible: groupWrapper.customType === "update"
                                                     text: "󰚰"
-                                                    font.family: ThemeBackend.fontFamily
+                                                    font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
                                                     color: ThemeBackend.green
+
+                                                    TextMetrics {
+                                                        id: groupUpdateMetrics
+                                                        font: groupUpdateGlyph.font
+                                                        text: groupUpdateGlyph.text
+                                                    }
                                                 }
 
                                                 Image {
@@ -823,7 +832,7 @@ Item {
                                                     anchors.verticalCenterOffset: -1
                                                     visible: groupWrapper.customType === "default" && !groupHeaderIcon.visible
                                                     text: "󰋽"
-                                                    font.family: ThemeBackend.fontFamily
+                                                    font.family: ThemeBackend.iconFont
                                                     font.pixelSize: root.s(22)
                                                     color: ThemeBackend.liquidGlass ? ThemeBackend.text : ThemeBackend.subtext0
                                                 }

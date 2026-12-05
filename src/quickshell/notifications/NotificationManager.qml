@@ -33,16 +33,35 @@ Item {
         { id: "weather", file: "Weather.qml", minTimeoutMs: 0, appNames: ["weather"], imagePattern: /weather-kind-/ },
         { id: "battery", file: "Battery.qml", minTimeoutMs: 10000, appNames: [], imagePattern: /battery-kind-/ },
         { id: "screenshot", file: "Screenshot.qml", minTimeoutMs: 0, appNames: ["screenshot", "screen recorder"], imagePattern: null },
-        { id: "update", file: "Update.qml", minTimeoutMs: 0, appNames: ["update", "updater", "serpantinum updater"], imagePattern: null }
+        { id: "update", file: "Update.qml", minTimeoutMs: 0, appNames: ["update", "updater", "serpantinum updater", "selion updater"], imagePattern: /software-update-available|update-kind-/i }
     ]
+
+    function _typeAppNames(desc) {
+        let names = desc.appNames ? desc.appNames.slice() : [];
+        if (typeof I18n !== "undefined" && I18n && typeof I18n.t === "function") {
+            if (desc.id === "screenshot") {
+                for (let k of ["screenshot.notifications.screenshot_app_name", "screenshot.notifications.recorder_app_name", "notifications.types.screenshot.badge"]) {
+                    let v = String(I18n.t(k, "") || "").toLowerCase().trim();
+                    if (v !== "") names.push(v);
+                }
+            } else if (desc.id === "update") {
+                let u = String(I18n.t("updater.notification.app_name", "") || "").toLowerCase().trim();
+                if (u !== "") names.push(u);
+            } else if (desc.id === "weather") {
+                let w = String(I18n.t("notifications.types.weather.badge", "") || "").toLowerCase().trim();
+                if (w !== "") names.push(w);
+            }
+        }
+        return names;
+    }
 
     function resolveType(notif, basePrefix) {
         let prefix = (basePrefix !== undefined && basePrefix !== null) ? String(basePrefix) : "types/";
         let app = notif ? String(notif.appName || notif.displayName || "").toLowerCase().trim() : "";
-        let img = notif ? String(notif.image || notif.imagePath || "") : "";
+        let img = notif ? String(notif.image || notif.imagePath || notif.iconPath || notif.icon || notif.appIcon || "") : "";
         for (let i = 0; i < root.notificationTypes.length; i++) {
             let desc = root.notificationTypes[i];
-            let appMatch = desc.appNames.indexOf(app) !== -1;
+            let appMatch = root._typeAppNames(desc).indexOf(app) !== -1;
             let imgMatch = desc.imagePattern ? desc.imagePattern.test(img) : false;
             if (appMatch || imgMatch) {
                 return {

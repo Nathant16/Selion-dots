@@ -1,3 +1,9 @@
+### 2.9.1.50
+
+- **Update Notification Icon Rendering & Localized Routing (`Update.qml`, `Default.qml`, `NotificationManager.qml`, `NotificationBox.qml`, `bar_modules_qml_test.py`)**:
+  - Removed the nested circular container inside `Update.qml`'s `iconArea` that clashed with `Notification.qml`'s rounded-square/cookie icon frame, switched `"󰚰"` (`Update.qml`, `NotificationBox.qml`) and `"󰋽"` (`Default.qml`, `NotificationBox.qml`) from `ThemeBackend.fontFamily` to `ThemeBackend.iconFont` (`SymbolsNerdFontMono`) with `TextMetrics.tightBoundingRect` optical centering, and added error/warning icon variants (`󰀨` / `󰀪`).
+  - Updated `NotificationManager.qml` (`_typeAppNames`, `resolveType`) to match localized updater, screenshot, and weather notification `appName` strings (via `I18n.t(...)`) plus `software-update-available` / `update-kind-` icon hints across all notification popups and grouped history items.
+
 ### 2.9.1.49
 
 - **Post-Hibernate Monitor Sync, Contiguous 2D Gap/Stack Prevention & Layout Mode Preservation (`monitor_manager.py`, `Compositor.qml`, `Idle.qml`, `DisplayMainState.qml`, `monitor_layout_test.py`, `bar_modules_qml_test.py`)**:

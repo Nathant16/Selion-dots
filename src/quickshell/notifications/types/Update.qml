@@ -8,9 +8,18 @@ Notification {
     id: faceRoot
     styleType: "update"
 
+    readonly property string updateIconKind: {
+        let ic = model ? String(model.icon || model.iconPath || "").toLowerCase() : "";
+        if (ic.indexOf("error") !== -1) return "error";
+        if (ic.indexOf("warning") !== -1) return "warning";
+        return "update";
+    }
+
     fullSummary: model ? (model.summary || "Update Available") : "Update Available"
     fullBody: model && model.body !== "" ? model.body : "A new version of Selion is available."
-    accentColor: ThemeBackend.green
+    accentColor: isChristmas
+        ? (updateIconKind === "error" || urgency === 2 ? Festive.red : (updateIconKind === "warning" ? Festive.gold : Festive.green))
+        : (updateIconKind === "error" || urgency === 2 ? ThemeBackend.red : (updateIconKind === "warning" ? ThemeBackend.peach : ThemeBackend.green))
     overrideClick: true
 
     onCardClicked: {
@@ -31,18 +40,21 @@ Notification {
         Item {
             anchors.fill: parent
 
-            Rectangle {
-                anchors.fill: parent
-                radius: width / 2
-                color: Qt.alpha(ThemeBackend.green, 0.15)
-            }
-
             Text {
+                id: updateGlyph
                 anchors.centerIn: parent
-                text: "󰚰"
-                font.family: ThemeBackend.fontFamily
+                anchors.horizontalCenterOffset: Math.round(width / 2 - (updateGlyphMetrics.tightBoundingRect.x + updateGlyphMetrics.tightBoundingRect.width / 2))
+                anchors.verticalCenterOffset: Math.round(height / 2 - (baselineOffset + updateGlyphMetrics.tightBoundingRect.y + updateGlyphMetrics.tightBoundingRect.height / 2))
+                text: faceRoot.updateIconKind === "error" ? "󰀨" : (faceRoot.updateIconKind === "warning" ? "󰀪" : "󰚰")
+                font.family: ThemeBackend.iconFont
                 font.pixelSize: s(22)
-                color: ThemeBackend.green
+                color: faceRoot.accentColor
+
+                TextMetrics {
+                    id: updateGlyphMetrics
+                    font: updateGlyph.font
+                    text: updateGlyph.text
+                }
             }
         }
     ]
@@ -51,7 +63,7 @@ Notification {
         Text {
             Layout.fillWidth: true
             horizontalAlignment: I18n.textAlignment
-            text: model ? (model.displayName || model.appName || "Selion Updater") : "Selion Updater"
+            text: model ? (model.displayName || model.appName || I18n.t("updater.notification.app_name") || "Selion Updater") : (I18n.t("updater.notification.app_name") || "Selion Updater")
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: s(11)

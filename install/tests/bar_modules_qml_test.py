@@ -185,6 +185,22 @@ class TestBarModulesQml(unittest.TestCase):
         idle_qml = (REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml").read_text(encoding="utf-8")
         self.assertIn("Compositor.runMonitorSync()", idle_qml)
 
+        upd_notif = (REPO_ROOT / "src" / "quickshell" / "notifications" / "types" / "Update.qml").read_text(encoding="utf-8")
+        self.assertIn("ThemeBackend.iconFont", upd_notif)
+        self.assertNotIn("radius: width / 2", upd_notif)
+        self.assertIn("updateGlyphMetrics.tightBoundingRect", upd_notif)
+
+        def_notif = (REPO_ROOT / "src" / "quickshell" / "notifications" / "types" / "Default.qml").read_text(encoding="utf-8")
+        self.assertIn("font.family: ThemeBackend.iconFont", def_notif)
+
+        notif_mgr = (REPO_ROOT / "src" / "quickshell" / "notifications" / "NotificationManager.qml").read_text(encoding="utf-8")
+        self.assertIn("updater.notification.app_name", notif_mgr)
+        self.assertIn("software-update-available", notif_mgr)
+
+        notif_box = (REPO_ROOT / "src" / "quickshell" / "reusables" / "display" / "NotificationBox.qml").read_text(encoding="utf-8")
+        self.assertIn("groupUpdateMetrics.tightBoundingRect", notif_box)
+        self.assertNotIn('text: "󰚰"\n                                                    font.family: ThemeBackend.fontFamily', notif_box)
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -213,6 +229,7 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Updater.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "reusables" / "display" / "NotificationBox.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralTab.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml"),
