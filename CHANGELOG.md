@@ -1,3 +1,10 @@
+### 2.9.1.51
+
+- **Upstream Merge (`838617d5..b96832f1`) & Selion Integrations**:
+  - **Shared Wallpaper Blur Layer, Animations & Gallery Performance (`WallpaperLayerProvider.qml`, `WallpaperBlur.qml`, `WallpaperGalleryStyle.qml`, `MaterialDigitGrid.qml`, `UsageFaceGraphBase.qml`, `SystemUsageGraph.qml`, `Widget*`)**: Added upstream shared `WallpaperLayerProvider`, scaled Material clock digit cut-outs cleanly, paused invisible graph frame animations, throttled Christmas widget animations, and fixed wallpaper gallery zero-height init lag while preserving Selion's `showSelionWallpapers` architecture.
+  - **Widget Redactor, Lyrics Sizing & UI Polish (`RedactorWorkspace.qml`, `RedactorWindow.qml`, `WidgetProxy.qml`, `CanvasGeometry.js`, `DesktopMenuController.qml`, `MusicFaceLyrics*.qml`, `AppIssuePopup.qml`, `ClickButton.qml`, `BarLayout.qml`)**: Integrated shared `SelectionFrame` and `EditorChrome` in `RedactorWorkspace`, percent font-size control on lyrics widgets across all 25 locales (`2213` keys in parity), wheel passthrough on `ClickButton`, and `AppIssuePopup` styling while keeping `ThemeBackend._flushColorQueue()` and `DesktopMenuController` safety guards intact.
+  - **Weather, Location, Web Image Fallback & Ski `0.7.6` (`weather.sh`, `location.sh`, `location_manual.sh`, `Location.qml`, `get_bing_links.py`, `search_worker.py`, `GeneralPresetsTab.qml`, `install/requirements.json`, `deploy_local.py`)**: Merged `curl_meteo` public-host fallback alongside debug logging, localized city resolution, Bing wallpaper search fallback with broken-image filtering, staged preset application (`runStaged` in `GeneralPresetsTab.qml` without reintroducing excluded `CommunityPresets`/`services/presets-worker`/`packaging/aur`), and bumped `Ski` requirement to `0.7.6`.
+
 ### 2.9.1.50
 
 - **Update Notification Icon Rendering & Localized Routing (`Update.qml`, `Default.qml`, `NotificationManager.qml`, `NotificationBox.qml`, `bar_modules_qml_test.py`)**:

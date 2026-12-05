@@ -1114,7 +1114,7 @@
         "search_provider": {
           "title": "Divar kağızı axtarış təminatçısı",
           "desc": "Divar kağızı seçicisinin onlayn divar kağızı axtardığı yer",
-          "ddg": "DuckDuckGo",
+          "ddg": "Veb axtarış",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2530,6 +2530,7 @@
       "snakeSpeed": "Sürət",
       "lyricsLines": "Sətirlər",
       "lyricsAlignment": "Hizalama",
+      "lyricsFontSize": "Şrift ölçüsü",
       "usageStyle": "Stil",
       "lineThickness": "Qalınlıq",
       "visualizerStyle": "Səs görüntüləyicisi stili",

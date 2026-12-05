@@ -42,6 +42,8 @@ PanelWindow {
 
     function s(val) { return Scaler.s(val); }
 
+    property bool isClosing: false
+
     Timer {
         id: exitTimer
         interval: 100
@@ -50,7 +52,8 @@ PanelWindow {
     }
 
     function exitRedactor() {
-        redactorWorkspace.selectedId = "";
+        isClosing = true;
+        redactorMode.selectedId = "";
         host.targetSelectedWidgetId = "";
         WidgetSync.setRedactMode(win.safeMonitorName, false);
         exitTimer.start();

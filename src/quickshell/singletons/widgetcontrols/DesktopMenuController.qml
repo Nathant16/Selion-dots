@@ -17,13 +17,14 @@ Item {
     property bool isMenuShuffle: false
 
     function openAt(scr, posX, posY, menuMode, widgetId) {
+        let wasVisible = controller.isVisible;
         controller.screen = scr !== undefined ? scr : null;
         controller.targetX = (typeof posX === "number" && !isNaN(posX)) ? posX : 0;
         controller.targetY = (typeof posY === "number" && !isNaN(posY)) ? posY : 0;
         controller.mode = menuMode !== undefined ? menuMode : "desktop";
         controller.targetWidgetId = widgetId !== undefined ? String(widgetId) : "";
         controller.isVisible = true;
-        controller.menuTriggered();
+        if (wasVisible) controller.menuTriggered();
     }
 
     function show(scr, posX, posY, menuMode, widgetId) {

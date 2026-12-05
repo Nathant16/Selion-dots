@@ -1114,7 +1114,7 @@
         "search_provider": {
           "title": "Доставчик за търсене на тапети",
           "desc": "Къде изборът на тапети търси тапети онлайн",
-          "ddg": "DuckDuckGo",
+          "ddg": "Уеб търсене",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2530,6 +2530,7 @@
       "snakeSpeed": "Скорост",
       "lyricsLines": "Редове",
       "lyricsAlignment": "Подравняване",
+      "lyricsFontSize": "Размер на шрифта",
       "usageStyle": "Стил",
       "lineThickness": "Дебелина",
       "visualizerStyle": "Стил на визуализатора",

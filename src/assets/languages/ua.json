@@ -1114,7 +1114,7 @@
         "search_provider": {
           "title": "Джерело пошуку шпалер",
           "desc": "Де вибір шпалер шукає шпалери в інтернеті",
-          "ddg": "DuckDuckGo",
+          "ddg": "Веб-пошук",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2530,6 +2530,7 @@
       "snakeSpeed": "Швидкість",
       "lyricsLines": "Рядки",
       "lyricsAlignment": "Вирівнювання",
+      "lyricsFontSize": "Розмір шрифту",
       "usageStyle": "Стиль",
       "lineThickness": "Товщина",
       "visualizerStyle": "Стиль візуалізатора",

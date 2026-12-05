@@ -1114,7 +1114,7 @@
         "search_provider": {
           "title": "桌布搜尋來源",
           "desc": "桌布選擇器線上搜尋桌布的來源",
-          "ddg": "DuckDuckGo",
+          "ddg": "網路搜尋",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2530,6 +2530,7 @@
       "snakeSpeed": "速度",
       "lyricsLines": "行數",
       "lyricsAlignment": "對齊方式",
+      "lyricsFontSize": "字型大小",
       "usageStyle": "樣式",
       "lineThickness": "線條粗細",
       "visualizerStyle": "視覺效果樣式",

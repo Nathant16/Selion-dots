@@ -323,7 +323,6 @@ Variants {
 
             Connections {
                 target: (typeof Config !== "undefined") ? Config : null
-                function onSettingsLoaded() { floatingWidget.configRevision++; }
                 function onDataReadyChanged() { floatingWidget.configRevision++; }
                 function onRawSettingsChanged() { floatingWidget.configRevision++; }
             }

@@ -1114,7 +1114,7 @@
         "search_provider": {
           "title": "壁纸搜索来源",
           "desc": "壁纸选择器在线搜索壁纸的来源",
-          "ddg": "DuckDuckGo",
+          "ddg": "网络搜索",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2530,6 +2530,7 @@
       "snakeSpeed": "速度",
       "lyricsLines": "行数",
       "lyricsAlignment": "对齐方式",
+      "lyricsFontSize": "字体大小",
       "usageStyle": "样式",
       "lineThickness": "线条粗细",
       "visualizerStyle": "可视化器样式",

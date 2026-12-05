@@ -1114,7 +1114,7 @@
         "search_provider": {
           "title": "Dostawca wyszukiwania tapet",
           "desc": "Gdzie wybór tapet szuka tapet w internecie",
-          "ddg": "DuckDuckGo",
+          "ddg": "Wyszukiwanie w sieci",
           "wallhaven": "Wallhaven"
         },
         "picker_style": {
@@ -2530,6 +2530,7 @@
       "snakeSpeed": "Prędkość",
       "lyricsLines": "Linie",
       "lyricsAlignment": "Wyrównanie",
+      "lyricsFontSize": "Rozmiar czcionki",
       "usageStyle": "Styl",
       "lineThickness": "Grubość",
       "visualizerStyle": "Styl wizualizatora",
