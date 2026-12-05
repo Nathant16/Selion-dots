@@ -21,9 +21,12 @@ if [ "${SERPANTINUM_INSTALLER:-}" = "1" ]; then
 fi
 if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
     BASE_DIR="$(dirname "$(dirname "$TREE_ROOT")")"
-    case "$SERPANTINUM_DIR" in
-        "$BASE_DIR"/*) unset SERPANTINUM_DIR ;;
-    esac
+    for _v in SERPANTINUM_DIR MAIN_QML QS_DIR I18N_DIR; do
+        case "${!_v:-}" in
+            "$BASE_DIR"/*) unset "$_v" ;;
+        esac
+    done
+    unset _v
 fi
 if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     export SERPANTINUM_DIR="$TREE_ROOT/src"
@@ -288,7 +291,7 @@ if [ "$COMMAND" == "start" ]; then
         exec 9>&- 2>/dev/null
         rm -f "/tmp/serpantinumd.pid" 2>/dev/null
         rm -f "/tmp/serpantinumd.lock" 2>/dev/null
-        unset SERPANTINUM_DIR MAIN_QML
+        unset SERPANTINUM_DIR MAIN_QML QS_DIR I18N_DIR
         exec "$BASE_DIR/current/bin/serpantinumd" "${DAEMON_ARGS[@]}"
     }
 

@@ -6,9 +6,13 @@ if [ "${SERPANTINUM_INSTALLER:-}" = "1" ]; then
     unset SERPANTINUM_INSTALLER SERPANTINUM_DIR MAIN_QML QS_DIR I18N_DIR
 fi
 if [ "$(basename "$(dirname "$TREE_ROOT")")" = "versions" ]; then
-    case "$SERPANTINUM_DIR" in
-        "$(dirname "$(dirname "$TREE_ROOT")")"/*) unset SERPANTINUM_DIR ;;
-    esac
+    _BASE_DIR="$(dirname "$(dirname "$TREE_ROOT")")"
+    for _v in SERPANTINUM_DIR MAIN_QML QS_DIR I18N_DIR; do
+        case "${!_v:-}" in
+            "$_BASE_DIR"/*) unset "$_v" ;;
+        esac
+    done
+    unset _BASE_DIR _v
 fi
 if [ -z "$SERPANTINUM_DIR" ] || [ ! -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     export SERPANTINUM_DIR="$TREE_ROOT/src"

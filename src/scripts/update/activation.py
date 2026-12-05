@@ -353,7 +353,10 @@ def apply_update(paths: UpdatePaths, logger: UpdateLogger | None = None) -> int:
     env = {
         key: value
         for key, value in os.environ.items()
-        if not (key in ("SERPANTINUM_DIR", "MAIN_QML") and value.startswith(versions_prefix))
+        if not (
+            key in ("SERPANTINUM_DIR", "MAIN_QML", "QS_DIR", "I18N_DIR")
+            and value.startswith(versions_prefix)
+        )
     }
     paths.log_file.parent.mkdir(parents=True, exist_ok=True)
     with open(paths.log_file, "ab") as log_handle, open(os.devnull, "rb") as devnull:

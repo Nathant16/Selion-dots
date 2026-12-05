@@ -1,3 +1,10 @@
+### 2.9.1.52
+
+- **Versioned Self-Update Path Isolation & Grouped Notification Type Routing (`bin/serpantinum`, `bin/serpantinumd`, `activation.py`, `NotificationBox.qml`, `daemon_singleton_test.sh`, `test_activation_migrations.py`, `bar_modules_qml_test.py`)**:
+  - Cleared stale `QS_DIR`, `MAIN_QML`, `I18N_DIR`, and `SERPANTINUM_DIR` environment variables pointing into previous `versions/` directories inside `activation.py` (`apply_update`), `bin/serpantinumd` (`versions/` entry check and `exec_current_daemon`), and `bin/serpantinum` (`versions/` entry check), fixing a bug where self-update restarts kept launching the previous version's `Shell.qml` (so QML updates such as the `2.9.1.50` `Update.qml` notification icon fix did not take effect until a fresh session).
+  - Forwarded `icon`, `iconPath`, and `appIcon` in `NotificationBox.qml`'s grouped notification `NotificationManager.resolveType(...)` lookup so grouped notifications match custom templates identically to popups and single cards.
+  - Extended `daemon_singleton_test.sh` (Test 8), `test_activation_migrations.py`, and `bar_modules_qml_test.py` with regression tests covering stale `QS_DIR`/`I18N_DIR`/`MAIN_QML` isolation across versioned upgrades and grouped notification icon routing.
+
 ### 2.9.1.51
 
 - **Upstream Merge (`838617d5..b96832f1`) & Selion Integrations**:

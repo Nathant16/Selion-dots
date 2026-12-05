@@ -1063,7 +1063,10 @@ Item {
                                                     if (!memberData) return "";
                                                     return NotificationManager.resolveType({
                                                         appName: memberData.appName || displayName || "",
-                                                        image: memberData.image || memberData.imagePath || ""
+                                                        image: memberData.image || memberData.imagePath || "",
+                                                        icon: memberData.icon || "",
+                                                        iconPath: memberData.iconPath || "",
+                                                        appIcon: memberData.appIcon || ""
                                                     }, "../../notifications/types/").componentUrl;
                                                 }
 

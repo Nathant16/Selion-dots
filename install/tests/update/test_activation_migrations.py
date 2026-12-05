@@ -243,6 +243,8 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             inherited = {
                 "SERPANTINUM_DIR": old_src,
                 "MAIN_QML": old_src + "/quickshell/Shell.qml",
+                "QS_DIR": old_src + "/quickshell",
+                "I18N_DIR": old_src + "/assets/languages",
                 "SERPANTINUM_UPDATE_URL": "http://127.0.0.1:1/latest/manifest.json",
             }
             with mock.patch.dict(os.environ, inherited), mock.patch.object(activation.subprocess, "Popen") as popen:
@@ -250,12 +252,21 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
             env = popen.call_args.kwargs["env"]
             self.assertNotIn("SERPANTINUM_DIR", env)
             self.assertNotIn("MAIN_QML", env)
+            self.assertNotIn("QS_DIR", env)
+            self.assertNotIn("I18N_DIR", env)
             self.assertEqual(env["SERPANTINUM_UPDATE_URL"], inherited["SERPANTINUM_UPDATE_URL"])
 
             dev_dir = str(root / "checkout" / "src")
-            with mock.patch.dict(os.environ, {"SERPANTINUM_DIR": dev_dir}), mock.patch.object(activation.subprocess, "Popen") as popen:
+            dev_env = {
+                "SERPANTINUM_DIR": dev_dir,
+                "QS_DIR": dev_dir + "/quickshell",
+                "I18N_DIR": dev_dir + "/assets/languages",
+            }
+            with mock.patch.dict(os.environ, dev_env), mock.patch.object(activation.subprocess, "Popen") as popen:
                 self.assertEqual(activation.apply_update(upaths), 0)
             self.assertEqual(popen.call_args.kwargs["env"]["SERPANTINUM_DIR"], dev_dir)
+            self.assertEqual(popen.call_args.kwargs["env"]["QS_DIR"], dev_env["QS_DIR"])
+            self.assertEqual(popen.call_args.kwargs["env"]["I18N_DIR"], dev_env["I18N_DIR"])
 
     def test_migrations_order_idempotency_backups_scope_and_failure_rollback(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -345,11 +356,13 @@ class TestActivationMigrationsTelemetry(unittest.TestCase):
 
     def test_serpantinumd_static_checks(self):
         daemon_path = REPO / "bin" / "serpantinumd"
+        cli_path = REPO / "bin" / "serpantinum"
         subprocess.check_call(["bash", "-n", str(daemon_path)])
+        subprocess.check_call(["bash", "-n", str(cli_path)])
         subprocess.check_call(["bash", "-n", str(UPDATE_DIR / "migrate_lib.sh")])
         subprocess.check_call(["bash", "-n", str(REPO / "install" / "modules" / "telemetry.sh")])
         body = daemon_path.read_text(encoding="utf-8")
-        self.assertIn("unset SERPANTINUM_DIR MAIN_QML", body)
+        self.assertIn("unset SERPANTINUM_DIR MAIN_QML QS_DIR I18N_DIR", body)
         self.assertIn('exec "$BASE_DIR/current/bin/serpantinumd"', body)
         self.assertIn("preflight", body)
         self.assertIn("post-activate", body)

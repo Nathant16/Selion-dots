@@ -314,5 +314,68 @@ env -u MAIN_QML -u QS_DIR -u SERPANTINUM_DIR \
 assert_eq "daemon ignores SERPANTINUM_INSTALLER cache path" "$SB3/installed/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB3/qs_started.log" | head -n1)"
 assert_eq "cli msg uses installed Shell.qml matching daemon" "$SB3/installed/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB3/qs_ipc.log" | head -n1)"
 
+# Test 8: Stale QS_DIR/MAIN_QML/I18N_DIR/SERPANTINUM_DIR from an older versions/<old> tree must not bleed into versions/<new>
+SB4="$(setup_sandbox versioned_upgrade_env_isolation)"
+OLD_VER="$SB4/base/versions/2.9.1.49-aaaa"
+NEW_VER="$SB4/base/versions/2.9.1.52-bbbb"
+mkdir -p "$OLD_VER/src/quickshell" "$OLD_VER/src/assets/languages" "$NEW_VER/bin"
+: > "$OLD_VER/src/quickshell/Shell.qml"
+cp "$REPO_ROOT/bin/serpantinumd" "$REPO_ROOT/bin/serpantinum" "$NEW_VER/bin/"
+chmod +x "$NEW_VER/bin/"*
+ln -s "$REPO_ROOT/src" "$NEW_VER/src"
+ln -s "versions/2.9.1.52-bbbb" "$SB4/base/current"
+
+env -u MAIN_QML -u QS_DIR -u SERPANTINUM_DIR -u I18N_DIR -u SERPANTINUM_INSTALLER \
+    HOME="$SB4/home" \
+    XDG_CONFIG_HOME="$SB4/home/.config" \
+    XDG_STATE_HOME="$SB4/home/.local/state" \
+    XDG_CACHE_HOME="$SB4/home/.cache" \
+    XDG_RUNTIME_DIR="$SB4/runtime" \
+    SERPANTINUM_RUNTIME_DIR="$SB4/runtime/serpantinum" \
+    SERPANTINUM_DIR="$OLD_VER/src" \
+    MAIN_QML="$OLD_VER/src/quickshell/Shell.qml" \
+    QS_DIR="$OLD_VER/src/quickshell" \
+    I18N_DIR="$OLD_VER/src/assets/languages" \
+    QS_STARTED_LOG="$SB4/qs_started.log" \
+    QS_IPC_LOG="$SB4/qs_ipc.log" \
+    WAYLAND_DISPLAY="wayland-1" \
+    DESKTOP_SESSION="hyprland" \
+    XDG_CURRENT_DESKTOP="Hyprland" \
+    HYPRLAND_INSTANCE_SIGNATURE="sig1" \
+    PATH="$SB4/bin:/usr/bin:/bin" \
+    bash "$SB4/base/current/bin/serpantinumd" start >/dev/null 2>&1 &
+SANDBOX_PIDS+=($!)
+
+for _ in $(seq 1 40); do
+    if [ -s "$SB4/qs_started.log" ] && [ -s "$SB4/runtime/serpantinum/serpantinumd.pid" ]; then
+        break
+    fi
+    sleep 0.1
+done
+
+SB4_QS_PID="$(cut -d'|' -f1 "$SB4/qs_started.log" | head -n1)"
+assert_eq "versioned daemon drops stale QS_DIR from older version" "$NEW_VER/src/quickshell" "$(tr '\0' '\n' < "/proc/$SB4_QS_PID/environ" 2>/dev/null | sed -n 's/^QS_DIR=//p' | head -n1)"
+assert_eq "versioned daemon drops stale MAIN_QML from older version" "$NEW_VER/src/quickshell/Shell.qml" "$(tr '\0' '\n' < "/proc/$SB4_QS_PID/environ" 2>/dev/null | sed -n 's/^MAIN_QML=//p' | head -n1)"
+assert_eq "versioned daemon launches new Shell.qml despite stale env" "$NEW_VER/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB4/qs_started.log" | head -n1)"
+
+env -u MAIN_QML -u QS_DIR -u SERPANTINUM_DIR -u I18N_DIR -u SERPANTINUM_INSTALLER \
+    HOME="$SB4/home" \
+    XDG_CONFIG_HOME="$SB4/home/.config" \
+    XDG_STATE_HOME="$SB4/home/.local/state" \
+    XDG_CACHE_HOME="$SB4/home/.cache" \
+    XDG_RUNTIME_DIR="$SB4/runtime" \
+    SERPANTINUM_RUNTIME_DIR="$SB4/runtime/serpantinum" \
+    SERPANTINUM_DIR="$OLD_VER/src" \
+    MAIN_QML="$OLD_VER/src/quickshell/Shell.qml" \
+    QS_DIR="$OLD_VER/src/quickshell" \
+    I18N_DIR="$OLD_VER/src/assets/languages" \
+    QS_STARTED_LOG="$SB4/qs_started.log" \
+    QS_IPC_LOG="$SB4/qs_ipc.log" \
+    WAYLAND_DISPLAY="wayland-1" \
+    PATH="$SB4/bin:/usr/bin:/bin" \
+    bash "$SB4/base/current/bin/serpantinum" msg toggle launcher >/dev/null 2>&1
+
+assert_eq "versioned cli drops stale QS_DIR/MAIN_QML for IPC" "$NEW_VER/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB4/qs_ipc.log" | head -n1)"
+
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

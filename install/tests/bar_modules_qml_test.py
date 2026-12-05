@@ -199,6 +199,7 @@ class TestBarModulesQml(unittest.TestCase):
 
         notif_box = (REPO_ROOT / "src" / "quickshell" / "reusables" / "display" / "NotificationBox.qml").read_text(encoding="utf-8")
         self.assertIn("groupUpdateMetrics.tightBoundingRect", notif_box)
+        self.assertIn("iconPath: memberData.iconPath", notif_box)
         self.assertNotIn('text: "󰚰"\n                                                    font.family: ThemeBackend.fontFamily', notif_box)
 
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
