@@ -1158,6 +1158,49 @@ def apply(ctx, enabled_override=None, mode=None, force=False, only=None, color_s
         return _apply(ctx, enabled_override, mode, force, only, color_scheme)
 
 
+def _active_template_outputs(ctx, app, mode):
+    outputs = []
+    for index, tpl in enumerate(concrete(ctx, app.data["templates"], mode)):
+        if spec_active(ctx, tpl, mode):
+            outputs.append((index, app.dir / tpl["input"], ctx.expand_path(tpl["output"], mode)))
+    return outputs
+
+
+def _active_integration_files(ctx, app, mode):
+    paths = []
+    for spec in concrete(ctx, app.data.get("integrate", []), mode):
+        if spec.get("type") in ("line", "ini", "json") and spec_active(ctx, spec, mode):
+            path, exists = resolve_file(ctx, spec, mode)
+            paths.append((spec, path, exists))
+    return paths
+
+
+def is_app_applied_on_disk(ctx, app, state, mode):
+    record = state["applied"].get(app.id)
+    if not record or app.error:
+        return False
+    try:
+        outputs = _active_template_outputs(ctx, app, mode)
+        int_files = _active_integration_files(ctx, app, mode)
+    except AppError:
+        return False
+    hashes = record.get("hashes") or {}
+    for _, _, dest in outputs:
+        h = file_hash(dest)
+        if h is None or h != hashes.get(str(dest)):
+            return False
+    lines_map = record.get("lines") or {}
+    for p in lines_map:
+        path = Path(p)
+        if not path.is_file() or MARK_BEGIN not in read_text(path):
+            return False
+    for spec, path, exists in int_files:
+        if spec.get("type") == "line" and str(path) not in lines_map:
+            if (exists or spec.get("create", False)) and writable_target(path):
+                return False
+    return True
+
+
 def _apply(ctx, enabled_override, mode, force, only, color_scheme=False):
     apps = load_apps(ctx)
     enabled = enabled_ids(ctx, apps, enabled_override)
@@ -1196,14 +1239,13 @@ def _apply(ctx, enabled_override, mode, force, only, color_scheme=False):
     stage = ctx.work / "stage"
     for app in targets:
         try:
-            outputs = []
-            for index, tpl in enumerate(concrete(ctx, app.data["templates"], mode)):
-                if spec_active(ctx, tpl, mode):
-                    outputs.append((index, app.dir / tpl["input"], ctx.expand_path(tpl["output"], mode)))
+            outputs = _active_template_outputs(ctx, app, mode)
+            int_files = _active_integration_files(ctx, app, mode)
         except AppError as exc:
             results[app.id] = {"ok": False, "error": "invalid", "detail": str(exc)}
             continue
-        fingerprint = sha((palette_hash + app.raw_bytes() + json.dumps([str(o[2]) for o in outputs])).encode())
+        output_keys = [str(o[2]) for o in outputs] + [str(path) for _, path, _ in int_files]
+        fingerprint = sha((palette_hash + app.raw_bytes() + json.dumps(output_keys)).encode())
         previous = state["applied"].get(app.id, {})
         lines_intact = all(
             Path(p).is_file() and MARK_BEGIN in read_text(Path(p))
@@ -1213,7 +1255,10 @@ def _apply(ctx, enabled_override, mode, force, only, color_scheme=False):
             not force
             and previous.get("fingerprint") == fingerprint
             and lines_intact
-            and all(file_hash(dest) == previous.get("hashes", {}).get(str(dest)) for _, _, dest in outputs)
+            and all(
+                (dest_hash := file_hash(dest)) is not None and dest_hash == previous.get("hashes", {}).get(str(dest))
+                for _, _, dest in outputs
+            )
         )
         plans[app.id] = {"fingerprint": fingerprint, "fresh": fresh, "jobs": []}
         if fresh:
@@ -1334,19 +1379,20 @@ def list_apps(ctx):
         category = app.data.get("category")
         return (CATEGORIES.index(category) if category in CATEGORIES else len(CATEGORIES), app.name.lower())
 
+    mode = palette_mode(ctx, None)
     out = []
     for app in sorted(apps.values(), key=order):
         is_installed = True if app.error else installed(ctx, app)
         outputs = []
         if not app.error:
             try:
-                templates = concrete(ctx, app.data.get("templates", []), "dark")
+                templates = concrete(ctx, app.data.get("templates", []), mode)
             except AppError:
                 templates = []
             for tpl in templates:
                 try:
-                    if spec_active(ctx, tpl, "dark"):
-                        outputs.append(ctx.tilde(ctx.expand_path(tpl["output"])))
+                    if spec_active(ctx, tpl, mode):
+                        outputs.append(ctx.tilde(ctx.expand_path(tpl["output"], mode)))
                 except AppError:
                     pass
         result = state["results"].get(app.id) or {}
@@ -1372,7 +1418,7 @@ def list_apps(ctx):
             "installed": is_installed,
             "enabled": app.id in enabled,
             "default": bool(app.data.get("default")) and app.builtin,
-            "applied": app.id in state["applied"],
+            "applied": is_app_applied_on_disk(ctx, app, state, mode),
             "builtin": app.builtin,
             "custom": app.custom,
             "dir": str(app.dir),

@@ -1,3 +1,12 @@
+### 2.9.1.58
+
+- **Firefox App Theming Fix (`firefox/serpantinum.css`, `firefox/app.json`, `apptheme.py`, `AppTheming.qml`)**:
+  - Updated `src/assets/matugen/apps/firefox/serpantinum.css` with modern Firefox (161+) design-system color tokens (`--toolbox-background-color`, `--toolbar-background-color`, `--tab-background-color-selected`, `--panel-background-color`, `--urlbar-background-color`, `--urlbarview-*`), `panel, menupopup` overrides, and `background-image: none` guards while keeping legacy variables (`--toolbox-bgcolor`, `--toolbar-bgcolor`, etc.) for older forks.
+  - Added `$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/prefs.js` discovery to `firefox/app.json`.
+  - Fixed `apptheme.py` (`is_app_applied_on_disk` + `fresh` hash check) so newly created Firefox profiles appearing after an earlier theme apply are reported accurately as unapplied and populated on the next `apply` without `--force`.
+  - Updated `AppTheming.qml` and `Shell.qml` (`AppTheming.ensureFresh()`) to refresh after shell startup and automatically apply pending theme files for newly created profiles when detected.
+  - Added regression test suite `install/tests/firefox_theme_test.py` and `qmllint` coverage for `AppTheming.qml`.
+
 ### 2.9.1.57
 
 - **Bar SysMon Stat Filtering (`BarModuleRegistry.qml`, `SysMonFace.qml`, `BarModulesSettings.qml`)**:

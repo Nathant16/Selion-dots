@@ -137,6 +137,7 @@ ShellRoot {
         NoteReminders.ensureActive();
         WeatherAlerts.isQuietNow();
         GovAlerts.refresh();
+        AppTheming.ensureFresh();
         Updater.start();
     }
 }

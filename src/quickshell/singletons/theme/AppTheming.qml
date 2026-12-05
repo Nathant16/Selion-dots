@@ -18,6 +18,7 @@ Item {
     property bool _listPending: false
     property bool _colorSchemePending: false
     property string _pendingEnabled: ""
+    property string _autoAppliedMissingKey: ""
 
     readonly property string scriptPath: (Caching.serpantinumDir || (Caching.dataDir + "/current/src")) + "/scripts/theming/apptheme.py"
     readonly property var processEnv: ({
@@ -40,7 +41,10 @@ Item {
     }
 
     function apply(force) {
-        if (force) _forcePending = true;
+        if (force) {
+            _forcePending = true;
+            _autoAppliedMissingKey = "";
+        }
         if (applyProcess.running) {
             _applyPending = true;
             return;
@@ -75,6 +79,12 @@ Item {
         listProcess.running = true;
     }
 
+    function ensureFresh() {
+        if (!root.loaded && !root.busy && !root.listing && !startupRefreshTimer.running) {
+            startupRefreshTimer.start();
+        }
+    }
+
     function setEnabled(appId, on) {
         let enabled = _enabledList().filter(id => id !== appId);
         if (on) enabled.push(appId);
@@ -89,6 +99,7 @@ Item {
         let theme = Config.getSetting("theme", {});
         theme.apps = enabled;
         Config.setSetting("theme", theme);
+        _autoAppliedMissingKey = "";
         _pendingEnabled = enabled.length > 0 ? enabled.join(",") : "-";
         apply(false);
     }
@@ -147,6 +158,16 @@ Item {
                         root.apps = data.apps;
                         root.userDir = data.userDir || "";
                         root.loaded = true;
+                        let missing = data.apps
+                            .filter(a => a.installed && a.enabled && !a.applied && a.error === "" && (!a.issues || a.issues.length === 0))
+                            .map(a => a.id)
+                            .join(",");
+                        if (missing !== "" && missing !== root._autoAppliedMissingKey) {
+                            root._autoAppliedMissingKey = missing;
+                            Qt.callLater(() => root.apply(false));
+                        } else if (missing === "") {
+                            root._autoAppliedMissingKey = "";
+                        }
                     }
                 } catch (e) {}
             }
@@ -156,6 +177,16 @@ Item {
                 root._listPending = false;
                 listProcess.running = true;
             }
+        }
+    }
+
+    Timer {
+        id: startupRefreshTimer
+        interval: 1500
+        running: false
+        repeat: false
+        onTriggered: {
+            if (!root.loaded && !root.busy && !root.listing) root.refresh();
         }
     }
 

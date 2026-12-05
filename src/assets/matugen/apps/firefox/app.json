@@ -24,6 +24,7 @@
         "$HOME/.librewolf/*/prefs.js",
         "$HOME/.floorp/*/prefs.js",
         "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox/*/prefs.js",
+        "$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/prefs.js",
         "$HOME/.var/app/io.gitlab.librewolf-community/.librewolf/*/prefs.js"
       ]
     }
@@ -45,6 +46,7 @@
         "$HOME/.librewolf/*/prefs.js",
         "$HOME/.floorp/*/prefs.js",
         "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox/*/prefs.js",
+        "$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/prefs.js",
         "$HOME/.var/app/io.gitlab.librewolf-community/.librewolf/*/prefs.js"
       ]
     },
@@ -61,6 +63,7 @@
         "$HOME/.librewolf/*/prefs.js",
         "$HOME/.floorp/*/prefs.js",
         "$HOME/.var/app/org.mozilla.firefox/.mozilla/firefox/*/prefs.js",
+        "$HOME/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/prefs.js",
         "$HOME/.var/app/io.gitlab.librewolf-community/.librewolf/*/prefs.js"
       ]
     }

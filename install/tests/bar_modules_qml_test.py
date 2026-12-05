@@ -350,6 +350,7 @@ class TestBarModulesQml(unittest.TestCase):
             str(BAR_DIR / "faces" / "wellbeing" / "WellbeingFace.qml"),
             str(CALENDAR_DIR / "CalendarPopup.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "Shell.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "theme" / "AppTheming.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Updater.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml"),
