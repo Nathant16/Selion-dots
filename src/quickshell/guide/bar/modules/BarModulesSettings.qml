@@ -142,19 +142,7 @@ GuideTab {
 
     readonly property string sysmonStyle: String(barValues.sysmonStyle || (barValues.sysmon && barValues.sysmon.style) || "wave")
     readonly property real sysmonLineThickness: Number(barValues.sysmonLineThickness !== undefined ? barValues.sysmonLineThickness : 2)
-    readonly property var sysmonStats: {
-        if (Array.isArray(barValues.sysmonStats)) return barValues.sysmonStats;
-        if (barValues.sysmon && Array.isArray(barValues.sysmon.stats)) return barValues.sysmon.stats;
-        if (barValues.sysmonShowCpu !== undefined || barValues.sysmonShowRam !== undefined || barValues.sysmonShowTemp !== undefined || barValues.sysmonShowDisk !== undefined) {
-            let stats = [];
-            if (barValues.sysmonShowCpu !== false) stats.push("cpu");
-            if (barValues.sysmonShowRam !== false) stats.push("ram");
-            if (barValues.sysmonShowTemp !== false) stats.push("temp");
-            if (barValues.sysmonShowDisk === true) stats.push("disk");
-            return stats;
-        }
-        return ["cpu", "ram", "temp"];
-    }
+    readonly property var sysmonStats: BarModuleRegistry.sysmonStatsFromSettings(barValues)
 
     readonly property string wellbeingStyle: String(barValues.wellbeingStyle || "pill")
     readonly property real wellbeingLineThickness: Number(barValues.wellbeingLineThickness !== undefined ? barValues.wellbeingLineThickness : 2)

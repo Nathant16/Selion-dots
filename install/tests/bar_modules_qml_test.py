@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -264,6 +265,66 @@ class TestBarModulesQml(unittest.TestCase):
         self.assertNotIn("\U000f061a", bar_sysmon_src)
         self.assertIn('id: "ram", icon: "\uefc5"', bar_sysmon_src)
 
+        registry_src = (BAR_DIR / "BarModuleRegistry.qml").read_text(encoding="utf-8")
+        sysmon_face_src = (BAR_DIR / "faces" / "sysmon" / "SysMonFace.qml").read_text(encoding="utf-8")
+        bar_modules_settings_src = (GUIDE_BAR_DIR / "modules" / "BarModulesSettings.qml").read_text(encoding="utf-8")
+        self.assertIn("BarModuleRegistry.normalizeSysmonStatList", sysmon_face_src)
+        self.assertIn("BarModuleRegistry.sysmonStatsFromSettings", sysmon_face_src)
+        self.assertIn("BarModuleRegistry.sysmonStatsFromSettings(barValues)", bar_modules_settings_src)
+        stat_ids_match = re.search(r'readonly property var sysmonStatIds:\s*\[([^\]]+)\]', registry_src)
+        self.assertIsNotNone(stat_ids_match, "Missing sysmonStatIds in BarModuleRegistry.qml")
+        registry_ids = re.findall(r'"([^"]+)"', stat_ids_match.group(1))
+        card_ids = re.findall(r'\{\s*id:\s*"([^"]+)"', bar_sysmon_src)
+        self.assertEqual(card_ids, registry_ids)
+
+    def test_sysmon_stats_normalization_via_qml6(self):
+        qml_bin = shutil.which("qml6") or shutil.which("qml")
+        if not qml_bin:
+            self.skipTest("qml6 runtime not available")
+
+        registry_src = (BAR_DIR / "BarModuleRegistry.qml").read_text(encoding="utf-8")
+        block = re.search(
+            r'(readonly property var sysmonStatIds:.*?function sysmonStatsFromSettings\(bs\)\s*\{.*?\n    \})',
+            registry_src,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(block, "Could not locate sysmon normalization block in BarModuleRegistry.qml")
+
+        with tempfile.TemporaryDirectory() as td:
+            harness = Path(td) / "check_sysmon.qml"
+            harness.write_text(
+                "import QtQuick\n\nQtObject {\n    id: registry\n    "
+                + block.group(1)
+                + """
+    Component.onCompleted: {
+        function eq(a, b, label) {
+            if (JSON.stringify(a) !== JSON.stringify(b)) {
+                console.error("FAIL", label, JSON.stringify(a), "vs", JSON.stringify(b));
+                Qt.exit(1);
+            }
+        }
+        eq(normalizeSysmonStatList(["cpu", "ram", "gpu", "vram"]), ["cpu", "ram"], "drop leftover gpu/vram");
+        eq(normalizeSysmonStatList(["gpu", "vram"]), ["cpu", "ram", "temp"], "fallback when all unsupported");
+        eq(normalizeSysmonStatList([]), [], "preserve explicit empty list");
+        eq(normalizeSysmonStatList(["cpu", "ram", "cpu"]), ["cpu", "ram"], "deduplicate ids");
+        eq(sysmonStatsFromSettings({ sysmonStats: ["cpu", "ram", "gpu", "vram"] }), ["cpu", "ram"], "settings array");
+        eq(sysmonStatsFromSettings({ sysmon: { stats: ["temp", "gpu_temp", "disk"] } }), ["temp", "disk"], "nested stats");
+        eq(sysmonStatsFromSettings({ sysmonShowCpu: true, sysmonShowRam: false, sysmonShowTemp: true, sysmonShowDisk: true }), ["cpu", "temp", "disk"], "legacy bools");
+        Qt.exit(0);
+    }
+}
+""",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [qml_bin, str(harness)],
+                env={"QT_QPA_PLATFORM": "offscreen", "PATH": "/usr/bin:/bin"},
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -332,6 +393,8 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingLimitOverlay.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "polkit" / "Polkit.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "bar" / "faces" / "tray" / "TrayFace.qml"),
+            str(BAR_DIR / "BarModuleRegistry.qml"),
+            str(GUIDE_BAR_DIR / "modules" / "BarModulesSettings.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "quickactions" / "actions" / "SystemUsage.qml"),
             str(BAR_DIR / "faces" / "sysmon" / "SysMonFace.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "usage" / "UsageFaceBase.qml"),

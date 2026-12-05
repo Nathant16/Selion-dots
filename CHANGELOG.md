@@ -1,3 +1,9 @@
+### 2.9.1.57
+
+- **Bar SysMon Stat Filtering (`BarModuleRegistry.qml`, `SysMonFace.qml`, `BarModulesSettings.qml`)**:
+  - Centralized `sysmonStats` normalization (`sysmonStatIds`, `normalizeSysmonStatList`, `sysmonStatsFromSettings`) in `BarModuleRegistry.qml` and wired both `SysMonFace.qml` and `BarModulesSettings.qml` to filter out unsupported metric IDs (such as leftover `gpu` / `vram` keys from presets or test configs) instead of rendering blank circles in the bar.
+  - Added regression assertions and `qmllint` coverage in `install/tests/bar_modules_qml_test.py` for `BarModuleRegistry.qml` and `BarModulesSettings.qml`.
+
 ### 2.9.1.56
 
 - **RAM Icon Glyph Fix (`SystemUsage.qml`, `SysMonFace.qml`, `UsageFaceBase.qml`, `UsageFaceCircleBase.qml`, `WidgetRegistry.qml`, `BarSysmonCard.qml`)**:

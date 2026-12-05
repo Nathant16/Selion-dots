@@ -14,21 +14,17 @@ BarFaceBase {
     readonly property bool christmasRunning: isChristmas && isSysVisible && root.visible && (!barWindow || (barWindow.visible !== false && barWindow.isStartupReady !== false))
 
     property var activeStats: {
-        if (widget && widget !== root && widget.sysmonStats !== undefined) return widget.sysmonStats;
-        if (module && module.sysmonStats !== undefined) return module.sysmonStats;
+        if (widget && widget !== root && widget.sysmonStats !== undefined) {
+            let filtered = BarModuleRegistry.normalizeSysmonStatList(widget.sysmonStats);
+            if (filtered) return filtered;
+        }
+        if (module && module.sysmonStats !== undefined) {
+            let filtered = BarModuleRegistry.normalizeSysmonStatList(module.sysmonStats);
+            if (filtered) return filtered;
+        }
         let dummy = configRevision;
         if (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar) {
-            let bs = Config.rawSettings.bar;
-            if (Array.isArray(bs.sysmonStats)) return bs.sysmonStats;
-            if (bs.sysmon && Array.isArray(bs.sysmon.stats)) return bs.sysmon.stats;
-            if (bs.sysmonShowCpu !== undefined || bs.sysmonShowRam !== undefined || bs.sysmonShowTemp !== undefined || bs.sysmonShowDisk !== undefined) {
-                let stats = [];
-                if (bs.sysmonShowCpu !== false) stats.push("cpu");
-                if (bs.sysmonShowRam !== false) stats.push("ram");
-                if (bs.sysmonShowTemp !== false) stats.push("temp");
-                if (bs.sysmonShowDisk === true) stats.push("disk");
-                return stats;
-            }
+            return BarModuleRegistry.sysmonStatsFromSettings(Config.rawSettings.bar);
         }
         return ["cpu", "ram", "temp"];
     }

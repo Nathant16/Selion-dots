@@ -770,4 +770,34 @@ QtObject {
         }
         return res.length > 0 ? res : ["settings"];
     }
+
+    readonly property var sysmonStatIds: ["cpu", "ram", "temp", "disk"]
+
+    function normalizeSysmonStatList(list) {
+        if (!list || typeof list !== "object" || typeof list.length !== "number") return null;
+        let arr = [];
+        for (let i = 0; i < list.length; i++) {
+            arr.push(list[i]);
+        }
+        let res = [];
+        for (let i = 0; i < arr.length; i++) {
+            let id = String(arr[i]);
+            if (sysmonStatIds.indexOf(id) !== -1 && res.indexOf(id) === -1) res.push(id);
+        }
+        return (arr.length > 0 && res.length === 0) ? ["cpu", "ram", "temp"] : res;
+    }
+
+    function sysmonStatsFromSettings(bs) {
+        if (bs && Array.isArray(bs.sysmonStats)) return normalizeSysmonStatList(bs.sysmonStats);
+        if (bs && bs.sysmon && Array.isArray(bs.sysmon.stats)) return normalizeSysmonStatList(bs.sysmon.stats);
+        if (bs && (bs.sysmonShowCpu !== undefined || bs.sysmonShowRam !== undefined || bs.sysmonShowTemp !== undefined || bs.sysmonShowDisk !== undefined)) {
+            let stats = [];
+            if (bs.sysmonShowCpu !== false) stats.push("cpu");
+            if (bs.sysmonShowRam !== false) stats.push("ram");
+            if (bs.sysmonShowTemp !== false) stats.push("temp");
+            if (bs.sysmonShowDisk === true) stats.push("disk");
+            return stats;
+        }
+        return ["cpu", "ram", "temp"];
+    }
 }
