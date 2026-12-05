@@ -381,7 +381,7 @@ QtObject {
         },
         "ram": {
             name: I18n.t("quickactions.systemusage.ram"),
-            icon: String.fromCodePoint(0xF035C),
+            icon: String.fromCodePoint(0xEFC5),
             category: "system",
             defaultWidth: 180,
             defaultHeight: 130,

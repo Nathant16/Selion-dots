@@ -1,3 +1,9 @@
+### 2.9.1.56
+
+- **RAM Icon Glyph Fix (`SystemUsage.qml`, `SysMonFace.qml`, `UsageFaceBase.qml`, `UsageFaceCircleBase.qml`, `WidgetRegistry.qml`, `BarSysmonCard.qml`)**:
+  - Replaced missing NerdFont glyph `\uF538` in QuickActions `SystemUsage.qml` (rendered as a missing-glyph rectangle) and inconsistent glyphs (`0xF035C` / `󰘚`) across bar SysMon indicators, bar configuration chips, and desktop RAM widgets with `U+EFC5` (``), verified present in `SymbolsNerdFontMono-Regular.ttf`.
+  - Added regression assertions and expanded `qmllint` coverage in `install/tests/bar_modules_qml_test.py` across all six RAM indicator files.
+
 ### 2.9.1.55
 
 - **Upstream Merge (`b96832f1..9033d035`, Upstream `v2.7.2`) & Selion Adaptations**:

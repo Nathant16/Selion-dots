@@ -144,7 +144,7 @@ Item {
 
             value: root.ramUsage
             colorFill: Qt.lighter(root.cMauve, 1.15)
-            icon: "\uF538"
+            icon: "\uEFC5"
             title: I18n.t("quickactions.systemusage.ram")
             valueText: root.ramUsedGb.toFixed(1) + "G"
             isLive: root.widgetVisible

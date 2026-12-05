@@ -245,6 +245,25 @@ class TestBarModulesQml(unittest.TestCase):
             self.assertIn("AppMatcher.iconSourceSize(", src, f"{rel} missing AppMatcher.iconSourceSize(")
             self.assertIn("mipmap: true", src, f"{rel} missing mipmap: true")
 
+        # Keep RAM icon glyphs aligned to NerdFont v3 U+EFC5 across all UI surfaces.
+        sys_usage_src = (REPO_ROOT / "src" / "quickshell" / "quickactions" / "actions" / "SystemUsage.qml").read_text(encoding="utf-8")
+        self.assertNotIn(r"\uF538", sys_usage_src)
+        self.assertIn(r"\uEFC5", sys_usage_src)
+
+        for rel in (
+            "bar/faces/sysmon/SysMonFace.qml",
+            "widgets/faces/usage/UsageFaceBase.qml",
+            "widgets/faces/usage/UsageFaceCircleBase.qml",
+            "widgets/WidgetRegistry.qml",
+        ):
+            src = (REPO_ROOT / "src" / "quickshell" / rel).read_text(encoding="utf-8")
+            self.assertNotIn("0xF035C", src, f"{rel} still references legacy hamburger glyph 0xF035C")
+            self.assertIn("0xEFC5", src, f"{rel} missing RAM glyph 0xEFC5")
+
+        bar_sysmon_src = (REPO_ROOT / "src" / "quickshell" / "guide" / "bar" / "modules" / "BarSysmonCard.qml").read_text(encoding="utf-8")
+        self.assertNotIn("\U000f061a", bar_sysmon_src)
+        self.assertIn('id: "ram", icon: "\uefc5"', bar_sysmon_src)
+
     def test_qmllint_clean_on_notifications_and_edited_bar(self):
         qmllint = _find_qmllint()
         if not qmllint:
@@ -313,6 +332,12 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingLimitOverlay.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "polkit" / "Polkit.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "bar" / "faces" / "tray" / "TrayFace.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "quickactions" / "actions" / "SystemUsage.qml"),
+            str(BAR_DIR / "faces" / "sysmon" / "SysMonFace.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "usage" / "UsageFaceBase.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "usage" / "UsageFaceCircleBase.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "widgets" / "WidgetRegistry.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "guide" / "bar" / "modules" / "BarSysmonCard.qml"),
         ]
         res = subprocess.run(
             [qmllint, "-I", str(REPO_ROOT / "src" / "quickshell"), *targets],

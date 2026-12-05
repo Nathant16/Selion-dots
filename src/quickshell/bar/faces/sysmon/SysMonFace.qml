@@ -196,7 +196,7 @@ BarFaceBase {
                 }
                 icon: {
                     if (statType === "cpu") return String.fromCodePoint(0xF035B);
-                    if (statType === "ram") return String.fromCodePoint(0xF035C);
+                    if (statType === "ram") return String.fromCodePoint(0xEFC5);
                     if (statType === "temp") return String.fromCodePoint(0xF050F);
                     if (statType === "disk") return String.fromCodePoint(0xF0A0);
                     return "";

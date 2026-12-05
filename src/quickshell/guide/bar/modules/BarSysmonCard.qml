@@ -41,7 +41,7 @@ BarModuleCard {
             rootObj: card.rootObj
             items: [
                 { id: "cpu", icon: "󰍛", label: I18n.t("guide.bar.sysmon.items.cpu", "CPU") },
-                { id: "ram", icon: "󰘚", label: I18n.t("guide.bar.sysmon.items.ram", "Memory") },
+                { id: "ram", icon: "", label: I18n.t("guide.bar.sysmon.items.ram", "Memory") },
                 { id: "temp", icon: "󰔏", label: I18n.t("guide.bar.sysmon.items.temp", "Temperature") },
                 { id: "disk", icon: "󰋊", label: I18n.t("guide.bar.sysmon.items.disk", "Disk") }
             ]

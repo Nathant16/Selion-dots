@@ -63,7 +63,7 @@ Item {
     }
 
     readonly property string metricIcon: {
-        if (root.metric === "ram") return String.fromCodePoint(0xF035C);
+        if (root.metric === "ram") return String.fromCodePoint(0xEFC5);
         if (root.metric === "temp") return String.fromCodePoint(0xF050F);
         if (root.metric === "disk") return String.fromCodePoint(0xF02CA);
         return String.fromCodePoint(0xF035B);
