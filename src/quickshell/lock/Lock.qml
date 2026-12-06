@@ -56,7 +56,11 @@ Scope {
     }
 
     function updateScreenCount() {
-        root.connectedScreenCount = Quickshell.screens ? Quickshell.screens.length : 1;
+        root.connectedScreenCount = Math.max(1, Quickshell.screens ? Quickshell.screens.length : 1);
+    }
+
+    function setSysDataSleepPaused(paused) {
+        if (typeof SysData !== "undefined") SysData.sleepPaused = paused;
     }
 
     Component.onCompleted: {
@@ -296,11 +300,13 @@ Scope {
 
     function pauseAuthForSleep() {
         root.sleepPaused = true;
+        root.setSysDataSleepPaused(true);
         root.stopAuth();
     }
 
     function restartAuth(delayMs) {
         root.sleepPaused = false;
+        root.setSysDataSleepPaused(false);
         root.pamDelayMs = delayMs !== undefined ? delayMs : 600;
         root.stopAuth();
         root.fpUnsupported = root.fpBlocked;
@@ -389,6 +395,7 @@ Scope {
 
     function lockForSleep() {
         root.sleepPaused = true;
+        root.setSysDataSleepPaused(true);
         pamActionTimer.stop();
         if (rootLock.locked) {
             root.stopAuth();
@@ -411,7 +418,7 @@ Scope {
         let mons = [];
         if (Quickshell.screens) {
             for (let i = 0; i < Quickshell.screens.length; i++) {
-                if (Quickshell.screens[i] && Quickshell.screens[i].name) {
+                if (Quickshell.screens[i] && Quickshell.screens[i].name && Quickshell.screens[i].name !== "FALLBACK") {
                     mons.push(Quickshell.screens[i].name);
                 }
             }
@@ -489,6 +496,7 @@ Scope {
         SystemInfo.fetch();
         KeyboardLayout.refresh();
         root.updateScreenCount();
+        root.setSysDataSleepPaused(false);
         if (rootLock.locked && !root.isUnlocking) {
             root.staticLock = true;
             root.markLockedWhenShown();
@@ -511,6 +519,7 @@ Scope {
         ShellSurfaces.isLocked = false;
         root.isUnlocking = false;
         root.sleepPaused = false;
+        root.setSysDataSleepPaused(false);
         root._lockSentinelWritten = false;
         passwordLockoutTimer.stop();
         root.stopAuth();

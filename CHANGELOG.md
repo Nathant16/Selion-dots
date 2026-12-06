@@ -1,3 +1,12 @@
+### 2.9.1.59
+
+- **Sleep, Watchdog, and Screen Fallback Resilience (`sleep_common.sh`, `SysData.qml`, `Lock.qml`, `Idle.qml`, `bin/serpantinumd`, `WallpaperEngine.qml`, `LockScreen.qml`)**:
+  - **Pre-Sleep Safeguards (`sleep_common.sh`)**: Added cross-distro detection of stale NVIDIA kernel modules vs updated on-disk driver/firmware (`serpantinum_nvidia_driver_mismatch`) to abort `suspend`/`hibernate` with a critical notification before triggering GPU flip timeouts, added unresponsive network/FUSE mount (`fuse.sshfs`, `fuse.rclone`, `cifs`, `nfs`, etc.) pre-sleep checks without false positives on `gvfs`/`portal` or live mounts, and restored lock auth (`lock --reauth`) whenever sleep fails or aborts.
+  - **SysData Sleep Gating (`SysData.qml`, `Lock.qml`, `Idle.qml`)**: Added `SysData.sleepPaused` driven by sleep/wake/unlock lifecycle hooks so `serpantinum-core watch sysinfo` and `watch history` pause before suspend and do not block kernel freezer in `statfs` over disconnecting network FUSE mounts.
+  - **Bounded UI Crash Watchdog (`bin/serpantinumd`)**: Relaunches `quickshell` after unexpected crashes while keeping manual `serpantinum stop`, session-end exit checks, and the 30-second update rollback guard intact, bounded by a configurable crash-loop retry budget (`SERPANTINUM_CRASH_MAX_RETRIES`).
+  - **FALLBACK & Dangling Screen Guards (`WallpaperEngine.qml`, `LockScreen.qml`, `Lock.qml`, `Idle.qml`)**: Eliminated unsafe `barWindow.screen.name` accesses during monitor removal and filtered transient `"FALLBACK"` virtual outputs from wallpaper state files, snapshot lookups, and idle inhibitor windows.
+  - **Tests**: Expanded `install/tests/sleep_wake_test.sh`, `install/tests/daemon_singleton_test.sh`, and `install/tests/bar_modules_qml_test.py` (`qmllint` and invariants) covering all new guards.
+
 ### 2.9.1.58
 
 - **Firefox App Theming Fix (`firefox/serpantinum.css`, `firefox/app.json`, `apptheme.py`, `AppTheming.qml`)**:

@@ -96,6 +96,8 @@ env -i PATH="$sb1/bin:/usr/bin:/bin" HOME="$sb1" \
     SERP_QUICKSHELL_BIN="$sb1/bin/quickshell" \
     SERP_QUICKSHELL_RUNNING="1" \
     SERP_SYSTEMD_DIR="$sb1/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb1/no_nvidia" \
+    SERP_PROC_MOUNTS_FILE="$sb1/no_mounts" \
     SERP_LOCK_POLL_INTERVAL="0.01" \
     SERP_LOCK_WAIT_STEPS="5" \
     bash "$SUSPEND_SH"
@@ -114,6 +116,8 @@ env -i PATH="$sb2/bin:/usr/bin:/bin" HOME="$sb2" \
     SERP_QUICKSHELL_BIN="$sb2/bin/quickshell" \
     SERP_QUICKSHELL_RUNNING="1" \
     SERP_SYSTEMD_DIR="$sb2/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb2/no_nvidia" \
+    SERP_PROC_MOUNTS_FILE="$sb2/no_mounts" \
     SERP_LOCK_POLL_INTERVAL="0.01" \
     SERP_LOCK_WAIT_STEPS="5" \
     bash "$HIBERNATE_SH"
@@ -132,6 +136,8 @@ env -i PATH="$sb3/bin:/usr/bin:/bin" HOME="$sb3" \
     SERP_QUICKSHELL_BIN="$sb3/bin/quickshell" \
     SERP_QUICKSHELL_RUNNING="1" \
     SERP_SYSTEMD_DIR="$sb3/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb3/no_nvidia" \
+    SERP_PROC_MOUNTS_FILE="$sb3/no_mounts" \
     bash "$SUSPEND_SH" --locked
 
 log3="$(cat "$sb3/log")"
@@ -151,6 +157,8 @@ env -i PATH="$sb3b/bin:/usr/bin:/bin" HOME="$sb3b" \
     SERP_QUICKSHELL_BIN="$sb3b/bin/quickshell" \
     SERP_QUICKSHELL_RUNNING="1" \
     SERP_SYSTEMD_DIR="$sb3b/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb3b/no_nvidia" \
+    SERP_PROC_MOUNTS_FILE="$sb3b/no_mounts" \
     bash "$SUSPEND_SH"
 
 log3b="$(cat "$sb3b/log")"
@@ -174,12 +182,15 @@ env -i PATH="$sb4/bin:/usr/bin:/bin" HOME="$sb4" \
     SERP_QUICKSHELL_BIN="$sb4/bin/quickshell" \
     SERP_QUICKSHELL_RUNNING="1" \
     SERP_SYSTEMD_DIR="$sb4/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb4/no_nvidia" \
+    SERP_PROC_MOUNTS_FILE="$sb4/no_mounts" \
     SERP_LOCK_POLL_INTERVAL="0.01" \
     SERP_LOCK_WAIT_STEPS="5" \
     bash "$SUSPEND_SH"
 rc4=$?
 set -e
 assert_eq "failed suspend exit code" "1" "$rc4"
+assert_contains "failed suspend re-enables lock auth" "lock --reauth" "$(cat "$sb4/log")"
 assert_not_contains "failed suspend skips wake" "call idle wake" "$(cat "$sb4/log")"
 
 echo "== 5. clamshell.sh close delegates to suspend.sh == "
@@ -296,6 +307,71 @@ assert_contains "Lock has sleepPaused guard" "property bool sleepPaused" "$lock_
 assert_contains "Lock has lockForSleep" "function lockForSleep()" "$lock_qml"
 assert_contains "Lock has pauseAuthForSleep" "function pauseAuthForSleep()" "$lock_qml"
 assert_contains "Lock has lockSentinelFallbackTimer" "lockSentinelFallbackTimer" "$lock_qml"
+assert_contains "Lock pauses SysData during sleep" "setSysDataSleepPaused(true)" "$lock_qml"
+assert_contains "Idle pauses SysData during sleep" "setSysDataSleepPaused(true)" "$idle_qml"
+
+sysdata_qml="$(cat "$REPO_ROOT/src/quickshell/singletons/info/SysData.qml")"
+assert_contains "SysData exposes sleepPaused gate" "property bool sleepPaused: false" "$sysdata_qml"
+assert_contains "SysData gates streamProc with sleepPaused" "!root.sleepPaused" "$sysdata_qml"
+
+echo "== 10. NVIDIA kernel/disk mismatch guard & unresponsive FUSE mount warning =="
+sb_nv="$(setup_sleep_sandbox s_nv_mismatch)"
+mkdir -p "$sb_nv/fw/620.85.02" "$sb_nv/libs"
+printf '620.73.04\n' > "$sb_nv/mod_ver"
+touch "$sb_nv/libs/libGLX_nvidia.so.620.85.02"
+cat > "$sb_nv/bin/notify-send" <<EOF
+#!/usr/bin/env bash
+echo "notify \$*" >> "$sb_nv/log"
+exit 0
+EOF
+chmod +x "$sb_nv/bin/notify-send"
+
+set +e
+env -i PATH="$sb_nv/bin:/usr/bin:/bin" HOME="$sb_nv" \
+    XDG_RUNTIME_DIR="$sb_nv/runtime" XDG_CACHE_HOME="$sb_nv/cache" XDG_CONFIG_HOME="$sb_nv/config" \
+    SERP_LOCK_SCRIPT="$sb_nv/lock.sh" \
+    SERP_LOCK_FILE="$sb_nv/runtime/serpantinum/lock/locked" \
+    SERP_MONITOR_SCRIPT="$sb_nv/monitor_manager.py" \
+    SERP_QUICKSHELL_BIN="$sb_nv/bin/quickshell" \
+    SERP_QUICKSHELL_RUNNING="1" \
+    SERP_SYSTEMD_DIR="$sb_nv/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb_nv/mod_ver" \
+    SERP_NVIDIA_FIRMWARE_DIRS="$sb_nv/fw" \
+    SERP_NVIDIA_LIB_DIRS="$sb_nv/libs" \
+    SERP_PROC_MOUNTS_FILE="$sb_nv/no_mounts" \
+    SERP_LOCK_POLL_INTERVAL="0.01" \
+    SERP_LOCK_WAIT_STEPS="5" \
+    bash "$SUSPEND_SH" >/dev/null 2>&1
+rc_nv=$?
+set -e
+log_nv="$(cat "$sb_nv/log")"
+assert_eq "stale nvidia kernel module aborts suspend" "1" "$rc_nv"
+assert_contains "stale nvidia notifies user" "notify -u critical" "$log_nv"
+assert_not_contains "stale nvidia avoids systemctl suspend" "systemctl suspend" "$log_nv"
+assert_contains "stale nvidia re-enables lock auth" "lock --reauth" "$log_nv"
+
+: > "$sb_nv/log"
+mkdir -p "$sb_nv/fw/620.73.04"
+touch "$sb_nv/libs/libGLX_nvidia.so.620.73.04"
+printf 'Hosting-Dev /mnt/missing_sshfs fuse.sshfs rw 0 0\n' > "$sb_nv/mounts"
+env -i PATH="$sb_nv/bin:/usr/bin:/bin" HOME="$sb_nv" \
+    XDG_RUNTIME_DIR="$sb_nv/runtime" XDG_CACHE_HOME="$sb_nv/cache" XDG_CONFIG_HOME="$sb_nv/config" \
+    SERP_LOCK_SCRIPT="$sb_nv/lock.sh" \
+    SERP_LOCK_FILE="$sb_nv/runtime/serpantinum/lock/locked" \
+    SERP_MONITOR_SCRIPT="$sb_nv/monitor_manager.py" \
+    SERP_QUICKSHELL_BIN="$sb_nv/bin/quickshell" \
+    SERP_QUICKSHELL_RUNNING="1" \
+    SERP_SYSTEMD_DIR="$sb_nv/systemd" \
+    SERP_NVIDIA_MODULE_VERSION_FILE="$sb_nv/mod_ver" \
+    SERP_NVIDIA_FIRMWARE_DIRS="$sb_nv/fw" \
+    SERP_NVIDIA_LIB_DIRS="$sb_nv/libs" \
+    SERP_PROC_MOUNTS_FILE="$sb_nv/mounts" \
+    SERP_LOCK_POLL_INTERVAL="0.01" \
+    SERP_LOCK_WAIT_STEPS="5" \
+    bash "$SUSPEND_SH" >/dev/null 2>&1
+log_fuse="$(cat "$sb_nv/log")"
+assert_contains "unresponsive fuse mount logs warning" "Unresponsive network mount" "$log_fuse"
+assert_contains "unresponsive fuse mount still allows systemctl suspend" "systemctl suspend" "$log_fuse"
 
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

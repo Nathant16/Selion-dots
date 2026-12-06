@@ -377,5 +377,68 @@ env -u MAIN_QML -u QS_DIR -u SERPANTINUM_DIR -u I18N_DIR -u SERPANTINUM_INSTALLE
 
 assert_eq "versioned cli drops stale QS_DIR/MAIN_QML for IPC" "$NEW_VER/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB4/qs_ipc.log" | head -n1)"
 
+make_wayland_sock() {
+    local sock_path="$1"
+    rm -f "$sock_path"
+    python3 -c 'import socket, sys; s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); s.bind(sys.argv[1]); s.listen(1)' "$sock_path"
+}
+
+# Test 9: Crash watchdog restarts quickshell after unexpected crash and stops after crash-loop budget
+SB5="$(setup_sandbox crash_watchdog)"
+make_wayland_sock "$SB5/runtime/wayland-1"
+cat > "$SB5/bin/quickshell" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$*" == *" ipc "* ]]; then
+    exit 0
+fi
+echo "$$|$*" >> "$QS_STARTED_LOG"
+count="$(wc -l < "$QS_STARTED_LOG" | tr -d ' ')"
+if [ "$count" -eq 1 ]; then
+    exit 1
+fi
+trap 'exit 0' TERM INT HUP
+while true; do
+    sleep 0.2 &
+    wait $! 2>/dev/null || true
+done
+EOF
+chmod +x "$SB5/bin/quickshell"
+
+SERPANTINUM_CRASH_RESTART_DELAY="0.1" \
+SERPANTINUM_CRASH_MAX_RETRIES="3" \
+    run_in_sb "$SB5" bash "$REPO_ROOT/bin/serpantinumd" start >/dev/null 2>&1 &
+SANDBOX_PIDS+=($!)
+
+wait_for_qs_count "$SB5" 1 || true
+for _ in $(seq 1 30); do
+    [ "$(wc -l < "$SB5/qs_started.log" | tr -d ' ')" -ge 2 ] && [ "$(count_sb_pids "$SB5" quickshell)" -eq 1 ] && break
+    sleep 0.1
+done
+assert_eq "crash watchdog relaunches crashed quickshell" "2" "$(wc -l < "$SB5/qs_started.log" | tr -d ' ')"
+assert_eq "crash watchdog keeps exactly 1 quickshell running" "1" "$(count_sb_pids "$SB5" quickshell)"
+assert_eq "crash watchdog keeps 1 daemon running" "1" "$(count_sb_pids "$SB5" daemon)"
+
+run_in_sb "$SB5" bash "$REPO_ROOT/bin/serpantinumd" stop >/dev/null 2>&1
+assert_eq "stop after watchdog relaunch leaves 0 quickshell" "0" "$(count_sb_pids "$SB5" quickshell)"
+assert_eq "stop after watchdog relaunch leaves 0 daemon" "0" "$(count_sb_pids "$SB5" daemon)"
+
+# Test 10: Repeated rapid crashes hit SERPANTINUM_CRASH_MAX_RETRIES and exit cleanly without spinning
+SB6="$(setup_sandbox crash_loop_budget)"
+make_wayland_sock "$SB6/runtime/wayland-1"
+cat > "$SB6/bin/quickshell" <<'EOF'
+#!/usr/bin/env bash
+[[ "$*" == *" ipc "* ]] && exit 0
+echo "$$|$*" >> "$QS_STARTED_LOG"
+exit 1
+EOF
+chmod +x "$SB6/bin/quickshell"
+
+SERPANTINUM_CRASH_RESTART_DELAY="0.05" \
+SERPANTINUM_CRASH_MAX_RETRIES="2" \
+    run_in_sb "$SB6" bash "$REPO_ROOT/bin/serpantinumd" start >/dev/null 2>&1
+assert_eq "crash loop stops after 1 initial + 2 retries" "3" "$(wc -l < "$SB6/qs_started.log" | tr -d ' ')"
+assert_eq "crash loop leaves 0 quickshell" "0" "$(count_sb_pids "$SB6" quickshell)"
+assert_eq "crash loop leaves 0 daemon" "0" "$(count_sb_pids "$SB6" daemon)"
+
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

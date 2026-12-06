@@ -115,6 +115,101 @@ serpantinum_post_wake_recover() {
     fi
 }
 
+serpantinum_notify_sleep_warning() {
+    local title="$1"
+    local body="$2"
+    printf '%s: %s\n' "$title" "$body" >&2
+    if command -v notify-send >/dev/null 2>&1; then
+        _sleep_timeout_run 1 notify-send -u critical -a "Serpantinum" "$title" "$body" >/dev/null 2>&1 || true
+    fi
+}
+
+serpantinum_resume_auth_on_sleep_abort() {
+    local lock_script
+    lock_script="$(_sleep_lock_script)"
+    [ -f "$lock_script" ] || return 0
+    if [ -z "${SERP_LOCK_SCRIPT:-}" ] && ! _sleep_quickshell_running; then
+        return 0
+    fi
+    _sleep_timeout_run 2 bash "$lock_script" --reauth >/dev/null 2>&1 || true
+    return 0
+}
+
+serpantinum_nvidia_driver_mismatch() {
+    local mod_ver_file="${SERP_NVIDIA_MODULE_VERSION_FILE:-/sys/module/nvidia/version}"
+    [ -r "$mod_ver_file" ] || return 1
+
+    local mod_ver
+    mod_ver="$(tr -d ' \t\r\n' < "$mod_ver_file" 2>/dev/null || true)"
+    [ -n "$mod_ver" ] || return 1
+
+    local fw_dirs="${SERP_NVIDIA_FIRMWARE_DIRS:-/usr/lib/firmware/nvidia /lib/firmware/nvidia}"
+    fw_dirs="${fw_dirs//:/ }"
+    local fw_match=false fw_other="" d sub base
+    for d in $fw_dirs; do
+        [ -d "$d" ] || continue
+        if [ -d "$d/$mod_ver" ]; then
+            fw_match=true
+            break
+        fi
+        for sub in "$d"/[0-9]*.[0-9]*; do
+            [ -d "$sub" ] || continue
+            base="$(basename "$sub")"
+            if [ "$base" != "$mod_ver" ]; then
+                fw_other="$base"
+            fi
+        done
+    done
+    if [ -n "$fw_other" ] && [ "$fw_match" = false ]; then
+        printf 'kernel=%s firmware=%s\n' "$mod_ver" "$fw_other"
+        return 0
+    fi
+
+    local lib_dirs="${SERP_NVIDIA_LIB_DIRS:-/usr/lib /usr/lib64 /usr/lib/x86_64-linux-gnu}"
+    lib_dirs="${lib_dirs//:/ }"
+    local libdir lib found_match=false found_other=""
+    for libdir in $lib_dirs; do
+        [ -d "$libdir" ] || continue
+        for lib in "$libdir"/libnvidia-ml.so.[0-9]* "$libdir"/libGLX_nvidia.so.[0-9]*; do
+            [ -e "$lib" ] || continue
+            case "${lib##*.so.}" in
+                0|1|2) continue ;;
+                "$mod_ver") found_match=true ;;
+                [0-9]*.*) found_other="${lib##*.so.}" ;;
+            esac
+        done
+    done
+    if [ -n "$found_other" ] && [ "$found_match" = false ]; then
+        printf 'kernel=%s userspace=%s\n' "$mod_ver" "$found_other"
+        return 0
+    fi
+
+    return 1
+}
+
+serpantinum_warn_unresponsive_network_mount() {
+    local mounts_file="${SERP_PROC_MOUNTS_FILE:-/proc/mounts}"
+    [ -r "$mounts_file" ] || return 0
+    command -v timeout >/dev/null 2>&1 || return 0
+
+    local _src mp fstype _opts _dump _pass
+    while read -r _src mp fstype _opts _dump _pass; do
+        case "$fstype" in
+            fuse.sshfs|fuse.rclone|fuse.curlftpfs|cifs|smb3|nfs|nfs4|9p)
+                mp="${mp//\\040/ }"
+                mp="${mp//\\011/	}"
+                if ! timeout 0.8 stat -t "$mp" >/dev/null 2>&1; then
+                    serpantinum_notify_sleep_warning \
+                        "Unresponsive network mount" \
+                        "Mount '$mp' ($fstype) may block suspend and cause processes to hang."
+                    return 0
+                fi
+                ;;
+        esac
+    done < "$mounts_file"
+    return 0
+}
+
 serpantinum_run_sleep() {
     local mode="$1"
     shift || true
@@ -155,6 +250,19 @@ serpantinum_run_sleep() {
         serpantinum_pause_auth_for_sleep
     fi
 
+    if [ "${SERP_ALLOW_STALE_NVIDIA_SLEEP:-0}" != "1" ]; then
+        local nv_mismatch
+        if nv_mismatch="$(serpantinum_nvidia_driver_mismatch)"; then
+            serpantinum_notify_sleep_warning \
+                "Reboot required before $mode" \
+                "NVIDIA kernel module and installed driver differ ($nv_mismatch). Aborting $mode to avoid GPU/display freeze."
+            serpantinum_resume_auth_on_sleep_abort
+            return 1
+        fi
+    fi
+
+    serpantinum_warn_unresponsive_network_mount
+
     local rc=1
     local invoked=false
 
@@ -177,6 +285,8 @@ serpantinum_run_sleep() {
 
     if [ "$invoked" = true ] && [ "$rc" -eq 0 ]; then
         serpantinum_post_wake_recover
+    elif [ "$invoked" = true ]; then
+        serpantinum_resume_auth_on_sleep_abort
     fi
 
     return "$rc"

@@ -38,6 +38,7 @@ RefCountedService {
 
     property bool netPrimed: false
     property bool _restartingStream: false
+    property bool sleepPaused: false
 
     onActivated: {
         root.netPrimed = false;
@@ -123,7 +124,7 @@ RefCountedService {
             }
 
             property JsonStreamProcess proc: JsonStreamProcess {
-                active: true
+                active: !root.sleepPaused
                 command: track.legacy
                     ? ["serpantinum-core", "watch", "sysinfo", "--interval", String(track.interval)]
                     : ["serpantinum-core", "watch", "history", "--interval", String(track.interval), "--count", String(root.historySize)]
@@ -185,7 +186,7 @@ RefCountedService {
 
     JsonStreamProcess {
         id: streamProc
-        active: root.active && !root._restartingStream
+        active: root.active && !root._restartingStream && !root.sleepPaused
         command: ["serpantinum-core", "watch", "sysinfo", "--interval", String(root.streamInterval)]
         onMessage: json => root.applyUsageObject(JSON.parse(json), true)
     }

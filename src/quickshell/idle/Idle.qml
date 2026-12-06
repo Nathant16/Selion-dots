@@ -223,12 +223,17 @@ Item {
         }
     }
 
+    function setSysDataSleepPaused(paused) {
+        if (typeof SysData !== "undefined") SysData.sleepPaused = paused;
+    }
+
     function onSessionUnlocked() {
         frameSettleTimer.stop();
         suspendTimer.stop();
         suspendTimer.lockWaitAttempts = 0;
         dpmsWakeRetryTimer.stop();
         idleRoot.isDimmed = false;
+        idleRoot.setSysDataSleepPaused(false);
         idleRoot.teardownVisualStates();
         idleRoot.resetCompositorIdle();
     }
@@ -266,6 +271,7 @@ Item {
                     dpmsWakeRetryTimer.stop();
                     suspendTimer.stop();
                     suspendTimer.lockWaitAttempts = 0;
+                    idleRoot.setSysDataSleepPaused(true);
                     if (idleRoot.lockOnSleep) idleRoot.sleepLockSession();
                     else idleRoot.pauseLockAuth();
                 }
@@ -422,6 +428,7 @@ Item {
     function handleSystemWake() {
         suspendTimer.stop();
         suspendTimer.lockWaitAttempts = 0;
+        idleRoot.setSysDataSleepPaused(false);
         idleRoot.teardownVisualStates();
         idleRoot.resetCompositorIdle();
         idleRoot.reauthLockSession();
@@ -678,7 +685,7 @@ Item {
     }
 
     Loader {
-        active: (idleRoot.manualInhibit || idleRoot.unidlePulse) && idleRoot.inhibitHostWindow === null
+        active: (idleRoot.manualInhibit || idleRoot.unidlePulse) && idleRoot.inhibitHostWindow === null && Quickshell.screens && Quickshell.screens.length > 0
         sourceComponent: PanelWindow {
             id: inhibitWindow
             color: "transparent"

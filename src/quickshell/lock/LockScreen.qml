@@ -36,8 +36,11 @@ FocusScope {
         return Scaler.s(val);
     }
 
-    readonly property var glassScreen: surface.screen
-    property string safeScreenName: (surface.screen && surface.screen.name) ? surface.screen.name : (surface.output && surface.output.name ? surface.output.name : "")
+    readonly property var glassScreen: surface ? surface.screen : null
+    property string safeScreenName: {
+        let n = (surface && surface.screen && surface.screen.name) ? surface.screen.name : (surface && surface.output && surface.output.name ? surface.output.name : "");
+        return n === "FALLBACK" ? "" : n;
+    }
     readonly property var lockSettings: Config.getSetting("lockscreen", {})
     readonly property string customBackgroundPath: lockSettings.customBackground ? String(lockSettings.customBackground) : ""
     readonly property bool customBackgroundActive: lockSettings.backgroundMode === "custom" && customBackgroundPath !== ""

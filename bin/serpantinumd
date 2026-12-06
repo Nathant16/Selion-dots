@@ -501,26 +501,69 @@ EOF
         export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="${QT_FFMPEG_DECODING_HW_DEVICE_TYPES-$(wallpaper_decoder)}"
     fi
     [ "$USE_VULKAN" = true ] && configure_vulkan
-    QS_START_TIME="$(date +%s)"
-    setsid quickshell -p "$MAIN_QML" 9>&- &
-    QS_PID=$!
 
-    while kill -0 "$QS_PID" 2>/dev/null; do
-        wait "$QS_PID" 2>/dev/null
-    done
+    crash_restarts=0
+    crash_window_start=0
+    while true; do
+        QS_START_TIME="$(date +%s)"
+        setsid quickshell -p "$MAIN_QML" 9>&- &
+        QS_PID=$!
 
-    if [ "$STOP_REQUESTED" = false ] && [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ]; then
-        crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
-        elapsed=$(( $(date +%s) - QS_START_TIME ))
-        if [ "$elapsed" -lt "$crash_window" ]; then
-            sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
-            wait $!
-        fi
-        if [ "$elapsed" -lt "$crash_window" ] && [ "$STOP_REQUESTED" = false ] && session_is_alive; then
-            if python3 -I "$ENGINE_PY" rollback --reason start_failed --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
-                stop_children
-                exec_current_daemon
+        while kill -0 "$QS_PID" 2>/dev/null; do
+            wait "$QS_PID" 2>/dev/null
+        done
+
+        [ "$STOP_REQUESTED" = true ] && break
+
+        if [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ]; then
+            crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
+            elapsed=$(( $(date +%s) - QS_START_TIME ))
+            if [ "$elapsed" -lt "$crash_window" ]; then
+                sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
+                wait $!
+            fi
+            if [ "$elapsed" -lt "$crash_window" ] && [ "$STOP_REQUESTED" = false ] && session_is_alive; then
+                if python3 -I "$ENGINE_PY" rollback --reason start_failed --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
+                    stop_children
+                    exec_current_daemon
+                fi
             fi
         fi
-    fi
+
+        now_ts="$(date +%s)"
+        elapsed=$(( now_ts - QS_START_TIME ))
+        stable_window="${SERPANTINUM_CRASH_STABLE_WINDOW:-30}"
+        max_restarts="${SERPANTINUM_CRASH_MAX_RETRIES:-5}"
+        retry_window="${SERPANTINUM_CRASH_RETRY_WINDOW:-120}"
+        restart_delay="${SERPANTINUM_CRASH_RESTART_DELAY:-1}"
+
+        if [ "$elapsed" -ge "$stable_window" ]; then
+            crash_restarts=0
+            crash_window_start=0
+        else
+            if [ "$crash_window_start" -eq 0 ] || [ $(( now_ts - crash_window_start )) -gt "$retry_window" ]; then
+                crash_window_start="$now_ts"
+                crash_restarts=1
+            else
+                crash_restarts=$((crash_restarts + 1))
+            fi
+            if [ "$crash_restarts" -gt "$max_restarts" ]; then
+                break
+            fi
+        fi
+
+        sleep "$restart_delay" &
+        wait $! 2>/dev/null || true
+
+        [ "$STOP_REQUESTED" = false ] && session_is_alive || break
+
+        if [ -f "$SERPANTINUM_DIR/scripts/system/monitor_manager.py" ]; then
+            if [ -n "$active_wm" ]; then
+                python3 "$SERPANTINUM_DIR/scripts/system/monitor_manager.py" ensure-active --wait 1.5 --compositor "$active_wm" 9>&- >/dev/null 2>&1 || true
+            else
+                python3 "$SERPANTINUM_DIR/scripts/system/monitor_manager.py" ensure-active --wait 1.5 9>&- >/dev/null 2>&1 || true
+            fi
+        fi
+        command -v serpantinum-core >/dev/null 2>&1 && serpantinum-core start 9>&- >/dev/null 2>&1 || true
+    done
 fi

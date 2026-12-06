@@ -277,6 +277,12 @@ class TestBarModulesQml(unittest.TestCase):
         card_ids = re.findall(r'\{\s*id:\s*"([^"]+)"', bar_sysmon_src)
         self.assertEqual(card_ids, registry_ids)
 
+        wp_engine_src = (REPO_ROOT / "src" / "quickshell" / "wallpaper" / "WallpaperEngine.qml").read_text(encoding="utf-8")
+        lock_screen_src = (REPO_ROOT / "src" / "quickshell" / "lock" / "LockScreen.qml").read_text(encoding="utf-8")
+        self.assertIn('=== "FALLBACK"', wp_engine_src)
+        self.assertNotIn("barWindow.screen.name", wp_engine_src)
+        self.assertIn('=== "FALLBACK"', lock_screen_src)
+
     def test_sysmon_stats_normalization_via_qml6(self):
         qml_bin = shutil.which("qml6") or shutil.which("qml")
         if not qml_bin:
@@ -350,6 +356,11 @@ class TestBarModulesQml(unittest.TestCase):
             str(BAR_DIR / "faces" / "wellbeing" / "WellbeingFace.qml"),
             str(CALENDAR_DIR / "CalendarPopup.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "Shell.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "info" / "SysData.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "lock" / "Lock.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "lock" / "LockScreen.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "idle" / "Idle.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "wallpaper" / "WallpaperEngine.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "theme" / "AppTheming.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Updater.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "Compositor.qml"),

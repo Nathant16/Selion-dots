@@ -118,9 +118,20 @@ ShellRoot {
                 anchors { top: true; bottom: true; left: true; right: true }
 
                 readonly property string wpCacheDir: Caching.getCacheDir("wallpaper")
-                readonly property string wpStatePath: wpCacheDir + "/current_" + barWindow.screen.name
+                readonly property string rawScreenName: {
+                    let s = barWindow.screen;
+                    if (modelData && modelData.name) return modelData.name;
+                    return (s && s.name) ? s.name : "";
+                }
+                readonly property string safeScreenName: rawScreenName === "FALLBACK" ? "" : rawScreenName
+                readonly property string stateKey: safeScreenName !== "" ? safeScreenName : "default"
+
+                function isDesktopMenuTarget() {
+                    return !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.rawScreenName !== "" && DesktopMenuController.screen.name === barWindow.rawScreenName);
+                }
+                readonly property string wpStatePath: wpCacheDir + "/current_" + stateKey
                 readonly property string wpSnapshotPath: wpCacheDir + "/current_wallpaper.png"
-                readonly property string wpMonitorSnapshotPath: wpCacheDir + "/current_wallpaper_" + barWindow.screen.name + ".png"
+                readonly property string wpMonitorSnapshotPath: safeScreenName !== "" ? (wpCacheDir + "/current_wallpaper_" + safeScreenName + ".png") : wpSnapshotPath
 
                 property string currentWallpaperPath: ""
                 property string originalFileName: ""
@@ -134,8 +145,8 @@ ShellRoot {
                 property bool snapReadyB: false
                 property int snapRevA: 0
                 property int snapRevB: 0
-                readonly property string layerSnapshotPathA: wpCacheDir + "/layer_" + barWindow.screen.name + "_a.png"
-                readonly property string layerSnapshotPathB: wpCacheDir + "/layer_" + barWindow.screen.name + "_b.png"
+                readonly property string layerSnapshotPathA: wpCacheDir + "/layer_" + stateKey + "_a.png"
+                readonly property string layerSnapshotPathB: wpCacheDir + "/layer_" + stateKey + "_b.png"
 
                 property int activeDuration: 1000
                 property var pendingChange: null
@@ -155,23 +166,29 @@ ShellRoot {
 
                 Component.onCompleted: {
                     restorePoller.running = true;
-                    Wallpaper.registerEngine(barWindow.screen ? barWindow.screen.name : "", barWindow);
+                    if (barWindow.safeScreenName !== "") {
+                        Wallpaper.registerEngine(barWindow.safeScreenName, barWindow);
+                    }
                 }
 
-                Component.onDestruction: Wallpaper.unregisterEngine(barWindow.screen ? barWindow.screen.name : "", barWindow)
+                Component.onDestruction: {
+                    if (barWindow.safeScreenName !== "") {
+                        Wallpaper.unregisterEngine(barWindow.safeScreenName, barWindow);
+                    }
+                }
 
                 onCurrentWallpaperPathChanged: {
-                    if (barWindow.screen && barWindow.screen.name) {
+                    if (barWindow.safeScreenName !== "") {
                         let map = Object.assign({}, Wallpaper.screenWallpaperPaths);
-                        map[barWindow.screen.name] = currentWallpaperPath;
+                        map[barWindow.safeScreenName] = currentWallpaperPath;
                         Wallpaper.screenWallpaperPaths = map;
                     }
                 }
 
                 onOriginalFileNameChanged: {
-                    if (barWindow.screen && barWindow.screen.name) {
+                    if (barWindow.safeScreenName !== "") {
                         let map = Object.assign({}, Wallpaper.screenWallpapers);
-                        map[barWindow.screen.name] = originalFileName;
+                        map[barWindow.safeScreenName] = originalFileName;
                         Wallpaper.screenWallpapers = map;
                     }
                 }
@@ -180,12 +197,12 @@ ShellRoot {
                     target: Wallpaper
 
                     function onWallpaperChanged(screenName, path, transition) {
-                        if (screenName === "all" || screenName === barWindow.screen.name)
+                        if (screenName === "all" || (barWindow.safeScreenName !== "" && screenName === barWindow.safeScreenName))
                             barWindow.changeWallpaper(path, transition);
                     }
 
                     function onPlaybackChanged(screenName, state) {
-                        if (screenName === "all" || screenName === barWindow.screen.name) {
+                        if (screenName === "all" || (barWindow.safeScreenName !== "" && screenName === barWindow.safeScreenName)) {
                             if (state === "pause") {
                                 barWindow.playbackPaused = true;
                                 barWindow.stopA();
@@ -199,7 +216,7 @@ ShellRoot {
                     }
 
                     function onWallpaperCleared(screenName) {
-                        if (screenName === "all" || screenName === barWindow.screen.name) {
+                        if (screenName === "all" || (barWindow.safeScreenName !== "" && screenName === barWindow.safeScreenName)) {
                             barWindow.currentWallpaperPath = "";
                             barWindow.pathA = "";
                             barWindow.pathB = "";
@@ -444,8 +461,7 @@ ShellRoot {
 
                 function interruptWith(path, ttype) {
                     if (typeof DesktopMenuController !== "undefined" && DesktopMenuController.isMenuShuffle) {
-                        let isTargetScreen = !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.screen && DesktopMenuController.screen.name === barWindow.screen.name);
-                        if (isTargetScreen) {
+                        if (barWindow.isDesktopMenuTarget()) {
                             ttype = { type: 2, originX: DesktopMenuController.menuOriginX, originY: DesktopMenuController.menuOriginY };
                         }
                     }
@@ -552,8 +568,7 @@ ShellRoot {
                     }
 
                     if (typeof DesktopMenuController !== "undefined" && DesktopMenuController.isMenuShuffle) {
-                        let isTargetScreen = !DesktopMenuController.screen || !DesktopMenuController.screen.name || (barWindow.screen && DesktopMenuController.screen.name === barWindow.screen.name);
-                        if (isTargetScreen) {
+                        if (barWindow.isDesktopMenuTarget()) {
                             fromMenu = true;
                             chosenType = 2;
                             customOriginX = DesktopMenuController.menuOriginX;
