@@ -5,6 +5,7 @@ ThemeTabState {
     id: themeTabRoot
 
     property alias fontDropdown: appearanceSection.fontDropdown
+    property alias scrollView: scrollView
 
     property real gridAvailableWidth: Math.max(0, scrollView.contentColumn.width - rootObj.s(24))
     property real tileWidth: Math.max(rootObj.s(80), (gridAvailableWidth - 3 * rootObj.s(10)) / 4)
@@ -31,6 +32,9 @@ ThemeTabState {
                 themeTabRoot.saveCustomTheme(themeObj);
                 themeTabRoot.applyPreset(themeObj);
             }
+            onClosed: Qt.callLater(function() {
+                if (!opened) themeEditorLoader.active = false;
+            })
         }
     }
 
@@ -40,8 +44,8 @@ ThemeTabState {
 
         ThemeAppearanceSection { id: appearanceSection; tab: themeTabRoot }
 
-        ThemeChristmasRow { tab: themeTabRoot }
+        ThemeChristmasRow { tab: themeTabRoot; scrollView: scrollView }
 
-        ThemePresetsSection { tab: themeTabRoot }
+        ThemePresetsSection { tab: themeTabRoot; scrollView: scrollView }
     }
 }

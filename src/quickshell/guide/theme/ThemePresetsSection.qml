@@ -7,7 +7,12 @@ import "../../reusables/guide"
 Rectangle {
     id: sectionRoot
     required property var tab
+    property Flickable scrollView: null
     readonly property var rootObj: tab.rootObj
+
+    readonly property real gridTopInScroll: sectionRoot.y + themesGrid.y
+    readonly property real viewTop: scrollView ? (scrollView.contentY - gridTopInScroll - rootObj.s(320)) : -1e9
+    readonly property real viewBottom: scrollView ? (scrollView.contentY + scrollView.height - gridTopInScroll + rootObj.s(320)) : 1e9
 
     Layout.fillWidth: true
     implicitHeight: themesSectionCol.implicitHeight + rootObj.s(12)
@@ -22,6 +27,36 @@ Rectangle {
         tintAmount: 0.25
     }
     clip: true
+
+    Timer {
+        id: searchDebounce
+        interval: 90
+        repeat: false
+        property string pendingText: ""
+        onTriggered: sectionRoot.tab.themeSearchText = pendingText
+    }
+
+    Component {
+        id: sharedDividerComp
+        Item {
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                height: 1
+                color: Qt.alpha(ThemeBackend.surface1, 0.4)
+            }
+        }
+    }
+
+    Component {
+        id: sharedTileComp
+        ThemePresetTile {
+            tab: parent.tab
+            modelData: parent.themeData
+            itemIndex: parent.itemIndex
+        }
+    }
 
     ColumnLayout {
         id: themesSectionCol
@@ -70,7 +105,10 @@ Rectangle {
                 cornerRadius: ThemeBackend.borderRadius
                 fontPixelSize: rootObj.s(11)
                 charSpacing: 1
-                onTextEdited: newText => sectionRoot.tab.themeSearchText = newText
+                onTextEdited: function(newText) {
+                    searchDebounce.pendingText = newText;
+                    searchDebounce.restart();
+                }
             }
         }
 
@@ -93,12 +131,22 @@ Rectangle {
 
             Repeater {
                 model: sectionRoot.tab.filteredUserPresets
-                delegate: ThemePresetDelegate { tab: sectionRoot.tab }
+                delegate: ThemePresetDelegate {
+                    tab: sectionRoot.tab
+                    sectionItem: sectionRoot
+                    dividerComponent: sharedDividerComp
+                    tileComponent: sharedTileComp
+                }
             }
 
             Repeater {
                 model: sectionRoot.tab.filteredSystemPresets
-                delegate: ThemePresetDelegate { tab: sectionRoot.tab }
+                delegate: ThemePresetDelegate {
+                    tab: sectionRoot.tab
+                    sectionItem: sectionRoot
+                    dividerComponent: sharedDividerComp
+                    tileComponent: sharedTileComp
+                }
             }
         }
     }

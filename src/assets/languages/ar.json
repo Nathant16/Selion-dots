@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "التحديثات التلقائية",
         "desc": "تنزيل التحديثات في الخلفية وتثبيتها عند إعادة تشغيل الواجهة"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "إظهار إشعارات لتأكيد طلبات إقران Bluetooth ورموز المرور",
+        "title": "وكيل إقران Bluetooth"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "التطبيقات",
           "desc": "إضافة أو إزالة أو إعادة ترتيب التطبيقات المعروضة في رصيف الشريط",
           "empty": "لا توجد تطبيقات مهيأة لرصيف الشريط"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "زر أيقونة النجمة مع عنوان النافذة النشطة",
+          "desc": "اختر المظهر المرئي لوحدة النافذة النشطة",
+          "name": {
+            "default": "افتراضي",
+            "prism": "منشور"
+          },
+          "prism": "كبسولة زجاجية متقزحة مع تموجات طيفية وموجة انكسار",
+          "title": "نمط التركيز"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "سماعة مع ميكروفون (HFP)",
       "profile_none": "لا يوجد"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "قبول",
+        "authorize_body": "السماح لـ {name} بالاقتران بهذا الحاسوب؟",
+        "confirm_body": "تأكد من تطابق الرمز {code} مع الرمز الظاهر على {name}",
+        "display_title": "الاقتران بـ {name}",
+        "pair_title": "الاقتران بـ {name}؟",
+        "pin_unsupported": "يتطلب {name} رمز PIN. قم بإقرانه باستخدام bluetoothctl",
+        "reject": "رفض",
+        "service_body": "يريد {name} الوصول إلى خدمة Bluetooth",
+        "service_title": "السماح لـ {name} بالاتصال؟",
+        "type_code": "اكتب {code} على {name}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "السجل: {path}",
       "repairing_links": "جارٍ إصلاح روابط أوامر Serpantinum. قد تكون صلاحية المسؤول مطلوبة.",
       "links_repaired": "تم إصلاح روابط الأوامر.",
-      "repair_failed": "تعذّر إصلاح روابط الأوامر."
+      "repair_failed": "تعذّر إصلاح روابط الأوامر.",
+      "requirements_missing": "لا يزال Serpantinum {version} يحتاج إلى مكونات نظام لم يتم تثبيتها. راجع التحذيرات أعلاه، ثم شغّل serpantinum update مرة أخرى."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "فشلت مصادقة المسؤول أو تم إلغاؤها.",
       "lock_failed": "تعذر الحصول على قفل التحديث.",
       "system_done": "اكتملت خطوات تحديث النظام."
+    },
+    "service": {
+      "network_conflict": "تخطي إعداد NetworkManager لأن خدمة شبكة أخرى نشطة أو مفعّلة بالفعل ({services})."
     }
   },
   "datetime": {

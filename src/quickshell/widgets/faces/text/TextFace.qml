@@ -19,7 +19,7 @@ Item {
     property real maxAspect: 20.0
     property bool isRound: false
 
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     property string textContent: ""
     property string fontFamily: ""
@@ -47,7 +47,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
 
-        layer.enabled: true
+        layer.enabled: root.visible && width > 0 && height > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "#000000"

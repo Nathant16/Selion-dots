@@ -123,10 +123,8 @@ BarFaceBase {
         vertical: root.isVertical
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
-        anchors.leftMargin: (root.isVertical || root.isEndAligned) ? 0 : root.iconPadding
-        anchors.rightMargin: (root.isVertical || !root.isEndAligned) ? 0 : root.iconPadding
-        anchors.topMargin: (!root.isVertical || root.isEndAligned) ? 0 : root.iconPadding
-        anchors.bottomMargin: (!root.isVertical || !root.isEndAligned) ? 0 : root.iconPadding
+        x: root.isVertical ? Math.round((root.width - width) / 2) : (root.isEndAligned ? root.width - root.iconPadding - width : root.iconPadding)
+        y: !root.isVertical ? Math.round((root.height - height) / 2) : (root.isEndAligned ? root.height - root.iconPadding - height : root.iconPadding)
         spacing: root.itemSpacing
         state: (root.isVertical ? "v_" : "h_") + (root.isEndAligned ? "end" : "start")
         states: [

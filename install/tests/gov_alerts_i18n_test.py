@@ -15,7 +15,7 @@ BT_ICONS_JS = REPO_ROOT / "src" / "quickshell" / "network" / "BtDeviceIcons.js"
 LANG_DIR = REPO_ROOT / "src" / "assets" / "languages"
 
 EXPECTED_LANGS = {
-    "ar", "az", "bg", "de", "en", "es", "fa", "fr", "hi", "hr", "hy", "id",
+    "ar", "az", "bg", "bn", "de", "en", "es", "fa", "fr", "hi", "hr", "hy", "id",
     "it", "ja", "ko", "nl", "pl", "pt", "ru", "sr", "tr", "ua", "vi", "zh", "zh_tw",
 }
 

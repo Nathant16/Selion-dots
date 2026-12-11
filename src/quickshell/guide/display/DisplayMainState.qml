@@ -894,6 +894,7 @@ GuideTab {
 
     Connections {
         target: Quickshell
+        enabled: displayTabRoot.visible
         function onScreensChanged() {
             displayTabRoot.scheduleExternalMonitorReload();
         }
@@ -928,6 +929,7 @@ GuideTab {
 
     Connections {
         target: Config
+        enabled: displayTabRoot.visible
         function onSettingsLoaded() {
             displayTabRoot.scheduleExternalMonitorReload();
         }
@@ -948,6 +950,7 @@ GuideTab {
 
     Connections {
         target: typeof Location !== "undefined" ? Location : null
+        enabled: displayTabRoot.visible
         function onLocationUpdated() {
             displayTabRoot.refreshDisplaySettings();
         }
@@ -955,6 +958,7 @@ GuideTab {
 
     Connections {
         target: typeof Gamma !== "undefined" ? Gamma : null
+        enabled: displayTabRoot.visible
         ignoreUnknownSignals: true
         function onSettingsChanged() {
             displayTabRoot.refreshDisplaySettings();

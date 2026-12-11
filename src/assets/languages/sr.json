@@ -11,7 +11,7 @@
         "graphics": "Графичка картица",
         "memory": "Меморија",
         "disk_capacity": "Капацитет диска",
-        "integrated_graphics": "Integrated graphics"
+        "integrated_graphics": "Интегрисана графика"
       },
       "system": {
         "os_name": "Назив оперативног система",
@@ -50,10 +50,10 @@
       "general_main": "Опште",
       "general_presets": "Шаблони",
       "general_weather": "Време",
-      "bar_side_modules": "Side modules",
-      "fingerprint": "Fingerprints",
-      "power": "Power",
-      "packages": "Additional Packages",
+      "bar_side_modules": "Бочни модули",
+      "fingerprint": "Отисци прстију",
+      "power": "Напајање",
+      "packages": "Додатни пакети",
       "notifications_main": "Обавештења",
       "notifications_styles": "Стилови"
     },
@@ -272,12 +272,12 @@
       "by_author": "аутор: @{author}",
       "about": "О програму",
       "start_tutorial": "Покрени водич",
-      "hold_for_tutorial": "Hold for tutorial"
+      "hold_for_tutorial": "Држи за водич"
     },
     "tutorial": {
       "start": "Покрени",
-      "section_title": "{section} tutorial",
-      "default_desc": "Click to launch tutorial"
+      "section_title": "Водич: {section}",
+      "default_desc": "Кликните за покретање водича"
     },
     "general": {
       "language": {
@@ -292,7 +292,7 @@
         "title": "Профилна слика",
         "desc": "Изаберите профилну слику",
         "select": "Изабери",
-        "select_image_path": "Select image path..."
+        "select_image_path": "Изаберите путању слике..."
       },
       "mutesfx": {
         "title": "Утишај звучне ефекте",
@@ -313,8 +313,8 @@
         "latitude": "Земљописна ширина",
         "longitude": "Земљописна дужина",
         "apply": "Примени",
-        "autodetect": "Auto-detect",
-        "auto_detect": "Auto-detect"
+        "autodetect": "Аутоматски откриј",
+        "auto_detect": "Аутоматски откриј"
       },
       "weatherinterval": {
         "title": "Интервал дохваћања временске прогнозе",
@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Аутоматска ажурирања",
         "desc": "Преузми ажурирања у позадини и инсталирај при поновном покретању љуске"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Прикажи обавештења за потврду захтева за Bluetooth упаривање и кодова",
+        "title": "Агент за Bluetooth упаривање"
       }
     },
     "display": {
@@ -444,7 +448,7 @@
         "fingerprint": {
           "title": "Омогући пријаву отиском прста",
           "desc": "Омогући откључавање закључаног екрана отиском прста",
-          "manage": "Configure..."
+          "manage": "Подеси..."
         },
         "prompt_backdrop": {
           "title": "Позадина упита",
@@ -498,15 +502,15 @@
         }
       },
       "resolution": {
-        "title": "Display Resolution",
-        "desc": "Set output display resolution"
+        "title": "Резолуција екрана",
+        "desc": "Подесите излазну резолуцију екрана"
       },
       "framerate": {
-        "title": "Refresh Rate",
-        "desc": "Set display refresh rate (Hz)"
+        "title": "Брзина освежавања",
+        "desc": "Подесите брзину освежавања екрана (Hz)"
       },
-      "layout_stage": "2D Displays Arrangement",
-      "monitors_detected": "monitor(s)",
+      "layout_stage": "2D распоред екрана",
+      "monitors_detected": "монитор(а)",
       "layout_drag_hint": "Повуците екране да бисте их распоредили"
     },
     "bar": {
@@ -526,9 +530,9 @@
             },
             "morph": "Изражајни облици који се мењају",
             "trace": "Повезани чворови са путујућим импулсом",
-            "pills": "Minimal pill indicators",
-            "numbers": "Numbered indices",
-            "pacman": "Animated arcade dots",
+            "pills": "Минималистички показивачи у облику капсуле",
+            "numbers": "Нумерисани индекси",
+            "pacman": "Анимиране аркадне тачке",
             "christmas": "Гирланда светлећих новогодишњих сијалица",
             "christmas_2": "Упаковани поклони који се отварају на активном радном простору"
           },
@@ -553,9 +557,9 @@
               "pill": "Капсула",
               "christmas": "Божић"
             },
-            "classic": "Clean stacked time and date",
-            "material": "Diagonal bold accent numbers",
-            "badge": "Pill-capsule segmented cards",
+            "classic": "Чист сложени приказ времена и датума",
+            "material": "Дијагонални подебљани акцентни бројеви",
+            "badge": "Сегментиране картице у облику капсуле",
             "christmas": "Празнични сат са божиковином и снегом"
           }
         },
@@ -896,8 +900,8 @@
         }
       },
       "height": {
-        "title": "Bar height",
-        "desc": "Set the height of the bar as a percentage"
+        "title": "Висина траке",
+        "desc": "Подесите висину траке у процентима"
       },
       "accent": {
         "title": "Боја нагласка",
@@ -989,6 +993,18 @@
           "title": "Апликације",
           "desc": "Додајте, уклоните или промените редослед апликација у доку на траци",
           "empty": "Ниједна апликација није подешена за док на траци"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Дугме са иконицом звезде и насловом активног прозора",
+          "desc": "Изаберите визуелни изглед модула активног прозора",
+          "name": {
+            "default": "Подразумевано",
+            "prism": "Призма"
+          },
+          "prism": "Дихроична стаклена капсула са спектралним одсјајима и таласом преламања",
+          "title": "Стил фокуса"
         }
       }
     },
@@ -1114,10 +1130,10 @@
             "bottom_right": "Из доњег десног кута"
           }
         },
-        "no_wallpaper_selected": "No wallpaper selected",
+        "no_wallpaper_selected": "Није изабрана позадина",
         "show_selion": {
-          "title": "Show Selion wallpapers",
-          "desc": "Include the built-in Selion wallpaper pack alongside your custom wallpapers"
+          "title": "Прикажи Selion позадине",
+          "desc": "Укључи уграђени пакет позадина Selion уз ваше прилагођене позадине"
         },
         "search_provider": {
           "title": "Izvor pretrage pozadina",
@@ -1178,10 +1194,10 @@
         "fixed": "Одређено изабраном темом боја. Изаберите Matugen за промену начина рада."
       },
       "apply_to_windows": {
-        "title": "Apply effects to windows",
-        "desc": "Enable transparency and blur for terminal and file manager windows"
+        "title": "Примени ефекте на прозоре",
+        "desc": "Омогући прозирност и замућење за прозоре терминала и управитеља датотека"
       },
-      "delete_theme": "Delete",
+      "delete_theme": "Избриши",
       "christmas_decorations": {
         "title": "Uključi božićne ukrase",
         "desc": "Ukrašava iskačući prozor mreže, kontrolnu tablu, sistemski panel i druge prozore okruženja za praznike"
@@ -1211,7 +1227,7 @@
       "not_found": "Нема пронађених ставки",
       "places": {
         "user_fonts": "Кориснички фонтови",
-        "system_fonts": "System fonts"
+        "system_fonts": "Системски фонтови"
       }
     },
     "sound_picker": {
@@ -1257,7 +1273,7 @@
         "flamingo": "Фламинго",
         "rosewater": "Ружина водица"
       },
-      "edit_title": "Edit custom theme"
+      "edit_title": "Уреди прилагођену тему"
     },
     "wellbeing": {
       "desktop": "Радна површина",
@@ -1310,7 +1326,7 @@
         "picker_empty": "Нема одговарајућих апликација",
         "picker_apply": "Примени",
         "picker_cancel": "Одустани",
-        "add_app": "Add app"
+        "add_app": "Додај апликацију"
       },
       "day": "Дан",
       "week": "Недеља",
@@ -1325,15 +1341,15 @@
       "more": "Више",
       "notify": {
         "title": "Дигитална добробит",
-        "overall_reached": "Your overall daily limit is reached",
-        "app_reached": "Your daily limit for {app} is reached"
+        "overall_reached": "Досегнуто је ваше укупно дневно ограничење",
+        "app_reached": "Досегнуто је ваше дневно ограничење за {app}"
       },
       "limit_overlay": {
         "title": "Досегнуто је дневно ограничење",
         "hold": "Држи за наставак"
       },
-      "same_time": "Same time",
-      "screen_time": "Screen time"
+      "same_time": "Исто време",
+      "screen_time": "Време пред екраном"
     },
     "update_available": "Доступно је ажурирање",
     "osd": {
@@ -1435,7 +1451,7 @@
         "empty": "Ниједна апликација није подешена за док.",
         "enter_edit": "Уреди",
         "exit_edit": "Затвори начин уређивања",
-        "desc": "Configure and organize applications displayed on the dock"
+        "desc": "Подесите и организујте апликације приказане на доку"
       },
       "picker": {
         "search": "Претражи апликације...",
@@ -1625,202 +1641,202 @@
       }
     },
     "fingerprint": {
-      "refresh": "Refresh",
-      "cancel": "Cancel",
-      "enrolled_count": "fingerprints registered",
+      "refresh": "Освежи",
+      "cancel": "Одустани",
+      "enrolled_count": "регистрованих отисака",
       "header": {
-        "title": "Fingerprints",
-        "desc": "Manage biometric authentication and fingerprint reader",
-        "ready": "Sensor ready",
-        "not_found": "No sensor detected",
-        "not_found_desc": "Biometric fingerprint reader was not found on this system",
-        "touch_type": "Touch",
-        "swipe_type": "Swipe",
-        "stages_count": "Stages: {count}"
+        "title": "Отисци прстију",
+        "desc": "Управљајте биометријском аутентификацијом и читачем отиска прста",
+        "ready": "Сензор спреман",
+        "not_found": "Сензор није откривен",
+        "not_found_desc": "Биометријски читач отиска прста није пронађен на овом систему",
+        "touch_type": "Додир",
+        "swipe_type": "Превлачење",
+        "stages_count": "Фазе: {count}"
       },
       "master": {
-        "title": "Fingerprint authentication",
-        "desc": "Allow unlocking the screen and authenticating with fingerprint"
+        "title": "Аутентификација отиском прста",
+        "desc": "Дозволи откључавање екрана и аутентификацију отиском прста"
       },
       "enrolled": {
-        "title": "Saved fingerprints",
-        "desc": "List of fingers registered in the system",
-        "empty_title": "No fingerprints saved",
-        "empty_desc": "Enroll a finger below to log in and unlock without typing your password",
-        "item_desc": "Biometric unlock active",
-        "delete_tooltip": "Delete fingerprint",
-        "delete_all": "Delete all",
-        "confirm_delete_title": "Delete fingerprint?",
-        "confirm_delete_desc": "Are you sure you want to delete this fingerprint?",
-        "deleted": "Fingerprint deleted successfully"
+        "title": "Сачувани отисци прстију",
+        "desc": "Листа прстију регистрованих у систему",
+        "empty_title": "Нема сачуваних отисака прстију",
+        "empty_desc": "Региструјте прст испод да бисте се пријављивали и откључавали без уноса лозинке",
+        "item_desc": "Биометријско откључавање активно",
+        "delete_tooltip": "Избриши отисак прста",
+        "delete_all": "Избриши све",
+        "confirm_delete_title": "Избрисати отисак прста?",
+        "confirm_delete_desc": "Да ли сте сигурни да желите да избришете овај отисак прста?",
+        "deleted": "Отисак прста је успешно избрисан"
       },
       "enroll": {
-        "title": "Add fingerprint",
-        "desc": "Select a finger and scan it on the sensor",
-        "select_finger": "Select finger",
-        "hand_left": "Left hand",
-        "hand_right": "Right hand",
-        "button_start": "Enroll",
-        "button_cancel": "Cancel",
-        "button_done": "Done",
-        "button_retry": "Try again",
-        "active_title": "Scanning: {finger}",
-        "step": "Step {current} of {total}",
-        "step_passed": "Lift finger and place it again",
-        "place_finger": "Place your finger on the sensor",
-        "retry": "Couldn't read. Try again",
-        "swipe_too_short": "Swipe too short. Try again slower",
-        "not_centered": "Center your finger on the sensor",
-        "remove_retry": "Remove your finger and place it again",
-        "success": "Fingerprint enrolled successfully!",
-        "failed": "Failed to enroll fingerprint",
-        "already_enrolled": "Already enrolled"
+        "title": "Додај отисак прста",
+        "desc": "Изаберите прст и скенирајте га на сензору",
+        "select_finger": "Изаберите прст",
+        "hand_left": "Лева рука",
+        "hand_right": "Десна рука",
+        "button_start": "Региструј",
+        "button_cancel": "Одустани",
+        "button_done": "Готово",
+        "button_retry": "Покушај поново",
+        "active_title": "Скенирање: {finger}",
+        "step": "Корак {current} од {total}",
+        "step_passed": "Подигните прст и поново га прислоните",
+        "place_finger": "Прислоните прст на сензор",
+        "retry": "Очитавање није успело. Покушајте поново",
+        "swipe_too_short": "Прекратко превлачење. Покушајте поново спорије",
+        "not_centered": "Поставите прст на средину сензора",
+        "remove_retry": "Склоните прст и прислоните га поново",
+        "success": "Отисак прста је успешно регистрован!",
+        "failed": "Регистрација отиска прста није успела",
+        "already_enrolled": "Већ регистровано"
       },
       "fingers": {
-        "right-thumb": "Right thumb",
-        "right-index-finger": "Right index finger",
-        "right-middle-finger": "Right middle finger",
-        "right-ring-finger": "Right ring finger",
-        "right-little-finger": "Right little finger",
-        "left-thumb": "Left thumb",
-        "left-index-finger": "Left index finger",
-        "left-middle-finger": "Left middle finger",
-        "left-ring-finger": "Left ring finger",
-        "left-little-finger": "Left little finger",
-        "right_thumb": "Right thumb",
-        "right_index_finger": "Right index finger",
-        "right_middle_finger": "Right middle finger",
-        "right_ring_finger": "Right ring finger",
-        "right_little_finger": "Right little finger",
-        "left_thumb": "Left thumb",
-        "left_index_finger": "Left index finger",
-        "left_middle_finger": "Left middle finger",
-        "left_ring_finger": "Left ring finger",
-        "left_little_finger": "Left little finger"
+        "right-thumb": "Десни палац",
+        "right-index-finger": "Десни кажипрст",
+        "right-middle-finger": "Десни средњи прст",
+        "right-ring-finger": "Десни домали прст",
+        "right-little-finger": "Десни мали прст",
+        "left-thumb": "Леви палац",
+        "left-index-finger": "Леви кажипрст",
+        "left-middle-finger": "Леви средњи прст",
+        "left-ring-finger": "Леви домали прст",
+        "left-little-finger": "Леви мали прст",
+        "right_thumb": "Десни палац",
+        "right_index_finger": "Десни кажипрст",
+        "right_middle_finger": "Десни средњи прст",
+        "right_ring_finger": "Десни домали прст",
+        "right_little_finger": "Десни мали прст",
+        "left_thumb": "Леви палац",
+        "left_index_finger": "Леви кажипрст",
+        "left_middle_finger": "Леви средњи прст",
+        "left_ring_finger": "Леви домали прст",
+        "left_little_finger": "Леви мали прст"
       },
       "finger_short": {
-        "thumb": "Thumb",
-        "index-finger": "Index",
-        "middle-finger": "Middle",
-        "ring-finger": "Ring",
-        "little-finger": "Little"
+        "thumb": "Палац",
+        "index-finger": "Кажипрст",
+        "middle-finger": "Средњи",
+        "ring-finger": "Домали",
+        "little-finger": "Мали"
       },
       "limits": {
-        "title": "Limit failed attempts",
-        "desc": "Temporarily disable sensor after 5 consecutive failed attempts",
-        "attempts_title": "Maximum fingerprint attempts",
-        "attempts_desc": "Number of failed scans before sensor is disabled until password unlock"
+        "title": "Ограничи неуспешне покушаје",
+        "desc": "Привремено онемогући сензор након 5 узастопних неуспешних покушаја",
+        "attempts_title": "Највећи број покушаја отиском прста",
+        "attempts_desc": "Број неуспешних очитања након којег се сензор онемогућује до откључавања лозинком"
       },
       "objects_header": {
-        "title": "Registered Fingerprints",
-        "desc": "Manage enrolled fingerprints and add new fingers"
+        "title": "Регистровани отисци прстију",
+        "desc": "Управљајте регистрованим отисцима прстију и додајте нове"
       },
-      "finger_registered": "Registered on %1",
-      "registered_desc": "Saved biometric fingerprint",
+      "finger_registered": "Регистровано на %1",
+      "registered_desc": "Сачувани биометријски отисак прста",
       "modal": {
-        "title": "Enroll Fingerprint",
-        "select_desc": "Select a finger to register",
-        "start": "Start Scan",
-        "cancel": "Cancel",
-        "done": "Done",
-        "all_enrolled": "All 10 fingers are already enrolled",
-        "stage_info": "Stage %1 of %2 (%3%)"
+        "title": "Региструј отисак прста",
+        "select_desc": "Изаберите прст за регистрацију",
+        "start": "Започни скенирање",
+        "cancel": "Одустани",
+        "done": "Готово",
+        "all_enrolled": "Свих 10 прстију је већ регистровано",
+        "stage_info": "Фаза %1 од %2 (%3%)"
       }
     },
     "power": {
-      "refresh": "Refresh",
-      "health_label": "Health: %1%",
+      "refresh": "Освежи",
+      "health_label": "Здравље: %1%",
       "status": {
-        "ac": "AC Power Connected",
-        "charging": "Charging",
-        "discharging": "Discharging",
-        "full": "Fully charged"
+        "ac": "Прикључено на струјно напајање",
+        "charging": "Пуњење",
+        "discharging": "Пражњење",
+        "full": "Потпуно напуњено"
       },
       "desc": {
-        "ac_connected": "Running on AC adapter power",
-        "battery_active": "Battery power supply"
+        "ac_connected": "Напајање преко струјног адаптера",
+        "battery_active": "Батеријско напајање"
       },
       "profile": {
-        "title": "Power profile",
-        "desc": "Adjust performance and energy consumption"
+        "title": "Профил напајања",
+        "desc": "Прилагодите перформансе и потрошњу енергије"
       },
       "profiles": {
-        "title": "Power profiles",
-        "desc": "Select performance mode for CPU, GPU, and cooling system",
-        "saver_title": "Power Saver",
-        "saver_desc": "Lowest power draw. Turbo Boost disabled",
-        "balanced_title": "Balanced",
-        "balanced_desc": "Optimal balance of performance and battery life",
-        "perf_title": "Performance",
-        "perf_desc": "Maximum clock speeds and active Turbo Boost"
+        "title": "Профили напајања",
+        "desc": "Изаберите режим перформанси за CPU, GPU и систем хлађења",
+        "saver_title": "Уштеда енергије",
+        "saver_desc": "Најмања потрошња енергије. Turbo Boost је онемогућен",
+        "balanced_title": "Уравнотежено",
+        "balanced_desc": "Оптимална равнотежа перформанси и трајања батерије",
+        "perf_title": "Перформансе",
+        "perf_desc": "Највећи радни тактови и активан Turbo Boost"
       },
       "threshold": {
-        "title": "Battery protection",
-        "desc": "Charge threshold settings to prolong battery life",
-        "conservation_title": "Conservation mode",
-        "conservation_desc": "Limit charging to 80% to prolong battery lifespan",
-        "custom_label": "Charge limit",
-        "custom_desc": "Maximum battery charge percentage"
+        "title": "Заштита батерије",
+        "desc": "Подешавања прага пуњења за продужење века трајања батерије",
+        "conservation_title": "Режим очувања батерије",
+        "conservation_desc": "Ограничи пуњење на 80% ради продужења века трајања батерије",
+        "custom_label": "Ограничење пуњења",
+        "custom_desc": "Највећи проценат напуњености батерије"
       },
       "cpu_freq": {
-        "title": "CPU frequency limit",
-        "desc": "Cap maximum core frequency for power saving mode"
+        "title": "Ограничење фреквенције CPU-а",
+        "desc": "Ограничи највећу фреквенцију језгара за режим уштеде енергије"
       },
-      "cpu_mode_auto": "Auto",
-      "cpu_mode_manual": "Manual",
+      "cpu_mode_auto": "Аутоматски",
+      "cpu_mode_manual": "Ручно",
       "cpu_freq_value": {
-        "title": "Maximum frequency",
-        "desc": "Selected frequency limit for power saving mode"
+        "title": "Највећа фреквенција",
+        "desc": "Изабрано ограничење фреквенције за режим уштеде енергије"
       },
       "auto_brightness": {
-        "title": "Auto brightness reduction",
-        "desc": "Dim screen brightness when entering power saver mode"
+        "title": "Аутоматско смањење осветљености",
+        "desc": "Смањи осветљеност екрана при преласку у режим уштеде енергије"
       },
       "saver_brightness": {
-        "title": "Target brightness level",
-        "desc": "Screen brightness level in power saving mode"
+        "title": "Циљани ниво осветљености",
+        "desc": "Ниво осветљености екрана у режиму уштеде енергије"
       },
       "display_refresh": {
-        "title": "Reduce Refresh Rate",
-        "desc": "Lower display refresh rate in power saving mode"
+        "title": "Смањи брзину освежавања",
+        "desc": "Смањи брзину освежавања екрана у режиму уштеде енергије"
       },
       "display_refresh_target": {
-        "title": "Target Refresh Rate",
-        "desc": "Screen refresh rate to apply in power saving mode"
+        "title": "Циљана брзина освежавања",
+        "desc": "Брзина освежавања екрана која се примењује у режиму уштеде енергије"
       },
-      "time_remaining": "~%1 remaining",
-      "time_until_full": "~%1 until full",
+      "time_remaining": "преостало ~%1",
+      "time_until_full": "~%1 до пуне батерије",
       "hours_short": "h",
       "minutes_short": "m",
       "optimizations": {
-        "title": "Power saving optimizations",
-        "desc": "Toggle hardware power management and battery saving tweaks",
-        "bus_device_pm_title": "Bus & Device Power (PCIe ASPM & USB)",
-        "bus_device_pm_desc": "Deep sleep for PCIe ASPM and USB devices while keeping mouse responsive",
-        "network_powersave_title": "Network Power Management (Wi-Fi & Ethernet)",
-        "network_powersave_desc": "Power down disconnected Ethernet PHYs and enable stable Wi-Fi sleep",
-        "bluetooth_sleep_title": "Bluetooth Auto Power-Off",
-        "bluetooth_sleep_desc": "Turn off Bluetooth radio when no devices connected",
-        "storage_kernel_pm_title": "Storage & Kernel Timers (NVMe & Watchdog)",
-        "storage_kernel_pm_desc": "Reduce kernel wakeups (disable NMI watchdog) and delay SSD flush",
-        "audio_powersave_title": "Audio Codec Power Save",
-        "audio_powersave_desc": "Power down audio codec when silent",
-        "display_refresh_save_title": "48 Hz Display Refresh on Battery",
-        "display_refresh_save_desc": "Drop internal screen refresh rate to 48.01 Hz on battery in Hyprland & Sway",
-        "cpu_boost_title": "CPU Turbo Boost",
-        "cpu_boost_desc": "Allow processor cores to boost above base clock",
-        "wifi_powersave_title": "Wi-Fi Power Save",
-        "wifi_powersave_desc": "Reduce Wi-Fi power draw during idle periods",
-        "device_pm_title": "Device Runtime PM",
-        "device_pm_desc": "Auto-suspend idle bus controllers and USB devices",
-        "disk_writeback_title": "Delayed Disk Writeback",
-        "disk_writeback_desc": "Flush dirty buffers every 60s to let drive sleep",
-        "nmi_watchdog_title": "Disable NMI Watchdog",
-        "nmi_watchdog_desc": "Stop periodic timer interrupts for deeper C-states"
+        "title": "Оптимизације уштеде енергије",
+        "desc": "Укључите или искључите управљање напајањем хардвера и подешавања за уштеду батерије",
+        "bus_device_pm_title": "Напајање магистрале и уређаја (PCIe ASPM и USB)",
+        "bus_device_pm_desc": "Дубоко мировање за PCIe ASPM и USB уређаје уз очување одзива миша",
+        "network_powersave_title": "Управљање напајањем мреже (Wi-Fi и Ethernet)",
+        "network_powersave_desc": "Искључи неповезане Ethernet PHY чипове и омогући стабилно мировање за Wi-Fi",
+        "bluetooth_sleep_title": "Аутоматско искључивање Bluetooth-а",
+        "bluetooth_sleep_desc": "Искључи Bluetooth радио када ниједан уређај није повезан",
+        "storage_kernel_pm_title": "Складиште и тајмери кернела (NVMe и Watchdog)",
+        "storage_kernel_pm_desc": "Смањи буђења кернела (онемогући NMI watchdog) и одложи пражњење SSD-а",
+        "audio_powersave_title": "Уштеда енергије аудио-кодека",
+        "audio_powersave_desc": "Искључи аудио-кодек када нема звука",
+        "display_refresh_save_title": "Освежавање екрана од 48 Hz на батерији",
+        "display_refresh_save_desc": "Смањи брзину освежавања уграђеног екрана на 48,01 Hz на батерији у Hyprland-у и Sway-у",
+        "cpu_boost_title": "Turbo Boost процесора",
+        "cpu_boost_desc": "Дозволи језгрима процесора прекорачење основног такта",
+        "wifi_powersave_title": "Уштеда енергије за Wi-Fi",
+        "wifi_powersave_desc": "Смањи потрошњу енергије Wi-Fi-ја током периода неактивности",
+        "device_pm_title": "Управљање напајањем уређаја у раду",
+        "device_pm_desc": "Аутоматски обустави неактивне контролере магистрале и USB уређаје",
+        "disk_writeback_title": "Одложени упис на диск",
+        "disk_writeback_desc": "Испразни бафере сваких 60 секунди како би диск могао да мирује",
+        "nmi_watchdog_title": "Онемогући NMI Watchdog",
+        "nmi_watchdog_desc": "Заустави повремене прекиде тајмера за дубља C-стања"
       }
     },
     "wallpaper": {
-      "select_wallpaper": "Select Wallpaper"
+      "select_wallpaper": "Изабери позадину"
     }
   },
   "sysnotif": {
@@ -1892,7 +1908,7 @@
     "default_description": "За извршавање ове радње као суперкорисник потребна је аутентификација.",
     "password_placeholder": "Лозинка",
     "error_failed": "Аутентификација није успела. Покушајте поново.",
-    "fingerprint_waiting": "Scan fingerprint or wait for password..."
+    "fingerprint_waiting": "Скенирајте отисак прста или сачекајте унос лозинке..."
   },
   "applauncher": {
     "search": "Претражи",
@@ -1907,10 +1923,10 @@
     "tab_windows": "Прозори",
     "placeholder_windows": "Претражи отворене прозоре...",
     "window_workspace": "Радни простор {ws}",
-    "command_run": "Execute command: {cmd}",
-    "command_hint": "Type a command to execute",
-    "calc_result": "Calculation result (Enter to copy)",
-    "no_emojis_found": "No emojis found"
+    "command_run": "Изврши наредбу: {cmd}",
+    "command_hint": "Упишите наредбу за извршавање",
+    "calc_result": "Резултат израчунавања (Enter за копирање)",
+    "no_emojis_found": "Нису пронађени емотикони"
   },
   "calendar": {
     "loading": "Учитавање...",
@@ -2012,7 +2028,7 @@
         "lockscreen": "Закључани екран"
       }
     },
-    "title": "Lock"
+    "title": "Закључај"
   },
   "music": {
     "nothing_playing": "Ништа се не репродуцира",
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Слушалице са микрофоном (HFP)",
       "profile_none": "Нема"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Прихвати",
+        "authorize_body": "Дозволити уређају {name} да се упари са овим рачунаром?",
+        "confirm_body": "Потврдите да се кôд {code} поклапа са оним приказаним на {name}",
+        "display_title": "Упаривање са {name}",
+        "pair_title": "Упарити са {name}?",
+        "pin_unsupported": "{name} захтева PIN кôд. Упарите га помоћу bluetoothctl",
+        "reject": "Одбиј",
+        "service_body": "{name} жели приступ Bluetooth услузи",
+        "service_title": "Дозволити уређају {name} да се повеже?",
+        "type_code": "Унесите {code} на {name}"
+      }
     }
   },
   "notifications": {
@@ -2240,7 +2270,7 @@
         "updating": "Ажурирање течајева...",
         "offline": "Течајеви нису доступни"
       },
-      "clear_history": "Clear history"
+      "clear_history": "Очисти историју"
     },
     "tabs": {
       "draw": "Цртање",
@@ -2366,8 +2396,8 @@
       "blue": "Плава",
       "purple": "Љубичаста",
       "pink": "Ружичаста",
-      "monochrome": "Monochrome",
-      "history": "Recent"
+      "monochrome": "Монохромно",
+      "history": "Недавно"
     }
   },
   "weather": {
@@ -2470,7 +2500,7 @@
       "music": "Глазба",
       "weather": "Време",
       "image": "Слика",
-      "video": "Video",
+      "video": "Видео",
       "visualizer": "Визуализатор",
       "user": "Корисник",
       "usage": "Коришћење",
@@ -2499,7 +2529,7 @@
       "materialAnalog": "Аналогни Material",
       "lockscreen": "Закључани екран",
       "stretched": "Развучено",
-      "lumen": "Lumen",
+      "lumen": "Лумен",
       "lyrics": "Текст песме",
       "simpleLyrics": "Једноставни текстови пјесама",
       "circle": "Круг",
@@ -2549,7 +2579,7 @@
       "textContent": "Текст",
       "updateRate": "Освежавања у минуту",
       "perMinute": "/мин",
-      "showNoLyrics": "Show \"no lyrics\" text",
+      "showNoLyrics": "Прикажи текст „нема текста песме“",
       "pixelArt": "Пиксел арт",
       "showVisualizer": "Прикажи визуализатор",
       "muted": "Bez zvuka"
@@ -2592,7 +2622,7 @@
     "weather": {
       "now": "Сада",
       "kmh": "км/ч",
-      "mph": "mph"
+      "mph": "миља/ч"
     }
   },
   "cli": {
@@ -2711,7 +2741,8 @@
       "status_log": "Дневник: {path}",
       "repairing_links": "Поправљање веза до команди Serpantinum-а. Можда ће бити потребна администраторска дозвола.",
       "links_repaired": "Везе до команди су поправљене.",
-      "repair_failed": "Није могуће поправити везе до команди."
+      "repair_failed": "Није могуће поправити везе до команди.",
+      "requirements_missing": "Serpantinum {version} i dalje zahteva sistemske komponente koje nisu instalirane. Proverite upozorenja iznad, pa ponovo pokrenite serpantinum update."
     }
   },
   "daemon": {
@@ -2748,11 +2779,11 @@
       "prompt": "Унесите своју sudo лозинку за наставак",
       "verifying": "Провера акредитива...",
       "hint": "Притисните Enter за аутентификацију или Esc за повратак",
-      "enter_code": "Enter installation access code: ",
-      "error_interactive": "Error: Interactive terminal required for authentication.",
-      "error_empty": "Authentication failed: Access code cannot be empty.",
-      "error_default": "Authentication failed: Invalid or exhausted access code.",
-      "access_granted": "Access granted. ({active}/{max} users activated this code)"
+      "enter_code": "Унесите приступни кôд за инсталацију: ",
+      "error_interactive": "Грешка: за аутентификацију је потребан интерактиван терминал.",
+      "error_empty": "Аутентификација није успела: приступни кôд не може бити празан.",
+      "error_default": "Аутентификација није успела: неважећи или искоришћени приступни кôд.",
+      "access_granted": "Приступ одобрен. ({active}/{max} корисника је активирало овај кôд)"
     },
     "os": {
       "error_root": "Грешка: немојте директно покретати ову скрипту с роот/судо овластима. Покрените је као обичан корисник.",
@@ -2764,7 +2795,7 @@
     },
     "ui": {
       "user": "Корисник:",
-      "os": "OS:",
+      "os": "ОС:",
       "cpu": "CPU:",
       "gpu": "GPU:",
       "target_version": "Циљана верзија:",
@@ -2895,18 +2926,18 @@
       "pkg_count_short": "{count} пак.",
       "hint_fast_forward": "Убрзај",
       "preview_mode_switched": "Режим прегледа: {mode}",
-      "menu_keyboard": "Keyboard layout & shortcut",
-      "compositors_prompt": " Compositor setup > ",
-      "compositors_header": " Toggle supported compositors, then select done ",
-      "sddm_prompt": " SDDM setup > ",
-      "sddm_header": " Toggle options, then select done ",
-      "menu_additional_pkgs": "Additional packages",
-      "additional_pkgs_title": "=== Select additional packages ===",
-      "additional_pkgs_header": " Toggle optional packages, then select done ",
-      "additional_pkgs_prompt": " Additional packages > ",
-      "main_menu_prompt": " Main menu > ",
-      "main_menu_header": " Use arrow keys to navigate, enter to select ",
-      "menu_fast_mirrors": "Fast mirrors & Chaotic-AUR",
+      "menu_keyboard": "Распоред тастатуре и пречица",
+      "compositors_prompt": " Подешавање композитора > ",
+      "compositors_header": " Изаберите подржане композиторе, затим изаберите готово ",
+      "sddm_prompt": " Подешавање SDDM-а > ",
+      "sddm_header": " Изаберите опције, затим изаберите готово ",
+      "menu_additional_pkgs": "Додатни пакети",
+      "additional_pkgs_title": "=== Изаберите додатне пакете ===",
+      "additional_pkgs_header": " Изаберите опционе пакете, затим изаберите готово ",
+      "additional_pkgs_prompt": " Додатни пакети > ",
+      "main_menu_prompt": " Главни мени > ",
+      "main_menu_header": " Користите стрелице за навигацију, Enter за избор ",
+      "menu_fast_mirrors": "Брза огледала и Chaotic-AUR",
       "complete_keyboard": "Тастатура",
       "complete_additional": "Додатни пак.",
       "complete_fast_mirrors": "Брза огледала",
@@ -2965,12 +2996,12 @@
       "install_failed": "Инсталација пакета {pkg} није успела.",
       "quickshell_outdated": "Quickshell {version} је престара верзија; потребна је верзија {minimum} или новија. Надоградња...",
       "quickshell_still_old": "Quickshell је и даље старији од верзије {minimum}. Ручно га ажурирајте јер се у супротном подешавања неће отворити.",
-      "ranking_pacman": "Finding and ranking fastest Pacman mirrors...",
-      "pacman_ok": "Pacman mirrors updated with fastest HTTPS mirrors.",
-      "pacman_fallback": "Reflector timed out or failed, keeping current Pacman mirrorlist.",
-      "pacman_skip": "Reflector not available, skipping Pacman mirror optimization.",
-      "ranking_chaotic": "Configuring and ranking Chaotic-AUR binary repository...",
-      "chaotic_ok": "Chaotic-AUR mirrors ranked successfully."
+      "ranking_pacman": "Проналажење и рангирање најбржих Pacman огледала...",
+      "pacman_ok": "Pacman огледала су ажурирана најбржим HTTPS огледалима.",
+      "pacman_fallback": "Reflector је истекао или није успео; задржава се тренутна листа Pacman огледала.",
+      "pacman_skip": "Reflector није доступан; прескаче се оптимизација Pacman огледала.",
+      "ranking_chaotic": "Подешавање и рангирање бинарног репозиторијума Chaotic-AUR...",
+      "chaotic_ok": "Огледала Chaotic-AUR су успешно рангирана."
     },
     "ski": {
       "installing": "Инсталирање управитеља датотека Ski...",
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Администраторска аутентификација није успела или је отказана.",
       "lock_failed": "Није могуће добити закључавање ажурирања.",
       "system_done": "Системски кораци ажурирања су завршени."
+    },
+    "service": {
+      "network_conflict": "Прескаче се подешавање NetworkManager-а јер је друга мрежна услуга већ активна или омогућена ({services})."
     }
   },
   "datetime": {
@@ -3205,33 +3239,33 @@
     "keyboard_layout": "Распоред тастатуре"
   },
   "translator": {
-    "title": "Translator",
-    "status_translating": "Translating...",
-    "speed": "Speed: ",
-    "detected": "Detected: ",
-    "input_label": "Source text",
-    "placeholder": "Type, paste, or speak text here...",
-    "chars": "chars",
-    "translation_label": "Translation",
-    "empty_prompt": "Translation will appear here instantly...",
-    "recent": "Recent:",
-    "failed": "No translation available",
-    "quick_settings": "Quick replace settings",
-    "replace_settings_title": "Quick selection replace",
-    "replace_settings_desc": "Translates selected text and replaces in-place",
-    "auto_paste": "Auto-paste translated text",
-    "auto_paste_sub": "If disabled — translation is only copied to clipboard",
-    "keep_clipboard": "Keep translation in clipboard",
-    "keep_clipboard_sub": "If disabled — original clipboard content is restored after paste"
+    "title": "Преводилац",
+    "status_translating": "Превођење...",
+    "speed": "Брзина: ",
+    "detected": "Препознато: ",
+    "input_label": "Изворни текст",
+    "placeholder": "Упишите, налепите или изговорите текст овде...",
+    "chars": "знакова",
+    "translation_label": "Превод",
+    "empty_prompt": "Превод ће се овде одмах појавити...",
+    "recent": "Недавно:",
+    "failed": "Превод није доступан",
+    "quick_settings": "Подешавања брзе замене",
+    "replace_settings_title": "Брза замена изабраног",
+    "replace_settings_desc": "Преводи изабрани текст и замењује га на месту",
+    "auto_paste": "Аутоматски налепи преведени текст",
+    "auto_paste_sub": "Ако је онемогућено — превод се само копира у међуспремник",
+    "keep_clipboard": "Задржи превод у међуспремнику",
+    "keep_clipboard_sub": "Ако је онемогућено — изворни садржај међуспремника враћа се након лепљења"
   },
   "colors": {
-    "red": "Red",
-    "orange": "Orange",
-    "yellow": "Yellow",
-    "green": "Green",
-    "blue": "Blue",
-    "purple": "Purple",
-    "pink": "Pink",
-    "monochrome": "Monochrome"
+    "red": "Црвена",
+    "orange": "Наранџаста",
+    "yellow": "Жута",
+    "green": "Зелена",
+    "blue": "Плава",
+    "purple": "Љубичаста",
+    "pink": "Ружичаста",
+    "monochrome": "Монохромно"
   }
 }

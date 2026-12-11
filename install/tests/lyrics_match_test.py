@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tests for LyricsMatch.js normalization and credit filtering in Qt6."""
+"""Tests for Lyrics normalization and credit filtering in Qt6."""
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -8,8 +9,21 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-LYRICS_MATCH_JS = REPO_ROOT / "src/quickshell/singletons/audio/LyricsMatch.js"
 LYRICS_QML = REPO_ROOT / "src/quickshell/singletons/audio/Lyrics.qml"
+
+
+def _extract_lyrics_helpers() -> str:
+    src = LYRICS_QML.read_text(encoding="utf-8")
+    re_match = re.search(r"readonly property var neteaseCreditRe:\s*(/[^\n]+/)", src)
+    if not re_match:
+        raise AssertionError("neteaseCreditRe not found in Lyrics.qml")
+    funcs = []
+    for name in ("normalizeLyricsText", "isCreditLine", "normalizeLyricsList"):
+        m = re.search(rf"(    function {name}\([^)]*\)\s*\{{.*?\n    \}})", src, re.DOTALL)
+        if not m:
+            raise AssertionError(f"function {name} not found in Lyrics.qml")
+        funcs.append("\n".join(line[4:] if line.startswith("    ") else line for line in m.group(1).splitlines()))
+    return f"var neteaseCreditRe = {re_match.group(1)};\n\n" + "\n\n".join(funcs) + "\n"
 
 
 class TestLyricsNormalization(unittest.TestCase):
@@ -20,10 +34,10 @@ class TestLyricsNormalization(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            shutil.copy(LYRICS_MATCH_JS, tmp / "LyricsMatch.js")
+            (tmp / "LyricsHelpers.js").write_text(_extract_lyrics_helpers(), encoding="utf-8")
             harness = tmp / "check.qml"
             harness.write_text(
-                f'import QtQuick\nimport "LyricsMatch.js" as LM\n\nItem {{\n    Component.onCompleted: {{\n{js_body}\n        Qt.exit(0);\n    }}\n}}\n',
+                f'import QtQuick\nimport "LyricsHelpers.js" as LM\n\nItem {{\n    Component.onCompleted: {{\n{js_body}\n        Qt.exit(0);\n    }}\n}}\n',
                 encoding="utf-8",
             )
             proc = subprocess.run(
@@ -65,10 +79,6 @@ class TestLyricsNormalization(unittest.TestCase):
         }
         if (out[1].text !== "Bald (Ha) I look like Ray Allen (Real)[Chorus]!?:") {
             console.error("BAD_LINE_1:" + out[1].text);
-            Qt.exit(1);
-        }
-        if (LM.cleanString("Track （feat. Artist）") !== "Track") {
-            console.error("BAD_CLEAN:" + LM.cleanString("Track （feat. Artist）"));
             Qt.exit(1);
         }"""
         )

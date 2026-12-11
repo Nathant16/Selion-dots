@@ -100,6 +100,7 @@ Item {
         theme.apps = enabled;
         Config.setSetting("theme", theme);
         _autoAppliedMissingKey = "";
+        Config.flushWrite();
         _pendingEnabled = enabled.length > 0 ? enabled.join(",") : "-";
         apply(false);
     }

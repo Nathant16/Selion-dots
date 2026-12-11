@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Avtomatik yeniləmələr",
         "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Bluetooth qoşalaşdırma sorğularını və keçid kodlarını təsdiqləmək üçün bildirişlər göstər",
+        "title": "Bluetooth qoşalaşdırma agenti"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Tətbiqlər",
           "desc": "Panel tətbiq rəfində göstərilən tətbiqləri əlavə edin, silin və ya yenidən sıralayın",
           "empty": "Panel tətbiq rəfinə heç bir tətbiq əlavə edilməyib"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Aktiv pəncərə başlığı ilə ulduz nişanı düyməsi",
+          "desc": "Aktiv pəncərə modulunun vizual görünüşünü seçin",
+          "name": {
+            "default": "Standart",
+            "prism": "Prizma"
+          },
+          "prism": "Spektral parıltı və sınma dalğalı şüşə kapsul",
+          "title": "Diqqət üslubu"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Qulaqlıq və mikrofon (HFP)",
       "profile_none": "Yoxdur"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Qəbul et",
+        "authorize_body": "{name} cihazının bu kompüterlə qoşalaşmasına icazə verilsin?",
+        "confirm_body": "{code} kodunun {name} cihazında göstərilən kodla eyni olduğunu təsdiqləyin",
+        "display_title": "{name} ilə qoşalaşdırma",
+        "pair_title": "{name} ilə qoşalaşdırılsın?",
+        "pin_unsupported": "{name} üçün PIN kodu lazımdır. Onu bluetoothctl ilə qoşalaşdırın",
+        "reject": "Rədd et",
+        "service_body": "{name} bir Bluetooth xidmətinə giriş istəyir",
+        "service_title": "{name} cihazının qoşulmasına icazə verilsin?",
+        "type_code": "{name} cihazında {code} kodunu daxil edin"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Jurnal: {path}",
       "repairing_links": "Serpantinum əmr keçidləri bərpa olunur. Administrator icazəsi tələb oluna bilər.",
       "links_repaired": "Əmr keçidləri bərpa olundu.",
-      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi."
+      "repair_failed": "Əmr keçidləri bərpa oluna bilmədi.",
+      "requirements_missing": "Serpantinum {version} üçün quraşdırılmayan sistem komponentləri hələ də lazımdır. Yuxarıdakı xəbərdarlıqları yoxlayın və serpantinum update əmrini yenidən işə salın."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Administrator təsdiqi uğursuz oldu və ya ləğv edildi.",
       "lock_failed": "Yeniləmə kilidi əldə edilə bilmədi.",
       "system_done": "Sistem yeniləmə addımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başqa bir şəbəkə xidməti artıq aktiv və ya aktivləşdirilmiş olduğu üçün NetworkManager quraşdırılması ötürülür ({services})."
     }
   },
   "datetime": {

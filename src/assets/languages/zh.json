@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "自动更新",
         "desc": "在后台下载更新并在桌面重启时自动安装"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "显示通知以确认 Bluetooth 配对请求和配对码",
+        "title": "Bluetooth 配对代理"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "应用程序",
           "desc": "添加、移除或重新排序状态栏程序坞中显示的应用",
           "empty": "未配置状态栏程序坞应用"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "星形图标按钮与当前活动窗口标题",
+          "desc": "选择活动窗口模块的视觉外观",
+          "name": {
+            "default": "默认",
+            "prism": "棱镜"
+          },
+          "prism": "带有光谱焦散与折射光波的二向色玻璃胶囊",
+          "title": "当前窗口样式"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "通话耳机 (HFP)",
       "profile_none": "无"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "接受",
+        "authorize_body": "允许 {name} 与此电脑配对吗？",
+        "confirm_body": "确认配对码 {code} 与 {name} 上显示的一致",
+        "display_title": "与 {name} 配对",
+        "pair_title": "要与 {name} 配对吗？",
+        "pin_unsupported": "{name} 需要输入 PIN 码，请使用 bluetoothctl 配对",
+        "reject": "拒绝",
+        "service_body": "{name} 请求访问一项 Bluetooth 服务",
+        "service_title": "允许 {name} 连接吗？",
+        "type_code": "在 {name} 上输入 {code}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "日志: {path}",
       "repairing_links": "正在修复 Serpantinum 命令链接，可能需要管理员权限。",
       "links_repaired": "命令链接已修复。",
-      "repair_failed": "无法修复命令链接。"
+      "repair_failed": "无法修复命令链接。",
+      "requirements_missing": "Serpantinum {version} 仍需要未能安装的系统组件。请查看上方的警告，然后重新运行 serpantinum update。"
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "管理员验证失败或已取消。",
       "lock_failed": "无法获取更新锁。",
       "system_done": "系统更新步骤已完成。"
+    },
+    "service": {
+      "network_conflict": "检测到其他网络服务已处于活动或启用状态 ({services})，跳过 NetworkManager 配置。"
     }
   },
   "datetime": {

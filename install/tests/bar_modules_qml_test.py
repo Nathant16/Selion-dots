@@ -227,7 +227,7 @@ class TestBarModulesQml(unittest.TestCase):
             "launcher/Launcher.qml",
             "dock/DockItemButton.qml",
             "bar/faces/dock/BarDockButton.qml",
-            "guide/bar/modules/BarDockCard.qml",
+            "guide/bar/modules/BarDockAppsEditor.qml",
             "reusables/inputs/SearchableListPicker.qml",
             "guide/DockTab.qml",
             "popouts/DockAppMenu.qml",

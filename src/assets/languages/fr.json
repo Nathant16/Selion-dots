@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Mises à jour automatiques",
         "desc": "Télécharger les mises à jour en arrière-plan et les installer au redémarrage du shell"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Afficher des notifications pour confirmer les demandes d'association et codes Bluetooth",
+        "title": "Agent d'association Bluetooth"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Applications",
           "desc": "Ajouter, supprimer ou réorganiser les applications affichées dans le dock de la barre",
           "empty": "Aucune application configurée pour le dock de la barre"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Bouton icône étoile avec le titre de la fenêtre active",
+          "desc": "Choisissez l'apparence visuelle du module de fenêtre active",
+          "name": {
+            "default": "Par défaut",
+            "prism": "Prisme"
+          },
+          "prism": "Capsule en verre dichroïque à caustiques spectrales et onde de réfraction",
+          "title": "Style de fenêtre active"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Micro-casque (HFP)",
       "profile_none": "Aucun"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Accepter",
+        "authorize_body": "Autoriser {name} à s'associer à cet ordinateur ?",
+        "confirm_body": "Confirmer que le code {code} correspond à celui affiché sur {name}",
+        "display_title": "Associer {name}",
+        "pair_title": "Associer {name} ?",
+        "pin_unsupported": "{name} nécessite un code PIN. Associez-le avec bluetoothctl",
+        "reject": "Refuser",
+        "service_body": "{name} souhaite accéder à un service Bluetooth",
+        "service_title": "Autoriser {name} à se connecter ?",
+        "type_code": "Saisir {code} sur {name}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Journal : {path}",
       "repairing_links": "Réparation des liens de commandes de Serpantinum. Une autorisation administrateur peut être nécessaire.",
       "links_repaired": "Liens de commandes réparés.",
-      "repair_failed": "Impossible de réparer les liens de commandes."
+      "repair_failed": "Impossible de réparer les liens de commandes.",
+      "requirements_missing": "Serpantinum {version} a encore besoin de composants système qui n'ont pas pu être installés. Vérifiez les avertissements ci-dessus, puis relancez serpantinum update."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "L'authentification administrateur a échoué ou a été annulée.",
       "lock_failed": "Impossible d'acquérir le verrou de mise à jour.",
       "system_done": "Étapes système de mise à jour terminées."
+    },
+    "service": {
+      "network_conflict": "Configuration de NetworkManager ignorée car un autre service réseau est déjà actif ou activé ({services})."
     }
   },
   "datetime": {

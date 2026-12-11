@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Layouts
+import Quickshell
 import "../../../reusables"
 import "../../../"
 
@@ -24,8 +26,6 @@ Item {
     property real pillRadius: root.pillWidth / 2
     property real iconHorizontalOffset: -12
 
-    property var weatherData: Weather.data
-    property bool hasLoadedOnce: Weather.isReady
     property bool isLoading: Weather.isLoading || !Weather.isReady
 
     property string currentHex: Weather.currentHex
@@ -44,8 +44,7 @@ Item {
         return String(num);
     }
 
-    property string formattedTemp: root.tempNumber + "°"
-    readonly property bool christmasRunning: Festive.decorations && root.visible
+    readonly property bool christmasRunning: Festive.decorations && root.visible && !root.previewMode
 
     Rectangle {
         id: pillBackground
@@ -79,18 +78,19 @@ Item {
             }
         }
 
-        Item {
+        Loader {
+            active: root.isLoading
             anchors.fill: parent
-            rotation: -45
-            visible: root.isLoading
-
-            LoaderIcon {
-                anchors.centerIn: parent
-                width: root.pillWidth * 0.45
-                height: width
-                accentColor: ThemeBackend.mauve
-                running: root.isLoading
-                visible: root.isLoading
+            sourceComponent: Item {
+                anchors.fill: parent
+                rotation: -45
+                LoaderIcon {
+                    anchors.centerIn: parent
+                    width: root.pillWidth * 0.45
+                    height: width
+                    accentColor: ThemeBackend.mauve
+                    running: root.isLoading
+                }
             }
         }
 

@@ -6,10 +6,16 @@ import "../reusables"
 import "../quickactions/actions"
 import "../bar/faces/christmas"
 
-Item {
-    id: window
-    visible: false
-    focus: true
+    Item {
+        id: window
+        visible: false
+        focus: true
+
+        property bool _destroyed: false
+        Component.onDestruction: _destroyed = true
+
+        readonly property var activeNotesItem: bodyLoader.item ? bodyLoader.item.notesItem : null
+        property var pendingPreviewNote: null
 
     function s(val) {
         return Scaler.s(val);
@@ -31,15 +37,15 @@ Item {
 
     readonly property bool isNotesEditingOrFocused: Boolean(
         window.hasSelectedDate
-        && typeof calendarNotesItem !== "undefined" && calendarNotesItem
-        && (calendarNotesItem.isEditing || calendarNotesItem.hasInputFocus)
+        && window.activeNotesItem
+        && (window.activeNotesItem.isEditing || window.activeNotesItem.hasInputFocus)
     )
 
     Shortcut {
         sequence: "Left"
         enabled: window.visible && !window.isNotesEditingOrFocused
         onActivated: {
-            if (calHover.hovered) {
+            if (bodyLoader.item && bodyLoader.item.calendarHovered) {
                 window.setMonthOffset(window.targetMonthOffset - 1);
             } else {
                 window.setWeatherView(window.targetWeatherView - 1);
@@ -51,7 +57,7 @@ Item {
         sequence: "Right"
         enabled: window.visible && !window.isNotesEditingOrFocused
         onActivated: {
-            if (calHover.hovered) {
+            if (bodyLoader.item && bodyLoader.item.calendarHovered) {
                 window.setMonthOffset(window.targetMonthOffset + 1);
             } else {
                 window.setWeatherView(window.targetWeatherView + 1);
@@ -84,8 +90,19 @@ Item {
 
     readonly property string scriptsDir: Caching.qsDir + "/calendar"
 
+    property int currentHour: DateTime.now.getHours()
+    property int currentMinute: DateTime.now.getMinutes()
+
+    function syncClockParts() {
+        let n = DateTime.now;
+        let h = n.getHours();
+        let m = n.getMinutes();
+        if (h !== window.currentHour) window.currentHour = h;
+        if (m !== window.currentMinute) window.currentMinute = m;
+    }
+
     readonly property color timeColor: {
-        let h = window.currentTime.getHours();
+        let h = window.currentHour;
         if (h >= 5 && h < 12) return window.peach;
         if (h >= 12 && h < 17) return window.sapphire;
         if (h >= 17 && h < 21) return window.mauve;
@@ -93,7 +110,7 @@ Item {
     }
 
     readonly property color timeAccent: {
-        let h = window.currentTime.getHours();
+        let h = window.currentHour;
         if (h >= 5 && h < 12) return window.yellow;
         if (h >= 12 && h < 17) return window.teal;
         if (h >= 17 && h < 21) return window.pink;
@@ -141,14 +158,14 @@ Item {
     }
 
     function flushNotesBeforeClose() {
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            calendarNotesItem.flushPendingEdit();
-        }
+        let notes = window.activeNotesItem;
+        if (notes) notes.flushPendingEdit();
     }
 
     function handleEscape() {
-        if (window.hasSelectedDate && typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            if (calendarNotesItem.handleEscape()) {
+        let notes = window.activeNotesItem;
+        if (window.hasSelectedDate && notes) {
+            if (notes.handleEscape()) {
                 return true;
             }
             window.clearSelectedDate();
@@ -158,9 +175,10 @@ Item {
     }
 
     function clearSelectedDate() {
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            calendarNotesItem.flushPendingEdit();
-            calendarNotesItem.clearSelection();
+        let notes = window.activeNotesItem;
+        if (notes) {
+            notes.flushPendingEdit();
+            notes.clearSelection();
         }
         if (!window.hasSelectedDate) return;
         window.hasSelectedDate = false;
@@ -171,16 +189,17 @@ Item {
     }
 
     function selectCalendarDate(year, month, day, monthDelta) {
+        let notes = window.activeNotesItem;
         if (window.hasSelectedDate
             && window.selectedYear === year
             && window.selectedMonth === month
             && window.selectedDay === day) {
-            if (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.isEditing && !calendarNotesItem.isMarkdownPreview) {
+            if (notes && notes.isEditing && !notes.isMarkdownPreview) {
                 return;
             }
-            if (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.isEditing && calendarNotesItem.isMarkdownPreview) {
-                calendarNotesItem.flushPendingEdit();
-                calendarNotesItem.resetViewImmediate();
+            if (notes && notes.isEditing && notes.isMarkdownPreview) {
+                notes.flushPendingEdit();
+                notes.resetViewImmediate();
                 return;
             }
             window.clearSelectedDate();
@@ -188,10 +207,10 @@ Item {
         }
 
         let wasOpen = window.hasSelectedDate;
-        let isEditing = (typeof calendarNotesItem !== "undefined" && calendarNotesItem && calendarNotesItem.isEditing && !calendarNotesItem.isMarkdownPreview);
+        let isEditing = Boolean(notes && notes.isEditing && !notes.isMarkdownPreview);
 
         if (isEditing) {
-            calendarNotesItem.setEditingDate(year, month, day);
+            notes.setEditingDate(year, month, day);
             window.selectedYear = year;
             window.selectedMonth = month;
             window.selectedDay = day;
@@ -202,9 +221,9 @@ Item {
             return;
         }
 
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            calendarNotesItem.flushPendingEdit();
-            calendarNotesItem.resetViewImmediate();
+        if (notes) {
+            notes.flushPendingEdit();
+            notes.resetViewImmediate();
         }
 
         window.selectedYear = year;
@@ -228,13 +247,14 @@ Item {
 
     function openNoteDirectly(note) {
         if (!note) return;
+        let notes = window.activeNotesItem;
         if (typeof NoteReminders !== "undefined" && note.id) {
             let latest = NoteReminders.getNoteById(note.id);
             if (latest) note = latest;
         }
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem
-            && calendarNotesItem.isEditing && calendarNotesItem.isMarkdownPreview
-            && calendarNotesItem.editingNoteId === note.id
+        if (notes
+            && notes.isEditing && notes.isMarkdownPreview
+            && notes.editingNoteId === note.id
             && window.hasSelectedDate) {
             return;
         }
@@ -272,8 +292,10 @@ Item {
             notesDateSwitchAnim.restart();
         }
 
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            calendarNotesItem.openNoteInPreview(note);
+        if (notes) {
+            notes.openNoteInPreview(note);
+        } else {
+            window.pendingPreviewNote = note;
         }
     }
 
@@ -288,9 +310,8 @@ Item {
     property var exitCallback: null
 
     function startExit(onFinished) {
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            calendarNotesItem.flushPendingEdit();
-        }
+        let notes = window.activeNotesItem;
+        if (notes) notes.flushPendingEdit();
         introAnim.stop();
         clockToNotesAnim.stop();
         notesToClockAnim.stop();
@@ -304,9 +325,8 @@ Item {
         clockToNotesAnim.stop();
         notesToClockAnim.stop();
         notesDateSwitchAnim.stop();
-        if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-            calendarNotesItem.resetViewImmediate();
-        }
+        let notes = window.activeNotesItem;
+        if (notes) notes.resetViewImmediate();
         window.hasSelectedDate = false;
         window.selectedYear = 0;
         window.selectedMonth = 0;
@@ -340,6 +360,7 @@ Item {
 
     onVisibleChanged: {
         if (visible) {
+            syncClockParts();
             forceActiveFocus();
             window.gridDay = DateTime.now.getDate();
             updateCalendarGrid();
@@ -347,10 +368,12 @@ Item {
             resetAndPlayIntro();
             window.checkPendingTargetNote();
         } else {
-            if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-                calendarNotesItem.flushPendingEdit();
-                calendarNotesItem.resetViewImmediate();
+            let notes = window.activeNotesItem;
+            if (notes) {
+                notes.flushPendingEdit();
+                notes.resetViewImmediate();
             }
+            window.pendingPreviewNote = null;
             introAnim.stop();
             exitAnim.stop();
             clockToNotesAnim.stop();
@@ -358,6 +381,8 @@ Item {
             notesDateSwitchAnim.stop();
             weatherTransitionAnim.stop();
             calendarTransitionAnim.stop();
+            pulseReset.stop();
+            secondPulse = 1.0;
             window.hasSelectedDate = false;
             window.selectedYear = 0;
             window.selectedMonth = 0;
@@ -377,6 +402,9 @@ Item {
             weatherContentOffset = 0.0;
             calendarContentOpacity = 1.0;
             calendarContentOffset = 0.0;
+            Qt.callLater(function() {
+                if (!window._destroyed && !window.visible) gc();
+            });
         }
     }
 
@@ -498,9 +526,8 @@ Item {
                     window.selectedYear = 0;
                     window.selectedMonth = 0;
                     window.selectedDay = 0;
-                    if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
-                        calendarNotesItem.resetViewImmediate();
-                    }
+                    let notes = window.activeNotesItem;
+                    if (notes) notes.resetViewImmediate();
                 }
             }
         }
@@ -537,6 +564,7 @@ Item {
         target: DateTime
         enabled: window.visible
         function onNowChanged() {
+            window.syncClockParts();
             window.secondPulse = 1.02;
             pulseReset.start();
 
@@ -602,6 +630,7 @@ Item {
     property real displayedTemp: targetTemp
 
     Behavior on displayedTemp {
+        enabled: window.visible
         NumberAnimation {
             id: tempAnim
             duration: 800
@@ -754,36 +783,78 @@ Item {
         let nextYear = nextBase.getFullYear();
         let nextMonth = nextBase.getMonth();
 
-        calendarModel.clear();
-
+        let cells = [];
         for (let i = firstDay - 1; i >= 0; i--) {
             let dayN = daysInPrevMonth - i;
-            calendarModel.append({ dayNum: dayN.toString(), cellYear: prevYear, cellMonth: prevMonth, cellDay: dayN, monthDelta: -1, isCurrentMonth: false, isToday: false });
+            cells.push({ dayNum: dayN.toString(), cellYear: prevYear, cellMonth: prevMonth, cellDay: dayN, monthDelta: -1, isCurrentMonth: false, isToday: false });
         }
         for (let i = 1; i <= daysInMonth; i++) {
-            calendarModel.append({ dayNum: i.toString(), cellYear: targetYear, cellMonth: targetMonth, cellDay: i, monthDelta: 0, isCurrentMonth: true, isToday: (isRealCurrentMonth && i === todayDate) });
+            cells.push({ dayNum: i.toString(), cellYear: targetYear, cellMonth: targetMonth, cellDay: i, monthDelta: 0, isCurrentMonth: true, isToday: (isRealCurrentMonth && i === todayDate) });
         }
-        let remaining = 42 - calendarModel.count;
+        let remaining = 42 - cells.length;
         for (let i = 1; i <= remaining; i++) {
-            calendarModel.append({ dayNum: i.toString(), cellYear: nextYear, cellMonth: nextMonth, cellDay: i, monthDelta: 1, isCurrentMonth: false, isToday: false });
+            cells.push({ dayNum: i.toString(), cellYear: nextYear, cellMonth: nextMonth, cellDay: i, monthDelta: 1, isCurrentMonth: false, isToday: false });
+        }
+
+        if (calendarModel.count !== cells.length) {
+            calendarModel.clear();
+            for (let i = 0; i < cells.length; i++) calendarModel.append(cells[i]);
+        } else {
+            for (let i = 0; i < cells.length; i++) {
+                let cur = calendarModel.get(i);
+                let c = cells[i];
+                if (cur.dayNum !== c.dayNum) calendarModel.setProperty(i, "dayNum", c.dayNum);
+                if (cur.cellYear !== c.cellYear) calendarModel.setProperty(i, "cellYear", c.cellYear);
+                if (cur.cellMonth !== c.cellMonth) calendarModel.setProperty(i, "cellMonth", c.cellMonth);
+                if (cur.cellDay !== c.cellDay) calendarModel.setProperty(i, "cellDay", c.cellDay);
+                if (cur.monthDelta !== c.monthDelta) calendarModel.setProperty(i, "monthDelta", c.monthDelta);
+                if (cur.isCurrentMonth !== c.isCurrentMonth) calendarModel.setProperty(i, "isCurrentMonth", c.isCurrentMonth);
+                if (cur.isToday !== c.isToday) calendarModel.setProperty(i, "isToday", c.isToday);
+            }
         }
     }
 
-    onMonthOffsetChanged: updateCalendarGrid()
+    onMonthOffsetChanged: if (window.visible) updateCalendarGrid()
 
     Component.onCompleted: {
-        updateCalendarGrid();
         if (visible) {
+            syncClockParts();
             forceActiveFocus();
+            window.gridDay = DateTime.now.getDate();
+            updateCalendarGrid();
             Weather.refresh(false);
             resetAndPlayIntro();
             window.checkPendingTargetNote();
         }
     }
 
-    Item {
+    Loader {
+        id: bodyLoader
         anchors.fill: parent
-        opacity: introMain
+        active: window.visible
+        sourceComponent: bodyComp
+        onLoaded: {
+            if (window.pendingPreviewNote && item && item.notesItem) {
+                let n = window.pendingPreviewNote;
+                window.pendingPreviewNote = null;
+                item.notesItem.openNoteInPreview(n);
+            }
+        }
+    }
+
+    Component {
+        id: bodyComp
+
+        Item {
+            id: bodyRoot
+            readonly property bool calendarHovered: calHover.hovered
+            readonly property var notesItem: calendarNotesItem
+            opacity: introMain
+            Component.onDestruction: {
+                if (typeof calendarNotesItem !== "undefined" && calendarNotesItem) {
+                    calendarNotesItem.flushPendingEdit();
+                }
+            }
 
         Rectangle {
             anchors.fill: parent
@@ -811,13 +882,14 @@ Item {
                 x: parent.width * 0.75 - width / 2
                 y: parent.height * 0.3 - height / 2
                 opacity: 0.012 * window.introAmbient
+                visible: opacity > 0
                 color: window.activeWeatherHex
                 Behavior on color { ColorAnimation { duration: 1000 } }
 
                 transform: Translate {
                     SequentialAnimation on x {
                         loops: Animation.Infinite
-                        running: window.visible
+                        running: window.visible && window.startupComplete
                         NumberAnimation { from: window.s(350); to: -window.s(350); duration: 30000; easing.type: Easing.InOutSine }
                         NumberAnimation { from: -window.s(350); to: window.s(350); duration: 30000; easing.type: Easing.InOutSine }
                     }
@@ -836,13 +908,14 @@ Item {
                 x: parent.width * 0.25 - width / 2
                 y: parent.height * 0.7 - height / 2
                 opacity: 0.01 * window.introAmbient
+                visible: opacity > 0
                 color: window.timeColor
                 Behavior on color { ColorAnimation { duration: 1000 } }
 
                 transform: Translate {
                     SequentialAnimation on x {
                         loops: Animation.Infinite
-                        running: window.visible
+                        running: window.visible && window.startupComplete
                         NumberAnimation { from: 0; to: -window.s(300); duration: 18750; easing.type: Easing.OutSine }
                         NumberAnimation { from: -window.s(300); to: window.s(300); duration: 37500; easing.type: Easing.InOutSine }
                         NumberAnimation { from: window.s(300); to: 0; duration: 18750; easing.type: Easing.InSine }
@@ -861,13 +934,14 @@ Item {
                 x: parent.width * 0.5 - width / 2
                 y: parent.height * 0.5 - height / 2
                 opacity: 0.007 * window.introAmbient
+                visible: opacity > 0
                 color: window.timeAccent
                 Behavior on color { ColorAnimation { duration: 1000 } }
 
                 transform: Translate {
                     SequentialAnimation on x {
                         loops: Animation.Infinite
-                        running: window.visible
+                        running: window.visible && window.startupComplete
                         NumberAnimation { from: window.s(400); to: -window.s(400); duration: 25000; easing.type: Easing.InOutSine }
                         NumberAnimation { from: -window.s(400); to: window.s(400); duration: 25000; easing.type: Easing.InOutSine }
                     }
@@ -2104,13 +2178,14 @@ Item {
                 }
             }
 
-            Loader {
-                z: 200
-                anchors.fill: parent
-                active: Festive.decorations
-                sourceComponent: Component {
-                    CalendarChristmasOver {
-                        popup: window
+                Loader {
+                    z: 200
+                    anchors.fill: parent
+                    active: Festive.decorations
+                    sourceComponent: Component {
+                        CalendarChristmasOver {
+                            popup: window
+                        }
                     }
                 }
             }

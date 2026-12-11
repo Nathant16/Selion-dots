@@ -47,6 +47,8 @@ BarPillFaceBase {
         }
     }
 
+    readonly property bool waveAllowed: root.visible && !root.isDesktop && !root.isChristmasStyle && root.batStyle !== "text" && (typeof batPill !== "undefined" && batPill ? (batPill.fillRatio > 0.0 && batPill.fillRatio < 1.0) : false)
+
     NumberAnimation {
         id: waveAnimation
         target: root
@@ -55,11 +57,11 @@ BarPillFaceBase {
         to: Math.PI * 2
         duration: root.isCharging ? 1200 : 2200
         loops: Animation.Infinite
-        running: root.visible && (!root.isDesktop) && root.batStyle !== "text" && (typeof batPill !== "undefined" && batPill ? (batPill.fillRatio > 0.0 && batPill.fillRatio < 1.0) : false) && root.isActivelyCharging
+        running: root.waveAllowed && root.isActivelyCharging
     }
 
     onIsChargingChanged: {
-        if (isCharging && visible && !isDesktop && root.batStyle !== "text" && typeof batPill !== "undefined" && batPill && batPill.fillRatio > 0.0 && batPill.fillRatio < 1.0) {
+        if (isCharging && root.waveAllowed) {
             waveAnimation.start();
             waveSettleTimer.restart();
         } else if (!isCharging) {
@@ -67,11 +69,11 @@ BarPillFaceBase {
         }
     }
 
-    onVisibleChanged: {
-        if (!visible) {
+    onWaveAllowedChanged: {
+        if (!root.waveAllowed) {
             waveAnimation.stop();
             waveSettleTimer.stop();
-        } else if (isActivelyCharging && !isDesktop && root.batStyle !== "text" && typeof batPill !== "undefined" && batPill && batPill.fillRatio > 0.0 && batPill.fillRatio < 1.0) {
+        } else if (root.isActivelyCharging) {
             waveAnimation.start();
         }
     }

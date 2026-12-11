@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Otomatik güncellemeler",
         "desc": "Güncellemeleri arka planda indir ve kabuk yeniden başladığında kur"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Bluetooth eşleştirme isteklerini ve geçiş kodlarını onaylamak için bildirim göster",
+        "title": "Bluetooth eşleştirme aracısı"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Uygulamalar",
           "desc": "Çubuk dock üzerinde gösterilen uygulamaları ekleyin, kaldırın veya sıralayın",
           "empty": "Çubuk dock için yapılandırılmış uygulama yok"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Etkin pencere başlığıyla yıldız simgesi düğmesi",
+          "desc": "Etkin pencere modülünün görsel görünümünü seçin",
+          "name": {
+            "default": "Varsayılan",
+            "prism": "Prizma"
+          },
+          "prism": "Spektral kostikler ve kırılma dalgalı dikroik cam kapsül",
+          "title": "Odak stili"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Mikrofonlu kulaklık (HFP)",
       "profile_none": "Yok"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Kabul et",
+        "authorize_body": "{name} cihazının bu bilgisayarla eşleşmesine izin verilsin mi?",
+        "confirm_body": "{code} kodunun {name} üzerinde gösterilen kodla eşleştiğini onaylayın",
+        "display_title": "{name} ile eşleştir",
+        "pair_title": "{name} ile eşleştirilsin mi?",
+        "pin_unsupported": "{name} bir PIN kodu gerektiriyor. bluetoothctl kullanarak eşleştirin",
+        "reject": "Reddet",
+        "service_body": "{name} bir Bluetooth hizmetine erişmek istiyor",
+        "service_title": "{name} cihazının bağlanmasına izin verilsin mi?",
+        "type_code": "{name} üzerinde {code} kodunu yazın"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Günlük: {path}",
       "repairing_links": "Serpantinum komut bağlantıları onarılıyor. Yönetici izni gerekebilir.",
       "links_repaired": "Komut bağlantıları onarıldı.",
-      "repair_failed": "Komut bağlantıları onarılamadı."
+      "repair_failed": "Komut bağlantıları onarılamadı.",
+      "requirements_missing": "Serpantinum {version} hâlâ yüklenemeyen sistem bileşenlerine ihtiyaç duyuyor. Yukarıdaki uyarıları kontrol edin ve serpantinum update komutunu yeniden çalıştırın."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Yönetici kimlik doğrulaması başarısız oldu veya iptal edildi.",
       "lock_failed": "Güncelleme kilidi alınamadı.",
       "system_done": "Sistem güncelleme adımları tamamlandı."
+    },
+    "service": {
+      "network_conflict": "Başka bir ağ hizmeti zaten etkin veya etkinleştirilmiş olduğundan NetworkManager kurulumu atlanıyor ({services})."
     }
   },
   "datetime": {

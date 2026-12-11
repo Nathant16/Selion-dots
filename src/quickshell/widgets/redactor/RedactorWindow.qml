@@ -43,6 +43,10 @@ PanelWindow {
     function s(val) { return Scaler.s(val); }
 
     property bool isClosing: false
+    readonly property bool textInputFocused: {
+        let item = win.activeFocusItem;
+        return !!(item && item.cursorVisible !== undefined && item.readOnly !== true);
+    }
 
     Timer {
         id: exitTimer
@@ -52,7 +56,10 @@ PanelWindow {
     }
 
     function exitRedactor() {
+        if (isClosing) return;
         isClosing = true;
+        if (typeof redactorMode.finishNudge === "function") redactorMode.finishNudge();
+        if (typeof redactorMode.saveConfig === "function") redactorMode.saveConfig();
         redactorMode.selectedId = "";
         host.targetSelectedWidgetId = "";
         WidgetSync.setRedactMode(win.safeMonitorName, false);
@@ -60,13 +67,16 @@ PanelWindow {
     }
 
     Component.onDestruction: {
-        redactorWorkspace.selectedId = "";
+        if (typeof redactorMode.finishNudge === "function") redactorMode.finishNudge();
+        if (typeof redactorMode.saveConfig === "function") redactorMode.saveConfig();
+        redactorMode.selectedId = "";
         host.targetSelectedWidgetId = "";
         WidgetSync.setRedactMode(win.safeMonitorName, false);
     }
 
     Shortcut {
         sequence: "Escape"
+        enabled: !redactorMode.imagePickerOpen
         onActivated: {
             if (redactorWorkspace.toolbar.dismiss()) return;
             redactorWorkspace.selectedId = "";
@@ -76,60 +86,62 @@ PanelWindow {
 
     Shortcut {
         sequence: "Ctrl+Z"
-        onActivated: redactorWorkspace.undo()
+        enabled: !redactorMode.imagePickerOpen && !win.textInputFocused
+        onActivated: redactorMode.undo()
     }
 
     Shortcut {
         sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]
-        onActivated: redactorWorkspace.redo()
+        enabled: !redactorMode.imagePickerOpen && !win.textInputFocused
+        onActivated: redactorMode.redo()
     }
 
     Shortcut {
         sequence: "Left"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(-1, 0, false)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(-1, 0, false)
     }
 
     Shortcut {
         sequence: "Right"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(1, 0, false)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(1, 0, false)
     }
 
     Shortcut {
         sequence: "Up"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(0, -1, false)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(0, -1, false)
     }
 
     Shortcut {
         sequence: "Down"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(0, 1, false)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(0, 1, false)
     }
 
     Shortcut {
         sequence: "Shift+Left"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(-1, 0, true)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(-1, 0, true)
     }
 
     Shortcut {
         sequence: "Shift+Right"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(1, 0, true)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(1, 0, true)
     }
 
     Shortcut {
         sequence: "Shift+Up"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(0, -1, true)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(0, -1, true)
     }
 
     Shortcut {
         sequence: "Shift+Down"
-        enabled: redactorWorkspace.canNudge
-        onActivated: redactorWorkspace.nudgeSelected(0, 1, true)
+        enabled: redactorMode.canNudge && !win.textInputFocused
+        onActivated: redactorMode.nudgeSelected(0, 1, true)
     }
 
     RedactorWorkspace {

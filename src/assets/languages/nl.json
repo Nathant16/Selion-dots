@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Automatische updates",
         "desc": "Updates op de achtergrond downloaden en installeren bij het herstarten van de shell"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Meldingen tonen om Bluetooth-koppelingsverzoeken en toegangscodes te bevestigen",
+        "title": "Bluetooth-koppelingsagent"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Applicaties",
           "desc": "Applicaties in het balk-dock toevoegen, verwijderen of herordenen",
           "empty": "Geen applicaties geconfigureerd voor het balk-dock"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Sterpictogramknop met de titel van het actieve venster",
+          "desc": "Kies het uiterlijk van de actieve venstermodule",
+          "name": {
+            "default": "Standaard",
+            "prism": "Prisma"
+          },
+          "prism": "Dichroïsche glazen capsule met spectrale caustics en brekingsgolf",
+          "title": "Focusstijl"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Headset (HFP)",
       "profile_none": "Geen"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Accepteren",
+        "authorize_body": "{name} toestaan om met deze computer te koppelen?",
+        "confirm_body": "Bevestig dat de code {code} overeenkomt met wat op {name} wordt getoond",
+        "display_title": "Koppelen met {name}",
+        "pair_title": "Koppelen met {name}?",
+        "pin_unsupported": "{name} vereist een pincode. Koppel dit apparaat met bluetoothctl",
+        "reject": "Weigeren",
+        "service_body": "{name} wil toegang tot een Bluetooth-service",
+        "service_title": "{name} toestaan om verbinding te maken?",
+        "type_code": "Typ {code} op {name}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Logboek: {path}",
       "repairing_links": "Opdrachtkoppelingen van Serpantinum worden hersteld. Mogelijk zijn beheerdersrechten nodig.",
       "links_repaired": "Opdrachtkoppelingen hersteld.",
-      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen."
+      "repair_failed": "Kan de opdrachtkoppelingen niet herstellen.",
+      "requirements_missing": "Serpantinum {version} heeft nog systeemonderdelen nodig die niet zijn geïnstalleerd. Bekijk de waarschuwingen hierboven en voer serpantinum update opnieuw uit."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Beheerdersauthenticatie is mislukt of geannuleerd.",
       "lock_failed": "Kan de updatevergrendeling niet verkrijgen.",
       "system_done": "Systeemstappen van de update voltooid."
+    },
+    "service": {
+      "network_conflict": "Instellen van NetworkManager wordt overgeslagen omdat een andere netwerkdienst al actief of ingeschakeld is ({services})."
     }
   },
   "datetime": {

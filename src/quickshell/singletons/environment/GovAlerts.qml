@@ -355,7 +355,7 @@ Item {
             cancels = cancels.concat(r.cancels || []);
         }
         let preferredLang = typeof I18n !== "undefined" ? I18n.currentLang : "en";
-        let merged = Lib.mergeAlerts(all, cancels, { threads: root._threads }, now, preferredLang);
+        let merged = Lib.mergeAlerts(all, cancels, { threads: root._threads, lang: root._context().lang || preferredLang }, now, preferredLang);
         root._threads = merged.threads;
         let sameIds = merged.active.length === root._active.length && merged.active.every((a, i) => a.id === root._active[i].id);
         if (!sameIds) root._active = merged.active;

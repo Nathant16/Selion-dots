@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Atualizações automáticas",
         "desc": "Baixar atualizações em segundo plano e instalar quando o shell reiniciar"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Mostrar notificações para confirmar solicitações de emparelhamento e códigos Bluetooth",
+        "title": "Agente de emparelhamento Bluetooth"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Aplicativos",
           "desc": "Adicione, remova ou reordene os aplicativos exibidos na dock da barra",
           "empty": "Nenhum aplicativo configurado para a dock da barra"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Botão com ícone de estrela e o título da janela ativa",
+          "desc": "Escolha a aparência visual do módulo da janela ativa",
+          "name": {
+            "default": "Padrão",
+            "prism": "Prisma"
+          },
+          "prism": "Cápsula de vidro dicroico com cáusticas espectrais e onda de refração",
+          "title": "Estilo de foco"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Headset (HFP)",
       "profile_none": "Nenhum"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Aceitar",
+        "authorize_body": "Permitir que {name} emparelhe com este computador?",
+        "confirm_body": "Confirme que o código {code} corresponde ao exibido em {name}",
+        "display_title": "Emparelhar com {name}",
+        "pair_title": "Emparelhar com {name}?",
+        "pin_unsupported": "{name} requer um código PIN. Emparelhe usando bluetoothctl",
+        "reject": "Recusar",
+        "service_body": "{name} deseja acessar um serviço Bluetooth",
+        "service_title": "Permitir que {name} se conecte?",
+        "type_code": "Digite {code} em {name}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Log: {path}",
       "repairing_links": "Reparando os links de comandos do Serpantinum. Pode ser necessária permissão de administrador.",
       "links_repaired": "Links de comandos reparados.",
-      "repair_failed": "Não foi possível reparar os links de comandos."
+      "repair_failed": "Não foi possível reparar os links de comandos.",
+      "requirements_missing": "O Serpantinum {version} ainda precisa de componentes do sistema que não foram instalados. Verifique os avisos acima e execute serpantinum update novamente."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "A autenticação de administrador falhou ou foi cancelada.",
       "lock_failed": "Não foi possível obter o bloqueio de atualização.",
       "system_done": "Etapas de atualização do sistema concluídas."
+    },
+    "service": {
+      "network_conflict": "Ignorando a configuração do NetworkManager porque outro serviço de rede já está ativo ou ativado ({services})."
     }
   },
   "datetime": {

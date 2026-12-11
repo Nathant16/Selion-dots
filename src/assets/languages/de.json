@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Automatische Updates",
         "desc": "Updates im Hintergrund herunterladen und beim Neustart der Shell installieren"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Benachrichtigungen zum Bestätigen von Bluetooth-Kopplungsanfragen und Codes anzeigen",
+        "title": "Bluetooth-Kopplungsagent"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Anwendungen",
           "desc": "Anwendungen im Leisten-Dock hinzufügen, entfernen oder neu anordnen",
           "empty": "Keine Anwendungen für das Leisten-Dock konfiguriert"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Stern-Symbolbutton mit dem Titel des aktiven Fensters",
+          "desc": "Visuelles Erscheinungsbild des Moduls für das aktive Fenster wählen",
+          "name": {
+            "default": "Standard",
+            "prism": "Prisma"
+          },
+          "prism": "Dichroitische Glaskapsel mit Spektralkaustik und Brechungswelle",
+          "title": "Fokus-Stil"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Headset (HFP)",
       "profile_none": "Keines"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Annehmen",
+        "authorize_body": "{name} erlauben, sich mit diesem Computer zu koppeln?",
+        "confirm_body": "Bestätige, dass der Code {code} mit dem auf {name} angezeigten übereinstimmt",
+        "display_title": "Mit {name} koppeln",
+        "pair_title": "Mit {name} koppeln?",
+        "pin_unsupported": "{name} erfordert eine PIN. Bitte über bluetoothctl koppeln",
+        "reject": "Ablehnen",
+        "service_body": "{name} möchte auf einen Bluetooth-Dienst zugreifen",
+        "service_title": "{name} erlauben, sich zu verbinden?",
+        "type_code": "{code} auf {name} eingeben"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Protokoll: {path}",
       "repairing_links": "Befehlslinks von Serpantinum werden repariert. Möglicherweise sind Administratorrechte erforderlich.",
       "links_repaired": "Befehlslinks repariert.",
-      "repair_failed": "Die Befehlslinks konnten nicht repariert werden."
+      "repair_failed": "Die Befehlslinks konnten nicht repariert werden.",
+      "requirements_missing": "Serpantinum {version} benötigt noch Systemkomponenten, die nicht installiert werden konnten. Prüfe die Warnungen oben und führe serpantinum update erneut aus."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Administrator-Authentifizierung fehlgeschlagen oder abgebrochen.",
       "lock_failed": "Update-Sperre konnte nicht angefordert werden.",
       "system_done": "System-Updateschritte abgeschlossen."
+    },
+    "service": {
+      "network_conflict": "NetworkManager-Einrichtung wird übersprungen, da bereits ein anderer Netzwerkdienst aktiv oder aktiviert ist ({services})."
     }
   },
   "datetime": {

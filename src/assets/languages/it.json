@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Aggiornamenti automatici",
         "desc": "Scarica gli aggiornamenti in background e installali al riavvio della shell"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Mostra notifiche per confermare richieste di associazione e codici Bluetooth",
+        "title": "Agente di associazione Bluetooth"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Applicazioni",
           "desc": "Aggiungi, rimuovi o riordina le applicazioni mostrate nella dock della barra",
           "empty": "Nessuna applicazione configurata per la dock della barra"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Pulsante con icona stella e titolo della finestra attiva",
+          "desc": "Scegli l'aspetto visivo del modulo della finestra attiva",
+          "name": {
+            "default": "Predefinito",
+            "prism": "Prisma"
+          },
+          "prism": "Capsula in vetro dicroico con caustiche spettrali e onda di rifrazione",
+          "title": "Stile focus"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Auricolare (HFP)",
       "profile_none": "Nessuno"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Accetta",
+        "authorize_body": "Consentire a {name} di associarsi a questo computer?",
+        "confirm_body": "Conferma che il codice {code} corrisponde a quello mostrato su {name}",
+        "display_title": "Associazione con {name}",
+        "pair_title": "Associare con {name}?",
+        "pin_unsupported": "{name} richiede un codice PIN. Associalo con bluetoothctl",
+        "reject": "Rifiuta",
+        "service_body": "{name} vuole accedere a un servizio Bluetooth",
+        "service_title": "Consentire a {name} di connettersi?",
+        "type_code": "Digita {code} su {name}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Log: {path}",
       "repairing_links": "Riparazione dei collegamenti ai comandi di Serpantinum. Potrebbe essere richiesta l'autorizzazione di amministratore.",
       "links_repaired": "Collegamenti ai comandi riparati.",
-      "repair_failed": "Impossibile riparare i collegamenti ai comandi."
+      "repair_failed": "Impossibile riparare i collegamenti ai comandi.",
+      "requirements_missing": "Serpantinum {version} richiede ancora componenti di sistema che non sono stati installati. Controlla gli avvisi sopra, poi esegui di nuovo serpantinum update."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Autenticazione amministratore non riuscita o annullata.",
       "lock_failed": "Impossibile acquisire il blocco di aggiornamento.",
       "system_done": "Passaggi di aggiornamento di sistema completati."
+    },
+    "service": {
+      "network_conflict": "Configurazione di NetworkManager saltata perché un altro servizio di rete è già attivo o abilitato ({services})."
     }
   },
   "datetime": {

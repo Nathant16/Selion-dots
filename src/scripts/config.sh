@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 
-declare -F qs_ensure_cache >/dev/null || source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
+declare -F qs_ensure_cache >/dev/null || {
+    if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
+        source "$SERPANTINUM_DIR/scripts/caching.sh"
+    elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then
+        source "${BASH_SOURCE[0]%/*}/caching.sh"
+    else
+        source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/caching.sh"
+    fi
+}
 
 CONFIG_SETTINGS_JSON="${QS_SETTINGS:-$HOME/.config/serpantinum/settings.json}"
 
@@ -8,7 +16,9 @@ _config_atomic_write_from_file() {
     local src_file="$1"
     local target_file="$2"
     local target_dir tmp_file
-    target_dir="$(dirname "$target_file")"
+    target_dir="${target_file%/*}"
+    [[ "$target_file" == */* ]] || target_dir="."
+    : "${target_dir:=/}"
     tmp_file="$(mktemp "${target_dir}/.settings_tmp.XXXXXX")" || return 1
     if jq -e . "$src_file" >/dev/null 2>&1; then
         cp "$src_file" "$tmp_file" && chmod 644 "$tmp_file" 2>/dev/null && mv -f "$tmp_file" "$target_file"
@@ -21,9 +31,14 @@ _config_atomic_write_from_file() {
 _config_backup_current_locked() {
     local target_file="$1"
     local bak_file="${target_file}.bak"
+    local target_dir="."
+    if [[ "$target_file" == */* ]]; then
+        target_dir="${target_file%/*}"
+        : "${target_dir:=/}"
+    fi
     if [[ -s "$target_file" ]] && jq -e 'type == "object"' "$target_file" >/dev/null 2>&1; then
         local bak_tmp
-        bak_tmp="$(mktemp "$(dirname "$target_file")/.settings_bak.XXXXXX")" || return 0
+        bak_tmp="$(mktemp "${target_dir}/.settings_bak.XXXXXX")" || return 0
         if cp "$target_file" "$bak_tmp" 2>/dev/null; then
             chmod 644 "$bak_tmp" 2>/dev/null || true
             mv -f "$bak_tmp" "$bak_file" 2>/dev/null || rm -f "$bak_tmp"
@@ -34,8 +49,11 @@ _config_backup_current_locked() {
 }
 
 _config_ensure_settings_locked() {
-    local dir bak_file
-    dir="$(dirname "$CONFIG_SETTINGS_JSON")"
+    local dir="." bak_file
+    if [[ "$CONFIG_SETTINGS_JSON" == */* ]]; then
+        dir="${CONFIG_SETTINGS_JSON%/*}"
+        : "${dir:=/}"
+    fi
     [[ -d "$dir" ]] || mkdir -p "$dir"
     bak_file="${CONFIG_SETTINGS_JSON}.bak"
 

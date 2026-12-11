@@ -225,8 +225,10 @@ class TestSettingsAtomicLocking(unittest.TestCase):
 
     def test_config_qml_ondestruction_guards_unloaded_data(self):
         qml = CONFIG_QML.read_text(encoding="utf-8")
-        self.assertIn("Component.onDestruction:", qml)
-        self.assertIn("if (!dataReady || (!isWriting && pendingPayload === null)) return;", qml)
+        self.assertIn("function flushOnExit()", qml)
+        self.assertIn("Component.onDestruction: flushOnExit()", qml)
+        self.assertIn("if (!dataReady) return;", qml)
+        self.assertIn("Object.keys(targetObj).length === 0", qml)
 
 
 if __name__ == "__main__":

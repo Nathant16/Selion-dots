@@ -17,7 +17,7 @@ NOTES_FORMAT_JS = REPO_ROOT / "src" / "quickshell" / "quickactions" / "actions" 
 LANG_DIR = REPO_ROOT / "src" / "assets" / "languages"
 
 EXPECTED_LANGS = {
-    "ar", "az", "bg", "de", "en", "es", "fa", "fr", "hi", "hr", "hy", "id",
+    "ar", "az", "bg", "bn", "de", "en", "es", "fa", "fr", "hi", "hr", "hy", "id",
     "it", "ja", "ko", "nl", "pl", "pt", "ru", "sr", "tr", "ua", "vi", "zh", "zh_tw",
 }
 
@@ -108,7 +108,7 @@ class TestNoteReminders(unittest.TestCase):
                 self.assertTrue(short_str.strip())
                 self.assertTrue(year_str.strip())
                 # Ensure year appears in cross-year variant
-                self.assertTrue("2026" in year_str or "٢٠٢٦" in year_str or "۲۰۲۶" in year_str)
+                self.assertTrue("2026" in year_str or "٢٠٢٦" in year_str or "۲۰۲۶" in year_str or "২০২৬" in year_str)
 
     def test_list_snippet_omits_empty_content(self):
         for expr in ("listSnippet('')", "listSnippet(null)", "listSnippet('   \\n\\t  ')"):
@@ -510,7 +510,7 @@ Item {
         self.assertIn("return root.baseEditorWidth;", notes_src)
 
         # 2. Verification of CalendarPopup.qml integration
-        self.assertIn("calendarNotesItem.setEditingDate(year, month, day)", cal_src)
+        self.assertIn("notes.setEditingDate(year, month, day)", cal_src)
         self.assertIn("showReminderButton: false", cal_src)
         # Verify card width does NOT expand to 616 when editing or reminder picker is triggered
         self.assertNotIn("616", cal_src)
@@ -647,7 +647,7 @@ Item {
         self.assertIn("function checkPendingTargetNote()", popup_src)
         self.assertIn("window.checkPendingTargetNote();", popup_src)
         self.assertIn("function onRequestOpenNote(note, targetScreen)", popup_src)
-        self.assertIn("calendarNotesItem.openNoteInPreview(note);", popup_src)
+        self.assertIn("notes.openNoteInPreview(note);", popup_src)
 
         # 4. Notes.qml: preview open, instant fallback rendering, reset logic
         self.assertIn("function openNoteInPreview(noteItem)", notes_src)
@@ -746,7 +746,14 @@ Item {
 
             qsio = tmp / "imports" / "Quickshell" / "Io"
             qsio.mkdir(parents=True)
-            (tmp / "imports" / "Quickshell" / "qmldir").write_text("module Quickshell\n", encoding="utf-8")
+            (tmp / "imports" / "Quickshell" / "qmldir").write_text(
+                "module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\n",
+                encoding="utf-8",
+            )
+            (tmp / "imports" / "Quickshell" / "Quickshell.qml").write_text(
+                'pragma Singleton\nimport QtQuick\nQtObject { function execDetached(cmd) {} }\n',
+                encoding="utf-8",
+            )
             (qsio / "qmldir").write_text("module Quickshell.Io\nFileView 1.0 FileView.qml\nProcess 1.0 Process.qml\n", encoding="utf-8")
             (qsio / "FileView.qml").write_text(
                 'import QtQuick\nQtObject { property string path: ""; property bool printErrors: false; property bool watchChanges: false; signal loaded(); signal loadFailed(); signal fileChanged(); function text() { return ""; } function setText(t) {} function reload() {} }\n',

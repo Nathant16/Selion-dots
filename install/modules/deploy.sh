@@ -130,30 +130,25 @@ render_wallpaper_progress() {
         filled=$(( current * bar_width / total ))
     fi
     local empty=$(( bar_width - filled ))
-    local bar_fill=""
-    local bar_empty=""
-    if [ "$filled" -gt 0 ]; then
-        bar_fill=$(printf "%*s" "$filled" "" | tr ' ' '=')
-    fi
-    if [ "$empty" -gt 0 ]; then
-        bar_empty=$(printf "%*s" "$empty" "" | tr ' ' ' ')
-    fi
+    local full_bar="=============================="
+    local empty_bar="                              "
+    local bar_fill="${full_bar:0:filled}"
+    local bar_empty="${empty_bar:0:empty}"
     printf "\r\e[36m[ INFO ]\e[0m %s \e[32m[%s%s]\e[0m %3d%% (%d/%d)" "$label" "$bar_fill" "$bar_empty" "$percent" "$current" "$total"
 }
 
 get_wallpaper_dir() {
-    local cfg_dir=""
-    local settings_file="$HOME/.config/serpantinum/settings.json"
-    if [ -f "$settings_file" ] && command -v jq >/dev/null 2>&1; then
-        cfg_dir="$(jq -r '.wallpaperDir // .wallpaper_dir // empty' "$settings_file" 2>/dev/null || true)"
-        if [[ -n "$cfg_dir" && "$cfg_dir" != "null" ]]; then
-            cfg_dir="${cfg_dir/#\~/$HOME}"
-            echo "$cfg_dir"
-            return 0
-        fi
+    local settings="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/settings.json"
+    local saved=""
+    if [ -s "$settings" ] && command -v jq &>/dev/null; then
+        saved="$(jq -r '[.wallpaperDir, .wallpaper_dir] | map(select(type == "string" and length > 0)) | .[0] // ""' "$settings" 2>/dev/null || true)"
+    fi
+    if [ -n "$saved" ]; then
+        echo "${saved/#\~/$HOME}"
+        return 0
     fi
 
-    if [ -n "$WALLPAPER_DIR" ]; then
+    if [ -n "${WALLPAPER_DIR:-}" ]; then
         echo "${WALLPAPER_DIR/#\~/$HOME}"
         return 0
     fi
@@ -200,6 +195,9 @@ install_wallpapers() {
     local clone_dir="${XDG_CACHE_HOME:-"$HOME/.cache"}/serpantinum-wallpapers"
 
     mkdir -p "$wallpaper_dir" "$selion_dir"
+
+    local progress_label
+    progress_label="$(t "installer.wallpapers.installing" 2>/dev/null || echo "Installing wallpapers")"
 
     # Clean up redundant legacy symlink ~/Pictures/Wallpaper -> Wallpapers
     local pics_parent="$(dirname "$wallpaper_dir")"
@@ -301,10 +299,10 @@ install_wallpapers() {
             for file in "${files[@]}"; do
                 local dest_file="$selion_dir/${file##*/}"
                 if [ ! -f "$dest_file" ] || ! cmp -s "$file" "$dest_file" 2>/dev/null; then
-                    cp -f "$file" "$dest_file" 2>/dev/null || true
+                    cp -f "$file" "$dest_file" 2>/dev/null || continue
                 fi
                 count=$((count + 1))
-                render_wallpaper_progress "$count" "$total" "Installing wallpapers"
+                render_wallpaper_progress "$count" "$total" "$progress_label"
             done
             echo ""
         fi
@@ -320,9 +318,9 @@ install_wallpapers() {
 
             if [ "$total" -gt 0 ]; then
                 for pic in "${random_pics[@]}"; do
-                    cp -f "$pic" "$selion_dir/" 2>/dev/null || true
+                    cp -f "$pic" "$selion_dir/" 2>/dev/null || continue
                     count=$((count + 1))
-                    render_wallpaper_progress "$count" "$total" "Installing wallpapers"
+                    render_wallpaper_progress "$count" "$total" "$progress_label"
                 done
                 echo ""
             fi
@@ -521,7 +519,7 @@ setup_sddm() {
         if [ -d "$sddm_theme_src/font" ]; then
             sudo mkdir -p /usr/share/fonts/TTF
             sudo cp -r "$sddm_theme_src/font/"*.ttf /usr/share/fonts/TTF/ 2>/dev/null || true
-            fc-cache -f /usr/share/fonts >/dev/null 2>&1 || true
+            sudo fc-cache /usr/share/fonts/TTF >/dev/null 2>&1 || fc-cache /usr/share/fonts/TTF >/dev/null 2>&1 || true
         fi
     fi
 
@@ -888,18 +886,107 @@ open(path, "w", encoding="utf-8").write(text)
 PY
 }
 
-_copy_with_driftwm_outputs_preserved() {
-    local comp="$1"
-    local rel_path="$2"
-    local src_file="$3"
-    local dest_file="$4"
-    local saved_drift_outputs=""
-    if [[ "$comp" == "driftwm" && "$rel_path" == "config.toml" && -f "$dest_file" ]]; then
-        saved_drift_outputs="$(_extract_driftwm_outputs "$dest_file")"
+copy_config_tree() {
+    local src_dir="${1%/}"
+    local target_dir="${2%/}"
+
+    local src_sub rel_sub dest_sub
+    while IFS= read -r -d '' src_sub; do
+        rel_sub="${src_sub#$src_dir/}"
+        dest_sub="$target_dir/$rel_sub"
+        if [ -L "$dest_sub" ]; then
+            if [ ! -d "$dest_sub" ] || [ ! -w "$dest_sub" ]; then
+                rm -f "$dest_sub"
+                mkdir -p "$dest_sub"
+            fi
+        elif [ -e "$dest_sub" ] && [ ! -d "$dest_sub" ]; then
+            rm -f "$dest_sub"
+            mkdir -p "$dest_sub"
+        else
+            mkdir -p "$dest_sub"
+        fi
+    done < <(find -H "$src_dir" -mindepth 1 -type d -print0)
+
+    local src_file rel_file dest_file
+    while IFS= read -r -d '' src_file; do
+        rel_file="${src_file#$src_dir/}"
+        dest_file="$target_dir/$rel_file"
+        if [ -d "$dest_file" ] && [ ! -L "$dest_file" ]; then
+            rm -rf "$dest_file"
+        fi
+        cp -P --remove-destination "$src_file" "$dest_file"
+    done < <(find -H "$src_dir" -mindepth 1 \( -type f -o -type l \) -print0)
+}
+
+deploy_extra_config() {
+    local src_cfg="${1%/}"
+    local dest_cfg="${2%/}"
+
+    if [ -d "$src_cfg" ]; then
+        if [ -L "$dest_cfg" ]; then
+            if [ ! -d "$dest_cfg" ] || [ ! -w "$dest_cfg" ]; then
+                rm -f "$dest_cfg"
+                mkdir -p "$dest_cfg"
+            fi
+        elif [ -e "$dest_cfg" ] && [ ! -d "$dest_cfg" ]; then
+            rm -f "$dest_cfg"
+            mkdir -p "$dest_cfg"
+        else
+            mkdir -p "$dest_cfg"
+        fi
+        copy_config_tree "$src_cfg" "$dest_cfg"
+    elif [ -f "$src_cfg" ]; then
+        mkdir -p "$(dirname "$dest_cfg")"
+        if [ -d "$dest_cfg" ] && [ ! -L "$dest_cfg" ]; then
+            rm -rf "$dest_cfg"
+        fi
+        cp -P --remove-destination "$src_cfg" "$dest_cfg"
     fi
-    mkdir -p "$(dirname "$dest_file")"
-    cp "$src_file" "$dest_file"
-    _inject_driftwm_outputs "$dest_file" "$saved_drift_outputs"
+}
+
+deploy_compositor_config() {
+    local src_dir="${1%/}"
+    local target_dir="${2%/}"
+    local backup_dir="${3%/}"
+
+    if [ -d "$target_dir" ] && [ -n "$(ls -A "$target_dir" 2>/dev/null)" ]; then
+        mkdir -p "$backup_dir"
+        cp -a "$target_dir/." "$backup_dir/" 2>/dev/null || true
+        chmod -R u+w "$backup_dir" 2>/dev/null || true
+    elif [ -f "$target_dir" ]; then
+        mkdir -p "$backup_dir"
+        cp -aL "$target_dir" "$backup_dir/" 2>/dev/null || true
+        chmod -R u+w "$backup_dir" 2>/dev/null || true
+    fi
+
+    local is_symlink_root=false
+    if [ -L "$target_dir" ]; then
+        if [ -d "$target_dir" ] && [ -w "$target_dir" ]; then
+            is_symlink_root=true
+        else
+            rm -f "$target_dir"
+        fi
+    elif [ -e "$target_dir" ] && [ ! -d "$target_dir" ]; then
+        rm -f "$target_dir"
+    fi
+
+    if [ "$is_symlink_root" != true ]; then
+        mkdir -p "$target_dir"
+    fi
+
+    copy_config_tree "$src_dir" "$target_dir"
+
+    if [ "$is_symlink_root" != true ]; then
+        local dest_file rel_path
+        while IFS= read -r -d '' dest_file; do
+            rel_path="${dest_file#$target_dir/}"
+            if [ ! -e "$src_dir/$rel_path" ] && [ ! -L "$src_dir/$rel_path" ]; then
+                rm -f "$dest_file"
+            fi
+        done < <(find "$target_dir" -mindepth 1 \( -type f -o -type l \) -print0)
+
+        find "$target_dir" -mindepth 1 -depth -type d -empty -delete 2>/dev/null || true
+    fi
 }
 
 deploy_package() {
@@ -913,6 +1000,7 @@ deploy_package() {
 
     local TARGET_BASE="${XDG_DATA_HOME:-$HOME/.local/share}/serpantinum"
     local CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+    CONFIG_HOME="${CONFIG_HOME%/}"
     local STATE_DIR="${QS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum}"
     local BIN_DIR="$HOME/.local/bin"
     local SYS_BIN="${SERPANTINUM_SYSTEM_PREFIX:-/usr/local}/bin"
@@ -952,109 +1040,67 @@ deploy_package() {
     fi
 
     for cfg in "${EXTRA_CONFIGS[@]}"; do
-        local src_cfg="$REPO_ROOT/config/$cfg"
-        local dest_cfg="$CONFIG_HOME/$cfg"
-        if [ "$is_update" != "true" ] || [ ! -e "$dest_cfg" ]; then
-            if [ -d "$src_cfg" ]; then
-                mkdir -p "$dest_cfg"
-                cp -r "$src_cfg/." "$dest_cfg/"
-            elif [ -f "$src_cfg" ]; then
-                mkdir -p "$(dirname "$dest_cfg")"
-                cp "$src_cfg" "$dest_cfg"
-            fi
+        if [ "$is_update" != "true" ] || [ ! -e "$CONFIG_HOME/$cfg" ]; then
+            deploy_extra_config "$REPO_ROOT/config/$cfg" "$CONFIG_HOME/$cfg"
         fi
     done
 
-    for comp in "${COMPOSITORS[@]}"; do
-        local target_config_name
-        case "$comp" in
-            hyprland) target_config_name="hypr" ;;
-            driftwm) target_config_name="driftwm" ;;
-            niri) target_config_name="niri" ;;
-            sway) target_config_name="sway" ;;
-            mango) target_config_name="mango" ;;
-            umbriel) target_config_name="umbriel" ;;
-            *) target_config_name="$comp" ;;
-        esac
+    if [ "$is_update" != "true" ]; then
+        for comp in "${COMPOSITORS[@]}"; do
+            local target_config_name
+            case "$comp" in
+                hyprland) target_config_name="hypr" ;;
+                driftwm) target_config_name="driftwm" ;;
+                niri) target_config_name="niri" ;;
+                sway) target_config_name="sway" ;;
+                mango) target_config_name="mango" ;;
+                umbriel) target_config_name="umbriel" ;;
+                *) target_config_name="$comp" ;;
+            esac
 
-        local TARGET_CONFIG_DIR="$CONFIG_HOME/$target_config_name"
-        local BACKUP_BASE="$CONFIG_HOME/${target_config_name}_backup"
-        local BACKUP_DIR="$BACKUP_BASE/backup_$(date +%Y%m%d_%H%M%S)"
-        local SRC_COMP_DIR=""
-        if [ -d "$REPO_ROOT/compositors/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositors/$comp" 2>/dev/null)" ]; then
-            SRC_COMP_DIR="$REPO_ROOT/compositors/$comp"
-        elif [ -d "$REPO_ROOT/compositor/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositor/$comp" 2>/dev/null)" ]; then
-            SRC_COMP_DIR="$REPO_ROOT/compositor/$comp"
-        fi
+            local TARGET_CONFIG_DIR="$CONFIG_HOME/$target_config_name"
+            local BACKUP_BASE="$CONFIG_HOME/${target_config_name}_backup"
+            local BACKUP_DIR="$BACKUP_BASE/backup_$(date +%Y%m%d_%H%M%S)"
+            local SRC_COMP_DIR=""
+            if [ -d "$REPO_ROOT/compositors/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositors/$comp" 2>/dev/null)" ]; then
+                SRC_COMP_DIR="$REPO_ROOT/compositors/$comp"
+            elif [ -d "$REPO_ROOT/compositor/$comp" ] && [ "$(ls -A "$REPO_ROOT/compositor/$comp" 2>/dev/null)" ]; then
+                SRC_COMP_DIR="$REPO_ROOT/compositor/$comp"
+            fi
 
-        if [ -n "$SRC_COMP_DIR" ]; then
-            if [ "$is_update" = "true" ] && [ -d "$TARGET_CONFIG_DIR" ]; then
-                # During update: copy updated repo files, strictly preserving userprefs, custom, and monitor configs
-                find "$SRC_COMP_DIR" -type f | while IFS= read -r src_file; do
-                    local rel_path="${src_file#$SRC_COMP_DIR/}"
-                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]] || _is_preserved_monitor_relpath "$comp" "$rel_path"; then
-                        if [ ! -e "$TARGET_CONFIG_DIR/$rel_path" ]; then
-                            mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$rel_path")"
-                            cp "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
-                        fi
-                        continue
-                    fi
-                    _copy_with_driftwm_outputs_preserved "$comp" "$rel_path" "$src_file" "$TARGET_CONFIG_DIR/$rel_path"
-                done
-            else
-                # Fresh install, legacy upgrade, or reinstall:
+            if [ -n "$SRC_COMP_DIR" ]; then
                 local saved_drift_outputs=""
                 local saved_monitors_dir=""
-                if [ -d "$TARGET_CONFIG_DIR" ] && [ "$(ls -A "$TARGET_CONFIG_DIR" 2>/dev/null)" ]; then
-                    mkdir -p "$BACKUP_DIR"
-                    cp -a "$TARGET_CONFIG_DIR/." "$BACKUP_DIR/" 2>/dev/null || true
-                    if [ "$IS_REINSTALL" != "true" ]; then
-                        saved_monitors_dir="$(mktemp -d)"
-                        if [ "$comp" = "driftwm" ] && [ -f "$TARGET_CONFIG_DIR/config.toml" ]; then
-                            saved_drift_outputs="$(_extract_driftwm_outputs "$TARGET_CONFIG_DIR/config.toml")"
-                        fi
-                        local mrel
-                        for mrel in default/monitors.lua default/monitors default/monitors.kdl default/monitors.conf config/monitors.toml; do
-                            if _is_preserved_monitor_relpath "$comp" "$mrel" && [ -f "$TARGET_CONFIG_DIR/$mrel" ]; then
-                                mkdir -p "$(dirname "$saved_monitors_dir/$mrel")"
-                                cp -a "$TARGET_CONFIG_DIR/$mrel" "$saved_monitors_dir/$mrel" 2>/dev/null || true
-                            fi
-                        done
+                if [ "$IS_REINSTALL" != "true" ] && [ -d "$TARGET_CONFIG_DIR" ]; then
+                    if [ "$comp" = "driftwm" ] && [ -f "$TARGET_CONFIG_DIR/config.toml" ]; then
+                        saved_drift_outputs="$(_extract_driftwm_outputs "$TARGET_CONFIG_DIR/config.toml")"
                     fi
+                    local mrel
+                    for mrel in default/monitors.lua default/monitors default/monitors.kdl default/monitors.conf config/monitors.toml; do
+                        if _is_preserved_monitor_relpath "$comp" "$mrel" && [ -f "$TARGET_CONFIG_DIR/$mrel" ] && [ -w "$TARGET_CONFIG_DIR/$mrel" ]; then
+                            [ -n "$saved_monitors_dir" ] || saved_monitors_dir="$(mktemp -d)"
+                            mkdir -p "$(dirname "$saved_monitors_dir/$mrel")"
+                            cp -aL "$TARGET_CONFIG_DIR/$mrel" "$saved_monitors_dir/$mrel" 2>/dev/null || true
+                        fi
+                    done
                 fi
 
-                mkdir -p "$TARGET_CONFIG_DIR"
-                cp -r "$SRC_COMP_DIR/." "$TARGET_CONFIG_DIR/"
-
-                find "$TARGET_CONFIG_DIR" -type f -o -type l | while IFS= read -r dest_file; do
-                    local rel_path="${dest_file#$TARGET_CONFIG_DIR/}"
-                    if [[ "$rel_path" == *userprefs* || "$rel_path" == *custom* ]]; then
-                        continue
-                    fi
-                    if [ "$IS_REINSTALL" != "true" ] && _is_preserved_monitor_relpath "$comp" "$rel_path"; then
-                        continue
-                    fi
-                    if [ ! -e "$SRC_COMP_DIR/$rel_path" ] && [ ! -L "$SRC_COMP_DIR/$rel_path" ]; then
-                        rm -f "$dest_file"
-                    fi
-                done
+                deploy_compositor_config "$SRC_COMP_DIR" "$TARGET_CONFIG_DIR" "$BACKUP_DIR"
 
                 if [ -n "$saved_monitors_dir" ]; then
                     find "$saved_monitors_dir" -type f | while IFS= read -r saved_m; do
                         local mrel="${saved_m#$saved_monitors_dir/}"
                         mkdir -p "$(dirname "$TARGET_CONFIG_DIR/$mrel")"
-                        cp -a "$saved_m" "$TARGET_CONFIG_DIR/$mrel" 2>/dev/null || true
+                        cp -P --remove-destination "$saved_m" "$TARGET_CONFIG_DIR/$mrel" 2>/dev/null || true
                     done
                     rm -rf "$saved_monitors_dir" 2>/dev/null || true
                 fi
                 if [ -n "$saved_drift_outputs" ] && [ -f "$TARGET_CONFIG_DIR/config.toml" ]; then
                     _inject_driftwm_outputs "$TARGET_CONFIG_DIR/config.toml" "$saved_drift_outputs"
                 fi
-
-                find "$TARGET_CONFIG_DIR" -depth -type d -empty ! -path "$TARGET_CONFIG_DIR" -delete 2>/dev/null || true
             fi
-        fi
-    done
+        done
+    fi
 
     if [ "$IS_REINSTALL" != "true" ] && [ -f "$CURRENT_TREE/src/scripts/system/monitor_manager.py" ]; then
         python3 "$CURRENT_TREE/src/scripts/system/monitor_manager.py" repair >/dev/null 2>&1 || true
@@ -1092,7 +1138,9 @@ deploy_package() {
         python3 "$CURRENT_TREE/bin/serpantinum_theme_sync.py" 2>/dev/null || true
     fi
 
-    configure_kitty_config "$REPO_ROOT" "$CURRENT_TREE"
+    if [ "$is_update" != "true" ] || [ ! -f "$CONFIG_HOME/kitty/kitty.conf" ]; then
+        configure_kitty_config "$REPO_ROOT" "$CURRENT_TREE"
+    fi
 
     # Set default user shell to fish if installed
     if command -v fish >/dev/null 2>&1; then

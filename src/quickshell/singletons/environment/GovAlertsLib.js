@@ -24,7 +24,7 @@ var HAZARD_TABLE = [
     ["fire", /wild ?fire|forest[ -]?fire|bush ?fire|\bfire\b|red flag|waldbrand|brandgefahr|feux? de for|incendie|incendio|inc[eê]ndio|natuurbrand|bosbrand|skogbrann|skogsbrand|mets[aä]palo|po[zż]ar|po[zž][aá]r|t[uű]z|incendiu|пожар|пожеж|yang[ıi]n|שריפ|حريق/],
     ["flood", /flood|[uü]berschwemm|hochwasser|inondation|\bcrue\b|inondazione|alluvion|inundaci|inunda[cç][aã]o|\bcheia|overstrom|hoogwater|[oö]versv[aä]mning|oversv[oø]mmelse|\bflom|tulva|powód[zź]|z[aá]plav|[aá]rv[ií]z|inunda[tț]ii|наводн|повін|повен|ta[sş]k[ıi]n|שיטפון|فيضان|dam break|idrogeologic|idraulic/],
     ["marine", /storm surge|coastal|costero|costier|marine|tsunami|rip current|\bsurf\b|swell|high seas|\bwaves?\b|sturmflut|k[uü]sten|mar[eé]e|submersion|marejada|mareggiata|kuststorm|stormflod|stormflo|b[oø]lge|aallokko|\bfala\b|sea state|\bsea\b|\bseas\b|wasserstand|vågor|bølger|морск|прибереж|kıyı|ים|بحر/],
-    ["ice", /\bice\b|\bicy\b|freezing rain|\bglaze|black ice|glatteis|eisregen|verglas|hielo|ghiaccio|gelicidio|ijzel|isslag|underkj[oø]lt|j[aä][aä]t[aä]v|поледиц|ожеледиц|голол[её]д|buzlanma|קרח|جليد|ice storm/],
+    ["ice", /\bice\b|\bicy\b|freezing rain|\bglaze|black ice|glatteis|eisregen|verglas|hielo|ghiaccio|gelicidio|ijzel|isslag|underkj[oø]lt|j[aä][aä]t[aä]v|поледиц|ожеледиц|голол[её]д|ожелед|buzlanma|קרח|جليد|ice storm/],
     ["snow", /snow|blizzard|avalanche|sleet|winter (weather|storm)|wintry|schnee|neige|nieve|nevada|\bneve\b|sneeuw|sn[oö]fall|\bsn[oö]\b|\blumi|[sś]nie[gz]|sn[ií]h|havaz|z[aă]pad|ninsoare|снег|сніг|метел|вьюг|пург|sneg|kar ya[gğ]|שלג|ثلج|lawine|lavina|valanga|aludes|lumes/],
     ["dust", /dust|\bsand|smoke|\bhaze\b|\bash\b|staub|poussi[eè]re|polvo|calima|sabbia|\bstof\b|\bdamm|\bp[oö]ly|\bkurz|пыл|пил|\btoz\b|אבק|غبار|khamsin|sharav|polvo en susp/],
     ["storm", /thunder|tornado|hurricane|typhoon|cyclone|tropical (storm|depression)|severe storm|squall|\bhail|gewitter|unwetter|orage|tormenta|temporal|trovoada|onweer|[aå]ska|tordenv[aæ]r|torden|ukkos|burz|bou[rř]|zivatar|furtun|гроз|шторм|f[ıi]rt[ıi]na|g[oö]k g[uü]r|סופת רעמים|رعد|lightning|waterspout|\bstorm\b/],
@@ -890,6 +890,18 @@ function similar(a, b) {
     return inter / minLen >= 0.5 || Math.abs(a.start - b.start) <= LEAD_MS;
 }
 
+function translations(a, b) {
+    var la = langPrefix(a.lang);
+    var lb = langPrefix(b.lang);
+    if (!la || !lb || la === lb) return false;
+    return a.start === b.start && a.end === b.end && a.severity === b.severity && normalizeText(a.senderName) === normalizeText(b.senderName);
+}
+
+function langScore(a, want) {
+    var p = langPrefix(a.lang);
+    return p === want ? 0 : (p === "en" ? 1 : 2);
+}
+
 function truncate(s, max) {
     s = str(s).replace(/\s+/g, " ").trim();
     if (s.length <= max) return s;
@@ -919,24 +931,17 @@ function buildDelivery(a, rootId) {
     };
 }
 
-function normLang(l) {
-    return String(l || "").split(/[-_]/)[0].toLowerCase();
-}
-
-function rankOf(a, b, preferredLang) {
-    if (preferredLang) {
-        var pref = normLang(preferredLang);
-        var aMatch = (normLang(a.lang) === pref) ? 1 : 0;
-        var bMatch = (normLang(b.lang) === pref) ? 1 : 0;
-        if (aMatch !== bMatch) return bMatch - aMatch;
-    }
+function rankOf(a, b, want) {
     var sd = SEV_RANK[b.severity] - SEV_RANK[a.severity];
     if (sd !== 0) return sd;
     if (a.rank !== b.rank) return a.rank - b.rank;
+    var ld = langScore(a, want) - langScore(b, want);
+    if (ld !== 0) return ld;
     return b.sent - a.sent;
 }
 
 function mergeAlerts(inputs, cancels, state, now, preferredLang) {
+    var want = langPrefix((state && state.lang) || preferredLang || "en");
     var threads = (state && state.threads ? state.threads : []).filter(function (t) { return t.end + 86400000 > now; });
     var cancelled = {};
     cancels.forEach(function (id) { cancelled[id] = true; });
@@ -954,7 +959,7 @@ function mergeAlerts(inputs, cancels, state, now, preferredLang) {
     }
     for (var i = 0; i < cands.length; i++) {
         for (var j = i + 1; j < cands.length; j++) {
-            if (cands[i].identifier === cands[j].identifier || similar(cands[i], cands[j])) parent[find(j)] = find(i);
+            if (cands[i].identifier === cands[j].identifier || translations(cands[i], cands[j]) || similar(cands[i], cands[j])) parent[find(j)] = find(i);
         }
     }
     var clusters = {};
@@ -965,7 +970,7 @@ function mergeAlerts(inputs, cancels, state, now, preferredLang) {
     var active = [];
     var used = {};
     Object.keys(clusters).forEach(function (k) {
-        var members = clusters[k].slice().sort(function (a, b) { return rankOf(a, b, preferredLang); });
+        var members = clusters[k].slice().sort(function (a, b) { return rankOf(a, b, want); });
         var rep = members[0];
         var thread = null;
         for (var t = 0; t < threads.length && !thread; t++) {

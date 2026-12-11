@@ -372,6 +372,10 @@
       "auto_update": {
         "title": "Tự động cập nhật",
         "desc": "Tải bản cập nhật ở nền và cài đặt khi khởi động lại shell"
+      },
+      "bluetooth_pairing_agent": {
+        "desc": "Hiển thị thông báo để xác nhận yêu cầu ghép nối và mã khóa Bluetooth",
+        "title": "Tác nhân ghép nối Bluetooth"
       }
     },
     "display": {
@@ -989,6 +993,18 @@
           "title": "Ứng dụng",
           "desc": "Thêm, xóa hoặc sắp xếp lại các ứng dụng hiển thị trong dock trên thanh",
           "empty": "Không có ứng dụng nào được cấu hình cho dock trên thanh"
+        }
+      },
+      "focus": {
+        "style": {
+          "default": "Nút biểu tượng ngôi sao cùng tiêu đề cửa sổ đang hoạt động",
+          "desc": "Chọn giao diện hiển thị của mô-đun cửa sổ đang hoạt động",
+          "name": {
+            "default": "Mặc định",
+            "prism": "Lăng kính"
+          },
+          "prism": "Viên nang kính lưỡng sắc với vân sáng phổ và sóng khúc xạ",
+          "title": "Kiểu tiêu điểm"
         }
       }
     },
@@ -2096,6 +2112,20 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Tai nghe có mic (HFP)",
       "profile_none": "Không có"
+    },
+    "bluetooth": {
+      "agent": {
+        "accept": "Chấp nhận",
+        "authorize_body": "Cho phép {name} ghép nối với máy tính này?",
+        "confirm_body": "Xác nhận mã {code} khớp với mã hiển thị trên {name}",
+        "display_title": "Ghép nối với {name}",
+        "pair_title": "Ghép nối với {name}?",
+        "pin_unsupported": "{name} yêu cầu mã PIN. Hãy ghép nối bằng bluetoothctl",
+        "reject": "Từ chối",
+        "service_body": "{name} muốn truy cập một dịch vụ Bluetooth",
+        "service_title": "Cho phép {name} kết nối?",
+        "type_code": "Nhập {code} trên {name}"
+      }
     }
   },
   "notifications": {
@@ -2711,7 +2741,8 @@
       "status_log": "Nhật ký: {path}",
       "repairing_links": "Đang sửa liên kết lệnh của Serpantinum. Có thể cần quyền quản trị viên.",
       "links_repaired": "Đã sửa liên kết lệnh.",
-      "repair_failed": "Không thể sửa liên kết lệnh."
+      "repair_failed": "Không thể sửa liên kết lệnh.",
+      "requirements_missing": "Serpantinum {version} vẫn cần các thành phần hệ thống chưa được cài đặt. Hãy xem các cảnh báo ở trên, sau đó chạy lại serpantinum update."
     }
   },
   "daemon": {
@@ -3030,6 +3061,9 @@
       "sudo_cancelled": "Xác thực quản trị thất bại hoặc đã bị hủy.",
       "lock_failed": "Không thể lấy khóa cập nhật.",
       "system_done": "Đã hoàn tất các bước cập nhật hệ thống."
+    },
+    "service": {
+      "network_conflict": "Bỏ qua thiết lập NetworkManager vì một dịch vụ mạng khác đã đang chạy hoặc đã được bật ({services})."
     }
   },
   "datetime": {

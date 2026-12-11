@@ -614,7 +614,7 @@ Item {
     }
 
     Repeater {
-        model: idleRoot.allActions
+        model: idleRoot.idleEnabled ? idleRoot.allActions : []
         delegate: Item {
             id: monitorDelegate
             required property var modelData

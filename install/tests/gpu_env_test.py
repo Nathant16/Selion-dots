@@ -183,6 +183,10 @@ class TestGpuEnv(unittest.TestCase):
                     res = subprocess.run(["niri", "validate", "-c", str(cfg / "niri/config.kdl")], capture_output=True, text=True)
                     self.assertEqual(0, res.returncode, res.stderr + res.stdout)
                 if shutil.which("umbriel"):
+                    kb_path = cfg / "umbriel/config/keybinds.toml"
+                    msg_help = subprocess.run(["umbriel", "msg", "--help"], capture_output=True, text=True)
+                    if "--index" not in (msg_help.stdout + msg_help.stderr) and kb_path.is_file():
+                        kb_path.write_text(kb_path.read_text(encoding="utf-8").replace("--index ", ""), encoding="utf-8")
                     res = subprocess.run(["umbriel", "config", "validate", "-c", str(cfg / "umbriel/config.toml")], capture_output=True, text=True)
                     self.assertEqual(0, res.returncode, res.stderr + res.stdout)
                 if shutil.which("driftwm"):

@@ -318,16 +318,9 @@ GuideTab {
     }
 
     Timer {
-        interval: 1500
+        interval: 2500
         repeat: true
         running: displayWidgetsRoot.visible && displayWidgetsRoot.monitorsList.length > 0 && !readWidgetsProcess.running
-        onTriggered: displayWidgetsRoot.reloadAllWidgetFiles()
-    }
-
-    Timer {
-        id: reloadTimer
-        interval: 350
-        repeat: false
         onTriggered: displayWidgetsRoot.reloadAllWidgetFiles()
     }
 
@@ -624,7 +617,6 @@ GuideTab {
     }
 
     Component.onCompleted: {
-        reloadPresets();
         if (visible) {
             reloadMonitors();
             reloadAllWidgetFiles();
@@ -633,10 +625,9 @@ GuideTab {
 
     onVisibleChanged: {
         if (visible) {
-            reloadPresets();
             reloadMonitors();
-        } else {
-            savePresetModal.close();
+        } else if (savePresetPopupLoader.item) {
+            savePresetPopupLoader.item.close();
         }
     }
 
@@ -736,13 +727,24 @@ GuideTab {
         }
     }
 
-    property alias savePresetPopup: savePresetModal
+    function openSavePreset(monName, widgetsList) {
+        savePresetPopupLoader.active = true;
+        if (savePresetPopupLoader.item) {
+            savePresetPopupLoader.item.openForMonitor(monName, widgetsList);
+        }
+    }
 
-    SavePresetPopup {
-        id: savePresetModal
-        rootObj: displayWidgetsRoot.rootObj
-        onSaveRequested: function(presetName, monName, widgetsList) {
-            displayWidgetsRoot.saveCustomPreset(presetName, monName, widgetsList);
+    Loader {
+        id: savePresetPopupLoader
+        active: false
+        sourceComponent: SavePresetPopup {
+            rootObj: displayWidgetsRoot.rootObj
+            onSaveRequested: function(presetName, monName, widgetsList) {
+                displayWidgetsRoot.saveCustomPreset(presetName, monName, widgetsList);
+            }
+            onClosed: Qt.callLater(function() {
+                if (!opened) savePresetPopupLoader.active = false;
+            })
         }
     }
 }

@@ -137,7 +137,7 @@ find . -name "*.sh" -exec bash -n {} +
 # 2. Проверка синтаксиса всех Python-скриптов
 find . -name "*.py" -exec python3 -m py_compile {} +
 
-# 3. Проверка паритета всех 25 файлов локализации
+# 3. Проверка паритета всех 26 файлов локализации
 python3 -c '
 import json, glob
 en = json.load(open("src/assets/languages/en.json"))
@@ -158,7 +158,7 @@ if errs:
     print("ОШИБКИ ЛОКАЛИЗАЦИИ:\n" + "\n".join(errs))
     exit(1)
 else:
-    print(f"Все 25 языков идентичны! Всего ключей: {len(ek)}")
+    print(f"Все 26 языков идентичны! Всего ключей: {len(ek)}")
 '
 
 # 4. Проверка QML-компонентов Selion
