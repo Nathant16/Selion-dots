@@ -60,28 +60,28 @@
 | 52.jpg | Неизвестен | - |
 | 53.jpg | lofipromt | Car Driving Through A Desert Canyon At Sunset |
 | 54.jpg | Неизвестен | HD Moon Over Dark Mystic Forest Wallpaper |
-| 55.png | Микеланджело Буонарроти | Сотворение Адама (The Creation of Adam, ASCII Art) |
-| 56.png | Неизвестен | Asa Mitaka & Yoru (Chainsaw Man) |
-| 57.png | George Stoyanov & Microsoft Design Team | Microsoft Planner Themes |
-| 58.jpg | Aelbert Cuyp | Речной пейзаж со всадником и крестьянами (River Landscape with Horseman and Peasants) |
-| 59.jpg | Неизвестен | Majestic Mountains |
-| 60.jpg | Неизвестен | Alps Autumn Wallpaper |
-| 61.jpg | aletiune | All I See |
-| 62.jpg | Pavel Brodsky | Silhouette photography of pine trees |
-| 63.jpg | Vadim Sherbakov | Green trees covering with fog during daytime |
-| 64.jpg | Thom Tenery | Elven City (Dungeons & Dragons Player's Handbook) |
-| 65.jpg | Robby McCullough | A highway going down the side of a mountain next to a body of water |
-| 66.jpg | Gracile | Verdant Mosaic Window |
-| 67.jpg | Tyler Lastovich | Snow covered mountain during nighttime (Aoraki / Mount Cook) |
-| 68.jpg | Неизвестен | - |
-| 69.png | William Morris | Acanthus |
-| 70.jpg | Nicolas Häns | White snow-capped mountain during daytime |
-| 71.jpg | Daniel Leone | Annapurna mountain peaks in Nepal |
-| 72.png | Неизвестен | Abstract Surf Dark |
-| 73.png | Неизвестен | Abstract Color Surfs 5K |
-| 74.png | Неизвестен | - |
-| 75.png | vinceliuice | Fluent Theme Wallpaper |
-| 76.jpg | Dominik Mayer | Spiritual Chaos |
+| 55.png | George Stoyanov & Microsoft Design Team | Microsoft Planner Themes |
+| 56.jpg | Aelbert Cuyp | Речной пейзаж со всадником и крестьянами (River Landscape with Horseman and Peasants) |
+| 57.jpg | Неизвестен | Majestic Mountains |
+| 58.jpg | Неизвестен | Alps Autumn Wallpaper |
+| 59.jpg | aletiune | All I See |
+| 60.jpg | Pavel Brodsky | Silhouette photography of pine trees |
+| 61.jpg | Vadim Sherbakov | Green trees covering with fog during daytime |
+| 62.jpg | Thom Tenery | Elven City (Dungeons & Dragons Player's Handbook) |
+| 63.jpg | Robby McCullough | A highway going down the side of a mountain next to a body of water |
+| 64.png | Неизвестен | Asa Mitaka & Yoru (Chainsaw Man) |
+| 65.jpg | Gracile | Verdant Mosaic Window |
+| 66.jpg | Tyler Lastovich | Snow covered mountain during nighttime (Aoraki / Mount Cook) |
+| 67.jpg | Неизвестен | - |
+| 68.png | William Morris | Acanthus |
+| 69.jpg | Nicolas Häns | White snow-capped mountain during daytime |
+| 70.jpg | Daniel Leone | Annapurna mountain peaks in Nepal |
+| 71.png | Неизвестен | Abstract Surf Dark |
+| 72.png | Неизвестен | Abstract Color Surfs 5K |
+| 73.png | Неизвестен | - |
+| 74.png | vinceliuice | Fluent Theme Wallpaper |
+| 75.jpg | Dominik Mayer | Spiritual Chaos |
+| 76.png | Микеланджело Буонарроти | Сотворение Адама (The Creation of Adam, ASCII Art) |
 | 77.png | Неизвестен | - |
 | 78.png | lassekongo83 | Shards (Night) |
 | 79.jpg | HTC Design Team | HTC Snowy Mountain |
