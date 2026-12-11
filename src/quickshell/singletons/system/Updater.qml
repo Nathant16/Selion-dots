@@ -344,6 +344,15 @@ Singleton {
         initialDelayTimer.running = true;
     }
 
+    function _loadLazyFileView(view, targetPath) {
+        if (!targetPath) return;
+        if (view.path === targetPath) {
+            view.reload();
+        } else {
+            view.path = targetPath;
+        }
+    }
+
     function scheduleInitialCheck() {
         if (!root.engineScript) return;
         if (!root.updateStateDir) {
@@ -351,7 +360,7 @@ Singleton {
             initialDelayTimer.running = true;
             return;
         }
-        lastCheckFileView.reload();
+        root._loadLazyFileView(lastCheckFileView, root.updateStateDir + "/last_check");
     }
 
     Component.onCompleted: root.start()
@@ -419,10 +428,11 @@ Singleton {
         }
     }
 
+    // Keep path empty until triggered so preload: true loads lazily via _loadLazyFileView.
     FileView {
         id: activationFileView
-        path: root.updateStateDir ? (root.updateStateDir + "/activation.json") : ""
-        preload: false
+        path: ""
+        preload: true
         printErrors: false
         onLoaded: {
             if (root.engineScript) {
@@ -433,8 +443,8 @@ Singleton {
 
     FileView {
         id: lastCheckFileView
-        path: root.updateStateDir ? (root.updateStateDir + "/last_check") : ""
-        preload: false
+        path: ""
+        preload: true
         printErrors: false
         onLoaded: root._scheduleDelayFromTimestamp(this.text())
         onLoadFailed: root._scheduleDelayFromTimestamp("")
@@ -447,7 +457,7 @@ Singleton {
         running: false
         onTriggered: {
             if (root.engineScript && root.updateStateDir) {
-                activationFileView.reload();
+                root._loadLazyFileView(activationFileView, root.updateStateDir + "/activation.json");
             }
         }
     }

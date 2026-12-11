@@ -30,8 +30,15 @@ Item {
         interval: 350
         repeat: false
         onTriggered: {
-            if (doneMarkerView.path !== "") {
-                doneMarkerView.reload();
+            let markerPath = (typeof Caching !== "undefined" && Caching.stateDir)
+                ? (Caching.stateDir + "/first_launch.done")
+                : "";
+            if (markerPath !== "") {
+                if (doneMarkerView.path === markerPath) {
+                    doneMarkerView.reload();
+                } else {
+                    doneMarkerView.path = markerPath;
+                }
             } else {
                 initProcess.running = true;
             }
@@ -129,10 +136,11 @@ Item {
         }
     }
 
+    // Keep path empty until startupDelayTimer sets it so preload: true loads on demand.
     FileView {
         id: doneMarkerView
-        path: (typeof Caching !== "undefined" && Caching.stateDir) ? (Caching.stateDir + "/first_launch.done") : ""
-        preload: false
+        path: ""
+        preload: true
         printErrors: false
         onLoaded: root.firstLaunchSkipped()
         onLoadFailed: initProcess.running = true

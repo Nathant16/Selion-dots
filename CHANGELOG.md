@@ -1,3 +1,9 @@
+### 2.9.1.61
+
+- **Fix Lazy `FileView` Activation Confirmation & First Launch Checks (`Updater.qml`, `FirstLaunch.qml`)**:
+  - Fixed a silent regression from upstream `de647faf` where `FileView` elements (`activationFileView`, `lastCheckFileView`, `doneMarkerView`) had `preload: false` and relied on `.reload()` to trigger `onLoaded` / `onLoadFailed`. In Quickshell 0.3.2, calling `.reload()` on an unloaded `FileView` with `preload: false` never emits `onLoaded` or `onLoadFailed`, which prevented `Updater` from running `engine.py confirm` after 20s (risking automatic rollback after 2 restarts) or scheduling periodic update checks, and blocked `FirstLaunch` marker detection on fresh installs.
+  - Switched these `FileView` helpers to `preload: true` with an initially empty `path: ""` assigned on trigger (`_loadLazyFileView` in `Updater.qml` and `startupDelayTimer` in `FirstLaunch.qml`) so startup remains lazy while reliably emitting `onLoaded`/`onLoadFailed`.
+
 ### 2.9.1.60
 
 - **Upstream Merge (`9033d035..3820641e`, Upstream `v2.7.3`) & Selion Adaptations**:
