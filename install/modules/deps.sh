@@ -71,6 +71,29 @@ suppress_tty_sleep() {
     printf '\033[9;0]' 2>/dev/null || true
 }
 
+check_supported_platform() {
+    if [ "${SERP_ALLOW_UNSUPPORTED_ARCH:-0}" = "1" ]; then
+        return 0
+    fi
+    local arch="${SERP_ARCH_OVERRIDE:-$(uname -m)}"
+    if [ "$arch" != "x86_64" ]; then
+        echo "$(t "installer.os.error_unsupported_arch" "arch=$arch")" >&2
+        exit 1
+    fi
+    local libc="${SERP_LIBC_OVERRIDE:-}"
+    if [ -z "$libc" ]; then
+        if compgen -G "/lib/ld-musl-*.so*" >/dev/null 2>&1 \
+            || compgen -G "/usr/lib/ld-musl-*.so*" >/dev/null 2>&1 \
+            || (command -v ldd >/dev/null 2>&1 && ldd --version 2>&1 | grep -qi musl); then
+            libc="musl"
+        fi
+    fi
+    if [ "$libc" = "musl" ]; then
+        echo "$(t "installer.os.error_unsupported_libc" "libc=musl")" >&2
+        exit 1
+    fi
+}
+
 check_supported_os() {
     if [ "$EUID" -eq 0 ]; then
         echo "$(t "installer.os.error_root")" >&2
@@ -86,11 +109,13 @@ check_supported_os() {
 
         for os in "${SUPPORTED_DISTROS[@]}"; do
             if [ "$detected_os_lower" = "$os" ]; then
+                check_supported_platform
                 return 0
             fi
         done
 
         if declare -f pm_supports_os >/dev/null && pm_supports_os; then
+            check_supported_platform
             return 0
         fi
 
@@ -351,18 +376,24 @@ install_dependencies() {
     done
     local portal_pkg
     for comp in "${compositors[@]}"; do
-        if ! { [[ "$comp" == "driftwm" ]] && command -v driftwm &>/dev/null; }; then
+        if ! { { declare -f is_compositor_installed >/dev/null && is_compositor_installed "$comp"; } || { [[ "$comp" == "driftwm" ]] && command -v driftwm &>/dev/null; }; }; then
             local comp_pkg
             comp_pkg="$(compositor_package_name "$comp")"
-            if [[ -z "${seen_pkgs[$comp_pkg]:-}" ]]; then
-                target_list+=("$comp_pkg")
-                seen_pkgs["$comp_pkg"]=1
+            if ! declare -f pm_is_pkg_supported >/dev/null || pm_is_pkg_supported "$comp_pkg"; then
+                if [[ -z "${seen_pkgs[$comp_pkg]:-}" ]]; then
+                    target_list+=("$comp_pkg")
+                    seen_pkgs["$comp_pkg"]=1
+                fi
+            else
+                echo -e "\e[33m[ WARN ]\e[0m $comp_pkg is not available for this OS, skipping."
             fi
         fi
         while IFS= read -r portal_pkg; do
             [[ -n "$portal_pkg" && -z "${seen_pkgs[$portal_pkg]:-}" ]] || continue
-            target_list+=("$portal_pkg")
-            seen_pkgs["$portal_pkg"]=1
+            if ! declare -f pm_is_pkg_supported >/dev/null || pm_is_pkg_supported "$portal_pkg"; then
+                target_list+=("$portal_pkg")
+                seen_pkgs["$portal_pkg"]=1
+            fi
         done < <(compositor_portal_packages "$comp")
     done
 
@@ -439,6 +470,10 @@ install_additional_packages() {
     for pkg in "${pkgs[@]}"; do
         if pm_is_installed "$pkg"; then
             echo -e "\e[32m[ OK ] $pkg already installed\e[0m"
+            continue
+        fi
+        if declare -f pm_is_pkg_supported >/dev/null && ! pm_is_pkg_supported "$pkg"; then
+            echo -e "\e[33m[ SKIP ] $pkg is not available for this OS\e[0m"
             continue
         fi
         echo -e "\n\e[36m=================================================================\e[0m"

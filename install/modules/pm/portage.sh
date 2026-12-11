@@ -141,6 +141,31 @@ declare -A PM_PKG_MAP=(
     [ly]="x11-misc/ly"
     [greetd]="gui-libs/greetd"
     [emptty]="x11-misc/emptty"
+    [visual-studio-code-bin]="app-editors/vscode"
+    [neovim]="app-editors/neovim"
+    [zed]="app-editors/zed"
+    [lazygit]="dev-vcs/lazygit"
+    [docker]="app-containers/docker"
+    [docker-compose]="app-containers/docker-compose"
+    [dbeaver]="dev-db/dbeaver-bin"
+    [github-cli]="dev-util/github-cli"
+    [nodejs]="net-libs/nodejs"
+    [rust]="dev-lang/rust-bin|dev-lang/rust"
+    [discord]="net-im/discord"
+    [vesktop-bin]="net-im/vesktop-bin"
+    [telegram-desktop]="net-im/telegram-desktop|net-im/telegram-desktop-bin"
+    [firefox]="www-client/firefox-bin|www-client/firefox"
+    [google-chrome]="www-client/google-chrome"
+    [gamemode]="games-util/gamemode"
+    [mangohud]="games-util/mangohud"
+    [prismlauncher]="games-action/prismlauncher"
+    [onlyoffice-bin]="app-office/onlyoffice-bin"
+    [libreoffice-fresh]="app-office/libreoffice-bin|app-office/libreoffice"
+    [wordcraft-bin]="app-office/wordcraft"
+    [gridcraft-bin]="app-office/gridcraft"
+    [spotify]="media-sound/spotify"
+    [obsidian]="app-office/obsidian"
+    [obs-studio]="media-video/obs-studio"
 )
 
 declare -A PM_OVERLAY_MAP=(
@@ -149,10 +174,17 @@ declare -A PM_OVERLAY_MAP=(
     [satty]="guru"
     [gpu-screen-recorder]="guru"
     [adw-gtk-theme]="guru"
+    [wlr-randr]="guru"
     [niri]="guru"
     [mangowm]="guru"
     [umbriel]="guru"
     [xwayland-satellite]="guru"
+    [lazygit]="guru"
+    [vesktop-bin]="guru"
+    [mangohud]="guru"
+    [wordcraft-bin]="guru"
+    [gridcraft-bin]="guru"
+    [obsidian]="guru"
     [hyprland]="hyproverlay"
     [xdg-desktop-portal-hyprland]="hyproverlay"
 )
@@ -182,6 +214,15 @@ pm_bootstrap_helper() {
 
 pm_resolve_name() {
     echo "${PM_PKG_MAP[$1]:-$1}"
+}
+
+pm_is_pkg_supported() {
+    case "$1" in
+        driftwm|driftwm-bin|postman-bin|ayugram-desktop-bin|zen-browser-bin|brave-bin|steam|portproton|deckcraft-bin)
+            return 1
+            ;;
+    esac
+    return 0
 }
 
 pm_bootstrap_install() {
@@ -344,13 +385,29 @@ portage_configure_portage() {
         "gui-apps/wf-recorder pipewire"
         "x11-terms/kitty wayland"
         "sys-apps/xdg-desktop-portal-gtk wayland"
+        "sys-auth/fprintd pam"
+        "dev-python/pillow webp truetype tiff"
     )
+    if portage_is_systemd; then
+        use_lines+=(
+            "gui-apps/sddm systemd -elogind"
+            "media-video/wireplumber systemd -elogind"
+        )
+    else
+        use_lines+=(
+            "gui-apps/sddm elogind -systemd"
+            "media-video/wireplumber elogind -systemd"
+        )
+    fi
     if [ "${SDDM_WAYLAND:-true}" = true ]; then
         use_lines+=("gui-apps/sddm-gentoo-config weston")
     fi
 
     local kw_lines=(
         "gui-apps/quickshell $kw"
+        "gui-apps/wlr-randr $kw"
+        "media-gfx/loupe $kw"
+        "app-shells/zoxide $kw"
         "dev-cpp/cpptrace $kw"
         "dev-libs/libdwarf $kw"
         "gui-apps/sddm-gentoo-config $kw"
@@ -361,6 +418,7 @@ portage_configure_portage() {
         "x11-themes/adw-gtk3 $kw"
         "gui-apps/xwayland-satellite $kw"
     )
+    local lic_lines=()
     if [[ "$kw" == *"~arm64"* ]]; then
         kw_lines+=(
             "sys-power/power-profiles-daemon ~arm64"
@@ -383,6 +441,11 @@ portage_configure_portage() {
                 kw_lines+=("gui-wm/umbriel $kw" "sys-apps/xdg-desktop-portal-umbriel $kw")
                 ;;
             hyprland)
+                if portage_is_systemd; then
+                    use_lines+=("gui-libs/xdg-desktop-portal-hyprland systemd -elogind")
+                else
+                    use_lines+=("gui-libs/xdg-desktop-portal-hyprland elogind -systemd")
+                fi
                 kw_lines+=(
                     "gui-wm/hyprland $kw"
                     "dev-cpp/glaze $kw"
@@ -401,10 +464,26 @@ portage_configure_portage() {
                     "gui-libs/xdg-desktop-portal-hyprland $kw"
                 )
                 ;;
+            dbeaver)
+                kw_lines+=("dev-db/dbeaver-bin $kw")
+                ;;
+            lazygit|vesktop-bin|mangohud|wordcraft-bin|gridcraft-bin)
+                kw_lines+=("$(pm_resolve_name "$pkg") $kw")
+                ;;
+            obsidian)
+                kw_lines+=("$(pm_resolve_name "$pkg") $kw")
+                lic_lines+=("$(pm_resolve_name "$pkg") *")
+                ;;
+            visual-studio-code-bin|discord|google-chrome|spotify|onlyoffice-bin)
+                lic_lines+=("$(pm_resolve_name "$pkg") *")
+                ;;
         esac
     done
     portage_ensure_config_lines "package.use" "${use_lines[@]}" || return 1
-    portage_ensure_config_lines "package.accept_keywords" "${kw_lines[@]}"
+    portage_ensure_config_lines "package.accept_keywords" "${kw_lines[@]}" || return 1
+    if [ ${#lic_lines[@]} -gt 0 ]; then
+        portage_ensure_config_lines "package.license" "${lic_lines[@]}" || return 1
+    fi
 }
 
 portage_overlay_enabled() {
@@ -462,11 +541,40 @@ pm_install_batch() {
     fi
 }
 
+portage_check_hyprland_compiler() {
+    local cxx_cmd="${CXX:-}" gcc_major="" clang_major=""
+    if [ -z "$cxx_cmd" ] && [ -r "$PORTAGE_CONFIG_DIR/make.conf" ]; then
+        cxx_cmd="$(awk -F= '/^[[:space:]]*CXX=/{gsub(/["'\''[:space:]]/, "", $2); print $2; exit}' "$PORTAGE_CONFIG_DIR/make.conf" 2>/dev/null || true)"
+    fi
+    if [[ "${cxx_cmd##*/}" == *clang* ]] && command -v "${cxx_cmd%% *}" >/dev/null 2>&1; then
+        clang_major="$("${cxx_cmd%% *}" -dumpversion 2>/dev/null | cut -d. -f1 || true)"
+        if [[ "$clang_major" =~ ^[0-9]+$ ]] && [ "$clang_major" -ge 19 ]; then
+            return 0
+        fi
+    fi
+    if command -v g++ >/dev/null 2>&1; then
+        gcc_major="$(g++ -dumpfullversion -dumpversion 2>/dev/null | cut -d. -f1 || true)"
+        if [[ "$gcc_major" =~ ^[0-9]+$ ]] && [ "$gcc_major" -ge 16 ]; then
+            return 0
+        fi
+        echo -e "\e[33m[ WARN ]\e[0m Hyprland (hyproverlay) requires active GCC >= 16 or Clang >= 19 (active g++: ${gcc_major:-unknown})." >&2
+        echo -e "\e[33m[ WARN ]\e[0m If emerge aborts on compiler check, install >=sys-devel/gcc-16 and run 'sudo gcc-config' + 'env-update'." >&2
+    fi
+}
+
 pm_install_pkg() {
     local pkg="$1"
     local spec target overlay
 
+    if ! pm_is_pkg_supported "$pkg"; then
+        return 1
+    fi
+
     portage_configure_portage "$pkg" || return 1
+
+    if [ "$pkg" = "hyprland" ]; then
+        portage_check_hyprland_compiler
+    fi
 
     overlay="${PM_OVERLAY_MAP[$pkg]:-}"
     if [ -n "$overlay" ]; then

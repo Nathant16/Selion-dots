@@ -346,5 +346,66 @@ PATH="$DEPS_SB/bin" CALLS_LOG="$DEPS_SB/calls2.log" bash -c '
 assert_contains "bootstrap runs pm_prepare_repos only when packages missing" "pm_prepare_repos" "$(cat "$DEPS_SB/calls2.log")"
 assert_contains "bootstrap installs missing packages returned by pm_missing_pkgs" "pm_bootstrap_install:base-devel" "$(cat "$DEPS_SB/calls2.log")"
 
+cat > "$TMP_ROOT/void-release" <<'EOF'
+NAME="Void Linux"
+ID="void"
+EOF
+
+set +e
+ARCH_ERR="$(
+    PATH="$PM_BIN:$TOOLS_BIN" OS_RELEASE_FILE="$TMP_ROOT/void-release" \
+    SERP_ARCH_OVERRIDE="aarch64" SERP_LIBC_OVERRIDE="glibc" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG="en_US.UTF-8" \
+    bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm.sh"
+        source "'"$REPO_ROOT"'/install/modules/deps.sh"
+        check_supported_os
+    ' 2>&1
+)"
+ARCH_RC=$?
+set -e
+assert_eq "check_supported_os rejects non-x86_64 architecture" "1" "$ARCH_RC"
+assert_contains "check_supported_os reports unsupported arch" "Unsupported architecture (aarch64)." "$ARCH_ERR"
+
+set +e
+LIBC_ERR="$(
+    PATH="$PM_BIN:$TOOLS_BIN" OS_RELEASE_FILE="$TMP_ROOT/void-release" \
+    SERP_ARCH_OVERRIDE="x86_64" SERP_LIBC_OVERRIDE="musl" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG="en_US.UTF-8" \
+    bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm.sh"
+        source "'"$REPO_ROOT"'/install/modules/deps.sh"
+        check_supported_os
+    ' 2>&1
+)"
+LIBC_RC=$?
+set -e
+assert_eq "check_supported_os rejects musl libc" "1" "$LIBC_RC"
+assert_contains "check_supported_os reports unsupported libc" "Unsupported C library (musl)." "$LIBC_ERR"
+
+assert_ok "check_supported_os accepts x86_64 glibc on Void" env \
+    PATH="$PM_BIN:$TOOLS_BIN" OS_RELEASE_FILE="$TMP_ROOT/void-release" \
+    SERP_ARCH_OVERRIDE="x86_64" SERP_LIBC_OVERRIDE="glibc" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG="en_US.UTF-8" \
+    bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm.sh"
+        source "'"$REPO_ROOT"'/install/modules/deps.sh"
+        check_supported_os
+    '
+
+assert_ok "SERP_ALLOW_UNSUPPORTED_ARCH=1 bypasses arch and libc guard" env \
+    PATH="$PM_BIN:$TOOLS_BIN" OS_RELEASE_FILE="$TMP_ROOT/void-release" \
+    SERP_ARCH_OVERRIDE="aarch64" SERP_LIBC_OVERRIDE="musl" SERP_ALLOW_UNSUPPORTED_ARCH="1" \
+    I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" LANG="en_US.UTF-8" \
+    bash -c '
+        source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+        source "'"$REPO_ROOT"'/install/modules/pm.sh"
+        source "'"$REPO_ROOT"'/install/modules/deps.sh"
+        check_supported_os
+    '
+
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

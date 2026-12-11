@@ -425,5 +425,63 @@ class DepsProgressTests(unittest.TestCase):
         self.assertEqual(ratios[-1], 0.95)
 
 
+class DistroCompatibilityTests(unittest.TestCase):
+    def make_non_pacman_app(self, pm_name="portage", cols=110, rows=36, lang="en"):
+        state = tui.build_preview_state(str(REPO), "fresh", False)
+        state.pm_name = pm_name
+        state.opt_fast_repos = False
+        state.compositor_installed["driftwm"] = False
+        state.package_installed["driftwm-bin"] = False
+        state.selected_compositors = ["hyprland"]
+        state.unsupported_pkgs = ["driftwm", "driftwm-bin", "brave-bin", "steam"]
+        i18n = tui.I18n(str(I18N_DIR), lang_override=lang)
+        term = FakeTerminal(cols=cols, rows=rows)
+        return tui.InstallerTUI(state, i18n, term=term)
+
+    def test_fast_mirrors_locked_on_non_pacman_and_borders_align(self):
+        for cols, rows in ((110, 36), (80, 24)):
+            for lang in ("en", "ru"):
+                app = self.make_non_pacman_app(cols=cols, rows=rows, lang=lang)
+                app.main_focus_section = "config"
+                app.main_config_idx = 6
+                app.handle_main_key("ENTER")
+                self.assertFalse(app.state.opt_fast_repos)
+                self.assertEqual(app.toast_kind, "info")
+                app.handle_main_key("7")
+                self.assertFalse(app.state.opt_fast_repos)
+                self.assertEqual(app.toast_kind, "info")
+                for screen in ("main", "compositors", "additional_items"):
+                    app.screen = screen
+                    app.draw()
+                    frame = app.term.frames[-1]
+                    RenderAndAlignmentTests.assert_frame_fits(self, frame, cols, rows)
+                    box_lines = [tui.strip_ansi(ln) for ln in frame if "╭" in ln or "│" in ln or "├" in ln or "╰" in ln]
+                    widths = {tui.display_width(ln) for ln in box_lines}
+                    self.assertEqual(len(widths), 1, f"{app.state.pm_name} {lang} {screen} misaligned: {widths}")
+
+    def test_unavailable_compositor_and_additional_pkgs_blocked(self):
+        app = self.make_non_pacman_app(pm_name="void")
+        self.assertFalse(app.is_compositor_available("driftwm"))
+        self.assertTrue(app.is_compositor_available("hyprland"))
+        app.toggle_compositor("driftwm")
+        self.assertNotIn("driftwm", app.state.selected_compositors)
+        self.assertEqual(app.toast_kind, "warn")
+
+        self.assertFalse(app.is_additional_pkg_available("brave-bin"))
+        app.toggle_additional_pkg("brave-bin")
+        self.assertNotIn("brave-bin", app.state.selected_additional_pkgs)
+        self.assertEqual(app.toast_kind, "warn")
+
+        browsers_idx = next(i for i, c in enumerate(app.state.additional_pkg_categories) if c["id"] == "browsers")
+        app.screen = "additional_items"
+        app.add_item_cat_idx = browsers_idx
+        app.handle_additional_items_key("a")
+        self.assertNotIn("brave-bin", app.state.selected_additional_pkgs)
+        self.assertIn("firefox", app.state.selected_additional_pkgs)
+
+        app.state.selected_additional_pkgs.append("brave-bin")
+        self.assertNotIn("brave-bin", app.state.active_packages())
+
+
 if __name__ == "__main__":
     unittest.main()

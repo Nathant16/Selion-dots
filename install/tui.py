@@ -908,6 +908,8 @@ class InstallerState:
     opt_fast_repos: bool = False
     selected_additional_pkgs: list = dataclasses.field(default_factory=list)
     additional_pkg_categories: list = dataclasses.field(default_factory=lambda: [dict(c) for c in DEFAULT_ADDITIONAL_CATEGORIES])
+    pm_name: str = "pacman"
+    unsupported_pkgs: list = dataclasses.field(default_factory=list)
     is_reinstall: bool = False
     do_uninstall: bool = False
     failed_pkgs: list = dataclasses.field(default_factory=list)
@@ -915,7 +917,8 @@ class InstallerState:
     log_path: str = ""
 
     def active_packages(self):
-        pkgs = list(self.required_pkgs)
+        unsup = set(self.unsupported_pkgs)
+        pkgs = [p for p in self.required_pkgs if p not in unsup]
         portal_map = {
             "hyprland": ("xdg-desktop-portal-hyprland",),
             "niri": ("xdg-desktop-portal-gnome",),
@@ -926,22 +929,22 @@ class InstallerState:
         for comp in self.selected_compositors:
             if not (comp == "driftwm" and self.compositor_installed.get("driftwm")):
                 pkg = "mangowm" if comp == "mango" else ("driftwm-bin" if comp == "driftwm" else comp)
-                if pkg not in pkgs:
+                if pkg not in pkgs and pkg not in unsup:
                     pkgs.append(pkg)
             for portal_pkg in portal_map.get(comp, ()):
-                if portal_pkg not in pkgs:
+                if portal_pkg not in pkgs and portal_pkg not in unsup:
                     pkgs.append(portal_pkg)
         if self.opt_sddm:
             for pkg in self.sddm_pkgs:
-                if pkg not in pkgs:
+                if pkg not in pkgs and pkg not in unsup:
                     pkgs.append(pkg)
-            if self.sddm_wayland and self.sddm_needs_weston and "weston" not in pkgs:
+            if self.sddm_wayland and self.sddm_needs_weston and "weston" not in pkgs and "weston" not in unsup:
                 pkgs.append("weston")
         for pkg in self.pm_extra_pkgs:
-            if pkg not in pkgs:
+            if pkg not in pkgs and pkg not in unsup:
                 pkgs.append(pkg)
         for pkg in self.selected_additional_pkgs:
-            if pkg not in pkgs:
+            if pkg not in pkgs and pkg not in unsup:
                 pkgs.append(pkg)
         return pkgs
 
@@ -1054,6 +1057,8 @@ def load_real_state(context_path):
         opt_fast_repos=bool(d.get("opt_fast_repos", False)),
         selected_additional_pkgs=list(d.get("selected_additional_pkgs", [])),
         additional_pkg_categories=list(d.get("additional_pkg_categories", DEFAULT_ADDITIONAL_CATEGORIES)),
+        pm_name=str(d.get("pm_name", "pacman") or "pacman"),
+        unsupported_pkgs=list(d.get("unsupported_pkgs", [])),
     )
 
 
@@ -1278,15 +1283,31 @@ class InstallerTUI:
             out.append((pkg, installed))
         return out
 
+    def is_compositor_available(self, comp_id):
+        if self.state.compositor_installed.get(comp_id, False):
+            return True
+        pkg = "mangowm" if comp_id == "mango" else ("driftwm-bin" if comp_id == "driftwm" else comp_id)
+        unsup = set(self.state.unsupported_pkgs)
+        return (comp_id not in unsup) and (pkg not in unsup)
+
+    def is_additional_pkg_available(self, pkg):
+        if self.state.package_installed.get(pkg, False):
+            return True
+        return pkg not in set(self.state.unsupported_pkgs)
+
     def toggle_compositor(self, comp_id):
         if comp_id in self.state.selected_compositors:
             self.state.selected_compositors.remove(comp_id)
+        elif not self.is_compositor_available(comp_id):
+            self.set_toast(self.t("installer.ui.unavailable_on_distro"), kind="warn", duration=2.4)
         else:
             self.state.selected_compositors.append(comp_id)
 
     def toggle_additional_pkg(self, pkg):
         if pkg in self.state.selected_additional_pkgs:
             self.state.selected_additional_pkgs.remove(pkg)
+        elif not self.is_additional_pkg_available(pkg):
+            self.set_toast(self.t("installer.ui.unavailable_on_distro"), kind="warn", duration=2.4)
         else:
             self.state.selected_additional_pkgs.append(pkg)
 
@@ -1758,13 +1779,17 @@ class InstallerTUI:
             (self.t("installer.ui.menu_keyboard"), kb_meta, f"{self.t('installer.ui.action_configure')} ›"),
             (
                 self.t("installer.ui.menu_fast_mirrors"),
-                self.render_pill_toggle(
-                    self.state.opt_fast_repos,
-                    self.t("installer.ui.status_enabled"),
-                    self.t("installer.ui.status_disabled"),
-                    focused=(self.main_focus_section == "config" and self.main_config_idx == 6),
+                (
+                    self.render_pill_toggle(
+                        self.state.opt_fast_repos,
+                        self.t("installer.ui.status_enabled"),
+                        self.t("installer.ui.status_disabled"),
+                        focused=(self.main_focus_section == "config" and self.main_config_idx == 6),
+                    )
+                    if self.state.pm_name == "pacman"
+                    else th.style(self.t("installer.ui.status_arch_only"), fg=th.c_muted)
                 ),
-                self.t("installer.ui.action_toggle"),
+                self.t("installer.ui.action_toggle") if self.state.pm_name == "pacman" else "-",
             ),
             (
                 self.t("installer.ui.menu_telemetry"),
@@ -1803,10 +1828,11 @@ class InstallerTUI:
             )
             if focused:
                 bg = th.c_sel_bg
+                act_col = th.c_muted if (idx == 6 and self.state.pm_name != "pacman") else th.c_accent_hi
                 bar = th.style(" ▎", fg=th.c_accent_hi, bg=bg, bold=True)
                 l_s = th.style(pad_right(truncate_plain(label, label_w), label_w), fg=th.c_text, bg=bg, bold=True)
                 m_s = th.fill_bg(" " + truncate_styled(meta, meta_w), meta_w + 1, bg)
-                a_s = th.style(f"{act_txt:>{action_w}} ", fg=th.c_accent_hi, bg=bg, bold=True)
+                a_s = th.style(f"{act_txt:>{action_w}} ", fg=act_col, bg=bg, bold=(act_col != th.c_muted))
                 row_str = th.fill_bg(bar + l_s + m_s + a_s, cfg_in - sb_w, bg) + sb_tail
             else:
                 bar = "  "
@@ -1970,18 +1996,26 @@ class InstallerTUI:
         for idx, (cid, cname) in enumerate(COMPOSITORS):
             selected = cid in self.state.selected_compositors
             installed = bool(self.state.compositor_installed.get(cid, False))
+            available = self.is_compositor_available(cid)
             focused = self.comp_cursor == idx
-            chk = "[✓]" if selected else "[ ]"
+            chk = "[✓]" if selected else ("[ ]" if available else "[×]")
             chk_col = th.c_success if selected else th.c_muted
-            st_txt = self.t("installer.ui.installed").strip().strip("()") if installed else self.t("installer.ui.not_installed").strip().strip("()")
-            st_col = th.c_success if installed else th.c_muted
+            if installed:
+                st_txt = self.t("installer.ui.installed").strip().strip("()")
+                st_col = th.c_success
+            elif available:
+                st_txt = self.t("installer.ui.not_installed").strip().strip("()")
+                st_col = th.c_muted
+            else:
+                st_txt = self.t("installer.ui.pkg_badge_unavailable")
+                st_col = th.c_muted
 
             if focused:
                 bg = th.c_sel_bg
                 row = th.fill_bg(
                     th.style(" ▎", fg=th.c_accent_hi, bg=bg, bold=True)
                     + th.style(f"{chk} ", fg=chk_col, bg=bg, bold=True)
-                    + th.style(pad_right(cname, name_w), fg=th.c_text, bg=bg, bold=True)
+                    + th.style(pad_right(cname, name_w), fg=th.c_text if available else th.c_muted, bg=bg, bold=available)
                     + th.style(f"{st_txt:>16}  ", fg=st_col, bg=bg),
                     inner_w,
                     bg,
@@ -1990,7 +2024,7 @@ class InstallerTUI:
                 row = (
                     "  "
                     + th.style(f"{chk} ", fg=chk_col)
-                    + th.style(pad_right(cname, name_w), fg=th.c_text)
+                    + th.style(pad_right(cname, name_w), fg=th.c_text if available else th.c_muted)
                     + th.style(f"{st_txt:>16}  ", fg=st_col)
                 )
             lines.append(row)
@@ -2166,17 +2200,25 @@ class InstallerTUI:
                 label = item.get("label", pkg)
                 selected = pkg in selected_set
                 installed = bool(self.state.package_installed.get(pkg, False))
+                available = self.is_additional_pkg_available(pkg)
                 focused = item_i == self.add_item_cursor
-                chk = "[✓]" if selected else "[ ]"
+                chk = "[✓]" if selected else ("[ ]" if available else "[×]")
                 chk_col = th.c_success if selected else th.c_muted
-                st_txt = self.t("installer.ui.pkg_badge_installed") if installed else ""
-                st_col = th.c_success if installed else th.c_muted
+                if installed:
+                    st_txt = self.t("installer.ui.pkg_badge_installed")
+                    st_col = th.c_success
+                elif available:
+                    st_txt = ""
+                    st_col = th.c_muted
+                else:
+                    st_txt = self.t("installer.ui.pkg_badge_unavailable")
+                    st_col = th.c_muted
                 if focused:
                     bg = th.c_sel_bg
                     row_str = (
                         th.style(" ▎", fg=th.c_accent_hi, bg=bg, bold=True)
                         + th.style(f"{chk} ", fg=chk_col, bg=bg, bold=True)
-                        + th.style(pad_right(truncate_plain(label, name_w), name_w), fg=th.c_text, bg=bg, bold=True)
+                        + th.style(pad_right(truncate_plain(label, name_w), name_w), fg=th.c_text if available else th.c_muted, bg=bg, bold=available)
                         + th.style(f"{truncate_plain(st_txt, badge_w):>{badge_w}}", fg=st_col, bg=bg)
                         + th.style("  ", bg=bg)
                         + sb_char
@@ -2186,7 +2228,7 @@ class InstallerTUI:
                     row_str = (
                         "  "
                         + th.style(f"{chk} ", fg=chk_col)
-                        + th.style(pad_right(truncate_plain(label, name_w), name_w), fg=th.c_text)
+                        + th.style(pad_right(truncate_plain(label, name_w), name_w), fg=th.c_text if available else th.c_muted)
                         + th.style(f"{truncate_plain(st_txt, badge_w):>{badge_w}}", fg=st_col)
                         + "  "
                         + sb_char
@@ -3267,7 +3309,11 @@ class InstallerTUI:
         if key == "7":
             self.main_focus_section = "config"
             self.main_config_idx = 6
-            self.state.opt_fast_repos = not self.state.opt_fast_repos
+            if self.state.pm_name == "pacman":
+                self.state.opt_fast_repos = not self.state.opt_fast_repos
+            else:
+                self.state.opt_fast_repos = False
+                self.set_toast(self.t("installer.ui.fast_mirrors_arch_only"), kind="info", duration=2.2)
             return True
         if key == "8":
             self.main_focus_section = "config"
@@ -3302,7 +3348,11 @@ class InstallerTUI:
                 if self.main_config_idx == 3:
                     self.state.install_full_wallpapers = not self.state.install_full_wallpapers
                 elif self.main_config_idx == 6:
-                    self.state.opt_fast_repos = not self.state.opt_fast_repos
+                    if self.state.pm_name == "pacman":
+                        self.state.opt_fast_repos = not self.state.opt_fast_repos
+                    else:
+                        self.state.opt_fast_repos = False
+                        self.set_toast(self.t("installer.ui.fast_mirrors_arch_only"), kind="info", duration=2.2)
                 elif self.main_config_idx == 7:
                     self.state.enable_telemetry = not self.state.enable_telemetry
                 elif key in ("RIGHT", "l", "L"):
@@ -3353,7 +3403,11 @@ class InstallerTUI:
             self.kb_editing = False
             self.screen = "keyboard"
         elif self.main_config_idx == 6:
-            self.state.opt_fast_repos = not self.state.opt_fast_repos
+            if self.state.pm_name == "pacman":
+                self.state.opt_fast_repos = not self.state.opt_fast_repos
+            else:
+                self.state.opt_fast_repos = False
+                self.set_toast(self.t("installer.ui.fast_mirrors_arch_only"), kind="info", duration=2.2)
         elif self.main_config_idx == 7:
             self.state.enable_telemetry = not self.state.enable_telemetry
 
@@ -3503,8 +3557,10 @@ class InstallerTUI:
         elif key in ("SPACE", "ENTER") and items:
             self.toggle_additional_pkg(items[self.add_item_cursor]["pkg"])
         elif key in ("a", "A") and items:
-            pkgs = [it["pkg"] for it in items]
-            if all(p in self.state.selected_additional_pkgs for p in pkgs):
+            pkgs = [it["pkg"] for it in items if self.is_additional_pkg_available(it["pkg"])]
+            if not pkgs:
+                self.set_toast(self.t("installer.ui.unavailable_on_distro"), kind="warn", duration=2.4)
+            elif all(p in self.state.selected_additional_pkgs for p in pkgs):
                 self.state.selected_additional_pkgs = [p for p in self.state.selected_additional_pkgs if p not in pkgs]
             else:
                 for p in pkgs:

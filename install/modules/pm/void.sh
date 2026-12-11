@@ -31,6 +31,8 @@ declare -A PM_PKG_MAP=(
     [libpulse]="libpulseaudio"
     [rtkit]="rtkit"
     [python]="python3"
+    [python-pillow]="python3-Pillow"
+    [fish]="fish-shell"
     [imagemagick]="ImageMagick"
     [ffmpeg]="ffmpeg|ffmpeg6"
     [mangowm]="mangowc"
@@ -39,12 +41,24 @@ declare -A PM_PKG_MAP=(
     [noto-fonts]="noto-fonts-ttf"
     [noto-fonts-cjk]="noto-fonts-cjk"
     [noto-fonts-emoji]="noto-fonts-emoji"
+    [visual-studio-code-bin]="vscode"
+    [vesktop-bin]="vesktop"
+    [ayugram-desktop-bin]="ayugram-desktop"
+    [zen-browser-bin]="zen-browser"
+    [mangohud]="MangoHud"
+    [prismlauncher]="PrismLauncher"
+    [libreoffice-fresh]="libreoffice"
+    [obs-studio]="obs"
 )
 
 declare -A PM_EXTERNAL_REPO_MAP=(
     [hyprland]=hyprland
     [xdg-desktop-portal-hyprland]=hyprland
+    [vesktop-bin]=hyprland
     [umbriel]=universal
+    [ayugram-desktop-bin]=universal
+    [zen-browser-bin]=universal
+    [steam]=nonfree
 )
 
 declare -A PM_RELEASE_MAP=(
@@ -86,6 +100,15 @@ pm_full_upgrade() {
 
 pm_resolve_name() {
     echo "${PM_PKG_MAP[$1]:-$1}"
+}
+
+pm_is_pkg_supported() {
+    case "$1" in
+        driftwm|driftwm-bin|zed|postman-bin|discord|brave-bin|google-chrome|portproton|onlyoffice-bin|wordcraft-bin|gridcraft-bin|deckcraft-bin|spotify|obsidian)
+            return 1
+            ;;
+    esac
+    return 0
 }
 
 pm_release_installed() {
@@ -141,6 +164,12 @@ pm_enable_external_repo() {
             conf="$VOID_UNIVERSAL_REPO_CONF"
             url="$VOID_UNIVERSAL_REPO_URL"
             entry="$url"
+            ;;
+        nonfree)
+            echo -e "\e[36m[ INFO ]\e[0m $(t "installer.deps.enabling_repo" "repo=void-repo-nonfree")"
+            sudo xbps-install -Sy void-repo-nonfree || return 1
+            sudo xbps-install -S
+            return
             ;;
         *)
             return 1

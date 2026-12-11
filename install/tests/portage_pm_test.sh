@@ -787,7 +787,7 @@ assert_contains "openrc wrapper uses gentoo-pipewire-launcher" "gentoo-pipewire-
 assert_contains "openrc sddm conf sets SessionCommand" "SessionCommand=$SB/wrapper-openrc" "$(cat "$SB/sddm-openrc.conf")"
 
 SB="$(setup_sandbox upgrade_qs)"
-PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" MOCK_ARCH="amd64" \
+PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" MOCK_ARCH="amd64" PORTAGE_INIT_SYSTEM="systemd" \
 PORTAGE_CONFIG_DIR="$SB/portage" PORTAGE_VDB_DIR="$SB/vdb" \
 I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" bash -c '
     source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
@@ -798,6 +798,99 @@ QS_CALLS="$(cat "$SB/calls.log")"
 assert_contains "pm_upgrade_quickshell enables guru" "eselect repository enable guru" "$QS_CALLS"
 assert_contains "pm_upgrade_quickshell updates gui-apps/quickshell" "emerge --ask=n --update --quiet-build=y gui-apps/quickshell" "$QS_CALLS"
 assert_eq "pm_upgrade_quickshell syncs guru once" "1" "$(grep -c 'emaint sync -r guru' "$SB/calls.log")"
+
+SB="$(setup_sandbox compat_fixes)"
+mkdir -p "$SB/portage/package.use" "$SB/portage/package.accept_keywords" "$SB/portage/package.license"
+PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" MOCK_ARCH="amd64" PORTAGE_INIT_SYSTEM="systemd" \
+PORTAGE_CONFIG_DIR="$SB/portage" PORTAGE_VDB_DIR="$SB/vdb" \
+I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" bash -c '
+    source "'"$REPO_ROOT"'/src/scripts/i18n.sh"
+    source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+    echo "overlay=${PM_OVERLAY_MAP[wlr-randr]:-}"
+    echo "sup_hypr=$(pm_is_pkg_supported hyprland && echo yes || echo no)"
+    echo "sup_vscode=$(pm_is_pkg_supported visual-studio-code-bin && echo yes || echo no)"
+    echo "sup_driftwm=$(pm_is_pkg_supported driftwm-bin && echo yes || echo no)"
+    echo "sup_steam=$(pm_is_pkg_supported steam && echo yes || echo no)"
+    echo "sup_brave=$(pm_is_pkg_supported brave-bin && echo yes || echo no)"
+    pm_install_pkg wlr-randr
+    portage_configure_portage hyprland visual-studio-code-bin obsidian lazygit dbeaver discord
+' > "$SB/compat.out"
+COMPAT_OUT="$(cat "$SB/compat.out")"
+assert_contains "wlr-randr mapped to guru overlay" "overlay=guru" "$COMPAT_OUT"
+assert_contains "pm_is_pkg_supported accepts hyprland" "sup_hypr=yes" "$COMPAT_OUT"
+assert_contains "pm_is_pkg_supported accepts vscode" "sup_vscode=yes" "$COMPAT_OUT"
+assert_contains "pm_is_pkg_supported rejects driftwm-bin" "sup_driftwm=no" "$COMPAT_OUT"
+assert_contains "pm_is_pkg_supported rejects steam" "sup_steam=no" "$COMPAT_OUT"
+assert_contains "pm_is_pkg_supported rejects brave-bin" "sup_brave=no" "$COMPAT_OUT"
+
+COMPAT_CALLS="$(cat "$SB/calls.log")"
+assert_contains "installing wlr-randr enables guru" "eselect repository enable guru" "$COMPAT_CALLS"
+assert_contains "installing wlr-randr emerges gui-apps/wlr-randr" "emerge --ask=n --noreplace --quiet-build=y gui-apps/wlr-randr" "$COMPAT_CALLS"
+
+COMPAT_KW="$(cat "$SB/portage/package.accept_keywords/serpantinum")"
+COMPAT_USE="$(cat "$SB/portage/package.use/serpantinum")"
+COMPAT_LIC="$(cat "$SB/portage/package.license/serpantinum")"
+assert_contains "package.accept_keywords includes wlr-randr" "gui-apps/wlr-randr ~amd64" "$COMPAT_KW"
+assert_contains "package.accept_keywords includes loupe" "media-gfx/loupe ~amd64" "$COMPAT_KW"
+assert_contains "package.accept_keywords includes zoxide" "app-shells/zoxide ~amd64" "$COMPAT_KW"
+assert_contains "package.accept_keywords includes lazygit" "dev-vcs/lazygit ~amd64" "$COMPAT_KW"
+assert_contains "package.accept_keywords includes dbeaver" "dev-db/dbeaver-bin ~amd64" "$COMPAT_KW"
+assert_contains "package.accept_keywords includes obsidian" "app-office/obsidian ~amd64" "$COMPAT_KW"
+assert_contains "package.use includes fprintd pam" "sys-auth/fprintd pam" "$COMPAT_USE"
+assert_contains "package.use includes pillow image flags" "dev-python/pillow webp truetype tiff" "$COMPAT_USE"
+assert_contains "systemd mode sets sddm systemd -elogind" "gui-apps/sddm systemd -elogind" "$COMPAT_USE"
+assert_contains "systemd mode sets wireplumber systemd -elogind" "media-video/wireplumber systemd -elogind" "$COMPAT_USE"
+assert_contains "systemd mode sets hyprland portal systemd -elogind" "gui-libs/xdg-desktop-portal-hyprland systemd -elogind" "$COMPAT_USE"
+assert_contains "package.license allows vscode" "app-editors/vscode *" "$COMPAT_LIC"
+assert_contains "package.license allows obsidian" "app-office/obsidian *" "$COMPAT_LIC"
+assert_contains "package.license allows discord" "net-im/discord *" "$COMPAT_LIC"
+
+SB="$(setup_sandbox compat_openrc)"
+rm -f "$SB/bin/systemctl"
+mkdir -p "$SB/portage/package.use" "$SB/portage/package.accept_keywords"
+PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" MOCK_ARCH="amd64" PORTAGE_INIT_SYSTEM="openrc" PORTAGE_CONFIG_DIR="$SB/portage" bash -c '
+    source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+    portage_configure_portage hyprland
+'
+OPENRC_USE="$(cat "$SB/portage/package.use/serpantinum")"
+assert_contains "openrc mode sets sddm elogind -systemd" "gui-apps/sddm elogind -systemd" "$OPENRC_USE"
+assert_contains "openrc mode sets wireplumber elogind -systemd" "media-video/wireplumber elogind -systemd" "$OPENRC_USE"
+assert_contains "openrc mode sets hyprland portal elogind -systemd" "gui-libs/xdg-desktop-portal-hyprland elogind -systemd" "$OPENRC_USE"
+
+SB="$(setup_sandbox compiler_check)"
+cat > "$SB/bin/g++" <<'EOF'
+#!/usr/bin/env bash
+echo "${MOCK_GPP_VER:-15.3.0}"
+EOF
+cat > "$SB/bin/clang++" <<'EOF'
+#!/usr/bin/env bash
+echo "19.1.0"
+EOF
+chmod +x "$SB/bin/g++" "$SB/bin/clang++"
+
+WARN_GCC15="$(
+    PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_CONFIG_DIR="$SB/portage" MOCK_GPP_VER="15.3.0" bash -c '
+        source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+        portage_check_hyprland_compiler
+    ' 2>&1
+)"
+assert_contains "portage_check_hyprland_compiler warns on GCC 15" "requires active GCC >= 16 or Clang >= 19" "$WARN_GCC15"
+
+OK_GCC16="$(
+    PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_CONFIG_DIR="$SB/portage" MOCK_GPP_VER="16.0.1" bash -c '
+        source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+        portage_check_hyprland_compiler
+    ' 2>&1
+)"
+assert_eq "portage_check_hyprland_compiler silent on GCC 16" "" "$OK_GCC16"
+
+OK_CLANG19="$(
+    PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_CONFIG_DIR="$SB/portage" MOCK_GPP_VER="15.3.0" CXX="clang++" bash -c '
+        source "'"$REPO_ROOT"'/install/modules/pm/portage.sh"
+        portage_check_hyprland_compiler
+    ' 2>&1
+)"
+assert_eq "portage_check_hyprland_compiler silent on Clang 19" "" "$OK_CLANG19"
 
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

@@ -14,7 +14,7 @@ PM_EXTRA_PKGS=(
     google-noto-sans-hebrew-fonts google-noto-sans-thai-fonts
     google-noto-sans-georgian-fonts google-noto-sans-symbols-fonts
     google-noto-sans-symbols2 google-noto-sans-math-fonts
-    xdg-user-dirs xwayland-satellite pipewire-utils
+    xdg-user-dirs xwayland-satellite pipewire-utils fprintd-pam
 )
 PM_SDDM_EXTRA_PKGS=(sddm-wayland-generic adwaita-cursor-theme)
 PM_SDDM_WAYLAND_DEFAULT=true
@@ -71,13 +71,20 @@ declare -A PM_PKG_MAP=(
     [noto-fonts-emoji]="google-noto-color-emoji-fonts"
     [google-noto-sans-symbols2]="google-noto-sans-symbols-2-fonts|google-noto-sans-symbols2-fonts"
     [hyprland]="hyprland"
+    [driftwm-bin]="driftwm"
     [niri]="niri"
     [sway]="sway"
     [mangowm]="mangowm"
-    [umbriel]="umbriel-nightly"
+    [umbriel]="umbriel|umbriel-nightly"
     [sddm]="sddm"
     [qt6-declarative]="qt6-qtdeclarative"
     [qt6-svg]="qt6-qtsvg"
+    [docker]="moby-engine|docker-cli"
+    [github-cli]="gh"
+    [discord]="discord"
+    [vesktop-bin]="vesktop"
+    [zen-browser-bin]="zen-browser"
+    [libreoffice-fresh]="libreoffice"
 )
 
 declare -A PM_COPR_MAP=(
@@ -88,8 +95,16 @@ declare -A PM_COPR_MAP=(
 )
 
 declare -A PM_TERRA_MAP=(
+    [driftwm]=1
+    [driftwm-bin]=1
     [mangowm]=1
     [umbriel]=1
+    [zed]=1
+    [discord]=1
+    [vesktop-bin]=1
+    [zen-browser-bin]=1
+    [steam]=1
+    [prismlauncher]=1
 )
 
 PM_MATUGEN_MIN_MAJOR=4
@@ -135,6 +150,41 @@ pm_full_upgrade() {
 
 pm_resolve_name() {
     echo "${PM_PKG_MAP[$1]:-$1}"
+}
+
+dnf_fedora_version() {
+    local os_release ver
+    os_release="$(os_release_path)"
+    [ -f "$os_release" ] || return 1
+    ver="$(os_release_get VERSION_ID "$os_release")"
+    ver="${ver%%.*}"
+    [[ "$ver" =~ ^[0-9]+$ ]] || return 1
+    echo "$ver"
+}
+
+pm_is_pkg_supported() {
+    local ver
+    case "$1" in
+        visual-studio-code-bin|postman-bin|dbeaver|telegram-desktop|ayugram-desktop-bin|brave-bin|google-chrome|portproton|onlyoffice-bin|wordcraft-bin|gridcraft-bin|deckcraft-bin|spotify|obsidian)
+            return 1
+            ;;
+        driftwm|driftwm-bin)
+            ver="$(dnf_fedora_version || true)"
+            [ -z "$ver" ] || [ "$ver" -ge 42 ]
+            return
+            ;;
+        mangowm|mango)
+            ver="$(dnf_fedora_version || true)"
+            [ -z "$ver" ] || [ "$ver" -ge 43 ]
+            return
+            ;;
+        umbriel)
+            ver="$(dnf_fedora_version || true)"
+            [ -z "$ver" ] || [ "$ver" -ge 44 ]
+            return
+            ;;
+    esac
+    return 0
 }
 
 pm_matugen_major() {
@@ -202,7 +252,12 @@ pm_missing_pkgs() {
 }
 
 pm_is_installed() {
-    rpm -q "$(pm_resolve_name "$1" | cut -d'|' -f1)" &>/dev/null
+    local alt
+    while IFS= read -r alt; do
+        [ -n "$alt" ] || continue
+        rpm -q --whatprovides "$alt" &>/dev/null && return 0
+    done < <(pm_resolve_name "$1" | tr '|' '\n')
+    return 1
 }
 
 pm_enable_copr() {

@@ -52,7 +52,7 @@ get_gpu_vulkan_pkgs() {
     printf '%s\n' "${pkgs[@]}"
 }
 
-PM_EXTRA_PKGS=(pam-fprint-grosshack ttf-nerd-fonts-symbols-mono)
+PM_EXTRA_PKGS+=(pam-fprint-grosshack ttf-nerd-fonts-symbols-mono)
 for _p in $(get_gpu_vulkan_pkgs 2>/dev/null); do
     PM_EXTRA_PKGS+=("$_p")
 done
@@ -199,9 +199,11 @@ pm_install_pkg() {
     if pacman -Si "$pkg" &>/dev/null; then
         sudo pacman -S --noconfirm --needed "$pkg"
     elif command -v yay &>/dev/null; then
-        env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" yay -S --noconfirm --needed --answerclean None --answerdiff None --answeredit None --answerupgrade None "$pkg"
+        env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" yay -S --noconfirm --needed --answerclean None --answerdiff None --answeredit None --answerupgrade None "$pkg" \
+            || { [ "$pkg" = "umbriel" ] && env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" yay -S --noconfirm --needed --answerclean None --answerdiff None --answeredit None --answerupgrade None umbriel-git; }
     elif command -v paru &>/dev/null; then
-        env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" paru -S --noconfirm --needed --skipreview "$pkg"
+        env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" paru -S --noconfirm --needed --skipreview "$pkg" \
+            || { [ "$pkg" = "umbriel" ] && env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" paru -S --noconfirm --needed --skipreview umbriel-git; }
     else
         sudo pacman -S --noconfirm --needed "$pkg"
     fi

@@ -252,12 +252,22 @@ detect_current_dm() {
 run_installer_ui() {
     if [ "${NONINTERACTIVE:-0}" = "1" ] || [ "${AUTO_INSTALL:-0}" = "1" ]; then
         if [ ${#SELECTED_COMPOSITORS[@]} -eq 0 ]; then
-            SELECTED_COMPOSITORS=("hyprland" "driftwm" "niri" "sway" "mango" "umbriel")
+            local _cand_comp _cand_pkg
+            for _cand_comp in hyprland driftwm niri sway mango umbriel; do
+                _cand_pkg="$(compositor_package_name "$_cand_comp")"
+                if is_compositor_installed "$_cand_comp" || ! declare -f pm_is_pkg_supported >/dev/null || pm_is_pkg_supported "$_cand_pkg"; then
+                    SELECTED_COMPOSITORS+=("$_cand_comp")
+                fi
+            done
         fi
         OPT_SDDM="${OPT_SDDM:-true}"
         INSTALL_FULL_WALLPAPERS="${INSTALL_FULL_WALLPAPERS:-true}"
         ENABLE_TELEMETRY="${ENABLE_TELEMETRY:-false}"
-        OPT_FAST_REPOS="${OPT_FAST_REPOS:-false}"
+        if [ "${PM_NAME:-pacman}" != "pacman" ]; then
+            OPT_FAST_REPOS=false
+        else
+            OPT_FAST_REPOS="${OPT_FAST_REPOS:-false}"
+        fi
         KEYBOARD_LAYOUT="${KEYBOARD_LAYOUT:-us,ru}"
         KEYBOARD_TOGGLE="${KEYBOARD_TOGGLE:-alt_shift}"
         TUI_HANDLED=false
@@ -296,6 +306,25 @@ run_installer_ui() {
         all_candidates+=("${entry%%:*}")
     done
 
+    local unsupported_list=() _upkg _ucomp _ucpkg
+    if declare -f pm_is_pkg_supported >/dev/null; then
+        for _upkg in "${all_candidates[@]}"; do
+            if ! pm_is_pkg_supported "$_upkg" && ! pm_is_installed "$_upkg"; then
+                unsupported_list+=("$_upkg")
+            fi
+        done
+        for _ucomp in hyprland driftwm niri sway mango umbriel; do
+            _ucpkg="$(compositor_package_name "$_ucomp")"
+            if ! is_compositor_installed "$_ucomp" && ! pm_is_pkg_supported "$_ucpkg"; then
+                unsupported_list+=("$_ucomp")
+            fi
+        done
+    fi
+
+    if [ "${PM_NAME:-pacman}" != "pacman" ]; then
+        OPT_FAST_REPOS=false
+    fi
+
     local missing_raw
     missing_raw="$(pm_missing_pkgs "${all_candidates[@]}")"
 
@@ -314,6 +343,8 @@ run_installer_ui() {
     CTX_OLD_COMMIT="$OLD_COMMIT" \
     CTX_USER_NAME="$USER_NAME" \
     CTX_OS_NAME="$OS_NAME" \
+    CTX_PM_NAME="${PM_NAME:-pacman}" \
+    CTX_UNSUPPORTED_PKGS="$(printf '%s\n' "${unsupported_list[@]}")" \
     CTX_CPU_INFO="$CPU_INFO" \
     CTX_GPU_INFO="$GPU_INFO" \
     CTX_TELEMETRY_ID="$TELEMETRY_ID" \
@@ -383,6 +414,8 @@ payload = {
     "old_commit": os.environ["CTX_OLD_COMMIT"],
     "user_name": os.environ["CTX_USER_NAME"],
     "os_name": os.environ["CTX_OS_NAME"],
+    "pm_name": os.environ.get("CTX_PM_NAME", "pacman"),
+    "unsupported_pkgs": sorted(set(lines("CTX_UNSUPPORTED_PKGS"))),
     "cpu_info": os.environ["CTX_CPU_INFO"],
     "gpu_info": os.environ["CTX_GPU_INFO"],
     "telemetry_id": os.environ["CTX_TELEMETRY_ID"],
