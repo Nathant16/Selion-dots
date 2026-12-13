@@ -374,22 +374,34 @@ portage_configure_portage() {
 
     local use_lines=(
         "media-video/pipewire sound-server pipewire-alsa bluetooth dbus echo-cancel"
-        "media-video/ffmpeg vulkan"
-        "dev-qt/qtmultimedia qml pipewire wayland ffmpeg"
-        "dev-qt/qtwayland qml"
-        "dev-qt/qtdeclarative svg wayland"
-        "dev-qt/qtbase dbus gui network opengl vulkan wayland"
+        "media-video/ffmpeg vulkan x264"
+        "media-video/ffmpeg-compat x264"
+        "dev-qt/qtmultimedia qml pipewire wayland ffmpeg opengl vulkan"
+        "dev-qt/qtwayland qml opengl vulkan"
+        "dev-qt/qtdeclarative svg wayland network opengl vulkan widgets"
+        "dev-qt/qtquick3d opengl vulkan"
+        "dev-qt/qttools opengl vulkan"
+        "dev-qt/qtbase dbus gui network opengl vulkan wayland widgets"
         "dev-libs/weston kiosk"
         "dev-cpp/cpptrace unwind"
         "app-text/tesseract png"
+        "media-libs/leptonica png"
         "gui-apps/wf-recorder pipewire"
         "x11-terms/kitty wayland"
         "sys-apps/xdg-desktop-portal-gtk wayland"
         "sys-auth/fprintd pam"
         "dev-python/pillow webp truetype tiff"
+        "media-libs/tiff jpeg"
+        "media-libs/mesa wayland vulkan"
+        "media-libs/libglvnd X"
+        "x11-libs/libxkbcommon X wayland"
+        "x11-libs/cairo X"
+        "gui-libs/gtk wayland"
+        "x11-libs/gtk+ wayland"
     )
     if portage_is_systemd; then
         use_lines+=(
+            "sys-apps/systemd policykit"
             "gui-apps/sddm systemd -elogind"
             "media-video/wireplumber systemd -elogind"
         )
@@ -433,14 +445,15 @@ portage_configure_portage() {
                 kw_lines+=("gui-wm/niri $kw")
                 ;;
             mangowm)
-                use_lines+=("gui-libs/wlroots X" "gui-wm/mangowm X")
+                use_lines+=("gui-libs/wlroots X" "gui-wm/mangowm X" "gui-wm/sway X")
                 kw_lines+=("gui-wm/mangowm $kw" "gui-libs/scenefx $kw")
                 ;;
             umbriel)
-                use_lines+=("gui-libs/wlroots X")
+                use_lines+=("gui-libs/wlroots X" "gui-wm/sway X")
                 kw_lines+=("gui-wm/umbriel $kw" "sys-apps/xdg-desktop-portal-umbriel $kw")
                 ;;
             hyprland)
+                use_lines+=("media-libs/libcanberra alsa udev")
                 if portage_is_systemd; then
                     use_lines+=("gui-libs/xdg-desktop-portal-hyprland systemd -elogind")
                 else
@@ -533,7 +546,7 @@ pm_install_batch() {
     done
 
     [ ${#batch[@]} -gt 0 ] || return 0
-    if sudo emerge --ask=n --noreplace --changed-use --quiet-build=y "${names[@]}"; then
+    if sudo emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y "${names[@]}"; then
         for pkg in "${batch[@]}"; do
             echo -e "\n\e[32m[ OK ] $(t "installer.deps.install_ok" "pkg=$pkg")\e[0m"
         done
@@ -584,11 +597,7 @@ pm_install_pkg() {
     spec="$(pm_resolve_name "$pkg")"
     target="${spec%%|*}"
 
-    if portage_vdb_has_atom "$target"; then
-        sudo emerge --ask=n --update --changed-use --noreplace --quiet-build=y "$target"
-    else
-        sudo emerge --ask=n --noreplace --quiet-build=y "$target"
-    fi
+    sudo emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y "$target"
 }
 
 pm_upgrade_quickshell() {

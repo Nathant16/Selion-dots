@@ -560,7 +560,7 @@ I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" bash
     printf "%s," "${PM_BATCH_LEFT[@]}"
 ')"
 assert_eq "pm_install_batch leaves overlay and vdb packages" "quickshell,pipewire-pulse,hyprland," "$BATCH_LEFT_OUT"
-assert_contains "pm_install_batch runs single emerge for main-tree packages" "emerge --ask=n --noreplace --changed-use --quiet-build=y x11-terms/kitty app-misc/jq gui-wm/sway" "$(cat "$SB/calls.log")"
+assert_contains "pm_install_batch runs single emerge for main-tree packages" "emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y x11-terms/kitty app-misc/jq gui-wm/sway" "$(cat "$SB/calls.log")"
 
 SB="$(setup_sandbox batch_fail)"
 BATCH_FAIL_LEFT="$(PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" MOCK_EMERGE_FAIL=1 \
@@ -586,11 +586,11 @@ I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" bash
     pm_install_pkg pipewire-pulse
 ' >/dev/null
 SINGLE_CALLS="$(cat "$SB/calls.log")"
-assert_contains "pm_install_pkg main-tree runs --noreplace" "emerge --ask=n --noreplace --quiet-build=y gui-wm/sway" "$SINGLE_CALLS"
+assert_contains "pm_install_pkg main-tree runs --update --changed-use --noreplace" "emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y gui-wm/sway" "$SINGLE_CALLS"
 assert_not_contains "sway does not enable hyproverlay" "hyproverlay" "$SINGLE_CALLS"
 assert_contains "pm_install_pkg overlay enables guru" "eselect repository enable guru" "$SINGLE_CALLS"
-assert_contains "pm_install_pkg overlay emerges quickshell" "emerge --ask=n --noreplace --quiet-build=y gui-apps/quickshell" "$SINGLE_CALLS"
-assert_contains "pm_install_pkg in-VDB package uses --update --changed-use --noreplace" "emerge --ask=n --update --changed-use --noreplace --quiet-build=y media-video/pipewire" "$SINGLE_CALLS"
+assert_contains "pm_install_pkg overlay emerges quickshell" "emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y gui-apps/quickshell" "$SINGLE_CALLS"
+assert_contains "pm_install_pkg in-VDB package uses --update --changed-use --noreplace" "emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y media-video/pipewire" "$SINGLE_CALLS"
 
 : > "$SB/calls.log"
 PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" \
@@ -603,7 +603,7 @@ I18N_DIR="$REPO_ROOT/src/assets/languages" SERPANTINUM_DIR="$REPO_ROOT/src" bash
 HYPR_CALLS="$(cat "$SB/calls.log")"
 assert_contains "hyprland enables hyproverlay" "eselect repository enable hyproverlay" "$HYPR_CALLS"
 assert_contains "hyprland syncs hyproverlay" "emaint sync -r hyproverlay" "$HYPR_CALLS"
-assert_contains "hyprland emerges gui-wm/hyprland" "emerge --ask=n --noreplace --quiet-build=y gui-wm/hyprland" "$HYPR_CALLS"
+assert_contains "hyprland emerges gui-wm/hyprland" "emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y gui-wm/hyprland" "$HYPR_CALLS"
 
 SB="$(setup_sandbox services_systemd)"
 PATH="$SB/bin:$TOOLS_BIN" MOCK_STATE="$SB" PORTAGE_INIT_SYSTEM="systemd" bash -c '
@@ -825,7 +825,7 @@ assert_contains "pm_is_pkg_supported rejects brave-bin" "sup_brave=no" "$COMPAT_
 
 COMPAT_CALLS="$(cat "$SB/calls.log")"
 assert_contains "installing wlr-randr enables guru" "eselect repository enable guru" "$COMPAT_CALLS"
-assert_contains "installing wlr-randr emerges gui-apps/wlr-randr" "emerge --ask=n --noreplace --quiet-build=y gui-apps/wlr-randr" "$COMPAT_CALLS"
+assert_contains "installing wlr-randr emerges gui-apps/wlr-randr" "emerge --ask=n --update --changed-use --noreplace --backtrack=50 --quiet-build=y gui-apps/wlr-randr" "$COMPAT_CALLS"
 
 COMPAT_KW="$(cat "$SB/portage/package.accept_keywords/serpantinum")"
 COMPAT_USE="$(cat "$SB/portage/package.use/serpantinum")"
@@ -838,6 +838,18 @@ assert_contains "package.accept_keywords includes dbeaver" "dev-db/dbeaver-bin ~
 assert_contains "package.accept_keywords includes obsidian" "app-office/obsidian ~amd64" "$COMPAT_KW"
 assert_contains "package.use includes fprintd pam" "sys-auth/fprintd pam" "$COMPAT_USE"
 assert_contains "package.use includes pillow image flags" "dev-python/pillow webp truetype tiff" "$COMPAT_USE"
+assert_contains "package.use includes leptonica png" "media-libs/leptonica png" "$COMPAT_USE"
+assert_contains "package.use includes tiff jpeg" "media-libs/tiff jpeg" "$COMPAT_USE"
+assert_contains "package.use includes mesa wayland" "media-libs/mesa wayland vulkan" "$COMPAT_USE"
+assert_contains "package.use includes libglvnd X" "media-libs/libglvnd X" "$COMPAT_USE"
+assert_contains "package.use includes libxkbcommon X wayland" "x11-libs/libxkbcommon X wayland" "$COMPAT_USE"
+assert_contains "package.use includes cairo X" "x11-libs/cairo X" "$COMPAT_USE"
+assert_contains "package.use includes ffmpeg-compat x264" "media-video/ffmpeg-compat x264" "$COMPAT_USE"
+assert_contains "package.use includes qtdeclarative opengl vulkan" "dev-qt/qtdeclarative svg wayland network opengl vulkan widgets" "$COMPAT_USE"
+assert_contains "package.use includes qtquick3d opengl vulkan" "dev-qt/qtquick3d opengl vulkan" "$COMPAT_USE"
+assert_contains "package.use includes qttools opengl vulkan" "dev-qt/qttools opengl vulkan" "$COMPAT_USE"
+assert_contains "systemd mode sets systemd policykit" "sys-apps/systemd policykit" "$COMPAT_USE"
+assert_contains "hyprland sets libcanberra alsa udev" "media-libs/libcanberra alsa udev" "$COMPAT_USE"
 assert_contains "systemd mode sets sddm systemd -elogind" "gui-apps/sddm systemd -elogind" "$COMPAT_USE"
 assert_contains "systemd mode sets wireplumber systemd -elogind" "media-video/wireplumber systemd -elogind" "$COMPAT_USE"
 assert_contains "systemd mode sets hyprland portal systemd -elogind" "gui-libs/xdg-desktop-portal-hyprland systemd -elogind" "$COMPAT_USE"
