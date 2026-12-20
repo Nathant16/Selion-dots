@@ -1,3 +1,9 @@
+### 2.9.1.64
+
+- **Fix SystemPanel Load Failure on Power/System Bar Button (`SystemPanelSliders.qml`, `bar_modules_qml_test.py`)**:
+  - Removed duplicate `visible: Brightness.available` binding left by the `2.9.1.63` merge alongside Selion's `visible: panel.brightnessSupported` on the brightness slider row in `src/quickshell/syspanel/SystemPanelSliders.qml`, which triggered QML's `Property value set multiple times` error and prevented `SystemPanel` (and clicking the bar power / battery button in `BatFace.qml`) from opening.
+  - Audited all `606` QML files across `src/quickshell/` (zero other duplicate property bindings or syntax errors) and strengthened `install/tests/bar_modules_qml_test.py` to fail on `[duplicate-property-binding]`, `[missing-component]`, and `[compiler]` `qmllint` diagnostics.
+
 ### 2.9.1.63
 
 - **Upstream Merge (`3820641e..v2.7.4`, `1ef8f80b`) & Selion Adaptations**:

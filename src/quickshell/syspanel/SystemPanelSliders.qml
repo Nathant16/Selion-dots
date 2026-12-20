@@ -144,7 +144,6 @@ Rectangle {
         }
 
         RowLayout {
-            visible: Brightness.available
             Layout.fillWidth: true
             visible: panel.brightnessSupported
             spacing: panel.s(10)

@@ -461,6 +461,12 @@ class TestBarModulesQml(unittest.TestCase):
                 or "not a type" in line
                 or "Failed to import" in line
                 or "[syntax]" in line
+                or "[missing-component]" in line
+                or "[compiler]" in line
+                or (
+                    ("[duplicate-property-binding]" in line or "Duplicate binding on property" in line)
+                    and "Cannot combine value source" not in line
+                )
             )
             and not any(
                 allowed in line
@@ -468,6 +474,10 @@ class TestBarModulesQml(unittest.TestCase):
             )
         ]
         self.assertEqual(bad_lines, [], f"qmllint found import/syntax errors:\n" + "\n".join(bad_lines))
+
+        sys_sliders = (qs_root / "syspanel" / "SystemPanelSliders.qml").read_text(encoding="utf-8")
+        self.assertIn("visible: panel.brightnessSupported", sys_sliders)
+        self.assertNotIn("visible: Brightness.available", sys_sliders)
 
     def test_recording_indicator_invariants(self):
         caching_sh = (REPO_ROOT / "src" / "scripts" / "caching.sh").read_text(encoding="utf-8")
