@@ -7,7 +7,7 @@ Item {
     id: root
 
     readonly property string i18nDir: {
-        if (typeof Caching !== "undefined" && Caching.serpantinumDir && Caching.serpantinumDir.length > 0) {
+        if (Caching.serpantinumDir && Caching.serpantinumDir.length > 0) {
             return Caching.serpantinumDir + "/assets/languages";
         }
         return Qt.resolvedUrl("../../../assets/languages").toString().replace(/^file:\/\//, "");
@@ -56,7 +56,7 @@ Item {
                     if (root.currentLang === "en" || root._langLoadFinished) {
                         root.updateTranslations();
                     }
-                } catch(e) {}
+                } catch (e) { console.warn("I18n: parsing fallback translations failed", e); }
             }
         }
     }
@@ -73,7 +73,7 @@ Item {
                 try {
                     root.langData = JSON.parse(txt);
                     root.updateTranslations();
-                } catch(e) {}
+                } catch (e) { console.warn("I18n: parsing translations failed", e); }
             } else {
                 root.updateTranslations();
             }
@@ -174,7 +174,7 @@ Item {
                 get: () => root.rtl,
                 configurable: true
             });
-        } catch(e) {}
+        } catch (e) { console.warn("I18n: defining RTL failed", e); }
         let gen = Config.getSetting("general", {});
         if (gen && gen.language && gen.language !== root.currentLang) {
             root.currentLang = gen.language;

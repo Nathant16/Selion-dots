@@ -271,7 +271,7 @@ Item {
     }
 
     function _syncActiveToplevelTarget() {
-        let raw = (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager.activeToplevel : null;
+        let raw = root._ready ? ToplevelManager.activeToplevel : null;
         let t = (raw !== undefined && raw !== null) ? raw : null;
         if (activeToplevelConn.target !== t) activeToplevelConn.target = t;
     }
@@ -336,11 +336,6 @@ Item {
             return root.compareMonitorNames(aName, bName);
         });
     }
-
-    function _shellQuote(val) {
-        return "'" + String(val || "").replace(/'/g, "'\\''") + "'";
-    }
-
     function subscribe() {
         let s = _stateSingleton();
         if (s) s.subscribe();
@@ -430,7 +425,7 @@ Item {
         } catch (e) {}
 
         try {
-            if (typeof ToplevelManager !== "undefined" && ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
+            if (ToplevelManager.activeToplevel && ToplevelManager.activeToplevel.screens && ToplevelManager.activeToplevel.screens.length > 0) {
                 let s = ToplevelManager.activeToplevel.screens[0];
                 if (s) return s;
             }
@@ -480,25 +475,23 @@ Item {
         let targetName = (target && target.name) ? String(target.name) : (typeof screen === "string" ? String(screen).trim() : "");
 
         try {
-            if (typeof ToplevelManager !== "undefined") {
-                let active = ToplevelManager.activeToplevel;
-                if (active && active.fullscreen) {
-                    if (active.screens && active.screens.length > 0) {
-                        if (!target && targetName === "") return true;
-                        for (let i = 0; i < active.screens.length; i++) {
-                            let s = active.screens[i];
-                            if (s === target || (targetName !== "" && s && s.name === targetName)) {
-                                return true;
-                            }
-                        }
-                    } else {
-                        if (!target && targetName === "") return true;
-                        let allScreens = _screensList();
-                        if (allScreens.length <= 1) return true;
-                        let foc = focusedScreen();
-                        if (foc && (foc === target || (targetName !== "" && foc.name === targetName))) {
+            let active = ToplevelManager.activeToplevel;
+            if (active && active.fullscreen) {
+                if (active.screens && active.screens.length > 0) {
+                    if (!target && targetName === "") return true;
+                    for (let i = 0; i < active.screens.length; i++) {
+                        let s = active.screens[i];
+                        if (s === target || (targetName !== "" && s && s.name === targetName)) {
                             return true;
                         }
+                    }
+                } else {
+                    if (!target && targetName === "") return true;
+                    let allScreens = _screensList();
+                    if (allScreens.length <= 1) return true;
+                    let foc = focusedScreen();
+                    if (foc && (foc === target || (targetName !== "" && foc.name === targetName))) {
+                        return true;
                     }
                 }
             }
@@ -667,7 +660,7 @@ Item {
                     Hyprland.dispatch("workspace " + wsId);
                 }
             } else {
-                Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.focus({ workspace = " + wsId + " })' 2>/dev/null)\" = ok ] || hyprctl dispatch workspace " + wsId]);
+                Quickshell.execDetached(["bash", "-c", "[ \"$(hyprctl dispatch \"$1\" 2>/dev/null)\" = ok ] || hyprctl dispatch workspace \"$2\"", "_", "hl.dsp.focus({ workspace = " + wsId + " })", String(wsId)]);
             }
         }
     }
@@ -759,25 +752,33 @@ Item {
         return "echo '[]'";
     }
 
+    function _hyprMonitorCommand(luaCmd, keyword) {
+        return [
+            "bash", "-c",
+            "out=$(hyprctl eval \"$1\" 2>/dev/null); case \"$out\" in *error*|*unknown*|*invalid*) hyprctl keyword monitor \"$2\" ;; *ok*) ;; *) hyprctl keyword monitor \"$2\" ;; esac",
+            "_", luaCmd, keyword
+        ];
+    }
+
     function outputEnableCommand(name, enabled, modeStr, scaleVal, posX, posY) {
-        if (!name) return "";
+        if (!name) return [];
         if (root.name === "niri") {
-            return "niri msg output " + _shellQuote(name) + (enabled ? " on" : " off");
+            return ["niri", "msg", "output", name, enabled ? "on" : "off"];
         }
         if (root.name === "driftwm") {
-            return "command -v wlr-randr >/dev/null 2>&1 && wlr-randr --output " + _shellQuote(name) + (enabled ? " --on" : " --off") + " || true";
+            return ["bash", "-c", "command -v wlr-randr >/dev/null 2>&1 && wlr-randr --output \"$1\" \"$2\" || true", "_", name, enabled ? "--on" : "--off"];
         }
         if (root.name === "sway") {
-            return "swaymsg output " + _shellQuote(name) + (enabled ? " enable" : " disable");
+            return ["swaymsg", "output", name, enabled ? "enable" : "disable"];
         }
         if (root.name === "mango") {
             let act = enabled ? "enable_monitor," : "disable_monitor,";
-            return "(command -v wlr-randr >/dev/null 2>&1 && wlr-randr --output " + _shellQuote(name) + (enabled ? " --on" : " --off") + ") || mmsg dispatch " + _shellQuote(act + name);
+            return ["bash", "-c", "(command -v wlr-randr >/dev/null 2>&1 && wlr-randr --output \"$1\" \"$2\") || mmsg dispatch \"$3\"", "_", name, enabled ? "--on" : "--off", act + name];
         }
         if (root.name === "umbriel") {
             let cfgVal = enabled ? "true" : "false";
             let act = enabled ? "output-enable" : "output-disable";
-            return "umbriel config set " + _shellQuote('output."' + name + '".enabled') + " " + cfgVal + " 2>/dev/null; umbriel msg " + act + " " + _shellQuote(name) + " 2>/dev/null || true";
+            return ["bash", "-c", "umbriel config set \"$1\" \"$2\" 2>/dev/null; umbriel msg \"$3\" \"$4\" 2>/dev/null || umbriel msg \"$3:$4\" 2>/dev/null || true", "_", 'output."' + name + '".enabled', cfgVal, act, name];
         }
         if (root.name === "hyprland") {
             let safeName = String(name).replace(/"/g, '\\"');
@@ -788,34 +789,34 @@ Item {
                 let posStr = hasPos ? (Math.round(Number(posX)) + "x" + Math.round(Number(posY))) : "auto";
                 let safeMode = String(mode).replace(/"/g, '\\"');
                 let luaCmd = 'hl.monitor({ output = "' + safeName + '", mode = "' + safeMode + '", position = "' + posStr + '", scale = ' + sc.toString() + ', disabled = false }); return "ok"';
-                return "out=$(hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null); case \"$out\" in *error*|*unknown*|*invalid*) hyprctl keyword monitor " + _shellQuote(name + "," + mode + "," + posStr + "," + sc.toString()) + " ;; *ok*) ;; *) hyprctl keyword monitor " + _shellQuote(name + "," + mode + "," + posStr + "," + sc.toString()) + " ;; esac";
+                return _hyprMonitorCommand(luaCmd, name + "," + mode + "," + posStr + "," + sc.toString());
             }
             let luaCmd = 'hl.monitor({ output = "' + safeName + '", disabled = true }); return "ok"';
-            return "out=$(hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null); case \"$out\" in *error*|*unknown*|*invalid*) hyprctl keyword monitor " + _shellQuote(name + ",disable") + " ;; *ok*) ;; *) hyprctl keyword monitor " + _shellQuote(name + ",disable") + " ;; esac";
+            return _hyprMonitorCommand(luaCmd, name + ",disable");
         }
-        return "";
+        return [];
     }
 
     function outputScaleCommand(name, scale, modeStr) {
-        if (!name || !scale) return "";
+        if (!name || !scale) return [];
         let sc = String(scale);
         if (root.name === "niri") {
-            return "niri msg output " + _shellQuote(name) + " scale " + _shellQuote(sc);
+            return ["niri", "msg", "output", name, "scale", sc];
         }
         if (root.name === "sway") {
-            return "swaymsg output " + _shellQuote(name) + " scale " + _shellQuote(sc);
+            return ["swaymsg", "output", name, "scale", sc];
         }
         if (root.name === "umbriel") {
-            return "umbriel config set " + _shellQuote('output."' + name + '".scale') + " " + _shellQuote(sc);
+            return ["umbriel", "config", "set", 'output."' + name + '".scale', sc];
         }
         if (root.name === "hyprland") {
             let mode = modeStr || "preferred";
             let safeName = String(name).replace(/"/g, '\\"');
             let safeMode = String(mode).replace(/"/g, '\\"');
             let luaCmd = 'hl.monitor({ output = "' + safeName + '", mode = "' + safeMode + '", position = "auto", scale = ' + sc + ' }); return "ok"';
-            return "out=$(hyprctl eval " + _shellQuote(luaCmd) + " 2>/dev/null); case \"$out\" in *error*|*unknown*|*invalid*) hyprctl keyword monitor " + _shellQuote(name + "," + mode + ",auto," + sc) + " ;; *ok*) ;; *) hyprctl keyword monitor " + _shellQuote(name + "," + mode + ",auto," + sc) + " ;; esac";
+            return _hyprMonitorCommand(luaCmd, name + "," + mode + ",auto," + sc);
         }
-        return "";
+        return [];
     }
 
     function switchKeyboardLayout() {
@@ -925,7 +926,7 @@ Item {
     }
 
     Connections {
-        target: (root._ready && typeof ToplevelManager !== "undefined") ? ToplevelManager : null
+        target: root._ready ? ToplevelManager : null
         function onActiveToplevelChanged() {
             root._syncActiveToplevelTarget();
             root._bumpFullscreen();

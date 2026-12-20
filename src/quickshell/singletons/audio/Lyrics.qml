@@ -37,12 +37,10 @@ Item {
     property var localCache: ({})
 
     function getMemCache() {
-        try {
-            if (typeof globalThis !== "undefined" && globalThis) {
-                if (!globalThis._serpantinumLyrics) globalThis._serpantinumLyrics = {};
-                return globalThis._serpantinumLyrics;
-            }
-        } catch(e) {}
+        if (typeof globalThis !== "undefined" && globalThis) {
+            if (!globalThis._serpantinumLyrics) globalThis._serpantinumLyrics = {};
+            return globalThis._serpantinumLyrics;
+        }
         if (!root.localCache) root.localCache = {};
         return root.localCache;
     }
@@ -419,7 +417,7 @@ Item {
         try {
             saveLyricsProcess.path = root.cacheFilePath(key);
             saveLyricsProcess.save(parsedList);
-        } catch (e) {}
+        } catch (e) { console.warn("Lyrics: saving lyrics failed", e); }
     }
 
     readonly property var neteaseCreditRe: /^(?:作[词詞]|作曲|[编編]曲|制[作做]人?|[监監][制製]|混音(?:[师師])?|母[带帶](?:[处處]理|工程[师師]?)?|[录錄]音(?:[师師])?|和[声聲](?:[编編][写寫])?|[统統][筹籌]|策[划劃]|吉他|[贝貝]斯|[键鍵][盘盤]|人[声聲][编編][辑輯]|[词詞曲])\s*[:：]/
@@ -518,14 +516,12 @@ Item {
 
         let album = "";
         let length = 0;
-        try {
-            if (root.player && root.player.trackAlbum)
-                album = String(root.player.trackAlbum || "");
-            else if (root.player && root.player.metadata && root.player.metadata["xesam:album"])
-                album = String(root.player.metadata["xesam:album"] || "");
-            if (root.player && root.player.length)
-                length = Number(root.player.length) || 0;
-        } catch (e) {}
+        if (root.player && root.player.trackAlbum)
+            album = String(root.player.trackAlbum || "");
+        else if (root.player && root.player.metadata && root.player.metadata["xesam:album"])
+            album = String(root.player.metadata["xesam:album"] || "");
+        if (root.player && root.player.length)
+            length = Number(root.player.length) || 0;
 
         stopSearch();
         findProcess.pendingKey = requestKey;
@@ -542,7 +538,7 @@ Item {
         }
         try {
             cleanPath = decodeURIComponent(cleanPath);
-        } catch (e) {}
+        } catch (e) { console.warn("Lyrics: decoding the lyrics path failed", e); }
 
         stopFileRead();
         fileProcess.pendingKey = root.currentTrackKey;

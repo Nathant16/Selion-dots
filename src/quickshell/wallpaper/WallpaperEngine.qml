@@ -225,7 +225,7 @@ ShellRoot {
                             barWindow.originalFileName = "";
                             barWindow.stopA();
                             barWindow.stopB();
-                            Quickshell.execDetached(["bash", "-c", "rm -f '" + barWindow.wpStatePath + "' '" + barWindow.wpStatePath + "_name'"]);
+                            Quickshell.execDetached(["rm", "-f", barWindow.wpStatePath, barWindow.wpStatePath + "_name"]);
                         }
                     }
                 }
@@ -388,7 +388,7 @@ ShellRoot {
                                 barWindow.snapReadyB = true;
                                 barWindow.snapRevB++;
                             }
-                            if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                            if (typeof Matugen.generate === "function") {
                                 Matugen.generate(barWindow.wpSnapshotPath, "", "", videoSnapshotProcess.targetPath);
                             }
                         }
@@ -614,9 +614,7 @@ ShellRoot {
                         barWindow.transitionOriginY = 0.15 + Math.random() * 0.70;
                     }
 
-                    if (typeof DesktopMenuController !== "undefined") {
-                        DesktopMenuController.isMenuShuffle = false;
-                    }
+                    DesktopMenuController.isMenuShuffle = false;
 
                     let cleanPath = String(path).trim();
                     let slash = cleanPath.lastIndexOf("/");
@@ -641,7 +639,7 @@ ShellRoot {
                         videoSnapshotProcess.running = false;
                         videoSnapshotProcess.running = true;
                     } else {
-                        if (typeof Matugen !== "undefined" && typeof Matugen.generate === "function") {
+                        if (typeof Matugen.generate === "function") {
                             Matugen.generate(cleanPath);
                         }
                     }

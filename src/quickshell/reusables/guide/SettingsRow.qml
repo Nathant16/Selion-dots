@@ -68,7 +68,7 @@ Rectangle {
         for (let i = 0; i < groups.length; i++) {
             try {
                 if (groups[i] && typeof groups[i].releaseOpen === "function") groups[i].releaseOpen();
-            } catch (e) {}
+            } catch (e) { console.warn("SettingsRow: releasing a group failed", e); }
         }
     }
 

@@ -391,7 +391,7 @@ BarPillFaceBase {
                         hovered: batMouseArea.containsMouse
                         active: false
                         ringAlways: root.batLow
-                        running: root.isFaceVisible
+                        running: root.isFaceVisible && root.barShown
                         mirrored: I18n.rtl
                         seed: 53
                         bulbColor: root.festiveBulb
@@ -608,7 +608,7 @@ BarPillFaceBase {
                         hovered: sideBatMouseArea.containsMouse
                         active: false
                         ringAlways: root.batLow
-                        running: root.isFaceVisible
+                        running: root.isFaceVisible && root.barShown
                         mirrored: I18n.rtl
                         seed: 53
                         bulbColor: root.festiveBulb

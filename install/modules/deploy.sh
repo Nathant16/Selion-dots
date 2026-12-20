@@ -710,37 +710,39 @@ configure_keyboard_layout() {
     esac
 
     echo -e "\e[36m[ INFO ]\e[0m Configuring keyboard layout ($layout, $toggle)..."
+    local cfg_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    cfg_home="${cfg_home%/}"
 
     # Hyprland
-    local hypr_input="$HOME/.config/hypr/default/input.lua"
+    local hypr_input="$cfg_home/hypr/default/input.lua"
     if [ -f "$hypr_input" ]; then
         sed -i -E "s/kb_layout = \"[^\"]*\"/kb_layout = \"$layout\"/" "$hypr_input" 2>/dev/null || true
         sed -i -E "s/kb_options = \"[^\"]*\"/kb_options = \"$xkb_opts\"/" "$hypr_input" 2>/dev/null || true
     fi
 
     # Sway
-    local sway_input="$HOME/.config/sway/default/input"
+    local sway_input="$cfg_home/sway/default/input"
     if [ -f "$sway_input" ]; then
         sed -i -E "s/xkb_layout \"[^\"]*\"/xkb_layout \"$layout\"/" "$sway_input" 2>/dev/null || true
         sed -i -E "s/xkb_options \"[^\"]*\"/xkb_options \"$xkb_opts\"/" "$sway_input" 2>/dev/null || true
     fi
 
     # Niri
-    local niri_input="$HOME/.config/niri/default/input.kdl"
+    local niri_input="$cfg_home/niri/default/input.kdl"
     if [ -f "$niri_input" ]; then
         sed -i -E "s/layout \"[^\"]*\"/layout \"$layout\"/" "$niri_input" 2>/dev/null || true
         sed -i -E "s/options \"[^\"]*\"/options \"$xkb_opts\"/" "$niri_input" 2>/dev/null || true
     fi
 
     # Mango
-    local mango_input="$HOME/.config/mango/default/input.conf"
+    local mango_input="$cfg_home/mango/default/input.conf"
     if [ -f "$mango_input" ]; then
         sed -i -E "s/xkb_rules_layout=[^[:space:]]*/xkb_rules_layout=$layout/" "$mango_input" 2>/dev/null || true
         sed -i -E "s/xkb_rules_options=[^[:space:]]*/xkb_rules_options=$xkb_opts/" "$mango_input" 2>/dev/null || true
     fi
 
     # DriftWM
-    local drift_config="$HOME/.config/driftwm/config.toml"
+    local drift_config="$cfg_home/driftwm/config.toml"
     if [ -f "$drift_config" ]; then
         sed -i -E "s/^layout = \"[^\"]*\"/layout = \"$layout\"/" "$drift_config" 2>/dev/null || true
         if ! grep -q '"shift+alt"' "$drift_config" 2>/dev/null; then
@@ -752,7 +754,7 @@ configure_keyboard_layout() {
     fi
 
     # Umbriel
-    local umbriel_input="$HOME/.config/umbriel/config/input.toml"
+    local umbriel_input="$cfg_home/umbriel/config/input.toml"
     if [ -f "$umbriel_input" ]; then
         sed -i -E "s/^layout = \"[^\"]*\"/layout = \"$layout\"/" "$umbriel_input" 2>/dev/null || true
         sed -i -E "s/^options = \"[^\"]*\"/options = \"$xkb_opts\"/" "$umbriel_input" 2>/dev/null || true
@@ -989,6 +991,42 @@ deploy_compositor_config() {
     fi
 }
 
+read_keyboard_layout() {
+    local core="$1" json
+    DETECTED_KEYMAP=()
+    [ -x "$core" ] || core="$(command -v serpantinum-core)" || return 0
+    json="$("$core" keymap 2>/dev/null)" || return 0
+    jq -e '[.layout, .variant, .options] | all(test("^[A-Za-z0-9_,:/()+.-]*$")) and .[0] != ""' <<< "$json" >/dev/null 2>&1 || return 0
+    mapfile -t DETECTED_KEYMAP < <(jq -r '.layout, .variant, .options, (.unmatched | join(", "))' <<< "$json")
+}
+
+write_keyboard_layout() {
+    local comp="$1" config_dir="$2"
+    local layout="${DETECTED_KEYMAP[0]:-}" variant="${DETECTED_KEYMAP[1]:-}" options="${DETECTED_KEYMAP[2]:-}"
+    [ -n "$layout" ] || return 0
+
+    local file prefix=""
+    case "$comp" in
+        hyprland) file="default/input.lua"; prefix="kb_" ;;
+        niri) file="default/input.kdl" ;;
+        sway) file="default/input"; prefix="xkb_" ;;
+        mango) file="default/input.conf"; prefix="xkb_rules_" ;;
+        umbriel) file="config/input.toml" ;;
+        *) return 0 ;;
+    esac
+    [ -f "$config_dir/$file" ] || return 0
+
+    [[ ",$options" == *",grp:"* ]] || options="${options:+$options,}grp:alt_shift_toggle"
+
+    local line="^([[:space:]]*)${prefix}layout([[:space:]=]+\"?)(us|us,ru)(\"?,?)\$"
+    local written="\\1${prefix}layout\\2${layout}\\4"
+    [ -z "$variant" ] || written+="\\n\\1${prefix}variant\\2${variant}\\4"
+    sed -i -E \
+        -e "s@$line@$written@" \
+        -e "s@^([[:space:]]*${prefix}options[[:space:]=]+\"?)grp:alt_shift_toggle(\"?,?)\$@\\1${options}\\2@" \
+        "$config_dir/$file"
+}
+
 deploy_package() {
     local REPO_ROOT="$1"
     local OLD_COMMIT="$2"
@@ -1030,6 +1068,10 @@ deploy_package() {
     )
     if [[ "$INSTALL_STATE" == "fresh" ]]; then
         deploy_args+=(--fresh)
+    fi
+
+    if [ "$is_update" != "true" ]; then
+        read_keyboard_layout "$libexec_dir/serpantinum-core"
     fi
 
     python3 -I "$REPO_ROOT/src/scripts/update/engine.py" "${deploy_args[@]}" >/dev/null
@@ -1098,8 +1140,18 @@ deploy_package() {
                 if [ -n "$saved_drift_outputs" ] && [ -f "$TARGET_CONFIG_DIR/config.toml" ]; then
                     _inject_driftwm_outputs "$TARGET_CONFIG_DIR/config.toml" "$saved_drift_outputs"
                 fi
+                if [ -z "${KEYBOARD_LAYOUT:-}" ] && [ -z "${KEYBOARD_TOGGLE:-}" ]; then
+                    write_keyboard_layout "$comp" "$TARGET_CONFIG_DIR"
+                fi
             fi
         done
+
+        if [ -z "${KEYBOARD_LAYOUT:-}" ] && [ -z "${KEYBOARD_TOGGLE:-}" ] && [ -n "${DETECTED_KEYMAP[0]:-}" ]; then
+            echo "  $(t "osd.keyboard_layout"): ${DETECTED_KEYMAP[0]}${DETECTED_KEYMAP[1]:+ (${DETECTED_KEYMAP[1]})}"
+            if [ -n "${DETECTED_KEYMAP[3]:-}" ]; then
+                echo -e "\e[33m[ WARN ]\e[0m $(t "installer.deploy.keyboard_options_lost" "options=${DETECTED_KEYMAP[3]}")"
+            fi
+        fi
     fi
 
     if [ "$IS_REINSTALL" != "true" ] && [ -f "$CURRENT_TREE/src/scripts/system/monitor_manager.py" ]; then
@@ -1369,7 +1421,9 @@ EOF_WLR_ENV
         fi
     fi
 
-    configure_keyboard_layout "${KEYBOARD_LAYOUT:-us,ru}" "${KEYBOARD_TOGGLE:-alt_shift}"
+    if [ "$is_update" != "true" ] && { [ -n "${KEYBOARD_LAYOUT:-}" ] || [ -n "${KEYBOARD_TOGGLE:-}" ]; }; then
+        configure_keyboard_layout "${KEYBOARD_LAYOUT:-us,ru}" "${KEYBOARD_TOGGLE:-alt_shift}"
+    fi
     configure_driftwm_bookmarks "${COMPOSITORS[@]}"
     setup_pam_service
 }

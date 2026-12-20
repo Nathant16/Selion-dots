@@ -374,7 +374,7 @@ GuideTab {
         for (let i = 0; widgets && i < widgets.length; i++) {
             let w = widgets[i];
             let typeStr = w.type || w.wType || "time";
-            let defSize = (typeof WidgetRegistry !== "undefined" && typeof WidgetRegistry.defaultSize === "function")
+            let defSize = (typeof WidgetRegistry.defaultSize === "function")
                 ? WidgetRegistry.defaultSize(typeStr)
                 : ({ w: 250, h: 120 });
             let isStretchW = !!(w.stretchWidth || w.wStretchWidth);
@@ -875,7 +875,7 @@ GuideTab {
                     }));
                     presetsTabRoot.applySystemPresetsList(list);
                     PresetsCache.systemPresets = list;
-                } catch (e) {}
+                } catch (e) { console.warn("GeneralPresetsTab: parsing system presets failed", e); }
             }
         }
     }
@@ -898,7 +898,7 @@ GuideTab {
                         PresetsCache.presets = list;
                         PresetsCache.raw = out;
                         pruneCaches(list);
-                    } catch (e) {}
+                    } catch (e) { console.warn("GeneralPresetsTab: parsing presets failed", e); }
                 }
             }
             let ps = run.postSave;
@@ -1167,9 +1167,7 @@ GuideTab {
                     copyBtnPopAnim.restart();
                     flashOpacity = 0.18;
                     copyBtnFlashAnim.restart();
-                    if (typeof Sounds !== "undefined") {
-                        Sounds.playSfx("reusables/clickbutton/click.wav");
-                    }
+                    Sounds.playSfx("reusables/clickbutton/click.wav");
                     copySequence.restart();
                 }
 

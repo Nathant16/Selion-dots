@@ -172,7 +172,7 @@ Item {
     }
 
     readonly property var displayNotesList: {
-        let dummy = (typeof I18n !== "undefined" ? I18n.currentLang : "");
+        let dummy = I18n.currentLang;
         let raw = root.notesList || [];
         if (root.dateFilterEnabled) {
             let filtered = NotesFormat.notesForDate(raw, root.filterYear, root.filterMonth, root.filterDay);
@@ -248,7 +248,7 @@ Item {
     }
 
     function formatRelativeTime(timestamp) {
-        let fmt = (typeof Config !== "undefined" && Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm";
+        let fmt = (Config.rawSettings && Config.rawSettings.bar && Config.rawSettings.bar.time && Config.rawSettings.bar.time.format !== undefined) ? Config.rawSettings.bar.time.format : "HH:mm";
         return NotesFormat.formatRelativeTime(timestamp, I18n, fmt);
     }
 

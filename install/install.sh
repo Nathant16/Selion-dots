@@ -391,7 +391,7 @@ configure_ski_defaults
 
 setup_services
 setup_hibernation
-hand_over_from_easyeffects
+start_audio_engine
 hand_over_from_cliphist
 setup_sddm "$PROJECT_ROOT" "$INSTALL_STATE" "$IS_REINSTALL"
 FINAL_SYS_REV=""
@@ -403,6 +403,7 @@ restart_serpantinumd_if_running "$HOME/.local/share/serpantinum"
 
 if [[ "$INSTALL_STATE" == "legacy" || "$INSTALL_STATE" == "fresh" || "$IS_REINSTALL" == true ]]; then
     rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/first_launch.done" "$HOME/.local/state/serpantinum/first_launch.done" "$HOME/.local/state/quickshell/first_launch.done"
+    touch "${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/first-launch-checked"
 fi
 
 if [ "$ENABLE_TELEMETRY" = true ] && [ -f "$MODULES_DIR/telemetry.sh" ]; then

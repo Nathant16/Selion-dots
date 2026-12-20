@@ -431,13 +431,11 @@ Item {
 
             onPressed: {
                 if (!root.isTriggered) {
-                    if (root.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                    if (root.chargingSoundHandle !== -1) {
                         Sounds.stopSfx(root.chargingSoundHandle);
                         root.chargingSoundHandle = -1;
                     }
-                    if (typeof Sounds !== "undefined") {
-                        root.chargingSoundHandle = Sounds.playUntilStopped("reusables/fillbutton/charge_loop.wav", 0.6, false);
-                    }
+                    root.chargingSoundHandle = Sounds.playUntilStopped("reusables/fillbutton/charge_loop.wav", 0.6, false);
                     drainAnim.stop();
                     fillAnim.start();
                 }
@@ -445,7 +443,7 @@ Item {
 
             onReleased: {
                 if (!root.isTriggered && root.fillLevel < 1.0) {
-                    if (root.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                    if (root.chargingSoundHandle !== -1) {
                         Sounds.stopSfx(root.chargingSoundHandle);
                         root.chargingSoundHandle = -1;
                     }
@@ -456,7 +454,7 @@ Item {
 
             onCanceled: {
                 if (!root.isTriggered && root.fillLevel < 1.0) {
-                    if (root.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                    if (root.chargingSoundHandle !== -1) {
                         Sounds.stopSfx(root.chargingSoundHandle);
                         root.chargingSoundHandle = -1;
                     }
@@ -477,13 +475,11 @@ Item {
                 root.isTriggered = true;
                 root.flashOpacity = 0.5;
                 btnPopAnim.start();
-                if (root.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+                if (root.chargingSoundHandle !== -1) {
                     Sounds.stopSfx(root.chargingSoundHandle);
                     root.chargingSoundHandle = -1;
                 }
-                if (typeof Sounds !== "undefined") {
-                    Sounds.playSfx("reusables/fillbutton/button.wav");
-                }
+                Sounds.playSfx("reusables/fillbutton/button.wav");
                 btnFlashAnim.start();
                 root.triggered();
                 if (root.autoResetTimeout > 0) {
@@ -503,7 +499,7 @@ Item {
     }
 
     Component.onDestruction: {
-        if (root.chargingSoundHandle !== -1 && typeof Sounds !== "undefined") {
+        if (root.chargingSoundHandle !== -1) {
             Sounds.stopSfx(root.chargingSoundHandle);
             root.chargingSoundHandle = -1;
         }

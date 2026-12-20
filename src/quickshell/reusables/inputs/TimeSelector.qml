@@ -184,10 +184,10 @@ Item {
         }
     }
 
-    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Left"; onActivated: { root.activeSegment = Math.max(0, root.activeSegment - 1); root.segmentChanged(root.activeSegment); root.pulseActiveSegment(); if (typeof Sounds !== "undefined") Sounds.playSfx(root.switchSound); } }
-    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Right"; onActivated: { let maxSeg = root.showSeconds ? 2 : 1; root.activeSegment = Math.min(maxSeg, root.activeSegment + 1); root.segmentChanged(root.activeSegment); root.pulseActiveSegment(); if (typeof Sounds !== "undefined") Sounds.playSfx(root.switchSound); } }
-    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Up"; onActivated: { root.adjustSegment(1); root.pulseActiveSegment(); if (typeof Sounds !== "undefined") Sounds.playSfx(root.tickSound); } }
-    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Down"; onActivated: { root.adjustSegment(-1); root.pulseActiveSegment(); if (typeof Sounds !== "undefined") Sounds.playSfx(root.tickSound); } }
+    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Left"; onActivated: { root.activeSegment = Math.max(0, root.activeSegment - 1); root.segmentChanged(root.activeSegment); root.pulseActiveSegment(); Sounds.playSfx(root.switchSound); } }
+    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Right"; onActivated: { let maxSeg = root.showSeconds ? 2 : 1; root.activeSegment = Math.min(maxSeg, root.activeSegment + 1); root.segmentChanged(root.activeSegment); root.pulseActiveSegment(); Sounds.playSfx(root.switchSound); } }
+    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Up"; onActivated: { root.adjustSegment(1); root.pulseActiveSegment(); Sounds.playSfx(root.tickSound); } }
+    Shortcut { enabled: root.enabled && root.isActive && !root.isEditing; sequence: "Down"; onActivated: { root.adjustSegment(-1); root.pulseActiveSegment(); Sounds.playSfx(root.tickSound); } }
 
     component TimerSegment : Item {
         id: segRoot
@@ -309,7 +309,7 @@ Item {
                 if (!root.enabled) return;
                 segRoot.segmentClicked();
                 segRoot.pulse();
-                if (typeof Sounds !== "undefined") Sounds.playSfx(root.clickSound);
+                Sounds.playSfx(root.clickSound);
             }
 
             onDoubleClicked: {
@@ -330,7 +330,7 @@ Item {
                     root.segmentChanged(segRoot.segmentIndex);
                     root.adjustSegment(1);
                     segRoot.pulse();
-                    if (typeof Sounds !== "undefined") Sounds.playSfx(root.tickSound);
+                    Sounds.playSfx(root.tickSound);
                     wheelAccumulator -= threshold;
                 }
                 while (wheelAccumulator <= -threshold) {
@@ -338,7 +338,7 @@ Item {
                     root.segmentChanged(segRoot.segmentIndex);
                     root.adjustSegment(-1);
                     segRoot.pulse();
-                    if (typeof Sounds !== "undefined") Sounds.playSfx(root.tickSound);
+                    Sounds.playSfx(root.tickSound);
                     wheelAccumulator += threshold;
                 }
             }

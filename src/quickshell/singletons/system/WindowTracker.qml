@@ -67,7 +67,7 @@ RefCountedService {
             rawList = root._collectUmbrielWindows();
         } else if (Compositor.name === "hyprland" && typeof Hyprland !== "undefined" && Hyprland.toplevels && Hyprland.toplevels.values) {
             rawList = root._collectHyprlandWindows();
-        } else if (typeof ToplevelManager !== "undefined" && ToplevelManager.toplevels && ToplevelManager.toplevels.values) {
+        } else if (ToplevelManager.toplevels && ToplevelManager.toplevels.values) {
             rawList = root._collectWaylandWindows();
         }
 
@@ -197,7 +197,6 @@ RefCountedService {
 
     function _collectNiriWindows() {
         let list = [];
-        if (typeof NiriState === "undefined") return list;
 
         let wMap = NiriState.windowsMap || {};
         let wsMap = NiriState.workspacesMap || {};
@@ -458,7 +457,7 @@ RefCountedService {
             }
             return;
         }
-        Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.focus({ window = \"" + addr + "\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch focuswindow " + addr]);
+        Quickshell.execDetached(["bash", "-c", "[ \"$(hyprctl dispatch \"$1\" 2>/dev/null)\" = ok ] || hyprctl dispatch focuswindow \"$2\"", "_", "hl.dsp.focus({ window = \"" + addr + "\" })", String(addr)]);
     }
 
     function _closeHyprland(win) {
@@ -474,7 +473,7 @@ RefCountedService {
             }
             return;
         }
-        Quickshell.execDetached(["sh", "-c", "[ \"$(hyprctl dispatch 'hl.dsp.window.close({ window = \"" + addr + "\" })' 2>/dev/null)\" = ok ] || hyprctl dispatch closewindow " + addr]);
+        Quickshell.execDetached(["bash", "-c", "[ \"$(hyprctl dispatch \"$1\" 2>/dev/null)\" = ok ] || hyprctl dispatch closewindow \"$2\"", "_", "hl.dsp.window.close({ window = \"" + addr + "\" })", String(addr)]);
     }
 
     function focusWindow(win) {
@@ -563,7 +562,7 @@ RefCountedService {
         let nid = (typeof win === "object") ? win.nativeId : win;
         if (nid === undefined || nid === null || nid === "") return;
         let ws = (typeof win === "object" && win.workspaceLabel !== undefined) ? win.workspaceLabel : "";
-        if (!ws && typeof NiriState !== "undefined" && NiriState.windowsMap && NiriState.workspacesMap) {
+        if (!ws && NiriState.windowsMap && NiriState.workspacesMap) {
             let nw = NiriState.windowsMap[nid];
             if (nw && nw.workspace_id !== undefined) {
                 let nws = NiriState.workspacesMap[nw.workspace_id];
@@ -573,9 +572,9 @@ RefCountedService {
             }
         }
         if (ws) {
-            Quickshell.execDetached(["bash", "-c", "niri msg action focus-workspace \"" + ws + "\" && niri msg action focus-window --id " + nid]);
+            Quickshell.execDetached(["bash", "-c", "niri msg action focus-workspace \"$1\" && niri msg action focus-window --id \"$2\"", "_", ws, String(nid)]);
         } else {
-            Quickshell.execDetached(["bash", "-c", "niri msg action focus-window --id " + nid]);
+            Quickshell.execDetached(["niri", "msg", "action", "focus-window", "--id", String(nid)]);
         }
     }
 
@@ -583,21 +582,21 @@ RefCountedService {
         if (!win) return;
         let nid = (typeof win === "object") ? win.nativeId : win;
         if (nid === undefined || nid === null || nid === "") return;
-        Quickshell.execDetached(["bash", "-c", "niri msg action close-window --id " + nid]);
+        Quickshell.execDetached(["niri", "msg", "action", "close-window", "--id", String(nid)]);
     }
 
     function _focusSway(win) {
         if (!win) return;
         let nid = (typeof win === "object") ? win.nativeId : win;
         if (nid === undefined || nid === null || nid === "") return;
-        Quickshell.execDetached(["bash", "-c", "swaymsg '[con_id=" + nid + "] focus'"]);
+        Quickshell.execDetached(["swaymsg", "[con_id=" + nid + "] focus"]);
     }
 
     function _closeSway(win) {
         if (!win) return;
         let nid = (typeof win === "object") ? win.nativeId : win;
         if (nid === undefined || nid === null || nid === "") return;
-        Quickshell.execDetached(["bash", "-c", "swaymsg '[con_id=" + nid + "] kill'"]);
+        Quickshell.execDetached(["swaymsg", "[con_id=" + nid + "] kill"]);
     }
 
     function _focusMango(win) {
@@ -629,13 +628,13 @@ RefCountedService {
     }
 
     Connections {
-        target: (typeof ToplevelManager !== "undefined" && ToplevelManager.toplevels) ? ToplevelManager.toplevels : null
+        target: ToplevelManager.toplevels ? ToplevelManager.toplevels : null
         enabled: root.active
         function onValuesChanged() { root._requestRebuild(); }
     }
 
     Connections {
-        target: (typeof ToplevelManager !== "undefined") ? ToplevelManager : null
+        target: ToplevelManager
         enabled: root.active
         function onActiveToplevelChanged() { root._requestRebuild(); }
     }
@@ -668,7 +667,7 @@ RefCountedService {
     }
 
     Connections {
-        target: (Compositor.name === "niri" && typeof NiriState !== "undefined") ? NiriState : null
+        target: (Compositor.name === "niri") ? NiriState : null
         enabled: root.active && Compositor.name === "niri"
         function onWindowsUpdated() { root._requestRebuild(); }
         function onWindowsMapChanged() { root._requestRebuild(); }

@@ -154,7 +154,7 @@ HostedPanel {
                         }
                         root.localDeviceIcon = d.deviceIcon || "󰓃";
                         root.localDeviceName = d.deviceName || "Speaker";
-                    } catch(e) {}
+                    } catch (e) { console.warn("MusicPlayerState: parsing player art data failed", e); }
                 }
             }
         }
@@ -192,7 +192,7 @@ HostedPanel {
 
     property var borderColors: {
         var defaultColors = [ThemeBackend.mauve || "#cba6f7", ThemeBackend.blue || "#89b4fa", ThemeBackend.red || "#f38ba8", ThemeBackend.mauve || "#cba6f7"];
-        var gradSource = root.activeGrad || (typeof MprisController !== "undefined" ? MprisController.grad : "");
+        var gradSource = root.activeGrad || MprisController.grad;
         if (!gradSource) return defaultColors;
         
         var hexRegex = /#[0-9a-fA-F]{6}/g;
@@ -210,7 +210,7 @@ HostedPanel {
     property color bc4: borderColors[3] || ThemeBackend.mauve || "#cba6f7"
 
     property color dynamicTextColor: {
-        var rawCol = root.activeTextColor || (typeof MprisController !== "undefined" ? MprisController.textColor : "");
+        var rawCol = root.activeTextColor || MprisController.textColor;
         if (rawCol) {
             let c = String(rawCol).trim();
             let match = c.match(/^(#[0-9a-fA-F]{6})/);

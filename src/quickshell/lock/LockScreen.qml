@@ -121,7 +121,7 @@ FocusScope {
         }
         if (isNaN(hour)) return str;
 
-        if (typeof DateTime !== "undefined" && DateTime.is12Hour) {
+        if (DateTime.is12Hour) {
             let period = hour >= 12 ? "PM" : "AM";
             let h12 = hour % 12;
             if (h12 === 0) h12 = 12;
@@ -170,7 +170,7 @@ FocusScope {
             return;
         }
 
-        let ch = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now.getHours() : new Date().getHours();
+        let ch = DateTime.now ? DateTime.now.getHours() : new Date().getHours();
         let bestIdx = 0;
         let minDiff = 999;
         for (let i = 0; i < allHourly.length; i++) {
@@ -209,7 +209,7 @@ FocusScope {
     onWeatherFullDataChanged: updateForecastData()
 
     Connections {
-        target: typeof DateTime !== "undefined" ? DateTime : null
+        target: DateTime
         function onHourChanged() {
             lockScreenRoot.updateForecastData();
         }
@@ -501,9 +501,6 @@ FocusScope {
     property real diskUsagePercent: rawDisk
     Behavior on diskUsagePercent { enabled: lockScreenRoot.wingsReveal > 0.98; NumberAnimation { duration: 800; easing.type: Easing.OutQuint } }
 
-    property string diskUsedText: SysData.diskGb > 0 ? (SysData.diskGb.toFixed(1) + "G") : "..."
-    property string diskTotalText: SysData.diskTotalGb > 0 ? (SysData.diskTotalGb.toFixed(1) + "G") : ""
-
     Timer {
         id: introStartDelayTimerItem
         interval: 100
@@ -557,7 +554,7 @@ FocusScope {
                 lockScreenRoot.contentReveal = 1.0;
                 lockScreenRoot.restoreFocus();
                 if (typeof clockModule !== "undefined") {
-                    clockModule.currentTime = (typeof DateTime !== "undefined" && DateTime.now) ? DateTime.now : new Date();
+                    clockModule.currentTime = DateTime.now ? DateTime.now : new Date();
                 }
             }
         }

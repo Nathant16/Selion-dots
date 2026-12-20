@@ -440,7 +440,7 @@ Item {
 
     function loadSearchCache(raw) {
         let data = null;
-        try { data = JSON.parse(raw); } catch(e) {}
+        try { if (raw && String(raw).trim() !== "") data = JSON.parse(raw); } catch (e) { console.warn("GuidePopup: parsing search cache failed", e); }
         if (!data || data.stamp !== searchCacheStamp || !Array.isArray(data.items)) return;
         for (let i = 0; i < data.items.length; i++) {
             let item = normalizeSearchEntry(data.items[i]);
@@ -650,21 +650,19 @@ Item {
 
     function ensureSearchItemVisible(itemObj) {
         if (!itemObj || !contentArea.searchResults) return;
-        try {
-            let mapped = itemObj.mapToItem(contentArea.searchResults.column, 0, 0);
-            let itemY = mapped.y;
-            let itemH = itemObj.height;
-            let viewTop = contentArea.searchResults.contentY;
-            let viewHeight = contentArea.searchResults.height;
-            let viewBottom = viewTop + viewHeight;
+        let mapped = itemObj.mapToItem(contentArea.searchResults.column, 0, 0);
+        let itemY = mapped.y;
+        let itemH = itemObj.height;
+        let viewTop = contentArea.searchResults.contentY;
+        let viewHeight = contentArea.searchResults.height;
+        let viewBottom = viewTop + viewHeight;
 
-            if (itemY < viewTop) {
-                contentArea.searchResults.contentY = Math.max(0, itemY - root.s(8));
-            } else if (itemY + itemH > viewBottom) {
-                let maxScroll = Math.max(0, contentArea.searchResults.contentHeight - viewHeight);
-                contentArea.searchResults.contentY = Math.min(maxScroll, itemY + itemH - viewHeight + root.s(8));
-            }
-        } catch(e) {}
+        if (itemY < viewTop) {
+            contentArea.searchResults.contentY = Math.max(0, itemY - root.s(8));
+        } else if (itemY + itemH > viewBottom) {
+            let maxScroll = Math.max(0, contentArea.searchResults.contentHeight - viewHeight);
+            contentArea.searchResults.contentY = Math.min(maxScroll, itemY + itemH - viewHeight + root.s(8));
+        }
     }
 
     function ensureTabVisible(idx) {
@@ -720,7 +718,7 @@ Item {
         highlightTimer.restart();
 
         if (typeof item.onSelected === "function") {
-            try { item.onSelected(); } catch(e) {}
+            try { item.onSelected(); } catch (e) { console.warn("GuidePopup: search item onSelected failed", e); }
         }
         closeSearch();
     }
@@ -865,7 +863,7 @@ Item {
         root.dismissRequested();
         if (typeof masterWindow !== "undefined" && masterWindow.switchWidget) {
             masterWindow.switchWidget("hidden", "");
-        } else if (typeof ShellRouter !== "undefined" && typeof ShellRouter.close === "function") {
+        } else if (typeof ShellRouter.close === "function") {
             ShellRouter.close("guide");
         }
     }
@@ -1316,7 +1314,7 @@ Item {
                         root.gotoTab(val);
                     }
                 }
-            } catch(e) {}
+            } catch (e) { console.warn("GuidePopup: restoring the last tab failed", e); }
         }
     }
 

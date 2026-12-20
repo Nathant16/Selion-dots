@@ -104,7 +104,7 @@ Item {
         try {
             let data = JSON.parse(txt);
             if (Array.isArray(data)) root.notesList = data.filter(n => n && n.id !== undefined);
-        } catch (e) {}
+        } catch (e) { console.warn("NotesFace: parsing notes failed", e); }
     }
 
     function beginViewing(noteItem) {

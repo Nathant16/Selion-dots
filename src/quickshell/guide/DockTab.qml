@@ -247,9 +247,7 @@ GuideTab {
                                 onClicked: {
                                     let nextEditing = !dockTabRoot.currentEditing;
                                     dockTabRoot.updateDockSetting("editing", nextEditing);
-                                    if (typeof Sounds !== "undefined") {
-                                        Sounds.playSfx(nextEditing ? "guide/barconfig/out.wav" : "guide/barconfig/in.wav");
-                                    }
+                                    Sounds.playSfx(nextEditing ? "guide/barconfig/out.wav" : "guide/barconfig/in.wav");
                                     dockTabRoot.rootObj.dismissHost();
                                 }
                             }

@@ -1571,7 +1571,7 @@ HostedPanel {
                         searchMetaReader.reload();
                     }
                 }
-            } catch(e) {}
+            } catch (e) { console.warn("WallpaperPicker: restoring search state failed", e); }
         }
     }
 
@@ -1604,7 +1604,7 @@ HostedPanel {
                         window.appendSearchBatch(data.items);
                     }
                 }
-            } catch(e) {}
+            } catch (e) { console.warn("WallpaperPicker: parsing search metadata failed", e); }
         }
     }
 
@@ -1642,7 +1642,7 @@ HostedPanel {
                     (data.showSelion === undefined || Boolean(data.showSelion) === window.showSelionWallpapers)) {
                     window.loadIndexData(data);
                 }
-            } catch(e) {}
+            } catch (e) { console.warn("WallpaperPicker: parsing wallpaper index failed", e); }
         }
     }
 
@@ -1664,7 +1664,7 @@ HostedPanel {
                     try {
                         let data = JSON.parse(trimmed);
                         window.loadIndexData(data);
-                    } catch(e) {}
+                    } catch (e) { console.warn("WallpaperPicker: parsing wallpaper index failed", e); }
                 }
             }
         }
@@ -3526,7 +3526,7 @@ HostedPanel {
     }
 
     Component.onCompleted: {
-        Quickshell.execDetached(["bash", "-c", "mkdir -p '" + decodeURIComponent(window.searchDir.replace("file://", "")) + "'"]);
+        Quickshell.execDetached(["mkdir", "-p", decodeURIComponent(window.searchDir.replace("file://", ""))]);
 
         searchStateReader.path = Caching.getCacheDir("wallpaper") + "/search_state.json";
         searchMetaReader.path = window.searchRunDir + "/search_meta.json";

@@ -49,7 +49,7 @@ Item {
 
     readonly property var pickerStyles: ["classic", "grid", "gallery"]
     readonly property string pickerStyle: {
-        let v = (typeof Config !== "undefined") ? Config.getSetting("wallpaperPicker.style", "classic") : "classic";
+        let v = Config.getSetting("wallpaperPicker.style", "classic");
         return root.pickerStyles.indexOf(v) !== -1 ? v : "classic";
     }
 
@@ -77,7 +77,7 @@ Item {
 
     function transitionSettings(): var {
         let d = root.defaultTransitionSettings;
-        let s = (typeof Config !== "undefined") ? Config.getSetting("wallpaperTransition", {}) : {};
+        let s = Config.getSetting("wallpaperTransition", {});
         if (!s || typeof s !== "object") s = {};
         let effects = {};
         for (let i = 0; i < root.transitionIds.length; i++) {

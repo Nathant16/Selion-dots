@@ -133,7 +133,7 @@ Item {
             id: applyOut
             onStreamFinished: {
                 let result = null;
-                try { result = JSON.parse(applyOut.text); } catch (e) {}
+                try { if (applyOut.text.trim() !== "") result = JSON.parse(applyOut.text); } catch (e) { console.warn("AppTheming: parsing apply result failed", e); }
                 root.applied(result);
             }
         }
@@ -153,6 +153,7 @@ Item {
         stdout: StdioCollector {
             id: listOut
             onStreamFinished: {
+                if (listOut.text.trim() === "") return;
                 try {
                     let data = JSON.parse(listOut.text);
                     if (data && Array.isArray(data.apps)) {
@@ -170,7 +171,7 @@ Item {
                             root._autoAppliedMissingKey = "";
                         }
                     }
-                } catch (e) {}
+                } catch (e) { console.warn("AppTheming: parsing app list failed", e); }
             }
         }
         onExited: {
@@ -199,7 +200,7 @@ Item {
             id: actionOut
             onStreamFinished: {
                 let data = null;
-                try { data = JSON.parse(actionOut.text); } catch (e) {}
+                try { if (actionOut.text.trim() !== "") data = JSON.parse(actionOut.text); } catch (e) { console.warn("AppTheming: parsing action result failed", e); }
                 if (data && data.ok) {
                     if (actionProcess.kind === "customize") root.openFolder(data.dir);
                     root.apply(true);

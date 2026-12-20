@@ -322,6 +322,9 @@ if [ "$COMMAND" == "start" ]; then
     STOP_REQUESTED=false
     LAUNCH_PID=""
     QS_PID=""
+    QS_START_TIME=""
+    START_COUNTED=false
+    CRASH_WINDOW="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
 
     stop_children() {
         local group
@@ -387,8 +390,26 @@ if [ "$COMMAND" == "start" ]; then
         [ -S "$sock" ]
     }
 
+    within_crash_window() {
+        [ -z "$QS_START_TIME" ] || [ $(( $(date +%s) - QS_START_TIME )) -lt "$CRASH_WINDOW" ]
+    }
+
+    mark_clean_stop() {
+        [ "$START_COUNTED" = true ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] || return 0
+        within_crash_window || return 0
+        : > "$UPDATE_STATE_DIR/clean_stop"
+    }
+
+    stopped_by_signal() {
+        case "$1" in
+            129|130|143) return 0 ;;
+        esac
+        return 1
+    }
+
     on_signal() {
         STOP_REQUESTED=true
+        mark_clean_stop
         cleanup
     }
 
@@ -406,6 +427,7 @@ if [ "$COMMAND" == "start" ]; then
             exec_current_daemon
         fi
         if [ -f "$UPDATE_STATE_DIR/activation.json" ]; then
+            START_COUNTED=true
             post_action="$(python3 -I "$ENGINE_PY" post-activate --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log" || echo "ok")"
             if [ "$post_action" = "rollback" ]; then
                 exec_current_daemon
@@ -421,6 +443,8 @@ if [ "$COMMAND" == "start" ]; then
     fi
 
     [ "$VERBOSE" = true ] && echo "$(t "daemon.launching")"
+
+    [ -f "$STATE_DIR_ROOT/first-launch-checked" ] || bash "$SERPANTINUM_DIR/scripts/first_launch.sh" --skip-if-already-used 8>&- 9>&- >/dev/null 2>&1
 
     # Hyprland moved IPC sockets to $XDG_RUNTIME_DIR/hypr; ensure /tmp/hypr compatibility symlink
     if [ -n "$XDG_RUNTIME_DIR" ] && [ -d "$XDG_RUNTIME_DIR/hypr" ] && [ ! -e "/tmp/hypr" ]; then
@@ -456,7 +480,6 @@ if [ "$COMMAND" == "start" ]; then
 
     (
         [ -f "$STATE_DIR_ROOT/niri-overview-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_niri_overview.sh"
-        [ -f "$STATE_DIR_ROOT/easyeffects-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_easyeffects.sh"
         [ -f "$STATE_DIR_ROOT/cliphist-migrated" ] || bash "$SERPANTINUM_DIR/scripts/migrate_cliphist.sh"
         [ -f "$SERPANTINUM_DIR/scripts/system/gpu_env.py" ] && python3 "$SERPANTINUM_DIR/scripts/system/gpu_env.py" --apply
         command -v serpantinum-audio >/dev/null 2>&1 && serpantinum-audio start
@@ -588,13 +611,19 @@ EOF
             SWEEP_PID=$!
         fi
 
+        QS_EXIT=0
         while kill -0 "$QS_PID" 2>/dev/null; do
             if [ -z "$SWEEP_PID" ]; then
                 wait "$QS_PID" 2>/dev/null
-                continue
+                QS_EXIT=$?
+                break
             fi
             wait -n "$QS_PID" "$SWEEP_PID" 2>/dev/null
-            kill -0 "$SWEEP_PID" 2>/dev/null && continue
+            _wait_rc=$?
+            if kill -0 "$SWEEP_PID" 2>/dev/null; then
+                QS_EXIT=$_wait_rc
+                break
+            fi
             SWEEP_PID=""
             for legacy_pid in $(legacy_daemon_pids); do
                 daemon_proc_matches_scope "$legacy_pid" || continue
@@ -608,15 +637,13 @@ EOF
 
         [ "$STOP_REQUESTED" = true ] && break
 
-        if [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ]; then
-            crash_window="${SERPANTINUM_UPDATE_CRASH_WINDOW:-30}"
-            elapsed=$(( $(date +%s) - QS_START_TIME ))
-            if [ "$elapsed" -lt "$crash_window" ]; then
-                sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
-                wait $!
-            fi
-            if [ "$elapsed" -lt "$crash_window" ] && [ "$STOP_REQUESTED" = false ] && session_is_alive; then
-                if python3 -I "$ENGINE_PY" rollback --reason start_failed --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
+        if [ "$STOP_REQUESTED" = false ] && [ "$START_COUNTED" = true ] && [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ] && within_crash_window; then
+            sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
+            wait $!
+            if stopped_by_signal "$QS_EXIT" || ! session_is_alive; then
+                mark_clean_stop
+            elif [ "$STOP_REQUESTED" = false ]; then
+                if python3 -I "$ENGINE_PY" rollback --reason start_failed --exit-code "$QS_EXIT" --base "$BASE_DIR" --state "$STATE_DIR_ROOT" 2>>"$UPDATE_STATE_DIR/update.log"; then
                     stop_children
                     exec_current_daemon
                 fi
