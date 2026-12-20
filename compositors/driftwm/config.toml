@@ -67,6 +67,10 @@ accel_speed = 0.0
 accel_profile = "flat"
 disable_while_typing = true
 
+[input.mouse]
+accel_speed = 0.0
+accel_profile = "flat"
+
 [cursor]
 theme = "Windows-11M-Dark"
 size = 32

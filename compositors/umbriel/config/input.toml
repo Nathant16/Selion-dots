@@ -10,4 +10,9 @@ size = 32
 tap = true
 natural_scroll = true
 accel_profile = "flat"
+sensitivity = 0.0
 click_method = "clickfinger"
+
+[input.mouse]
+accel_profile = "flat"
+sensitivity = 0.0

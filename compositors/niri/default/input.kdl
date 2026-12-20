@@ -13,8 +13,13 @@ input {
         tap
         dwt
         natural-scroll
+        accel-speed 0.0
         accel-profile "flat"
         click-method "clickfinger"
+    }
+    mouse {
+        accel-speed 0.0
+        accel-profile "flat"
     }
 }
 

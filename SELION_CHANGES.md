@@ -70,6 +70,9 @@
 8. **OCR-языки, QML-манифесты уведомлений, `rtkit` и верхняя панель (`ocr_langs.sh`, `notifications/{weather,battery}/qmldir`, `GuidePopup.qml`, `bar/*`, `deps.sh`)**:
    - `ocr_langs.sh` обнаруживает системные `.traineddata` (и подключает их через симлинки в `ocr_use_user_data()`), обходит rate-limit `api.github.com` 403 через web HTML (`OCR_WEB_URL`) и 120-язычный каталог `OCR_BUNDLED_CODES` (`OCR_MODELS_URL`), а `ScreenshotTab.qml` корректно отображает `Installed` без `0.0 MB`.
    - Восстановлены `qmldir` для `notifications/weather` и `notifications/battery`, исправлены `Weather.qml`/`Battery.qml`, `AppTheming.qml`, приоритет вкладок верхнего уровня в `GuidePopup.qml:resolveIndices()`, `Festive` и `MarqueeText` на верхней панели (`BarChristmasUnder`/`BarChristmasOver`, `BarModule` clip, `BatFace` подложка, `VisFace`, `ChristmasFace`, `FestivePillDecor`), аккуратный новогодний декор в `CalendarPopup.qml` (`CalendarChristmasUnder`/`CalendarChristmasOver`, шапка на часах, золотая 3D-орбита, снежинки и контролы секции погоды без перекрытия текста), fallback расширений обоев в `WallpaperEngine.qml` и пакет `rtkit` во всех бэкендах.
+9. **Единая скорость курсора и `flat`-профиль во всех WM (`compositors/*`, `0002-sync-pointer-speed.sh`)**:
+   - Для `sway`, `niri`, `mango`, `umbriel` и `driftwm` настроены секции мыши (`input type:pointer`, `mouse`, `mouse_accel_*`, `[input.mouse]`) и явная нулевая скорость для тачпадов с профилем `flat` и ускорением `0`/`0.0` (как эталон в Hyprland: `sensitivity = 0`, `accel_profile = "flat"`), чтобы внешние мыши не оставались на дефолтном `adaptive`-ускорении libinput.
+   - Добавлена идемпотентная миграция `src/scripts/update/migrations/0002-sync-pointer-speed.sh` (`# scope: user`) с резервным копированием (`backup_file`) и сохранением пользовательских переопределений.
 
 ### 2.4. Локализация (23 языка)
 - **Канонический эталон**: `src/assets/languages/en.json`.
