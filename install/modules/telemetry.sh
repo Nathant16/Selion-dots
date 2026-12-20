@@ -4,7 +4,7 @@ if ! declare -f os_release_get >/dev/null; then
     source "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/os_release.sh"
 fi
 
-WORKER_URL="${SERPANTINUM_TELEMETRY_URL:-https://nathant.space/api/telemetry/}"
+WORKER_URL="${SERPANTINUM_TELEMETRY_URL:-https://nathant.net/api/telemetry/}"
 
 MODE=""
 VERSION=""
