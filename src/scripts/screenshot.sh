@@ -279,6 +279,11 @@ resolve_record_dir() {
     [[ -d "$RECORD_DIR" ]] || mkdir -p "$RECORD_DIR"
 }
 
+notify_recording_state() {
+    command -v quickshell &>/dev/null || return 0
+    timeout 2 quickshell ${MAIN_QML:+-p "$MAIN_QML"} ipc call recording refresh >/dev/null 2>&1 </dev/null &
+}
+
 REQUIRED_CMDS=("grim" "wl-copy" "quickshell")
 [ "$EDIT_MODE" = true ] && REQUIRED_CMDS+=("satty")
 [ "$SCAN_QR_MODE" = true ] && REQUIRED_CMDS+=("zbarimg" "python3")
@@ -355,6 +360,7 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
             rm -f "$CACHE_DIR/rec_modules"
         fi
         rm -f "$CACHE_DIR/processing.lock" "$CACHE_DIR/rec_pid" "$CACHE_DIR/final_file" "$CACHE_DIR/rec_start_epoch"
+        notify_recording_state
         exit 0
     else
         if [ -f "$CACHE_DIR/rec_modules" ]; then
@@ -364,6 +370,7 @@ if [ -f "$CACHE_DIR/rec_pid" ]; then
             rm -f "$CACHE_DIR/rec_modules"
         fi
         rm -f "$CACHE_DIR/processing.lock" "$CACHE_DIR/rec_pid" "$CACHE_DIR/final_file" "$CACHE_DIR/rec_start_epoch"
+        notify_recording_state
     fi
 fi
 
@@ -796,6 +803,7 @@ if [ "$FULL_MODE" = true ] || [ -n "$GEOMETRY" ]; then
         date +%s > "$CACHE_DIR/rec_start_epoch"
         echo "$VID_FILENAME" > "$CACHE_DIR/final_file"
         echo "$REC_PID" > "$CACHE_DIR/rec_pid"
+        notify_recording_state
         notif_app="$(t "screenshot.notifications.recorder_app_name")"
         notif_title="$(t "screenshot.notifications.recording_started_title")"
         notif_body="$(t "screenshot.notifications.recording_started_body")"

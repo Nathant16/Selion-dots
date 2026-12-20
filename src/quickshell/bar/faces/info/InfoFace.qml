@@ -40,7 +40,7 @@ BarFaceBase {
     implicitHeight: isVertical ? targetLength : (parent ? parent.height : 0)
 
     Timer {
-        running: barWindow && barWindow.isStartupReady
+        running: !root.showLayout && (!barWindow || barWindow.isStartupReady)
         interval: 120
         onTriggered: root.showLayout = true
     }

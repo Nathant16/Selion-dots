@@ -413,6 +413,8 @@ class TestBarModulesQml(unittest.TestCase):
             str(REPO_ROOT / "src" / "quickshell" / "widgets" / "faces" / "usage" / "UsageFaceCircleBase.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "widgets" / "WidgetRegistry.qml"),
             str(REPO_ROOT / "src" / "quickshell" / "guide" / "bar" / "modules" / "BarSysmonCard.qml"),
+            str(BAR_DIR / "faces" / "info" / "InfoFace.qml"),
+            str(REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "RecordingState.qml"),
         ]
         res = subprocess.run(
             [qmllint, "-I", str(REPO_ROOT / "src" / "quickshell"), *targets],
@@ -466,6 +468,28 @@ class TestBarModulesQml(unittest.TestCase):
             )
         ]
         self.assertEqual(bad_lines, [], f"qmllint found import/syntax errors:\n" + "\n".join(bad_lines))
+
+    def test_recording_indicator_invariants(self):
+        caching_sh = (REPO_ROOT / "src" / "scripts" / "caching.sh").read_text(encoding="utf-8")
+        self.assertIn('qs_ensure_cache "recording"', caching_sh)
+
+        rec_state = (REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "RecordingState.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("recDirReady", rec_state)
+        self.assertRegex(rec_state, r"path:[^\n]*root\.recDirReady[^\n]*\?")
+        self.assertRegex(rec_state, r"watchChanges:\s*root\.watching\s*&&\s*root\.recDirReady")
+        self.assertIn('target: "recording"', rec_state)
+        self.assertIn("function refresh()", rec_state)
+        self.assertIn("_checkPending", rec_state)
+
+        info_face = (BAR_DIR / "faces" / "info" / "InfoFace.qml").read_text(encoding="utf-8")
+        self.assertIn("!root.showLayout && (!barWindow || barWindow.isStartupReady)", info_face)
+
+        screenshot_sh = (REPO_ROOT / "src" / "scripts" / "screenshot.sh").read_text(encoding="utf-8")
+        self.assertIn("notify_recording_state()", screenshot_sh)
+        self.assertIn("ipc call recording refresh", screenshot_sh)
+        self.assertGreaterEqual(screenshot_sh.count("notify_recording_state"), 4)
 
 
 if __name__ == "__main__":

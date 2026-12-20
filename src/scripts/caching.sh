@@ -55,6 +55,7 @@ if [ -d "$QS_DIR" ]; then
 fi
 
 qs_ensure_cache "focustime"
+qs_ensure_cache "recording"
 
 if [ -z "${SERPANTINUM_INSTALLER:-}" ]; then
     ver=""

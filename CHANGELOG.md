@@ -1,3 +1,16 @@
+### 2.9.1.62
+
+- **Fix Screen Recording Bar Indicator & Timer (`InfoFace.qml`, `RecordingState.qml`, `caching.sh`, `screenshot.sh`)**:
+  - Fixed a silent watcher failure where `RecordingState` bound `recPidView.path` to `rec_pid` before `Caching.getRunDir("recording")` created `/run/user/$UID/serpantinum/recording`, preventing `FileView` (`watchChanges`) from detecting recordings started or stopped later in the session.
+  - Pre-create `recording` runtime cache in `src/scripts/caching.sh` (`qs_ensure_cache "recording"`).
+  - Wait for `recDirProc` (`mkdir -p`) via `recDirReady` before binding `recPidView.path` / `watchChanges` in `RecordingState.qml`, serialize overlapping `recCheckProc` checks with `_checkPending`, pass directory paths as positional args (`$1`), and expose `IpcHandler` target `"recording"` (`refresh()`).
+  - Notify Quickshell via `notify_recording_state` (`ipc call recording refresh`) in `src/scripts/screenshot.sh` on recording start/stop and stale PID cleanup, and allow `InfoFace.qml` startup reveal when `barWindow` is absent or ready.
+- **Harden Cross-Distro Installer Compatibility (Gentoo, Void, Fedora, Arch)**:
+  - Aligned Gentoo/Portage Qt6 and minimal 23.0/systemd profile USE flags, keywords, license entries, GURU/optional package mappings, and `--update --changed-use --noreplace --backtrack=50` stage3 upgrades.
+  - Fixed Void, Fedora (`dnf`), and Arch package mappings, compositor availability filtering in the installer TUI, and glibc x86_64 checks.
+- **Update Telemetry Domain**:
+  - Updated telemetry domain from `nathant.space` to `nathant.net` in `install/modules/telemetry.sh`.
+
 ### 2.9.1.61
 
 - **Fix Lazy `FileView` Activation Confirmation & First Launch Checks (`Updater.qml`, `FirstLaunch.qml`)**:
