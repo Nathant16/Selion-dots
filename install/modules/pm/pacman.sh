@@ -196,14 +196,14 @@ pm_install_pkg() {
 
     sudo -n true 2>/dev/null || sudo -v 2>/dev/null || true
 
-    if pacman -Si "$pkg" &>/dev/null; then
+    if [[ "$pkg" != */* ]] && pacman -Si "$pkg" &>/dev/null; then
         sudo pacman -S --noconfirm --needed "$pkg"
     elif command -v yay &>/dev/null; then
         env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" yay -S --noconfirm --needed --answerclean None --answerdiff None --answeredit None --answerupgrade None "$pkg" \
-            || { [ "$pkg" = "umbriel" ] && env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" yay -S --noconfirm --needed --answerclean None --answerdiff None --answeredit None --answerupgrade None umbriel-git; }
+            || { [[ "$pkg" == "umbriel" || "$pkg" == "aur/umbriel" ]] && env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" yay -S --noconfirm --needed --answerclean None --answerdiff None --answeredit None --answerupgrade None umbriel-git; }
     elif command -v paru &>/dev/null; then
         env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" paru -S --noconfirm --needed --skipreview "$pkg" \
-            || { [ "$pkg" = "umbriel" ] && env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" paru -S --noconfirm --needed --skipreview umbriel-git; }
+            || { [[ "$pkg" == "umbriel" || "$pkg" == "aur/umbriel" ]] && env CARGO_BUILD_JOBS="$safe_jobs" MAKEFLAGS="-j$safe_jobs" paru -S --noconfirm --needed --skipreview umbriel-git; }
     else
         sudo pacman -S --noconfirm --needed "$pkg"
     fi

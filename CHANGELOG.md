@@ -1,3 +1,9 @@
+### 2.9.1.66
+
+- **Fix AUR Source Rebuild for Broken Compositor Binaries (`install/modules/deps.sh`, `install/modules/pm/pacman.sh`)**:
+  - Updated `pm_install_pkg()` to skip `pacman -Si` when given an explicit repo/AUR target (`aur/driftwm`, `aur/umbriel`), preventing `[nathant-aur]/driftwm-bin` (`Provides: driftwm`) from shadowing source builds.
+  - Updated `ensure_compositor_runtime()` to target `aur/driftwm` / `aur/umbriel` and remove stale compatibility symlinks (`/usr/share/wayland-sessions/driftwm.desktop`, `/usr/share/xdg-desktop-portal/driftwm-portals.conf`) left behind by `driftwm-bin` before installing the source-built package.
+
 ### 2.9.1.65
 
 - **Fix Empty Settings Tabs (`PowerTab.qml`, `FingerprintTab.qml`, `reusables/qmldir`)**:

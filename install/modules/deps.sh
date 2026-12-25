@@ -378,11 +378,11 @@ ensure_compositor_runtime() {
         case "$comp" in
             driftwm)
                 pkg_conflict="driftwm-bin"
-                rebuild_pkg="driftwm"
+                rebuild_pkg="aur/driftwm"
                 ;;
             umbriel)
                 pkg_conflict=""
-                rebuild_pkg="umbriel"
+                rebuild_pkg="aur/umbriel"
                 ;;
             *) continue ;;
         esac
@@ -393,12 +393,20 @@ ensure_compositor_runtime() {
         if [ -n "$pkg_conflict" ] && declare -f pm_remove_conflicting_pkg >/dev/null; then
             pm_remove_conflicting_pkg "$pkg_conflict"
         fi
+        if [ "$comp" = "driftwm" ]; then
+            local compat_link
+            for compat_link in /usr/share/wayland-sessions/driftwm.desktop /usr/share/xdg-desktop-portal/driftwm-portals.conf; do
+                if [ -L "$compat_link" ]; then
+                    sudo rm -f "$compat_link" 2>/dev/null || true
+                fi
+            done
+        fi
         if pm_install_pkg "$rebuild_pkg" "$safe_jobs"; then
             hash -r
             echo -e "\e[32m[ OK ] Rebuilt $comp against current system libraries.\e[0m"
         else
             echo -e "\e[31m[ FAILED ] Failed to rebuild $comp from AUR.\e[0m"
-            FAILED_PKGS+=("$rebuild_pkg")
+            FAILED_PKGS+=("$comp")
         fi
     done
 }
