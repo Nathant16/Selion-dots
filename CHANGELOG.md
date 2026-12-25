@@ -1,3 +1,11 @@
+### 2.9.1.67
+
+- **Fix Power Tab Rapid-Switch Races & Collapsible Layout Glitches (`PowerTab.qml`, `CollapsibleSection.qml`)**:
+  - Replaced single unqueued `cmdProc` invocations in `src/quickshell/guide/PowerTab.qml` with a coalesced serialized command queue (`enqueueCmd` / `startNextCmd`) so rapid clicks across profile, frequency, brightness, refresh rate, optimization toggles, and charge limits never drop commands or kill active `battery` processes.
+  - Added a `mutationSeq` / `statusFetchSeq` guard in `refresh()` and `statusProc` so stale `battery json` snapshots (or `PowerProfiles.onProfileChanged` echoes while commands are queued/running) cannot revert optimistic UI state or snap collapsible sections back and forth.
+  - Stabilized the optimizations `Repeater` via `sameOptSchema()` + `optStates`/`optRevision`, switched controls (`Dropdown`, `Switch`, `Toggle`, `NumberSelector`) to QML `Binding` blocks so imperative clicks don't break state bindings, removed `saverBriSelector`'s feedback-loop `onValueChanged` handler, and closed open child dropdown popups when the Power Saver section collapses.
+  - Updated `src/quickshell/reusables/guide/CollapsibleSection.qml` with `property bool allowed: true` and explicit `Layout.preferredHeight` / `Layout.minimumHeight` / `Layout.maximumHeight` bindings (removing the `visible:` override on `saverSection`) so `ColumnLayout` height transitions stay consistent without ghost spacing.
+
 ### 2.9.1.66
 
 - **Fix AUR Source Rebuild for Broken Compositor Binaries (`install/modules/deps.sh`, `install/modules/pm/pacman.sh`)**:

@@ -24,6 +24,8 @@ GuideTab {
     property bool conservationMode: false
     property real healthPct: 100.0
     property var optimizationsModel: []
+    property var optStates: ({})
+    property int optRevision: 0
 
     property bool cpuFreqSupported: false
     property var cpuFreqOptions: []
@@ -43,12 +45,10 @@ GuideTab {
     property int displayRefreshCurrentRate: 60
     property int displayRefreshTargetRate: 48
 
-    onThresholdEndChanged: {
-        let target = Math.max(70, Math.min(95, thresholdEnd < 100 ? thresholdEnd : 80));
-        if (typeof limitSelector !== "undefined" && limitSelector && limitSelector.value !== target) {
-            limitSelector.value = target;
-        }
-    }
+    property var commandQueue: []
+    property string activeCmdKey: ""
+    property int mutationSeq: 0
+    property int statusFetchSeq: 0
 
     readonly property string batteryScriptPath: (typeof Caching !== "undefined" && Caching.serpantinumDir)
         ? (Caching.serpantinumDir + "/scripts/system/battery")
@@ -85,24 +85,59 @@ GuideTab {
         }
     }
 
+    function sameOptSchema(a, b) {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+            if (!a[i] || !b[i] || a[i].id !== b[i].id || a[i].icon !== b[i].icon) return false;
+        }
+        return true;
+    }
+
     function refresh() {
+        if (cmdProc.running || powerTabRoot.commandQueue.length > 0) {
+            return;
+        }
         if (!statusProc.running) {
+            powerTabRoot.statusFetchSeq = powerTabRoot.mutationSeq;
             statusProc.running = true;
         }
     }
 
-    function setProfile(prof) {
-        powerTabRoot.activeProfile = prof;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "profile", prof];
+    function startNextCmd() {
+        if (cmdProc.running || powerTabRoot.commandQueue.length === 0) return;
+        let next = powerTabRoot.commandQueue[0];
+        powerTabRoot.commandQueue = powerTabRoot.commandQueue.slice(1);
+        powerTabRoot.activeCmdKey = next.key;
+        cmdProc.command = next.args;
         cmdProc.running = true;
     }
 
-    function setLimit(limitVal) {
-        if (cmdProc.running) {
-            cmdProc.running = false;
+    function enqueueCmd(key, args) {
+        powerTabRoot.mutationSeq += 1;
+        let nextQueue = [];
+        let replaced = false;
+        for (let i = 0; i < powerTabRoot.commandQueue.length; i++) {
+            if (powerTabRoot.commandQueue[i].key === key) {
+                nextQueue.push({ key: key, args: args });
+                replaced = true;
+            } else {
+                nextQueue.push(powerTabRoot.commandQueue[i]);
+            }
         }
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "limit", String(limitVal)];
-        cmdProc.running = true;
+        if (!replaced) {
+            nextQueue.push({ key: key, args: args });
+        }
+        powerTabRoot.commandQueue = nextQueue;
+        startNextCmd();
+    }
+
+    function setProfile(prof) {
+        powerTabRoot.activeProfile = prof;
+        enqueueCmd("profile", [powerTabRoot.batteryScriptPath, "profile", prof]);
+    }
+
+    function setLimit(limitVal) {
+        enqueueCmd("limit", [powerTabRoot.batteryScriptPath, "limit", String(limitVal)]);
     }
 
     function setConservation(enabled) {
@@ -122,50 +157,52 @@ GuideTab {
 
     function setCpuFreqMode(mode) {
         powerTabRoot.cpuFreqMode = mode;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-freq-mode", mode];
-        cmdProc.running = true;
+        enqueueCmd("freq-mode", [powerTabRoot.batteryScriptPath, "set-freq-mode", mode]);
     }
 
     function setCpuFreqLimit(khz) {
         powerTabRoot.cpuFreqCurrentKhz = khz;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-freq", String(khz)];
-        cmdProc.running = true;
+        for (let i = 0; i < powerTabRoot.cpuFreqOptions.length; i++) {
+            if (powerTabRoot.cpuFreqOptions[i] && powerTabRoot.cpuFreqOptions[i].khz === khz) {
+                powerTabRoot.cpuFreqCurrentIndex = i;
+                break;
+            }
+        }
+        enqueueCmd("freq", [powerTabRoot.batteryScriptPath, "set-freq", String(khz)]);
     }
 
     function setAutoBrightness(enabled) {
         powerTabRoot.autoBrightnessEnabled = enabled;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-auto-brightness", enabled ? "true" : "false"];
-        cmdProc.running = true;
+        enqueueCmd("auto-brightness", [powerTabRoot.batteryScriptPath, "set-auto-brightness", enabled ? "true" : "false"]);
     }
 
     function setSaverBrightness(val) {
         powerTabRoot.powerSaverBrightness = val;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-saver-brightness", String(val)];
-        cmdProc.running = true;
+        enqueueCmd("saver-brightness", [powerTabRoot.batteryScriptPath, "set-saver-brightness", String(val)]);
     }
 
     function setDisplayRefreshEnabled(enabled) {
         powerTabRoot.displayRefreshEnabled = enabled;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-display-rate-enabled", enabled ? "true" : "false"];
-        cmdProc.running = true;
+        enqueueCmd("display-rate-enabled", [powerTabRoot.batteryScriptPath, "set-display-rate-enabled", enabled ? "true" : "false"]);
     }
 
     function setDisplayRefreshRate(rate) {
         powerTabRoot.displayRefreshTargetRate = rate;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-display-rate", String(rate)];
-        cmdProc.running = true;
+        for (let i = 0; i < powerTabRoot.displayRefreshOptions.length; i++) {
+            if (powerTabRoot.displayRefreshOptions[i] && powerTabRoot.displayRefreshOptions[i].rate === rate) {
+                powerTabRoot.displayRefreshCurrentIndex = i;
+                break;
+            }
+        }
+        enqueueCmd("display-rate", [powerTabRoot.batteryScriptPath, "set-display-rate", String(rate)]);
     }
 
     function setOptimization(optId, enabled) {
-        let list = [];
-        for (let i = 0; i < powerTabRoot.optimizationsModel.length; i++) {
-            let item = Object.assign({}, powerTabRoot.optimizationsModel[i]);
-            if (item.id === optId) item.enabled = enabled;
-            list.push(item);
-        }
-        powerTabRoot.optimizationsModel = list;
-        cmdProc.command = [powerTabRoot.batteryScriptPath, "set-opt", optId, enabled ? "true" : "false"];
-        cmdProc.running = true;
+        let nextStates = Object.assign({}, powerTabRoot.optStates || {});
+        nextStates[optId] = enabled;
+        powerTabRoot.optStates = nextStates;
+        powerTabRoot.optRevision += 1;
+        enqueueCmd("opt:" + optId, [powerTabRoot.batteryScriptPath, "set-opt", optId, enabled ? "true" : "false"]);
     }
 
     Process {
@@ -174,6 +211,9 @@ GuideTab {
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
+                if (cmdProc.running || powerTabRoot.commandQueue.length > 0 || powerTabRoot.statusFetchSeq !== powerTabRoot.mutationSeq) {
+                    return;
+                }
                 try {
                     let d = JSON.parse(this.text);
                     powerTabRoot.hasBattery = Boolean(d.has_battery);
@@ -199,7 +239,18 @@ GuideTab {
                     powerTabRoot.hasThresholdSupport = Boolean(d.has_threshold_support);
                     powerTabRoot.conservationMode = Boolean(d.is_conservation_mode || powerTabRoot.thresholdEnd < 100);
                     powerTabRoot.healthPct = Number(d.health_pct) || 100.0;
-                    powerTabRoot.optimizationsModel = d.optimizations || [];
+                    let incomingOpts = Array.isArray(d.optimizations) ? d.optimizations : [];
+                    let nextStates = {};
+                    for (let i = 0; i < incomingOpts.length; i++) {
+                        if (incomingOpts[i] && incomingOpts[i].id) {
+                            nextStates[incomingOpts[i].id] = Boolean(incomingOpts[i].enabled);
+                        }
+                    }
+                    powerTabRoot.optStates = nextStates;
+                    powerTabRoot.optRevision += 1;
+                    if (!powerTabRoot.sameOptSchema(powerTabRoot.optimizationsModel, incomingOpts)) {
+                        powerTabRoot.optimizationsModel = incomingOpts;
+                    }
 
                     if (d.cpu_freq) {
                         powerTabRoot.cpuFreqSupported = Boolean(d.cpu_freq.supported);
@@ -243,7 +294,12 @@ GuideTab {
         id: cmdProc
         running: false
         onExited: {
-            powerTabRoot.refresh();
+            powerTabRoot.activeCmdKey = "";
+            if (powerTabRoot.commandQueue.length > 0) {
+                Qt.callLater(powerTabRoot.startNextCmd);
+            } else {
+                powerTabRoot.refresh();
+            }
         }
     }
 
@@ -317,11 +373,6 @@ GuideTab {
                             I18n.t("guide.power.profiles.balanced_title", "Balanced"),
                             I18n.t("guide.power.profiles.perf_title", "Performance")
                         ]
-                        currentIndex: {
-                            if (powerTabRoot.activeProfile === "power-saver" || powerTabRoot.activeProfile === "low-power") return 0;
-                            if (powerTabRoot.activeProfile === "performance") return 2;
-                            return 1;
-                        }
                         accentColor: ThemeBackend.mauve
                         baseColor: ThemeBackend.surface0
                         hoverColor: ThemeBackend.surface1
@@ -334,7 +385,19 @@ GuideTab {
                             let prof = "balanced";
                             if (index === 0) prof = "power-saver";
                             else if (index === 2) prof = "performance";
-                            powerTabRoot.setProfile(prof);
+                            if (powerTabRoot.activeProfile !== prof) {
+                                powerTabRoot.setProfile(prof);
+                            }
+                        }
+
+                        Binding {
+                            target: profileDropdown
+                            property: "currentIndex"
+                            value: {
+                                if (powerTabRoot.activeProfile === "power-saver" || powerTabRoot.activeProfile === "low-power") return 0;
+                                if (powerTabRoot.activeProfile === "performance") return 2;
+                                return 1;
+                            }
                         }
                     }
                 }
@@ -348,9 +411,15 @@ GuideTab {
             // 2. Power Saver Settings Section (smoothly expands ONLY when Power Saver profile is active)
             CollapsibleSection {
                 id: saverSection
-                visible: settingsCol.hasPowerSaverOptions
+                allowed: settingsCol.hasPowerSaverOptions
                 open: settingsCol.hasPowerSaverOptions && (powerTabRoot.activeProfile === "power-saver" || powerTabRoot.activeProfile === "low-power")
                 row: saverBlob
+                onOpenChanged: {
+                    if (!open) {
+                        if (cpuFreqDropdown && cpuFreqDropdown.isOpen) cpuFreqDropdown.closePopup();
+                        if (displayRefreshDropdown && displayRefreshDropdown.isOpen) displayRefreshDropdown.closePopup();
+                    }
+                }
 
                 SettingsBlob {
                     id: saverBlob
@@ -372,11 +441,11 @@ GuideTab {
                         expanded: powerTabRoot.cpuFreqMode === "manual"
 
                         Switch {
+                            id: cpuFreqSwitch
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             implicitWidth: rootObj.s(170)
                             implicitHeight: rootObj.s(32)
                             options: [I18n.t("guide.power.cpu_mode_auto", "Auto"), I18n.t("guide.power.cpu_mode_manual", "Manual")]
-                            currentIndex: powerTabRoot.cpuFreqMode === "manual" ? 1 : 0
                             accentColor: ThemeBackend.mauve
                             baseColor: ThemeBackend.surface0
                             textColor: ThemeBackend.subtext0
@@ -385,7 +454,15 @@ GuideTab {
                             fontPixelSize: rootObj.s(11)
                             onToggled: function(index) {
                                 let newMode = (index === 1) ? "manual" : "auto";
-                                powerTabRoot.setCpuFreqMode(newMode);
+                                if (powerTabRoot.cpuFreqMode !== newMode) {
+                                    powerTabRoot.setCpuFreqMode(newMode);
+                                }
+                            }
+
+                            Binding {
+                                target: cpuFreqSwitch
+                                property: "currentIndex"
+                                value: powerTabRoot.cpuFreqMode === "manual" ? 1 : 0
                             }
                         }
 
@@ -404,7 +481,6 @@ GuideTab {
                                     implicitWidth: rootObj.s(130)
                                     implicitHeight: rootObj.s(32)
                                     options: powerTabRoot.cpuFreqLabels
-                                    currentIndex: powerTabRoot.cpuFreqCurrentIndex
                                     accentColor: ThemeBackend.mauve
                                     baseColor: ThemeBackend.surface0
                                     hoverColor: ThemeBackend.surface1
@@ -416,8 +492,16 @@ GuideTab {
                                     onValueChanged: function(index, value) {
                                         if (powerTabRoot.cpuFreqOptions && powerTabRoot.cpuFreqOptions[index]) {
                                             let khz = powerTabRoot.cpuFreqOptions[index].khz;
-                                            powerTabRoot.setCpuFreqLimit(khz);
+                                            if (powerTabRoot.cpuFreqCurrentKhz !== khz) {
+                                                powerTabRoot.setCpuFreqLimit(khz);
+                                            }
                                         }
+                                    }
+
+                                    Binding {
+                                        target: cpuFreqDropdown
+                                        property: "currentIndex"
+                                        value: powerTabRoot.cpuFreqCurrentIndex
                                     }
                                 }
                             }
@@ -438,14 +522,22 @@ GuideTab {
                         expanded: powerTabRoot.autoBrightnessEnabled
 
                         Toggle {
+                            id: autoBrightnessToggle
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: powerTabRoot.autoBrightnessEnabled
                             accentColor: ThemeBackend.mauve
                             baseColor: ThemeBackend.surface1
                             handleColor: ThemeBackend.crust
                             handleOffColor: ThemeBackend.text
                             onToggled: function(val) {
-                                powerTabRoot.setAutoBrightness(val);
+                                if (powerTabRoot.autoBrightnessEnabled !== val) {
+                                    powerTabRoot.setAutoBrightness(val);
+                                }
+                            }
+
+                            Binding {
+                                target: autoBrightnessToggle
+                                property: "checked"
+                                value: powerTabRoot.autoBrightnessEnabled
                             }
                         }
 
@@ -469,7 +561,6 @@ GuideTab {
                                     stepSize: 5
                                     decimals: 0
                                     suffix: "%"
-                                    value: Math.max(50, Math.min(95, powerTabRoot.powerSaverBrightness))
                                     baseColor: ThemeBackend.surface0
                                     accentColor: ThemeBackend.mauve
                                     buttonColor: ThemeBackend.surface1
@@ -480,15 +571,17 @@ GuideTab {
                                     cornerRadius: ThemeBackend.borderRadius
                                     fontFamily: ThemeBackend.fontFamily
                                     fontPixelSize: rootObj.s(11)
-                                    onValueChanged: {
-                                        let rounded = Math.round(value / 5) * 5;
+                                    onTriggered: {
+                                        let rounded = Math.round(saverBriSelector.value / 5) * 5;
                                         if (!isNaN(rounded) && rounded >= 50 && rounded <= 95 && powerTabRoot.powerSaverBrightness !== rounded) {
                                             powerTabRoot.setSaverBrightness(rounded);
                                         }
                                     }
-                                    onTriggered: {
-                                        let rounded = Math.round(saverBriSelector.value / 5) * 5;
-                                        powerTabRoot.setSaverBrightness(rounded);
+
+                                    Binding {
+                                        target: saverBriSelector
+                                        property: "value"
+                                        value: Math.max(50, Math.min(95, powerTabRoot.powerSaverBrightness))
                                     }
                                 }
                             }
@@ -509,14 +602,22 @@ GuideTab {
                         expanded: powerTabRoot.displayRefreshEnabled
 
                         Toggle {
+                            id: displayRefreshToggle
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            checked: powerTabRoot.displayRefreshEnabled
                             accentColor: ThemeBackend.mauve
                             baseColor: ThemeBackend.surface1
                             handleColor: ThemeBackend.crust
                             handleOffColor: ThemeBackend.text
                             onToggled: function(val) {
-                                powerTabRoot.setDisplayRefreshEnabled(val);
+                                if (powerTabRoot.displayRefreshEnabled !== val) {
+                                    powerTabRoot.setDisplayRefreshEnabled(val);
+                                }
+                            }
+
+                            Binding {
+                                target: displayRefreshToggle
+                                property: "checked"
+                                value: powerTabRoot.displayRefreshEnabled
                             }
                         }
 
@@ -536,7 +637,6 @@ GuideTab {
                                     implicitWidth: rootObj.s(130)
                                     implicitHeight: rootObj.s(32)
                                     options: powerTabRoot.displayRefreshLabels
-                                    currentIndex: powerTabRoot.displayRefreshCurrentIndex
                                     accentColor: ThemeBackend.mauve
                                     baseColor: ThemeBackend.surface0
                                     hoverColor: ThemeBackend.surface1
@@ -548,8 +648,16 @@ GuideTab {
                                     onValueChanged: function(index, value) {
                                         if (powerTabRoot.displayRefreshOptions && powerTabRoot.displayRefreshOptions[index]) {
                                             let rate = powerTabRoot.displayRefreshOptions[index].rate;
-                                            powerTabRoot.setDisplayRefreshRate(rate);
+                                            if (powerTabRoot.displayRefreshTargetRate !== rate) {
+                                                powerTabRoot.setDisplayRefreshRate(rate);
+                                            }
                                         }
+                                    }
+
+                                    Binding {
+                                        target: displayRefreshDropdown
+                                        property: "currentIndex"
+                                        value: powerTabRoot.displayRefreshCurrentIndex
                                     }
                                 }
                             }
@@ -565,6 +673,13 @@ GuideTab {
                             required property var modelData
                             required property int index
 
+                            readonly property bool optChecked: Boolean(
+                                powerTabRoot.optRevision >= 0
+                                && (powerTabRoot.optStates[modelData.id] !== undefined
+                                    ? powerTabRoot.optStates[modelData.id]
+                                    : modelData.enabled)
+                            )
+
                             settingId: "power_opt_" + modelData.id
                             searchKeywords: "power optimization " + modelData.id + " battery save tweak"
                             rootObj: powerTabRoot.rootObj
@@ -573,14 +688,22 @@ GuideTab {
                             description: I18n.t("guide.power.optimizations." + modelData.id + "_desc", modelData.desc)
 
                             Toggle {
+                                id: optToggle
                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                checked: Boolean(modelData.enabled)
                                 accentColor: ThemeBackend.mauve
                                 baseColor: ThemeBackend.surface1
                                 handleColor: ThemeBackend.crust
                                 handleOffColor: ThemeBackend.text
                                 onToggled: function(val) {
-                                    powerTabRoot.setOptimization(modelData.id, val);
+                                    if (optRow.optChecked !== val) {
+                                        powerTabRoot.setOptimization(modelData.id, val);
+                                    }
+                                }
+
+                                Binding {
+                                    target: optToggle
+                                    property: "checked"
+                                    value: optRow.optChecked
                                 }
                             }
                         }
@@ -606,13 +729,20 @@ GuideTab {
                     Toggle {
                         id: conservationToggle
                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        checked: powerTabRoot.conservationMode
                         accentColor: ThemeBackend.mauve
                         baseColor: ThemeBackend.surface1
                         handleColor: ThemeBackend.crust
                         handleOffColor: ThemeBackend.text
                         onToggled: function(val) {
-                            powerTabRoot.setConservation(val);
+                            if (powerTabRoot.conservationMode !== val) {
+                                powerTabRoot.setConservation(val);
+                            }
+                        }
+
+                        Binding {
+                            target: conservationToggle
+                            property: "checked"
+                            value: powerTabRoot.conservationMode
                         }
                     }
 
@@ -636,7 +766,6 @@ GuideTab {
                                 stepSize: 5
                                 decimals: 0
                                 suffix: "%"
-                                value: Math.max(70, Math.min(95, powerTabRoot.thresholdEnd < 100 ? powerTabRoot.thresholdEnd : 80))
                                 baseColor: ThemeBackend.surface0
                                 accentColor: ThemeBackend.mauve
                                 buttonColor: ThemeBackend.surface1
@@ -654,6 +783,12 @@ GuideTab {
                                         powerTabRoot.thresholdEnd = rounded;
                                         powerTabRoot.setLimit(rounded);
                                     }
+                                }
+
+                                Binding {
+                                    target: limitSelector
+                                    property: "value"
+                                    value: Math.max(70, Math.min(95, powerTabRoot.thresholdEnd < 100 ? powerTabRoot.thresholdEnd : 80))
                                 }
                             }
                         }

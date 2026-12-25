@@ -526,6 +526,24 @@ class TestBarModulesQml(unittest.TestCase):
         self.assertIn("ipc call recording refresh", screenshot_sh)
         self.assertGreaterEqual(screenshot_sh.count("notify_recording_state"), 4)
 
+    def test_power_tab_and_collapsible_section_invariants(self):
+        collapsible = (
+            REPO_ROOT / "src" / "quickshell" / "reusables" / "guide" / "CollapsibleSection.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("property bool allowed: true", collapsible)
+        self.assertIn("visible: allowed && openProgress > 0.001", collapsible)
+        self.assertIn("Layout.preferredHeight: implicitHeight", collapsible)
+
+        power_tab = (REPO_ROOT / "src" / "quickshell" / "guide" / "PowerTab.qml").read_text(encoding="utf-8")
+        self.assertIn("function enqueueCmd(", power_tab)
+        self.assertIn("property int mutationSeq:", power_tab)
+        self.assertIn("property var optStates:", power_tab)
+        self.assertIn("function sameOptSchema(", power_tab)
+        self.assertIn("allowed: settingsCol.hasPowerSaverOptions", power_tab)
+        self.assertNotIn("visible: settingsCol.hasPowerSaverOptions", power_tab)
+        self.assertIn("target: profileDropdown", power_tab)
+        self.assertIn("target: cpuFreqSwitch", power_tab)
+
 
 if __name__ == "__main__":
     unittest.main()
