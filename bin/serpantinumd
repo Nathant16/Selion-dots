@@ -43,9 +43,8 @@ source "$SERPANTINUM_DIR/scripts/caching.sh"
 source "$SERPANTINUM_DIR/scripts/config.sh"
 source "$SERPANTINUM_DIR/scripts/i18n.sh"
 
-if [ -z "$MAIN_QML" ]; then
-    export MAIN_QML="$(find "$SERPANTINUM_DIR/quickshell" -type f \( -name "Shell.qml" -o -name "Bar.qml" \) 2>/dev/null | head -n 1)"
-fi
+MAIN_QML="$(daemon_resolve_main_qml "$SERPANTINUM_DIR/quickshell")"
+export MAIN_QML
 
 is_alive() {
     daemon_is_alive "$@"

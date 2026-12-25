@@ -440,5 +440,49 @@ assert_eq "crash loop stops after 1 initial + 2 retries" "3" "$(wc -l < "$SB6/qs
 assert_eq "crash loop leaves 0 quickshell" "0" "$(count_sb_pids "$SB6" quickshell)"
 assert_eq "crash loop leaves 0 daemon" "0" "$(count_sb_pids "$SB6" daemon)"
 
+# Test 11: MAIN_QML resolution always prefers Shell.qml over bar/Bar.qml even across current symlink
+SB7="$(setup_sandbox main_qml_prefers_shell)"
+make_wayland_sock "$SB7/runtime/wayland-1"
+SB7_REAL="$SB7/versions/2.9.1.68-test"
+mkdir -p "$SB7_REAL/bin" "$SB7_REAL/src/quickshell/bar" "$SB7_REAL/src/scripts"
+: > "$SB7_REAL/src/quickshell/bar/Bar.qml"
+: > "$SB7_REAL/src/quickshell/Shell.qml"
+cp -a "$REPO_ROOT/bin/serpantinum" "$SB7_REAL/bin/"
+cp -a "$REPO_ROOT/bin/serpantinumd" "$SB7_REAL/bin/"
+cp -a "$REPO_ROOT/src/scripts/." "$SB7_REAL/src/scripts/"
+ln -s "$SB7_REAL" "$SB7/current"
+
+env -u MAIN_QML -u QS_DIR -u SERPANTINUM_DIR -u I18N_DIR -u SERPANTINUM_INSTALLER \
+    SERPANTINUM_RUNTIME_DIR="$SB7/runtime/serpantinum" \
+    XDG_RUNTIME_DIR="$SB7/runtime" \
+    WAYLAND_DISPLAY="wayland-1" \
+    HOME="$SB7/home" \
+    QS_LOG_DIR="$SB7/runtime/qslog" \
+    QS_IPC_LOG="$SB7/qs_ipc.log" \
+    QS_STARTED_LOG="$SB7/qs_started.log" \
+    PATH="$SB7/bin:/usr/bin:/bin" \
+    bash "$SB7/current/bin/serpantinum" settings open power >/dev/null 2>&1 || true
+assert_eq "serpantinum resolves realpath Shell.qml rather than bar/Bar.qml" "$SB7_REAL/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB7/qs_ipc.log" | head -n1)"
+
+: > "$SB7/qs_ipc.log"
+mkdir -p "$SB7/mock_grim"
+cat > "$SB7/mock_grim/grim" <<'EOF'
+#!/usr/bin/env bash
+out="${@: -1}"
+: > "$out"
+EOF
+chmod +x "$SB7/mock_grim/grim"
+env -u MAIN_QML -u QS_DIR -u SERPANTINUM_DIR -u I18N_DIR -u SERPANTINUM_INSTALLER \
+    SERPANTINUM_RUNTIME_DIR="$SB7/runtime/serpantinum" \
+    XDG_RUNTIME_DIR="$SB7/runtime" \
+    WAYLAND_DISPLAY="wayland-1" \
+    HOME="$SB7/home" \
+    QS_LOG_DIR="$SB7/runtime/qslog" \
+    QS_IPC_LOG="$SB7/qs_ipc.log" \
+    QS_STARTED_LOG="$SB7/qs_started.log" \
+    PATH="$SB7/mock_grim:$SB7/bin:/usr/bin:/bin" \
+    bash "$SB7/current/bin/serpantinum" screenshot >/dev/null 2>&1 || true
+assert_eq "serpantinum screenshot passes realpath Shell.qml to quickshell ipc" "$SB7_REAL/src/quickshell/Shell.qml" "$(sed -n 's/.*-p \([^ ]*\).*/\1/p' "$SB7/qs_ipc.log" | head -n1)"
+
 echo "Passed: $PASS, Failed: $FAIL"
 [ "$FAIL" -eq 0 ]

@@ -26,6 +26,24 @@ daemon_init_paths() {
     export DAEMON_RUNTIME_DIR DAEMON_LOCK_FILE DAEMON_PID_FILE LEGACY_DAEMON_PID_FILE
 }
 
+daemon_resolve_main_qml() {
+    local qs_dir="${1:-${SERPANTINUM_DIR:-}/quickshell}"
+    local candidate="${MAIN_QML:-}"
+    if [ -z "$candidate" ] || [ ! -f "$candidate" ]; then
+        if [ -f "$qs_dir/Shell.qml" ]; then
+            candidate="$qs_dir/Shell.qml"
+        else
+            candidate="$(find "$qs_dir" -type f -name "Shell.qml" 2>/dev/null | head -n 1)"
+            if [ -z "$candidate" ]; then
+                candidate="$(find "$qs_dir" -type f -name "Bar.qml" 2>/dev/null | head -n 1)"
+            fi
+        fi
+    fi
+    if [ -n "$candidate" ]; then
+        printf '%s' "$candidate"
+    fi
+}
+
 daemon_is_alive() {
     local pid="$1"
     [[ "$pid" =~ ^[0-9]+$ ]] || return 1

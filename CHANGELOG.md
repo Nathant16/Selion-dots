@@ -1,3 +1,10 @@
+### 2.9.1.68
+
+- **Fix Screenshot & IPC `MAIN_QML` Resolving `bar/Bar.qml` Before `Shell.qml` (`daemon_lock.sh`, `bin/serpantinum`, `bin/serpantinumd`)**:
+  - Extracted shared `daemon_resolve_main_qml()` helper in `src/scripts/daemon_lock.sh` that always resolves `quickshell/Shell.qml` (via direct file check, then `find -name Shell.qml`, falling back to `Bar.qml` only when `Shell.qml` is absent) while keeping versioned tree paths intact.
+  - Replaced duplicate `find ... \( -name Shell.qml -o -name Bar.qml \) | head -n 1` lookups in `bin/serpantinum` and `bin/serpantinumd`, which picked `quickshell/bar/Bar.qml` before `Shell.qml` depending on directory entry order and broke `serpantinum screenshot`, `settings`, and other IPC callers.
+  - Added regression coverage in `install/tests/daemon_singleton_test.sh` verifying `serpantinum screenshot` and `settings` always pass `Shell.qml` rather than `bar/Bar.qml`.
+
 ### 2.9.1.67
 
 - **Fix Power Tab Rapid-Switch Races & Collapsible Layout Glitches (`PowerTab.qml`, `CollapsibleSection.qml`)**:
