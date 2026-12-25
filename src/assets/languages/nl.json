@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector-time-out of fout, huidige mirrorlijst behouden.",
       "pacman_skip": "Reflector niet beschikbaar, Pacman-mirroroptimalisatie overgeslagen.",
       "ranking_chaotic": "Chaotic-AUR binaire repository configureren en rangschikken...",
-      "chaotic_ok": "Chaotic-AUR-mirrors succesvol gerangschikt."
+      "chaotic_ok": "Chaotic-AUR-mirrors succesvol gerangschikt.",
+      "additional_installing": "Aanvullende pakketten installeren..."
     },
     "ski": {
       "installing": "Bestandsbeheerder Ski installeren...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Instellen van NetworkManager wordt overgeslagen omdat een andere netwerkdienst al actief of ingeschakeld is ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA-geheugenbehoud en slaap-hooks configureren...",
+      "hibernation_setup": "Sluimerstand en wisselbestand configureren..."
+    },
+    "wallpapers": {
+      "installing": "Achtergronden installeren"
     }
   },
   "datetime": {

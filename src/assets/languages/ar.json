@@ -3177,7 +3177,8 @@
       "pacman_fallback": "انتهت مهلة Reflector أو فشل، مع الاحتفاظ بالقائمة الحالية.",
       "pacman_skip": "Reflector غير متوفر، تخطي تحسين خوادم Pacman.",
       "ranking_chaotic": "تهيئة وترتيب مستودع Chaotic-AUR الثنائي...",
-      "chaotic_ok": "تم ترتيب خوادم Chaotic-AUR بنجاح."
+      "chaotic_ok": "تم ترتيب خوادم Chaotic-AUR بنجاح.",
+      "additional_installing": "جارٍ تثبيت الحزم الإضافية..."
     },
     "ski": {
       "installing": "جارٍ تثبيت مدير الملفات Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "تخطي إعداد NetworkManager لأن خدمة شبكة أخرى نشطة أو مفعّلة بالفعل ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "جارٍ تهيئة حفظ ذاكرة NVIDIA وخطافات السكون والإسبات...",
+      "hibernation_setup": "جارٍ تهيئة الإسبات وملف المبادلة..."
+    },
+    "wallpapers": {
+      "installing": "جارٍ تثبيت الخلفيات"
     }
   },
   "datetime": {

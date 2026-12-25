@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector 시간 초과 또는 실패로 현재 미러 목록을 유지합니다.",
       "pacman_skip": "Reflector를 사용할 수 없어 Pacman 미러 최적화를 건너뜁니다.",
       "ranking_chaotic": "Chaotic-AUR 바이너리 저장소 구성 및 미러 정렬 중...",
-      "chaotic_ok": "Chaotic-AUR 미러가 성공적으로 정렬되었습니다."
+      "chaotic_ok": "Chaotic-AUR 미러가 성공적으로 정렬되었습니다.",
+      "additional_installing": "추가 패키지 설치 중..."
     },
     "ski": {
       "installing": "Ski 파일 관리자 설치 중...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "다른 네트워크 서비스가 이미 활성 상태이거나 활성화되어 있어 NetworkManager 설정을 건너뜁니다 ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA 절전/최대 절전 메모리 보존 및 슬립 훅 설정 중...",
+      "hibernation_setup": "시스템 최대 절전 모드 및 스왑 파일 설정 중..."
+    },
+    "wallpapers": {
+      "installing": "배경화면 설치 중"
     }
   },
   "datetime": {

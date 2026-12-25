@@ -1129,7 +1129,7 @@ def set_limit(limit_val):
             else:
                 w1 = write_privileged_threshold(start_path, target_start)
                 w2 = write_privileged_threshold(end_path, target_end)
-            ok = w1 or w2
+            ok = w1 and w2
         else:
             ok = write_privileged_threshold(end_path, target_end)
 
@@ -1150,7 +1150,16 @@ def set_limit(limit_val):
     elif kind == "huawei":
         ok = write_privileged_threshold(hw["file"], f"{target_start} {target_end}")
 
-    if not DRY_RUN:
+    if ok and not DRY_RUN and not _sys_root():
+        actual = read_threshold_info()
+        if not actual.get("supported"):
+            ok = False
+        elif kind in ("charge_control", "lg_care", "huawei"):
+            ok = (actual.get("end") == target_end)
+        elif kind in ("ideapad_conservation", "samsung_extender"):
+            ok = (bool(actual.get("is_conservation")) == enable_conservation)
+
+    if ok and not DRY_RUN:
         try:
             cfg = load_opts_config()
             cfg["battery_threshold_end"] = target_end
@@ -2074,24 +2083,28 @@ def main():
         else:
             show_status()
     elif arg in ("save", "power-saver", "eco"):
-        set_profile("power-saver")
+        if not set_profile("power-saver"):
+            sys.exit(1)
     elif arg in ("bal", "balanced", "normal"):
-        set_profile("balanced")
+        if not set_profile("balanced"):
+            sys.exit(1)
     elif arg in ("perf", "performance", "max"):
-        set_profile("performance")
+        if not set_profile("performance"):
+            sys.exit(1)
     elif arg in ("profile", "set-profile"):
         if len(positional) > 1:
-            set_profile(positional[1].lower())
+            if not set_profile(positional[1].lower()):
+                sys.exit(1)
         else:
             print("Использование: battery profile [power-saver | balanced | performance]")
     elif arg in ("conservation", "conservation-mode", "conservation_mode", "--conservation", "-c"):
-        if len(positional) > 1:
-            set_limit(positional[1])
-        else:
-            set_limit("toggle")
+        target = positional[1] if len(positional) > 1 else "toggle"
+        if not set_limit(target):
+            sys.exit(1)
     elif arg in ("limit", "threshold", "cap", "set-limit"):
         if len(positional) > 1:
-            set_limit(positional[1])
+            if not set_limit(positional[1]):
+                sys.exit(1)
         else:
             info = read_threshold_info()
             if info["supported"]:

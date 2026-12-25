@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector је истекао или није успео; задржава се тренутна листа Pacman огледала.",
       "pacman_skip": "Reflector није доступан; прескаче се оптимизација Pacman огледала.",
       "ranking_chaotic": "Подешавање и рангирање бинарног репозиторијума Chaotic-AUR...",
-      "chaotic_ok": "Огледала Chaotic-AUR су успешно рангирана."
+      "chaotic_ok": "Огледала Chaotic-AUR су успешно рангирана.",
+      "additional_installing": "Инсталирање додатних пакета..."
     },
     "ski": {
       "installing": "Инсталирање управитеља датотека Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Прескаче се подешавање NetworkManager-а јер је друга мрежна услуга већ активна или омогућена ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "Подешавање очувања меморије и скрипти за спавање за NVIDIA...",
+      "hibernation_setup": "Подешавање хибернације система и swap датотеке..."
+    },
+    "wallpapers": {
+      "installing": "Инсталирање позадина"
     }
   },
   "datetime": {

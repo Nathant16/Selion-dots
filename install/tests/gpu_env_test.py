@@ -179,17 +179,23 @@ class TestGpuEnv(unittest.TestCase):
                     self.assertNotIn("LIBVA_DRIVER_NAME", drift["env"])
                     self.assertIs(True, drift["backend"]["disable_hardware_cursor"])
 
-                if shutil.which("niri"):
+                def _bin_runnable(cmd: str) -> bool:
+                    if not shutil.which(cmd):
+                        return False
+                    probe = subprocess.run([cmd, "--version"], capture_output=True, text=True)
+                    return probe.returncode != 127 and "error while loading shared libraries" not in probe.stderr
+
+                if _bin_runnable("niri"):
                     res = subprocess.run(["niri", "validate", "-c", str(cfg / "niri/config.kdl")], capture_output=True, text=True)
                     self.assertEqual(0, res.returncode, res.stderr + res.stdout)
-                if shutil.which("umbriel"):
+                if _bin_runnable("umbriel"):
                     kb_path = cfg / "umbriel/config/keybinds.toml"
                     msg_help = subprocess.run(["umbriel", "msg", "--help"], capture_output=True, text=True)
                     if "--index" not in (msg_help.stdout + msg_help.stderr) and kb_path.is_file():
                         kb_path.write_text(kb_path.read_text(encoding="utf-8").replace("--index ", ""), encoding="utf-8")
                     res = subprocess.run(["umbriel", "config", "validate", "-c", str(cfg / "umbriel/config.toml")], capture_output=True, text=True)
                     self.assertEqual(0, res.returncode, res.stderr + res.stdout)
-                if shutil.which("driftwm"):
+                if _bin_runnable("driftwm"):
                     res = subprocess.run(["driftwm", "--config", str(cfg / "driftwm/config.toml"), "--check-config"], capture_output=True, text=True)
                     self.assertEqual(0, res.returncode, res.stderr + res.stdout)
 
@@ -289,33 +295,44 @@ print("HAS_GLX=" .. tostring(envs["__GLX_VENDOR_LIBRARY_NAME"] ~= nil))
 source "{pacman_sh}"
 get_gpu_vulkan_pkgs
 """
-        # 1. Force nouveau via GPU_DRIVER
-        res_nouveau = subprocess.run(
-            ["bash", "-c", script],
-            capture_output=True,
-            text=True,
-            env=dict(os.environ, GPU_DRIVER="nouveau"),
-        )
-        self.assertEqual(0, res_nouveau.returncode)
-        pkgs_nouveau = res_nouveau.stdout.split()
-        self.assertIn("vulkan-nouveau", pkgs_nouveau)
-        self.assertIn("lib32-vulkan-nouveau", pkgs_nouveau)
-        self.assertNotIn("nvidia-utils", pkgs_nouveau)
-        self.assertNotIn("libva-nvidia-driver", pkgs_nouveau)
+        with tempfile.TemporaryDirectory() as tmp:
+            stub_bin = Path(tmp) / "bin"
+            stub_bin.mkdir()
+            stub_lspci = stub_bin / "lspci"
+            stub_lspci.write_text(
+                "#!/bin/sh\necho '01:00.0 VGA compatible controller: NVIDIA Corporation AD103 [GeForce RTX 4080] (rev a1)'\n",
+                encoding="utf-8",
+            )
+            stub_lspci.chmod(0o755)
+            base_env = dict(os.environ, PATH=f"{stub_bin}:{os.environ.get('PATH', '')}")
 
-        # 2. Force proprietary nvidia via GPU_DRIVER
-        res_nvidia = subprocess.run(
-            ["bash", "-c", script],
-            capture_output=True,
-            text=True,
-            env=dict(os.environ, GPU_DRIVER="nvidia"),
-        )
-        self.assertEqual(0, res_nvidia.returncode)
-        pkgs_nvidia = res_nvidia.stdout.split()
-        self.assertIn("nvidia-utils", pkgs_nvidia)
-        self.assertIn("lib32-nvidia-utils", pkgs_nvidia)
-        self.assertIn("libva-nvidia-driver", pkgs_nvidia)
-        self.assertNotIn("vulkan-nouveau", pkgs_nvidia)
+            # 1. Force nouveau via GPU_DRIVER
+            res_nouveau = subprocess.run(
+                ["bash", "-c", script],
+                capture_output=True,
+                text=True,
+                env=dict(base_env, GPU_DRIVER="nouveau"),
+            )
+            self.assertEqual(0, res_nouveau.returncode)
+            pkgs_nouveau = res_nouveau.stdout.split()
+            self.assertIn("vulkan-nouveau", pkgs_nouveau)
+            self.assertIn("lib32-vulkan-nouveau", pkgs_nouveau)
+            self.assertNotIn("nvidia-utils", pkgs_nouveau)
+            self.assertNotIn("libva-nvidia-driver", pkgs_nouveau)
+
+            # 2. Force proprietary nvidia via GPU_DRIVER
+            res_nvidia = subprocess.run(
+                ["bash", "-c", script],
+                capture_output=True,
+                text=True,
+                env=dict(base_env, GPU_DRIVER="nvidia"),
+            )
+            self.assertEqual(0, res_nvidia.returncode)
+            pkgs_nvidia = res_nvidia.stdout.split()
+            self.assertIn("nvidia-utils", pkgs_nvidia)
+            self.assertIn("lib32-nvidia-utils", pkgs_nvidia)
+            self.assertIn("libva-nvidia-driver", pkgs_nvidia)
+            self.assertNotIn("vulkan-nouveau", pkgs_nvidia)
 
 
 if __name__ == "__main__":

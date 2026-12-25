@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Таймаут або помилка Reflector, збережено поточний список дзеркал.",
       "pacman_skip": "Reflector недоступний, оптимізацію дзеркал Pacman пропущено.",
       "ranking_chaotic": "Налаштування та ранжування репозиторію Chaotic-AUR...",
-      "chaotic_ok": "Дзеркала Chaotic-AUR успішно ранжовано."
+      "chaotic_ok": "Дзеркала Chaotic-AUR успішно ранжовано.",
+      "additional_installing": "Встановлення додаткових пакетів..."
     },
     "ski": {
       "installing": "Встановлення файлового менеджера Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Налаштування NetworkManager пропущено, оскільки вже активна або увімкнена інша мережева служба ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "Налаштування збереження пам'яті NVIDIA та хуків сну...",
+      "hibernation_setup": "Налаштування гібернації системи та файлу підкачки..."
+    },
+    "wallpapers": {
+      "installing": "Встановлення шпалер"
     }
   },
   "datetime": {

@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector vaxtı bitdi və ya xəta baş verdi, cari siyahı saxlanıldı.",
       "pacman_skip": "Reflector əlçatan deyil, Pacman güzgülərinin optimallaşdırılması ötürüldü.",
       "ranking_chaotic": "Chaotic-AUR binar repozitoriyasının sazlanması və sıralanması...",
-      "chaotic_ok": "Chaotic-AUR güzgüləri uğurla sıralandı."
+      "chaotic_ok": "Chaotic-AUR güzgüləri uğurla sıralandı.",
+      "additional_installing": "Əlavə paketlər quraşdırılır..."
     },
     "ski": {
       "installing": "Ski fayl idarəedicisi quraşdırılır...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Başqa bir şəbəkə xidməti artıq aktiv və ya aktivləşdirilmiş olduğu üçün NetworkManager quraşdırılması ötürülür ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA yuxu/hibernasiya yaddaşının saxlanması və yuxu qarmaqları tənzimlənir...",
+      "hibernation_setup": "Sistem hibernasiyası və swap faylı tənzimlənir..."
+    },
+    "wallpapers": {
+      "installing": "Divar kağızları quraşdırılır"
     }
   },
   "datetime": {

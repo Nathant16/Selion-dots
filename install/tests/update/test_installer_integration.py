@@ -513,7 +513,7 @@ class TestInstallerIntegration(unittest.TestCase):
             holder = lock.UpdateLock(lock_path, blocking=False).acquire()
 
             def release_soon():
-                time.sleep(0.3)
+                time.sleep(1.0)
                 holder.release()
 
             t = threading.Thread(target=release_soon)

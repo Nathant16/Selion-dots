@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector quá thời gian hoặc lỗi, giữ nguyên danh sách hiện tại.",
       "pacman_skip": "Reflector không khả dụng, bỏ qua tối ưu hóa máy chủ Pacman.",
       "ranking_chaotic": "Đang định cấu hình và xếp hạng kho lưu trữ nhị phân Chaotic-AUR...",
-      "chaotic_ok": "Đã xếp hạng thành công máy chủ nhân bản Chaotic-AUR."
+      "chaotic_ok": "Đã xếp hạng thành công máy chủ nhân bản Chaotic-AUR.",
+      "additional_installing": "Đang cài đặt các gói bổ sung..."
     },
     "ski": {
       "installing": "Đang cài đặt trình quản lý tệp Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Bỏ qua thiết lập NetworkManager vì một dịch vụ mạng khác đã đang chạy hoặc đã được bật ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "Đang cấu hình lưu bộ nhớ NVIDIA và hook chế độ ngủ...",
+      "hibernation_setup": "Đang cấu hình ngủ đông hệ thống và tệp swap..."
+    },
+    "wallpapers": {
+      "installing": "Đang cài đặt hình nền"
     }
   },
   "datetime": {

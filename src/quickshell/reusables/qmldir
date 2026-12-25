@@ -59,6 +59,7 @@ Dropdown 1.0 inputs/Dropdown.qml
 PathDropdown 1.0 inputs/PathDropdown.qml
 FilePicker 1.0 inputs/FilePicker.qml
 ImagePicker 1.0 inputs/ImagePicker.qml
+ImagePickerVideo 1.0 inputs/ImagePickerVideo.qml
 Input 1.0 inputs/Input.qml
 LyricsPicker 1.0 inputs/LyricsPicker.qml
 MonitorSelector 1.0 inputs/MonitorSelector.qml
@@ -76,6 +77,7 @@ ColorPickerPopup 1.0 inputs/ColorPickerPopup.qml
 AccentSelector 1.0 inputs/AccentSelector.qml
 
 ConfigSection 1.0 guide/ConfigSection.qml
+CollapsibleSection 1.0 guide/CollapsibleSection.qml
 GuideModal 1.0 guide/GuideModal.qml
 GuideSearchAnchor 1.0 guide/GuideSearchAnchor.qml
 SettingsRow 1.0 guide/SettingsRow.qml

@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector समय समाप्त या विफल हुआ, वर्तमान सूची बनाए रखी गई।",
       "pacman_skip": "Reflector उपलब्ध नहीं है, Pacman दर्पण अनुकूलन छोड़ दिया गया।",
       "ranking_chaotic": "Chaotic-AUR बाइनरी रिपॉजिटरी को कॉन्फ़िगर और रैंक किया जा रहा है...",
-      "chaotic_ok": "Chaotic-AUR दर्पण सफलतापूर्वक रैंक किए गए।"
+      "chaotic_ok": "Chaotic-AUR दर्पण सफलतापूर्वक रैंक किए गए।",
+      "additional_installing": "अतिरिक्त पैकेज इंस्टॉल किए जा रहे हैं..."
     },
     "ski": {
       "installing": "Ski फ़ाइल प्रबंधक इंस्टॉल किया जा रहा है...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "NetworkManager सेटअप छोड़ा जा रहा है क्योंकि एक अन्य नेटवर्क सेवा पहले से सक्रिय या सक्षम है ({services})।"
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA सस्पेंड/हाइबरनेट मेमोरी सुरक्षा और स्लीप हुक कॉन्फ़िगर किए जा रहे हैं...",
+      "hibernation_setup": "सिस्टम हाइबरनेशन और स्वैपफ़ाइल कॉन्फ़िगर किया जा रहा है..."
+    },
+    "wallpapers": {
+      "installing": "वॉलपेपर इंस्टॉल किए जा रहे हैं"
     }
   },
   "datetime": {

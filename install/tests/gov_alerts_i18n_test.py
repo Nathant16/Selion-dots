@@ -6,8 +6,14 @@ import re
 import unittest
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication
-from PySide6.QtQml import QJSEngine
+try:
+    from PySide6.QtCore import QCoreApplication
+    from PySide6.QtQml import QJSEngine
+    HAS_PYSIDE6 = True
+except ImportError:
+    QCoreApplication = None  # type: ignore[assignment]
+    QJSEngine = None  # type: ignore[assignment]
+    HAS_PYSIDE6 = False
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GOV_LIB_JS = REPO_ROOT / "src" / "quickshell" / "singletons" / "environment" / "GovAlertsLib.js"
@@ -44,13 +50,15 @@ def flatten(d, prefix=""):
 class TestGovAlertsAndLocaleCompleteness(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls._app = QCoreApplication.instance() or QCoreApplication([])
-        cls.gov_engine = load_js_engine(GOV_LIB_JS)
-        cls.bt_engine = load_js_engine(BT_ICONS_JS)
         cls.locales = {
             p.stem: flatten(json.loads(p.read_text(encoding="utf-8")))
             for p in sorted(LANG_DIR.glob("*.json"))
         }
+        if not HAS_PYSIDE6:
+            return
+        cls._app = QCoreApplication.instance() or QCoreApplication([])
+        cls.gov_engine = load_js_engine(GOV_LIB_JS)
+        cls.bt_engine = load_js_engine(BT_ICONS_JS)
         cls.gov_engine.evaluate(f"var ALL_LOCALES = {json.dumps(cls.locales, ensure_ascii=False)};")
         cls.gov_engine.evaluate(
             """
@@ -66,6 +74,8 @@ class TestGovAlertsAndLocaleCompleteness(unittest.TestCase):
         )
 
     def _localize(self, alert_obj, pref_lang):
+        if not HAS_PYSIDE6:
+            self.skipTest("PySide6 not installed")
         js_alert = json.dumps(alert_obj, ensure_ascii=False)
         res = self.gov_engine.evaluate(
             f"localizeDelivery({js_alert}, {json.dumps(pref_lang)}, testTranslate({json.dumps(pref_lang)}))"
@@ -198,6 +208,7 @@ class TestGovAlertsAndLocaleCompleteness(unittest.TestCase):
                             continue
                         self.assertNotEqual(cur[k], v, f"{code}.{k} still English")
 
+    @unittest.skipUnless(HAS_PYSIDE6, "PySide6 not installed")
     def test_bt_device_icons_return_only_nerd_font_glyphs(self):
         cases = [
             ("audio-headphones", "CMF Buds Pro 2", "󰋋"),

@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector waktu habis atau gagal, mempertahankan daftar mirror saat ini.",
       "pacman_skip": "Reflector tidak tersedia, melewati optimasi mirror Pacman.",
       "ranking_chaotic": "Mengonfigurasi dan memberi peringkat repositori biner Chaotic-AUR...",
-      "chaotic_ok": "Mirror Chaotic-AUR berhasil diberi peringkat."
+      "chaotic_ok": "Mirror Chaotic-AUR berhasil diberi peringkat.",
+      "additional_installing": "Menginstal paket tambahan..."
     },
     "ski": {
       "installing": "Menginstal pengelola berkas Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Melewati pengaturan NetworkManager karena layanan jaringan lain sudah aktif atau diaktifkan ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "Mengonfigurasi pelestarian memori dan hook tidur NVIDIA...",
+      "hibernation_setup": "Mengonfigurasi hibernasi sistem dan berkas swap..."
+    },
+    "wallpapers": {
+      "installing": "Menginstal wallpaper"
     }
   },
   "datetime": {

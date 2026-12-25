@@ -9,8 +9,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QDate, QLocale
-from PySide6.QtQml import QJSEngine
+try:
+    from PySide6.QtCore import QCoreApplication, QDate, QLocale
+    from PySide6.QtQml import QJSEngine
+    HAS_PYSIDE6 = True
+except ImportError:
+    QCoreApplication = None  # type: ignore[assignment]
+    QDate = None  # type: ignore[assignment]
+    QLocale = None  # type: ignore[assignment]
+    QJSEngine = None  # type: ignore[assignment]
+    HAS_PYSIDE6 = False
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 NOTES_FORMAT_JS = REPO_ROOT / "src" / "quickshell" / "quickactions" / "actions" / "NotesFormat.js"
@@ -22,6 +30,7 @@ EXPECTED_LANGS = {
 }
 
 
+@unittest.skipUnless(HAS_PYSIDE6, "PySide6 not installed")
 class TestNoteReminders(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

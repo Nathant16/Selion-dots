@@ -359,6 +359,50 @@ ensure_quickshell_version() {
     fi
 }
 
+compositor_has_missing_libs() {
+    local bin
+    bin="$(command -v "$1" 2>/dev/null || true)"
+    [ -n "$bin" ] || return 1
+    ldd "$bin" 2>/dev/null | grep -q 'not found'
+}
+
+ensure_compositor_runtime() {
+    command -v pacman >/dev/null 2>&1 || return 0
+    local compositors=("$@")
+    local comp pkg_conflict rebuild_pkg
+    local safe_jobs=$(( $(nproc) / 2 ))
+    [[ $safe_jobs -lt 1 ]] && safe_jobs=1
+    [[ $safe_jobs -gt 4 ]] && safe_jobs=4
+
+    for comp in "${compositors[@]}"; do
+        case "$comp" in
+            driftwm)
+                pkg_conflict="driftwm-bin"
+                rebuild_pkg="driftwm"
+                ;;
+            umbriel)
+                pkg_conflict=""
+                rebuild_pkg="umbriel"
+                ;;
+            *) continue ;;
+        esac
+        compositor_has_missing_libs "$comp" || continue
+
+        echo -e "\n\e[33m[ WARN ] $comp binary has missing shared libraries; rebuilding $rebuild_pkg from AUR...\e[0m"
+        declare -f pm_bootstrap_helper >/dev/null && pm_bootstrap_helper
+        if [ -n "$pkg_conflict" ] && declare -f pm_remove_conflicting_pkg >/dev/null; then
+            pm_remove_conflicting_pkg "$pkg_conflict"
+        fi
+        if pm_install_pkg "$rebuild_pkg" "$safe_jobs"; then
+            hash -r
+            echo -e "\e[32m[ OK ] Rebuilt $comp against current system libraries.\e[0m"
+        else
+            echo -e "\e[31m[ FAILED ] Failed to rebuild $comp from AUR.\e[0m"
+            FAILED_PKGS+=("$rebuild_pkg")
+        fi
+    done
+}
+
 install_dependencies() {
     local install_state="${1:-$INSTALL_STATE}"
     local is_reinstall="${2:-$IS_REINSTALL}"
@@ -452,6 +496,7 @@ install_dependencies() {
         done
     fi
 
+    ensure_compositor_runtime "${compositors[@]}"
     ensure_quickshell_version
     install_fonts
     configure_qt_icon_theme

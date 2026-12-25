@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector 逾時或失敗，保留目前的鏡像列表。",
       "pacman_skip": "Reflector 不可用，略過 Pacman 鏡像最佳化。",
       "ranking_chaotic": "正在設定並最佳化 Chaotic-AUR 二進位軟體源鏡像...",
-      "chaotic_ok": "Chaotic-AUR 鏡像排序成功。"
+      "chaotic_ok": "Chaotic-AUR 鏡像排序成功。",
+      "additional_installing": "正在安裝額外套件..."
     },
     "ski": {
       "installing": "正在安裝 Ski 檔案管理員...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "偵測到其他網路服務已處於作用中或啟用狀態 ({services})，略過 NetworkManager 設定。"
+    },
+    "power": {
+      "nvidia_sleep_setup": "正在設定 NVIDIA 暫停/休眠記憶體保留與睡眠掛鉤...",
+      "hibernation_setup": "正在設定系統休眠與交換檔..."
+    },
+    "wallpapers": {
+      "installing": "正在安裝桌布"
     }
   },
   "datetime": {

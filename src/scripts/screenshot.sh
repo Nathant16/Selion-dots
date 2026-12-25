@@ -47,6 +47,23 @@ while [[ "$#" -gt 0 ]]; do
         --mic-dev) MIC_DEVICE="$2"; shift 2 ;;
         --backend) VIDEO_BACKEND="$2"; shift 2 ;;
         --monitor) TARGET_MON="$2"; shift 2 ;;
+        -h|--help)
+            cat <<'EOF'
+Usage: screenshot.sh [OPTIONS]
+  --full               Capture full screen directly
+  --edit               Open annotation editor (satty) after capture
+  --geometry GEOM      Capture specific X,Y WxH region
+  --monitor NAME       Target output monitor name
+  --ocr                Extract text with Tesseract
+  --scan-qr            Decode QR code from region
+  --color-picker       Open screen color picker
+  --record             Start/stop screen recording
+  --backend NAME       Recording backend (gpu-screen-recorder|wf-recorder)
+  --quiet              Suppress non-error notifications
+  -h, --help           Show this help message
+EOF
+            exit 0
+            ;;
         *) shift ;;
     esac
 done
@@ -98,6 +115,7 @@ if [ "$VIDEO_BACKEND" = "wf-recorder" ]; then
 fi
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+[ -n "${MAIN_QML:-}" ] && MAIN_QML="$(realpath "$MAIN_QML" 2>/dev/null || printf '%s' "$MAIN_QML")"
 if [ -n "${SERPANTINUM_DIR:-}" ] && [ -f "$SERPANTINUM_DIR/scripts/caching.sh" ]; then
     SCRIPT_DIR="$SERPANTINUM_DIR/scripts"
 elif [[ "${BASH_SOURCE[0]}" == /* && ! -L "${BASH_SOURCE[0]}" ]]; then

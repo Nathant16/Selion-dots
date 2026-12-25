@@ -3,8 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
-import "../singletons/system"
-import "../singletons/theme"
 import "../reusables"
 import "../reusables/display"
 import "../"

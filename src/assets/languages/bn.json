@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector-এর সময় শেষ হয়েছে বা ব্যর্থ হয়েছে, বর্তমান Pacman মিররলিস্ট রাখা হচ্ছে।",
       "pacman_skip": "Reflector পাওয়া যায়নি, Pacman মিরর অপ্টিমাইজেশন স্কিপ করা হচ্ছে।",
       "ranking_chaotic": "Chaotic-AUR বাইনারি রিপোজিটরি কনফিগার ও র‍্যাঙ্ক করা হচ্ছে...",
-      "chaotic_ok": "Chaotic-AUR মিররগুলো সফলভাবে র‍্যাঙ্ক করা হয়েছে।"
+      "chaotic_ok": "Chaotic-AUR মিররগুলো সফলভাবে র‍্যাঙ্ক করা হয়েছে।",
+      "additional_installing": "অতিরিক্ত প্যাকেজ ইনস্টল করা হচ্ছে..."
     },
     "ski": {
       "installing": "Ski ফাইল ম্যানেজার ইনস্টল হচ্ছে...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "NetworkManager সেটআপ স্কিপ করা হচ্ছে কারণ অন্য একটি নেটওয়ার্ক সার্ভিস আগেই চালু আছে ({services})।"
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA সাসপেন্ড/হাইবারনেট মেমরি সংরক্ষণ ও স্লিপ হুক কনফিগার করা হচ্ছে...",
+      "hibernation_setup": "সিস্টেম হাইবারনেশন এবং সোয়াপফাইল কনফিগার করা হচ্ছে..."
+    },
+    "wallpapers": {
+      "installing": "ওয়ালপেপার ইনস্টল করা হচ্ছে"
     }
   },
   "datetime": {

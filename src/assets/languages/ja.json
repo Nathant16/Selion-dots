@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector がタイムアウトまたは失敗したため、現在のミラーリストを保持します。",
       "pacman_skip": "Reflector が利用できないため、Pacman ミラーの最適化をスキップします。",
       "ranking_chaotic": "Chaotic-AUR バイナリリポジトリの設定とランク付けを行っています...",
-      "chaotic_ok": "Chaotic-AUR ミラーのランク付けが正常に完了しました。"
+      "chaotic_ok": "Chaotic-AUR ミラーのランク付けが正常に完了しました。",
+      "additional_installing": "追加パッケージをインストールしています..."
     },
     "ski": {
       "installing": "Ski ファイルマネージャーをインストール中...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "別のネットワークサービスがすでに有効または稼働中のため、NetworkManager の設定をスキップします ({services})。"
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIAのサスペンド/休止状態メモリ保持とスリープフックを設定しています...",
+      "hibernation_setup": "システムの休止状態とスワップファイルを設定しています..."
+    },
+    "wallpapers": {
+      "installing": "壁紙をインストールしています"
     }
   },
   "datetime": {

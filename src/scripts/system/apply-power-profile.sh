@@ -462,12 +462,19 @@ apply_bat_threshold() {
 
     local allowed=0
     local ps_prefix="${SERP_SYS_POWER_SUPPLY:-$(sys_p /sys/class/power_supply)}"
+    local sys_devices
+    sys_devices="$(sys_p /sys/devices)"
     case "$resolved" in
         "$ps_prefix"/*/charge_control_end_threshold|\
         "$ps_prefix"/*/charge_control_start_threshold|\
         "$ps_prefix"/*/charge_stop_threshold|\
         "$ps_prefix"/*/charge_start_threshold|\
         "$ps_prefix"/macsmc-battery/charge_control_limit_max|\
+        "$sys_devices"/*/power_supply/*/charge_control_end_threshold|\
+        "$sys_devices"/*/power_supply/*/charge_control_start_threshold|\
+        "$sys_devices"/*/power_supply/*/charge_stop_threshold|\
+        "$sys_devices"/*/power_supply/*/charge_start_threshold|\
+        "$sys_devices"/*/power_supply/macsmc-battery/charge_control_limit_max|\
         "$(sys_p /sys/bus/platform/drivers/ideapad_acpi)"/*/conservation_mode|\
         "$(sys_p /sys/bus/platform/drivers/ideapad_laptop)"/*/conservation_mode|\
         "$(sys_p /sys/devices/platform/ideapad_acpi/conservation_mode)"|\

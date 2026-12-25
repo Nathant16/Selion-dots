@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector-Zeitüberschreitung oder Fehler, aktuelle Spiegelserver-Liste beibehalten.",
       "pacman_skip": "Reflector nicht verfügbar, Überspringen der Pacman-Spiegelserver-Optimierung.",
       "ranking_chaotic": "Konfigurieren und Bewerten des binären Chaotic-AUR-Repositorys...",
-      "chaotic_ok": "Chaotic-AUR-Spiegelserver erfolgreich bewertet."
+      "chaotic_ok": "Chaotic-AUR-Spiegelserver erfolgreich bewertet.",
+      "additional_installing": "Zusätzliche Pakete werden installiert..."
     },
     "ski": {
       "installing": "Dateimanager Ski wird installiert...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "NetworkManager-Einrichtung wird übersprungen, da bereits ein anderer Netzwerkdienst aktiv oder aktiviert ist ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA-Speichererhalt und Sleep-Hooks für Bereitschaft/Ruhezustand werden konfiguriert...",
+      "hibernation_setup": "System-Ruhezustand und Auslagerungsdatei werden konfiguriert..."
+    },
+    "wallpapers": {
+      "installing": "Hintergrundbilder werden installiert"
     }
   },
   "datetime": {

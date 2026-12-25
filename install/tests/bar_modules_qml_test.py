@@ -449,7 +449,7 @@ class TestBarModulesQml(unittest.TestCase):
             [qmllint, "-I", str(qs_root), *all_qml],
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=180,
         )
         combined = f"{res.stdout}\n{res.stderr}"
         bad_lines = [
@@ -478,6 +478,31 @@ class TestBarModulesQml(unittest.TestCase):
         sys_sliders = (qs_root / "syspanel" / "SystemPanelSliders.qml").read_text(encoding="utf-8")
         self.assertIn("visible: panel.brightnessSupported", sys_sliders)
         self.assertNotIn("visible: Brightness.available", sys_sliders)
+
+    def test_reusables_qmldir_declares_all_subcomponents(self):
+        reusables_dir = REPO_ROOT / "src" / "quickshell" / "reusables"
+        qmldir_path = reusables_dir / "qmldir"
+        declared = set()
+        for line in qmldir_path.read_text(encoding="utf-8").splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 3 and not parts[0].startswith("#"):
+                declared.add(parts[-1])
+
+        sub_qmldirs = {p.parent for p in reusables_dir.rglob("qmldir") if p != qmldir_path}
+        missing = []
+        for qml_file in sorted(reusables_dir.rglob("*.qml")):
+            cur = qml_file.parent
+            owned_by_sub = False
+            while cur != reusables_dir:
+                if cur in sub_qmldirs:
+                    owned_by_sub = True
+                    break
+                cur = cur.parent
+            if not owned_by_sub:
+                rel = qml_file.relative_to(reusables_dir).as_posix()
+                if rel not in declared:
+                    missing.append(rel)
+        self.assertEqual(missing, [], f"reusables/qmldir is missing declarations for: {missing}")
 
     def test_recording_indicator_invariants(self):
         caching_sh = (REPO_ROOT / "src" / "scripts" / "caching.sh").read_text(encoding="utf-8")

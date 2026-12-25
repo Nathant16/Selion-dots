@@ -1,3 +1,19 @@
+### 2.9.1.65
+
+- **Fix Empty Settings Tabs (`PowerTab.qml`, `FingerprintTab.qml`, `reusables/qmldir`)**:
+  - Declared `CollapsibleSection 1.0 guide/CollapsibleSection.qml` (and `ImagePickerVideo 1.0 inputs/ImagePickerVideo.qml`) in `src/quickshell/reusables/qmldir`, resolving the `CollapsibleSection is not a type` error that prevented the Power and Fingerprint settings tabs from loading.
+  - Added `test_reusables_qmldir_declares_all_subcomponents` in `install/tests/bar_modules_qml_test.py` and increased the `qmllint` timeout for slower CPUs.
+- **Eliminate Startup Duplicate `IpcHandler` Warnings (`DriftCanvasMap.qml`)**:
+  - Removed redundant relative singleton imports (`../singletons/system` and `../singletons/theme`) in `src/quickshell/driftwm/DriftCanvasMap.qml` so `Matugen`, `ThemeBackend`, and `Wallpaper` singletons are instantiated once via the root `qs` module without duplicate `IpcHandler` registrations.
+- **Fix Battery Charge Threshold Helper & Unprivileged Reporting (`apply-power-profile.sh`, `battery`)**:
+  - Updated `apply_bat_threshold()` in `src/scripts/system/apply-power-profile.sh` to accept `realpath`-resolved `/sys/devices/*/power_supply/*/charge_*` sysfs targets in addition to `/sys/class/power_supply/*` paths.
+  - Tightened `set_limit()` and CLI exit handling in `src/scripts/system/battery` (`w1 and w2`, sysfs readback verification, and non-zero exit code on failure) so failed writes never report `✔` or persist unapplied limits.
+- **Fix Quickshell IPC Symlink Resolution & Screenshot Help (`bin/serpantinum`, `screenshot.sh`)**:
+  - Resolved `MAIN_QML`/`SHELL_QML` via `realpath` before invoking `quickshell -p ... ipc` (and exported `MAIN_QML` prior to script dispatch in `bin/serpantinum`), plus added `-h`/`--help` support to `src/scripts/screenshot.sh`.
+- **Installer Translations, Compositor Self-Healing & Test Determinism**:
+  - Added `installer.wallpapers.installing`, `installer.deps.additional_installing`, `installer.power.hibernation_setup`, and `installer.power.nvidia_sleep_setup` across all `26` locale files (`src/assets/languages/*.json`).
+  - Added `ensure_compositor_runtime()` in `install/modules/deps.sh` to detect missing shared libraries (e.g., `driftwm-bin` linked against `libdisplay-info.so.3`) and rebuild from AUR, and stabilized `gpu_env_test.py`, `test_installer_integration.py`, `gov_alerts_i18n_test.py`, and `note_reminders_test.py`.
+
 ### 2.9.1.64
 
 - **Fix SystemPanel Load Failure on Power/System Bar Button (`SystemPanelSliders.qml`, `bar_modules_qml_test.py`)**:

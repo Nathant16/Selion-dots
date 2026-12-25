@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector zaman aşımına uğradı veya başarısız oldu, geçerli yansı listesi korunuyor.",
       "pacman_skip": "Reflector mevcut değil, Pacman yansı optimizasyonu atlanıyor.",
       "ranking_chaotic": "Chaotic-AUR ikili deposu yapılandırılıyor ve sıralanıyor...",
-      "chaotic_ok": "Chaotic-AUR yansıları başarıyla sıralandı."
+      "chaotic_ok": "Chaotic-AUR yansıları başarıyla sıralandı.",
+      "additional_installing": "Ek paketler kuruluyor..."
     },
     "ski": {
       "installing": "Ski dosya yöneticisi yükleniyor...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Başka bir ağ hizmeti zaten etkin veya etkinleştirilmiş olduğundan NetworkManager kurulumu atlanıyor ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "NVIDIA uyku/hazırda bekletme bellek koruması ve uyku kancaları yapılandırılıyor...",
+      "hibernation_setup": "Sistem hazırda bekletme ve takas dosyası yapılandırılıyor..."
+    },
+    "wallpapers": {
+      "installing": "Duvar kağıtları kuruluyor"
     }
   },
   "datetime": {

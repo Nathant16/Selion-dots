@@ -297,6 +297,44 @@ class TestPowerProfileSafety(unittest.TestCase):
             res_d = subprocess.run([str(BATTERY_BIN), "limit", "80"], capture_output=True, text=True, env=d_hw.env())
             self.assertIn("не поддерживается", res_d.stdout)
 
+    def test_battery_threshold_handles_sysfs_symlink_and_partial_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            hw = FakeHardwareEnv(Path(td) / "sym", mode="laptop")
+            real_bat = hw.root / "sys/devices/LNXSYSTM:00/power_supply/BAT0"
+            real_bat.mkdir(parents=True, exist_ok=True)
+            bat_link = hw.ps_dir / "BAT0"
+            for f in bat_link.iterdir():
+                (real_bat / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+            import shutil as _shutil
+            _shutil.rmtree(bat_link)
+            bat_link.symlink_to(real_bat)
+
+            # Force helper path cleanly using SERP_APPLY_PROFILE_HELPER directly on symlinked sysfs path
+            res = subprocess.run(
+                [str(HELPER_SH), "--helper", "bat-threshold", str(bat_link / "charge_control_end_threshold"), "80"],
+                capture_output=True,
+                text=True,
+                env=hw.env(),
+            )
+            self.assertEqual(0, res.returncode, res.stderr)
+            self.assertEqual("80", _r(real_bat / "charge_control_end_threshold"))
+
+            # If end threshold is read-only and helper unavailable, partial write to start must NOT succeed cleanly
+            (real_bat / "charge_control_end_threshold").chmod(0o444)
+            env_no_helper = hw.env()
+            env_no_helper["SERP_APPLY_PROFILE_HELPER"] = "/nonexistent/helper"
+            try:
+                res_fail = subprocess.run(
+                    [str(BATTERY_BIN), "limit", "85"],
+                    capture_output=True,
+                    text=True,
+                    env=env_no_helper,
+                )
+            finally:
+                (real_bat / "charge_control_end_threshold").chmod(0o644)
+            self.assertNotEqual(0, res_fail.returncode)
+            self.assertNotIn("✔", res_fail.stdout)
+
     def test_sudoers_and_deploy_least_privilege(self):
         sudoers_txt = SUDOERS_FILE.read_text(encoding="utf-8")
         active_lines = [l.strip() for l in sudoers_txt.splitlines() if l.strip() and not l.strip().startswith("#")]

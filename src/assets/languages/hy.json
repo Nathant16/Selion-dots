@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Reflector-ի սպասման ժամկետը լրացել է, պահպանվել է ընթացիկ ցանկը:",
       "pacman_skip": "Reflector-ը հասանելի չէ, Pacman հայելիների օպտիմալացումը բաց է թողնված:",
       "ranking_chaotic": "Chaotic-AUR երկուական պահոցի կարգավորում և դասակարգում...",
-      "chaotic_ok": "Chaotic-AUR հայելիները հաջողությամբ դասակարգվել են:"
+      "chaotic_ok": "Chaotic-AUR հայելիները հաջողությամբ դասակարգվել են:",
+      "additional_installing": "Լրացուցիչ փաթեթների տեղադրում..."
     },
     "ski": {
       "installing": "Տեղադրվում է Ski ֆայլային կառավարիչը...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "NetworkManager-ի կարգավորումը բաց է թողնվում, քանի որ մեկ այլ ցանցային ծառայություն արդեն ակտիվ կամ միացված է ({services}):"
+    },
+    "power": {
+      "nvidia_sleep_setup": "Կարգավորվում է NVIDIA-ի քնի ռեժիմի հիշողության պահպանումը...",
+      "hibernation_setup": "Կարգավորվում է համակարգի ձմեռացումը և swap ֆայլը..."
+    },
+    "wallpapers": {
+      "installing": "Պաստառների տեղադրում"
     }
   },
   "datetime": {

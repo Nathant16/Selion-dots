@@ -3177,7 +3177,8 @@
       "pacman_fallback": "مهلت زمانی Reflector به پایان رسید، فهرست فعلی حفظ شد.",
       "pacman_skip": "Reflector در دسترس نیست، صرف‌نظر از بهینه‌سازی آینه‌های Pacman.",
       "ranking_chaotic": "پیکربندی و رتبه‌بندی مخزن باینری Chaotic-AUR...",
-      "chaotic_ok": "آینه‌های Chaotic-AUR با موفقیت رتبه‌بندی شدند."
+      "chaotic_ok": "آینه‌های Chaotic-AUR با موفقیت رتبه‌بندی شدند.",
+      "additional_installing": "در حال نصب بسته‌های اضافی..."
     },
     "ski": {
       "installing": "در حال نصب مدیر پرونده Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "تنظیم NetworkManager به دلیل فعال بودن یا روشن بودن یک سرویس شبکه دیگر نادیده گرفته شد ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "در حال پیکربندی حفظ حافظه و قلاب‌های خواب NVIDIA...",
+      "hibernation_setup": "در حال پیکربندی خواب زمستانی سیستم و فایل swap..."
+    },
+    "wallpapers": {
+      "installing": "در حال نصب تصویرزمینه‌ها"
     }
   },
   "datetime": {

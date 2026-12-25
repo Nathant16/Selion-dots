@@ -3177,7 +3177,8 @@
       "pacman_fallback": "Tiempo de espera o error en Reflector, manteniendo la lista actual.",
       "pacman_skip": "Reflector no disponible, omitiendo optimización de espejos de Pacman.",
       "ranking_chaotic": "Configurando y clasificando el repositorio binario Chaotic-AUR...",
-      "chaotic_ok": "Espejos de Chaotic-AUR clasificados con éxito."
+      "chaotic_ok": "Espejos de Chaotic-AUR clasificados con éxito.",
+      "additional_installing": "Instalando paquetes adicionales..."
     },
     "ski": {
       "installing": "Instalando el gestor de archivos Ski...",
@@ -3241,6 +3242,13 @@
     },
     "service": {
       "network_conflict": "Omitiendo la configuración de NetworkManager porque otro servicio de red ya está activo o habilitado ({services})."
+    },
+    "power": {
+      "nvidia_sleep_setup": "Configurando la preservación de memoria de NVIDIA y ganchos de suspensión...",
+      "hibernation_setup": "Configurando la hibernación del sistema y el archivo swap..."
+    },
+    "wallpapers": {
+      "installing": "Instalando fondos de pantalla"
     }
   },
   "datetime": {
