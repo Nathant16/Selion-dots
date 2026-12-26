@@ -578,6 +578,16 @@ class TestBarModulesQml(unittest.TestCase):
         self.assertIn("SystemInfo.registerUptime()", about_tab)
         self.assertIn("SystemInfo.unregisterUptime()", about_tab)
 
+    def test_plugin_semver_normalization_for_four_part_versions(self):
+        util_js = (REPO_ROOT / "src" / "quickshell" / "plugins" / "PluginUtil.js").read_text(encoding="utf-8")
+        self.assertIn("function semverVersion(", util_js)
+
+        pm_qml = (REPO_ROOT / "src" / "quickshell" / "plugins" / "PluginManager.qml").read_text(encoding="utf-8")
+        self.assertIn("Util.semverVersion(text())", pm_qml)
+
+        cli_sh = (REPO_ROOT / "bin" / "serpantinum").read_text(encoding="utf-8")
+        self.assertIn("cli_core_semver", cli_sh)
+
 
 if __name__ == "__main__":
     unittest.main()

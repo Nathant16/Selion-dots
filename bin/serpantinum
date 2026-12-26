@@ -766,6 +766,16 @@ cli_plugin_clean_json() {
     jq -c 'walk(if type == "string" then gsub("[\\p{Cc}\\p{Cf}]"; " ") else . end)'
 }
 
+cli_core_semver() {
+    local ver="${1#v}"
+    ver="${ver#V}"
+    if [[ "$ver" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)(.*)$ ]]; then
+        printf '%s+%s%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"
+    elif [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+        printf '%s' "$ver"
+    fi
+}
+
 cli_core_plugins() {
     local sub="$1"
     shift
@@ -776,6 +786,9 @@ cli_core_plugins() {
     local nix_lock="${SERPANTINUM_PLUGINS_NIX_LOCK:-${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum/plugins.nix.json}"
     local -a extra=()
     [ -f "$nix_lock" ] && extra=(--extra-lock "$nix_lock")
+    local semver
+    semver="$(cli_core_semver "$(get_installed_version)")"
+    [ -n "$semver" ] && extra+=(--serpantinum-version "$semver")
     if ! command -v "$core" >/dev/null 2>&1; then
         echo "$(t "cli.plugin.core_missing")" >&2
         return 1
@@ -790,7 +803,6 @@ cli_core_plugins() {
         --staging-dir "$(cli_plugin_staging)" \
         --data-dir "${SERPANTINUM_PLUGIN_DATA:-$data/serpantinum/plugin-data}" \
         --cache-dir "${SERPANTINUM_PLUGIN_CACHE:-$cache/serpantinum/plugins}" \
-        --serpantinum-version "$(get_installed_version)" \
         "${extra[@]}" 2>&1 1>&3 3>&- | cli_plugin_clean_text >&2
         rc=${PIPESTATUS[0]}
     } 3>&1

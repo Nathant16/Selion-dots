@@ -1353,7 +1353,7 @@ Singleton {
         path: Caching.serpantinumDir ? Caching.serpantinumDir + "/version.txt" : ""
         printErrors: false
         onLoaded: {
-            try { root._version = String(text()).trim(); } catch (e) { root._version = ""; }
+            try { root._version = Util.semverVersion(text()); } catch (e) { root._version = ""; }
         }
     }
 

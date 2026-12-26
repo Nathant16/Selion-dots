@@ -43,3 +43,10 @@ function pluginIdOf(value) {
     let match = typeof value === "string" ? PLUGIN_REF_RE.exec(value) : null;
     return match ? match[1] : "";
 }
+
+function semverVersion(value) {
+    let s = String(value || "").trim().replace(/^v/i, "");
+    let m = /^(\d+\.\d+\.\d+)(?:\.(\d+))?(.*)$/.exec(s);
+    if (!m) return "";
+    return m[1] + (m[2] !== undefined ? "+" + m[2] : "") + m[3];
+}

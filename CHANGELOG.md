@@ -1,3 +1,9 @@
+### 2.9.1.71
+
+- **Fix Plugin Error Caused by 4-Part Selion Version (`PluginUtil.js`, `PluginManager.qml`, `bin/serpantinum`)**:
+  - Normalized Selion's 4-part version strings (`2.9.1.x`) to valid SemVer (`2.9.1+x`) via `PluginUtil.semverVersion()` in `PluginManager.qml` and `cli_core_semver()` in `bin/serpantinum` before passing `--serpantinum-version` to `serpantinum-core plugins` (which previously failed on `.` after patch with `bad --serpantinum-version` and flooded the Plugins tab and CLI with usage errors).
+  - Added regression coverage in `install/tests/bar_modules_qml_test.py`.
+
 ### 2.9.1.70
 
 - **Fix Missing/Truncated System Information in About Tab (`MarqueeText.qml`, `SystemInfo.qml`, `AboutTab.qml`)**:
