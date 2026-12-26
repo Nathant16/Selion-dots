@@ -22,7 +22,8 @@ CompositorStateBase {
         return Boolean(occupiedMap[index]);
     }
 
-    onCoreState: state => {
+    onCoreState: json => {
+        let state = JSON.parse(json);
         let ws = state.workspaces || {};
         root.applyWorkspaces(ws);
         root.assign("occupiedByOutput", ws.occupiedByOutput || {});

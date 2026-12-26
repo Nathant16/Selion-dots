@@ -55,7 +55,7 @@ FilePicker {
                 BoundedImage {
                     anchors.fill: parent
                     visible: !imagePickerRoot.selectedIsVideo
-                    source: imagePickerRoot.selectedFilePath !== "" && !imagePickerRoot.selectedIsVideo ? "file://" + imagePickerRoot.selectedFilePath : ""
+                    source: imagePickerRoot.selectedFilePath !== "" && !imagePickerRoot.selectedIsVideo ? Caching.fileUrl(imagePickerRoot.selectedFilePath) : ""
                     fillMode: imagePickerRoot.showCircleMask ? Image.PreserveAspectCrop : Image.PreserveAspectFit
                     asynchronous: true
                     cache: false

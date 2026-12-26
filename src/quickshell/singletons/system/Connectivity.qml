@@ -21,12 +21,17 @@ Item {
     property bool _bluetoothEnabled: Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled)
     readonly property bool bluetoothEnabled: _bluetoothEnabled
     readonly property bool hasRadios: _hasWifiDevice() || Boolean(Bluetooth.defaultAdapter)
-    readonly property bool airplaneMode: hasRadios && (!_hasWifiDevice() || !wifiEnabled) && (!Bluetooth.defaultAdapter || !bluetoothEnabled)
+    property bool _airplaneRequested: false
+    property bool _bluetoothSeen: Boolean(Bluetooth.defaultAdapter)
+    readonly property bool airplaneMode: hasRadios && (!_hasWifiDevice() || !wifiEnabled) && (!Bluetooth.defaultAdapter || !bluetoothEnabled) && (_airplaneRequested || _bluetoothSeen || _hasWifiDevice())
+
+    onWifiEnabledChanged: if (wifiEnabled) _airplaneRequested = false
 
     property bool wifiBeforeAirplane: true
     property bool btBeforeAirplane: true
 
     function _syncBluetooth() {
+        if (Bluetooth.defaultAdapter) root._bluetoothSeen = true;
         root._bluetoothEnabled = Boolean(Bluetooth.defaultAdapter && Bluetooth.defaultAdapter.enabled);
     }
 
@@ -46,6 +51,7 @@ Item {
         let hasWifi = root._hasWifiDevice();
         let hasBt = Boolean(Bluetooth.defaultAdapter);
         if (!hasWifi && !hasBt) return;
+        root._airplaneRequested = target;
         if (target) {
             if (root.wifiEnabled || root.bluetoothEnabled) {
                 root.wifiBeforeAirplane = root.wifiEnabled;

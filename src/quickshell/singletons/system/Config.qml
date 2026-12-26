@@ -16,6 +16,7 @@ Item {
     readonly property var barMonitors: (rawSettings && rawSettings.bar && Array.isArray(rawSettings.bar.monitors)) ? rawSettings.bar.monitors : null
     readonly property bool autoUpdate: Boolean(_resolveSetting("general.autoUpdate", true))
     property bool isWriting: false
+    property bool parseFailed: false
     property var pendingPayload: null
     property var _debouncedPayload: null
     property string lastWrittenContent: ""
@@ -29,8 +30,14 @@ Item {
     }
 
     readonly property string writerScript:
-        'target="$1"\n' +
-        'content="$2"\n' +
+        'target="$(readlink -f "$1" 2>/dev/null)"\n' +
+        '[ -n "$target" ] && [ -w "$(dirname "$target")" ] || target="$1"\n' +
+        'broken="$1.broken" keep="0"\n' +
+        'if [ "$#" -ge 3 ] && { [ "$2" = "0" ] || [ "$2" = "1" ]; }; then\n' +
+        '  keep="$2"; shift 2\n' +
+        'else\n' +
+        '  shift 1\n' +
+        'fi\n' +
         'dir="$(dirname "$target")"\n' +
         'mkdir -p "$dir" || exit 1\n' +
         'lock="${target}.lock"\n' +
@@ -40,7 +47,7 @@ Item {
         'fi\n' +
         'tmp="$(mktemp "$dir/.settings_tmp.XXXXXX")" || exit 1\n' +
         'trap \'rm -f "$tmp"\' EXIT INT TERM HUP\n' +
-        'printf "%s\\n" "$content" > "$tmp" || exit 1\n' +
+        '{ printf "%s" "$@" && echo; } > "$tmp" || exit 1\n' +
         'if [ ! -s "$tmp" ]; then exit 1; fi\n' +
         'if command -v jq >/dev/null 2>&1; then\n' +
         '  jq -e "type == \\"object\\"" "$tmp" >/dev/null 2>&1 || exit 1\n' +
@@ -56,9 +63,16 @@ Item {
         'elif [ -s "$target" ]; then\n' +
         '  cp "$target" "${target}.bak" 2>/dev/null || true\n' +
         'fi\n' +
+        'if [ "$keep" = "1" ] && [ -e "$target" ]; then cp "$target" "$broken" 2>/dev/null || true; fi\n' +
         'chmod 644 "$tmp" 2>/dev/null || true\n' +
         'mv -f "$tmp" "$target" || exit 1\n' +
         'trap - EXIT\n'
+
+    function writerCommand(str) {
+        let keep = parseFailed ? "1" : "0";
+        parseFailed = false;
+        return ["bash", "-c", writerScript, "_", settingsJsonPath, keep].concat(str.match(/[\s\S]{1,30000}/gu));
+    }
 
     signal settingsLoaded()
 
@@ -207,7 +221,7 @@ Item {
         }
         isWriting = true;
         lastWrittenContent = str;
-        writerProc.command = ["bash", "-c", writerScript, "_", settingsJsonPath, str + "\n"];
+        writerProc.command = writerCommand(str);
         writerProc.running = true;
     }
 
@@ -232,6 +246,10 @@ Item {
         watchChanges: true
         onFileChanged: reload()
 
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound) config.dataReady = true;
+        }
+
         onLoaded: {
             try {
                 let raw = typeof text === "function" ? text() : text;
@@ -243,11 +261,13 @@ Item {
                     }
 
                     if (trimmed === config.lastWrittenContent.trim()) {
+                        config.parseFailed = false;
                         config.dataReady = true;
                         return;
                     }
                     if (trimmed.length > 0) {
                         let parsed = JSON.parse(trimmed);
+                        config.parseFailed = false;
                         if (parsed && typeof parsed === "object") {
                             config.lastWrittenContent = JSON.stringify(parsed, null, 2);
                             if (!config.areEqual(config.rawSettings, parsed)) {
@@ -258,6 +278,8 @@ Item {
                     }
                 }
             } catch (e) {
+                config.parseFailed = true;
+                console.warn("Config: settings.json is not valid JSON, it will be kept as settings.json.broken", e);
             }
             config.dataReady = true;
         }
@@ -279,7 +301,7 @@ Item {
         _debouncedPayload = null;
         pendingPayload = null;
         lastWrittenContent = str;
-        Quickshell.execDetached(["bash", "-c", writerScript, "_", settingsJsonPath, str + "\n"]);
+        Quickshell.execDetached(writerCommand(str));
     }
 
     Component.onDestruction: flushOnExit()

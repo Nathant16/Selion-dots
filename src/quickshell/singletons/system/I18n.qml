@@ -161,7 +161,7 @@ Item {
                     re = new RegExp("\\{" + k + "\\}", "g");
                     root._placeholderRegexCache[k] = re;
                 }
-                text = text.replace(re, args[k]);
+                text = text.replace(re, () => args[k]);
             }
         }
 

@@ -74,7 +74,6 @@ declare -A PM_PKG_MAP=(
     [loupe]="media-gfx/loupe"
     [grim]="gui-apps/grim"
     [playerctl]="media-sound/playerctl"
-    [satty]="gui-apps/satty"
     [xdg-desktop-portal-gtk]="sys-apps/xdg-desktop-portal-gtk"
     [xdg-desktop-portal-hyprland]="gui-libs/xdg-desktop-portal-hyprland"
     [xdg-desktop-portal-wlr]="gui-libs/xdg-desktop-portal-wlr"
@@ -171,7 +170,6 @@ declare -A PM_PKG_MAP=(
 declare -A PM_OVERLAY_MAP=(
     [matugen]="guru"
     [quickshell]="guru"
-    [satty]="guru"
     [gpu-screen-recorder]="guru"
     [adw-gtk-theme]="guru"
     [wlr-randr]="guru"
@@ -424,7 +422,6 @@ portage_configure_portage() {
         "dev-libs/libdwarf $kw"
         "gui-apps/sddm-gentoo-config $kw"
         "x11-misc/matugen $kw"
-        "gui-apps/satty $kw"
         "media-video/gpu-screen-recorder $kw"
         "gui-apps/wf-recorder $kw"
         "x11-themes/adw-gtk3 $kw"

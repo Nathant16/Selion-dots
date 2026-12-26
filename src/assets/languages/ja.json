@@ -50,12 +50,13 @@
       "general_main": "一般",
       "general_presets": "プリセット",
       "general_weather": "天気",
+      "notifications_main": "通知",
+      "notifications_styles": "スタイル",
+      "plugins": "プラグイン",
       "bar_side_modules": "サイドモジュール",
       "fingerprint": "指紋",
       "power": "電源",
-      "packages": "追加パッケージ",
-      "notifications_main": "通知",
-      "notifications_styles": "スタイル"
+      "packages": "追加パッケージ"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "クイックアクション",
         "desc": "フローティングクイックアクションオーバーレイを有効にします"
       },
+      "daily_ping": {
+        "title": "デイリーping",
+        "desc": "アクティブユーザー数を数えるため、1日1回空のリクエストを送信します。データは一切含まれません"
+      },
       "location": {
         "title": "位置情報",
         "desc": "日の出・日の入りの自動スケジュールと天気のための位置情報を設定します",
@@ -343,6 +348,11 @@
           "button": "プリセットを保存"
         },
         "empty": "プリセットはまだありません。現在の設定を保存して作成しましょう",
+        "missing_plugins": {
+          "title": "一部のプラグインがありません",
+          "body": "未インストールまたはオフ: {names}。インストールするかオンにしてからこのプリセットをもう一度適用すると、完全な見た目になります",
+          "before": "ここでは未インストールまたはオフのプラグインで作られています: {names}。先に用意しないと、このプリセットの一部が欠けます"
+        },
         "confirm": {
           "title": "プリセットを適用しますか？",
           "desc": "現在の設定を保存せずにこのプリセットを適用してもよろしいですか？既存の設定は上書きされ、復元できなくなります。",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "クリスマス"
+        },
+        "share": {
+          "left_out": {
+            "title": "一部のプラグインを除外しました",
+            "body": "{names}: マーケットプレイスにありません。画像にはまだ写っている場合があります"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "デイリーping",
-        "desc": "アクティブユーザー数を数えるため、1日1回空のリクエストを送信します。データは一切含まれません"
       },
       "auto_update": {
         "title": "自動更新",
         "desc": "バックグラウンドで更新をダウンロードし、シェルの再起動時に適用する"
       },
       "bluetooth_pairing_agent": {
-        "desc": "Bluetooth ペアリング要求やパスキーを確認するための通知を表示します",
-        "title": "Bluetooth ペアリングエージェント"
+        "title": "Bluetooth ペアリングエージェント",
+        "desc": "Bluetooth ペアリング要求やパスキーを確認するための通知を表示します"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "ディスプレイをドラッグして配置"
     },
     "bar": {
+      "accent": {
+        "title": "アクセントカラー",
+        "desc": "このモジュールで使うテーマカラーを選択します",
+        "custom": "カスタム"
+      },
       "modules": {
         "vis": "ビジュアライザー",
         "actions": "アクション",
@@ -530,11 +547,11 @@
             },
             "morph": "表情豊かに変形するシェイプ",
             "trace": "パルスが走る接続ノード",
+            "christmas": "光るクリスマス電球のガーランド",
+            "christmas_2": "アクティブなワークスペースで開くラッピングされたギフト",
             "pills": "ミニマルなピル型インジケーター",
             "numbers": "番号付きインデックス",
-            "pacman": "アニメーション付きアーケードドット",
-            "christmas": "光るクリスマス電球のガーランド",
-            "christmas_2": "アクティブなワークスペースで開くラッピングされたギフト"
+            "pacman": "アニメーション付きアーケードドット"
           },
           "name": "ワークスペース"
         },
@@ -547,6 +564,7 @@
         "battery": "バッテリー",
         "focus": "フォーカス",
         "sysmon": "システムモニター",
+        "wellbeing": "ウェルビーイング",
         "timedate": {
           "name": "日時",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "ピル",
               "christmas": "クリスマス"
             },
+            "christmas": "ヒイラギと雪が舞うお祝い時計",
             "classic": "時刻と日付を上下にすっきり表示",
             "material": "斜め配置の太字アクセント数字",
             "badge": "ピル・カプセル型の分割カード",
-            "christmas": "ヒイラギと雪が舞うお祝い時計",
             "pill": "コンパクトな色付きの時刻ピル"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "時計",
         "microphone": "マイク",
         "dock": "ドック",
-        "wellbeing": "ウェルビーイング"
+        "privacy": "プライバシーインジケーター"
       },
       "position": {
         "title": "バーの位置",
@@ -703,6 +721,26 @@
           "ram": "メモリ",
           "temp": "温度",
           "disk": "ディスク"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "スタイル",
+          "desc": "ウェルビーイングモジュールの見た目を選択",
+          "name": {
+            "pill": "ピル",
+            "text": "テキスト",
+            "circle": "サークル",
+            "wave": "ウェーブ"
+          },
+          "pill": "ピル上に進捗ライン付きの使用時間",
+          "text": "進捗ライン付きの使用時間（背景なし）",
+          "circle": "使用時間アイコンを囲む進捗リング",
+          "wave": "使用時間アイコンを囲む波形の進捗リング"
+        },
+        "show_time": {
+          "title": "時間を表示",
+          "desc": "アイコンの横に今日の使用時間を表示"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "サンタ帽付きのオーナメントボタン"
         }
       },
-      "height": {
-        "title": "バーの高さ",
-        "desc": "バーの高さをパーセンテージで設定します"
-      },
-      "accent": {
-        "title": "アクセントカラー",
-        "desc": "このモジュールで使うテーマカラーを選択します",
-        "custom": "カスタム"
-      },
       "weather": {
         "style": {
           "title": "天気のスタイル",
@@ -969,26 +998,6 @@
           "desc": "マイク音量をパーセントで表示"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "スタイル",
-          "desc": "ウェルビーイングモジュールの見た目を選択",
-          "name": {
-            "pill": "ピル",
-            "text": "テキスト",
-            "circle": "サークル",
-            "wave": "ウェーブ"
-          },
-          "pill": "ピル上に進捗ライン付きの使用時間",
-          "text": "進捗ライン付きの使用時間（背景なし）",
-          "circle": "使用時間アイコンを囲む進捗リング",
-          "wave": "使用時間アイコンを囲む波形の進捗リング"
-        },
-        "show_time": {
-          "title": "時間を表示",
-          "desc": "アイコンの横に今日の使用時間を表示"
-        }
-      },
       "dock": {
         "apps": {
           "title": "アプリケーション",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "星アイコンボタンとアクティブウィンドウのタイトル",
+          "title": "フォーカススタイル",
           "desc": "アクティブウィンドウモジュールの外観を選択します",
           "name": {
             "default": "デフォルト",
             "prism": "プリズム"
           },
-          "prism": "分光コースティクスと屈折スイープを備えたダイクロイックガラスカプセル",
-          "title": "フォーカススタイル"
+          "default": "星アイコンボタンとアクティブウィンドウのタイトル",
+          "prism": "分光コースティクスと屈折スイープを備えたダイクロイックガラスカプセル"
+        }
+      },
+      "height": {
+        "title": "バーの高さ",
+        "desc": "バーの高さをパーセンテージで設定します"
+      },
+      "privacy": {
+        "style": {
+          "title": "スタイル",
+          "desc": "プライバシーインジケーターの見た目を選択",
+          "name": {
+            "icon": "アイコン",
+            "button": "ボタン",
+            "pill": "ピル"
+          },
+          "icon": "背景のないシンプルなアイコン",
+          "button": "デバイスごとに独立した塗りつぶしボタン",
+          "pill": "両方のアイコンを1つの塗りつぶしピルに表示"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "スタイル",
+          "desc": "このモジュールの外観を選択します"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "ぼかし",
           "liquid": "リキッドグラス"
         }
+      },
+      "christmas_decorations": {
+        "title": "クリスマスの飾り付けを有効にする",
+        "desc": "ネットワークポップアップ、ダッシュボード、システムパネルなどのシェルウィンドウを季節の飾りで彩ります"
       },
       "colors": {
         "title": "カラーテーマ",
@@ -1131,11 +1168,6 @@
             "bottom_right": "右下から"
           }
         },
-        "no_wallpaper_selected": "壁紙が選択されていません",
-        "show_selion": {
-          "title": "Selion の壁紙を表示",
-          "desc": "カスタム壁紙と一緒に内蔵の Selion 壁紙パックを含めます"
-        },
         "search_provider": {
           "title": "壁紙の検索プロバイダー",
           "desc": "壁紙ピッカーがオンラインで壁紙を検索する場所",
@@ -1149,7 +1181,12 @@
           "grid": "グリッド",
           "gallery": "ギャラリー"
         },
-        "none": "壁紙が選択されていません"
+        "none": "壁紙が選択されていません",
+        "no_wallpaper_selected": "壁紙が選択されていません",
+        "show_selion": {
+          "title": "Selion の壁紙を表示",
+          "desc": "カスタム壁紙と一緒に内蔵の Selion 壁紙パックを含めます"
+        }
       },
       "apps": {
         "loading": "インストール済みのアプリを検索中...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "削除",
-      "christmas_decorations": {
-        "title": "クリスマスの飾り付けを有効にする",
-        "desc": "ネットワークポップアップ、ダッシュボード、システムパネルなどのシェルウィンドウを季節の飾りで彩ります"
-      }
+      "delete_theme": "削除"
     },
     "file_picker": {
       "title": "画像を選択",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "バーを表示",
-      "unavailable": "利用不可"
+      "show_bar": "バーを表示"
     },
     "position": {
       "custom": "カスタム"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "インストール",
+        "cancel": "キャンセル",
+        "permissions": "このプラグインは次へのアクセスを求めています",
+        "no_permissions": "このプラグインは権限を必要としません",
+        "failed": "プラグインを読み取れませんでした",
+        "installing": "プラグインをインストール中...",
+        "updating": "プラグインを更新中..."
+      },
+      "installed": {
+        "title": "インストール済みのプラグイン",
+        "count": "{count} 件インストール済み",
+        "empty": "インストール済みのプラグインはまだありません",
+        "empty_marketplace": "マーケットプレイスでプラグインを探す",
+        "browse": "プラグインを探す",
+        "filter": "インストール済みプラグインを絞り込む",
+        "no_results": "検索に一致するプラグインはありません"
+      },
+      "update": {
+        "check": "アップデートを確認",
+        "none": "すべてのプラグインは最新です",
+        "available": "{count} 件のアップデートがあります",
+        "button": "更新",
+        "all": "すべて更新",
+        "new_permissions": "一部のアップデートが新しい権限を求めています",
+        "others": "その他を更新"
+      },
+      "source": {
+        "bundled": "同梱",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 件の問題",
+      "safe": {
+        "title": "すべてのプラグインを無効にする",
+        "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です",
+        "env_notice": "SERPANTINUM_NO_PLUGINS=1 によりセーフモードが有効です",
+        "paused_notice": "すべてのプラグインが一時停止中です",
+        "reenable": "再び有効化"
+      },
+      "problems": "問題",
+      "revoked_notice": "このプラグインは取り消されたため、読み込まれていません",
+      "unchecked_notice": "Serpantinum による確認がされていません。更新はターミナルからのみ可能です",
+      "permissions": "権限",
+      "unknown_permission": "不明な権限",
+      "reload": "再読み込み",
+      "open_folder": "フォルダーを開く",
+      "open_log": "ログを開く",
+      "remove": "削除",
+      "remove_data": "データごと削除",
+      "confirm_click": "もう一度クリックして確認",
+      "settings": "プラグインの設定",
+      "settings_unavailable": "設定を表示するにはプラグインを有効にしてください",
+      "contributions": "提供するもの",
+      "contrib": {
+        "barModules": "バーモジュール",
+        "widgets": "ウィジェット",
+        "windows": "ウィンドウ",
+        "popups": "ポップアップ",
+        "launcher": "ランチャープロバイダー",
+        "quickActions": "クイックアクション",
+        "menuItems": "メニュー項目",
+        "ipc": "IPC メソッド"
+      },
+      "managed_nix": "Nix で管理",
+      "live_reload": "ライブリロード",
+      "badge": {
+        "checked": "確認済み",
+        "local": "ローカル",
+        "unchecked": "未確認",
+        "revoked": "取り消し済み"
+      },
+      "popup": {
+        "title": "このプラグインをインストールしますか?",
+        "update_title": "このプラグインを更新しますか?",
+        "already": "このプラグインはすでにインストールされています",
+        "done": "プラグインをインストールしました",
+        "checked": "Serpantinum 確認済み",
+        "adds": "追加されるもの",
+        "new": "新規",
+        "no_sandbox": "プラグインはサンドボックス化されていません。あなたと同じ完全なアクセス権で実行され、権限をオフにしてもシェルの対応する補助機能が無効になるだけです。",
+        "open_settings": "設定を開く",
+        "close": "閉じる",
+        "failed": "プラグインをインストールできませんでした",
+        "not_approved": "ここからインストールできるのはマーケットプレイスのプラグインのみです",
+        "revoked": "このプラグインはマーケットプレイスから取り消されました",
+        "updated": "プラグインを更新しました",
+        "updated_many": "複数のプラグインを更新しました",
+        "reloading": "シェルを再読み込み中..."
+      }
+    },
     "fingerprint": {
       "refresh": "更新",
       "cancel": "キャンセル",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "システム",
       "full_title": "バッテリー満充電",
-      "full_body": "バッテリーが完全に充電されました (100%)。",
+      "full_body": "バッテリーが完全に充電されました ({pct}%)。",
       "low_title": "バッテリー残量低下",
       "low_body": "バッテリー残量が{pct}%です。充電器を接続してください。",
       "critical_title": "バッテリー残量警告",
@@ -1925,10 +2048,11 @@
     "tab_windows": "ウィンドウ",
     "placeholder_windows": "開いているウィンドウを検索...",
     "window_workspace": "ワークスペース {ws}",
-    "command_run": "コマンドを実行: {cmd}",
-    "command_hint": "実行するコマンドを入力",
     "calc_result": "計算結果（Enter でコピー）",
-    "no_emojis_found": "絵文字が見つかりません"
+    "command_hint": "実行するコマンドを入力",
+    "command_run": "コマンドを実行: {cmd}",
+    "no_emojis_found": "絵文字が見つかりません",
+    "placeholder_plugin": "{name} を検索..."
   },
   "calendar": {
     "loading": "読み込み中...",
@@ -2100,12 +2224,29 @@
       "disconnected": "切断済み",
       "disconnecting": "切断中...",
       "hold": "保留中...",
-      "connected": "接続済み"
+      "connected": "接続済み",
+      "secured": "保護あり",
+      "enterprise": "{protocol} エンタープライズ",
+      "headset": "ヘッドセット (HFP)"
     },
     "actions": {
       "unpair": "ペアリング解除",
       "scan": "スキャン",
       "sign_in": "サインイン"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} とペアリングしますか？",
+        "confirm_body": "コード {code} が {name} に表示されているものと一致するか確認してください",
+        "authorize_body": "{name} とこのコンピューターのペアリングを許可しますか？",
+        "service_title": "{name} の接続を許可しますか？",
+        "service_body": "{name} が Bluetooth サービスへのアクセスを要求しています",
+        "display_title": "{name} とペアリング",
+        "type_code": "{name} で {code} を入力してください",
+        "pin_unsupported": "{name} には PIN コードが必要です。bluetoothctl でペアリングしてください",
+        "accept": "承認",
+        "reject": "拒否"
+      }
     },
     "bt": {
       "on": "オン",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "ヘッドセット (HFP)",
       "profile_none": "なし"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "承認",
-        "authorize_body": "{name} とこのコンピューターのペアリングを許可しますか？",
-        "confirm_body": "コード {code} が {name} に表示されているものと一致するか確認してください",
-        "display_title": "{name} とペアリング",
-        "pair_title": "{name} とペアリングしますか？",
-        "pin_unsupported": "{name} には PIN コードが必要です。bluetoothctl でペアリングしてください",
-        "reject": "拒否",
-        "service_body": "{name} が Bluetooth サービスへのアクセスを要求しています",
-        "service_title": "{name} の接続を許可しますか？",
-        "type_code": "{name} で {code} を入力してください"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "メモを編集",
       "preview_note": "Markdownプレビュー",
       "no_notes": "メモがありません。「メモを追加」をクリックして作成してください。",
-      "no_notes_for_date": "この日付のメモはありません。「メモを追加」をクリックして作成してください。",
       "title_placeholder": "メモのタイトル...",
       "content_placeholder": "Markdownでメモを入力...",
       "back": "戻る",
@@ -2229,6 +2355,7 @@
       "recent": "履歴",
       "pin": "固定",
       "unpin": "固定解除",
+      "no_notes_for_date": "この日付のメモはありません。「メモを追加」をクリックして作成してください。",
       "delete_selected": "選択項目を削除 ({count})",
       "search_placeholder": "メモを検索...",
       "select_all": "すべて選択",
@@ -2289,6 +2416,14 @@
     "no_microphones": "マイクがありません (PulseAudioをインストールしてください)",
     "qr_timeout": "スキャンがタイムアウトしたか、失敗しました。",
     "qr_not_found": "QRコードが見つかりません。",
+    "recording": {
+      "quality": "画質",
+      "medium": "中",
+      "high": "高",
+      "very_high": "最高",
+      "ultra": "ウルトラ",
+      "frame_rate": "フレームレート"
+    },
     "notifications": {
       "screenshot_app_name": "スクリーンショット",
       "recorder_app_name": "画面録画",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "壁紙をダウンロード中...",
+      "download_failed": "ダウンロードに失敗しました",
       "type_to_search": "検索キーワードを入力...",
       "search_paused": "検索を一時停止しました",
       "searching_ddg": "壁紙を検索中...",
+      "search_rate_limited": "検索のレート制限に達しました。しばらくしてから再試行してください",
+      "search_failed": "検索に失敗しました",
       "generating_thumbnails": "サムネイルを生成中...",
       "no_wallpapers_found": "壁紙が見つかりませんでした",
       "videos": "動画",
       "history": "最近適用した壁紙",
       "favorites": "お気に入り",
-      "recently_added": "最近追加した壁紙",
-      "download_failed": "ダウンロードに失敗しました",
-      "search_rate_limited": "検索のレート制限に達しました。しばらくしてから再試行してください",
-      "search_failed": "検索に失敗しました"
+      "recently_added": "最近追加した壁紙"
     },
     "filters": {
       "all": "すべて",
@@ -2398,8 +2533,8 @@
       "blue": "青",
       "purple": "紫",
       "pink": "ピンク",
-      "monochrome": "モノクロ",
-      "history": "最近"
+      "history": "最近",
+      "monochrome": "モノクロ"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "メディア",
         "system": "システム",
         "info": "情報",
-        "other": "その他"
+        "other": "その他",
+        "plugins": "プラグイン"
       },
       "search": "ウィジェットを検索",
       "results": "結果",
@@ -2581,10 +2717,10 @@
       "textContent": "テキスト",
       "updateRate": "1分あたりの更新回数",
       "perMinute": "/分",
-      "showNoLyrics": "「歌詞なし」テキストを表示",
-      "pixelArt": "ドット絵",
       "showVisualizer": "ビジュアライザーを表示",
-      "muted": "ミュート"
+      "muted": "ミュート",
+      "showNoLyrics": "「歌詞なし」テキストを表示",
+      "pixelArt": "ドット絵"
     },
     "align": {
       "left": "左揃え",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "フォーカス中のモニターをすぐにキャプチャ",
-        "edit": "キャプチャを Satty エディターで開く",
+        "edit": "描画ツールを有効にして選択オーバーレイを開く",
         "record": "画面録画を開始または停止",
         "scan_qr": "選択範囲の QR コードを読み取る",
         "ocr": "選択範囲のテキストをコピー",
         "color_picker": "カラーピッカーを開く",
         "geometry": "キャプチャする範囲",
         "backend": "録画のバックエンド",
+        "fps": "録画のフレームレート",
+        "quality": "録画の画質",
         "desk_vol": "録画中のデスクトップ音声の音量",
         "desk_mute": "録画中のデスクトップ音声をミュート",
         "mic_vol": "録画中のマイク音量",
@@ -2918,6 +3056,103 @@
         "note_output": "出力を省略するとすべての出力が変わります。",
         "note_schedule": "座標がない場合や 0 0 の場合、スケジュールは 19:00 に夜、06:30 に昼へ切り替わります。"
       }
+    },
+    "plugin": {
+      "desc": "プラグインのインストール、管理、開発",
+      "help": {
+        "description": "シェルプラグインのインストール、管理、開発を行います。",
+        "list": "インストール済みと同梱のプラグインを一覧表示",
+        "info": "プラグインの詳細を表示",
+        "install": "マーケットプレイスの ID、owner/repo[@ref]、または GitHub の URL でプラグインをインストール",
+        "update": "プラグインを更新、またはアップデートを確認",
+        "remove": "プラグインを削除 (--purge でデータも削除)",
+        "enable": "プラグインを有効にする",
+        "disable": "プラグインを無効にする",
+        "permissions": "権限の表示、付与、取り消し",
+        "ipc": "プラグインの IPC メソッドを一覧表示または呼び出し",
+        "window": "プラグインのウィンドウを開く、閉じる、切り替える",
+        "link": "ローカルのプラグインフォルダーをそのまま読み込む",
+        "unlink": "リンクしたプラグインの読み込みを止める",
+        "validate": "プラグインフォルダーに問題がないか確認",
+        "new": "テンプレートからプラグインを作成",
+        "logs": "プラグインのログを表示",
+        "search": "プラグインマーケットプレイスを検索",
+        "unchecked_note": "マーケットプレイスにないプラグインは Serpantinum の確認を受けていないため、2 回の確認が必要です。",
+        "popup": "プラグインのポップアップを開く、閉じる、切り替える"
+      },
+      "core_missing": "serpantinum-core が見つかりません。",
+      "none": "インストール済みのプラグインはありません。",
+      "col_id": "ID",
+      "col_version": "バージョン",
+      "col_source": "ソース",
+      "col_enabled": "有効",
+      "col_status": "状態",
+      "yes": "はい",
+      "no": "いいえ",
+      "label_name": "名前",
+      "label_description": "説明",
+      "label_authors": "作者",
+      "label_homepage": "ホームページ",
+      "label_repo": "リポジトリ",
+      "label_ref": "参照",
+      "label_commit": "コミット",
+      "label_current_commit": "現在のコミット",
+      "label_new_commit": "新しいコミット",
+      "label_dir": "ディレクトリ",
+      "label_permissions": "権限:",
+      "label_new_permissions": "新しい権限:",
+      "label_problems": "問題:",
+      "label_errors": "エラー:",
+      "label_warnings": "警告:",
+      "granted": "付与済み",
+      "revoked": "取り消し済み",
+      "status_checked": "確認済み",
+      "status_unchecked": "未確認",
+      "status_local": "ローカル",
+      "status_revoked": "取り消し済み: {REASON}",
+      "not_found": "プラグイン '{ID}' が見つかりません。",
+      "validation_failed": "プラグインの検証に失敗しました:",
+      "permissions_none": "このプラグインは権限を必要としません。",
+      "confirm": "このプラグインをインストールしますか?",
+      "confirm_update": "このプラグインを更新しますか?",
+      "checked_notice": "このコミットは Serpantinum が確認済みです。",
+      "checked_available": "Serpantinum が確認したバージョンがあります ({REPO})。インストールするには: serpantinum plugin install {ID}",
+      "unchecked_title": "警告: これはサードパーティ製のプラグインで、Serpantinum の確認を受けていません。",
+      "unchecked_review": "Serpantinum の誰もこのコードをレビューしていません。",
+      "unchecked_access": "プラグインはサンドボックス化されておらず、あなたと同じ完全なアクセス権で実行されます。そのため悪意のあるコードが含まれている可能性があり、ファイルを読み取ったり削除したり、パスワードを盗んだりするおそれがあります。",
+      "unchecked_responsibility": "何が起きても、すべての責任はあなたが負います。",
+      "unchecked_continue": "続行するには yes と入力してください:",
+      "unchecked_sure": "本当に実行してもよろしいですか? {REPO} をインストールするには yes と入力してください:",
+      "unchecked_no_terminal": "このプラグインは Serpantinum の確認を受けていません。インストールや更新は、あなた自身が確認できるターミナルからのみ行えます。",
+      "aborted": "インストールをキャンセルしました。",
+      "installed": "{NAME} {VERSION} ({ID}) をインストールしました。",
+      "enabled": "{ID} を有効にしました。",
+      "disabled": "{ID} を無効にしました。",
+      "removed": "{ID} を削除しました。",
+      "linked": "{DIR} から {ID} をリンクしました。",
+      "unlinked": "{ID} のリンクを解除しました。",
+      "updates_none": "すべてのプラグインは最新です。",
+      "update_available": "{ID}: アップデートがあります ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: 未確認の新しいコードがあります ({CURRENT} -> {LATEST})。更新するには: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} をスキップしました: 新しい権限を要求しています。ターミナルで実行するか、--yes を追加してください。",
+      "update_skipped": "{ID} をスキップしました。",
+      "updated": "{ID} を {VERSION} に更新しました。",
+      "update_failed": "{ID} を更新できませんでした: {ERROR}",
+      "valid": "有効なプラグイン: {ID} {VERSION}",
+      "invalid": "プラグインが無効です。",
+      "permission_granted": "{ID} に {PERM} を付与しました。",
+      "permission_revoked": "{ID} の {PERM} を取り消しました。",
+      "unknown_permission": "{ID} は '{PERM}' 権限を求めていません。",
+      "invalid_id": "'{ID}' は有効なプラグイン ID ではありません。小文字、数字、ハイフンを使ってください (例: yourname.yourplugin)。",
+      "template_missing": "プラグインテンプレートが見つかりません: {DIR}",
+      "dir_exists": "ディレクトリ '{DIR}' はすでに存在し、空ではありません。",
+      "created": "{DIR} にプラグイン {ID} を作成しました。",
+      "no_logs": "{ID} のログはまだありません。",
+      "search_none": "プラグインが見つかりません。",
+      "col_installed": "インストール済み",
+      "registry_stale": "マーケットプレイスを更新できなかったため、前回保存した一覧を表示しています。",
+      "registry_error": "マーケットプレイスを読み込めませんでした: {ERROR}",
+      "label_contributes": "提供するもの:"
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "デーモンサービスの実行ステータスを確認",
       "options": "オプション:",
       "opt_verbose": "詳細ログ出力を有効化",
+      "opt_vulkan": "OpenGL の代わりに Vulkan でシェルを描画",
       "opt_version": "バージョン情報を表示して終了",
       "opt_help": "このヘルプメッセージを表示して終了",
       "stopped": "Serpantinum デーモンを停止しました。",
       "status_running": "Serpantinum デーモンが実行中です (PID: {PID})。",
       "status_stopped": "Serpantinum デーモンは実行されていません。",
-      "unknown_arg": "不明な引数: {ARG}",
-      "opt_vulkan": "OpenGL の代わりに Vulkan でシェルを描画"
+      "unknown_arg": "不明な引数: {ARG}"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "エラー: このスクリプトを root/sudo で直接実行しないでください。一般ユーザーとして実行してください。",
       "error_unsupported": "サポートされていないOS ({os}) です。Selion は Arch Linux、Fedora、Void Linux、Gentoo およびそれらの派生ディストリビューションをサポートしています。",
-      "error_unsupported_arch": "サポートされていないアーキテクチャ ({arch}) です。Selion のビルド済みデーモンには x86_64 が必要です。",
-      "error_unsupported_libc": "サポートされていない C ライブラリ ({libc}) です。Selion には glibc ベースの Linux システムが必要です。",
       "error_not_found": "OSを検出できません。/etc/os-release が見つかりません。",
       "unknown_cpu": "不明なCPU",
       "unknown_gpu": "不明 / 仮想マシン",
-      "default_os": "Arch Linux"
+      "default_os": "Arch Linux",
+      "error_unsupported_arch": "サポートされていないアーキテクチャ ({arch}) です。Selion のビルド済みデーモンには x86_64 が必要です。",
+      "error_unsupported_libc": "サポートされていない C ライブラリ ({libc}) です。Selion には glibc ベースの Linux システムが必要です。"
     },
     "ui": {
       "user": "ユーザー:",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "条件に一致するパッケージがありません",
       "pkg_badge_installed": "インストール済み",
       "pkg_badge_missing": "インストール対象",
-      "pkg_badge_unavailable": "利用不可",
-      "unavailable_on_distro": "この OS 用のパッケージはありません。",
-      "status_arch_only": "Arch のみ",
-      "fast_mirrors_arch_only": "ミラーランキングと Chaotic-AUR は Arch Linux 専用オプションです。",
       "pkg_summary": "合計 {total} · インストール済み {installed} · インストール対象 {missing}",
       "compositors_subtitle": "{count} 件選択中",
       "compositors_hint": "スペースまたは Enter で切替 · 完了したら Esc",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} パッケージ",
       "hint_fast_forward": "早送り",
       "preview_mode_switched": "プレビューモード: {mode}",
+      "self_update_hint": "次回からは serpantinum update を実行するか、シェルの更新準備完了通知に従って再起動するだけで更新できます。",
+      "pkg_badge_unavailable": "利用不可",
+      "unavailable_on_distro": "この OS 用のパッケージはありません。",
+      "status_arch_only": "Arch のみ",
+      "fast_mirrors_arch_only": "ミラーランキングと Chaotic-AUR は Arch Linux 専用オプションです。",
       "menu_keyboard": "キーボードレイアウトとショートカット",
       "compositors_prompt": " コンポジター設定 > ",
       "compositors_header": " サポートされているコンポジターを切り替え、「完了」を選択 ",
@@ -3136,8 +3372,7 @@
       "hint_presets": "プリセット",
       "hint_edit": "編集",
       "hint_clear": "クリア",
-      "hint_all": "すべて切替",
-      "self_update_hint": "次回からは serpantinum update を実行するか、シェルの更新準備完了通知に従って再起動するだけで更新できます。"
+      "hint_all": "すべて切替"
     },
     "steps": {
       "prepare": "テレメトリと環境を準備",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "コアサービスのダウンロードのチェックサム検証に失敗したため、スキップします。",
       "unsupported_arch": "ビルド済みのコアサービスパッケージは x86_64 専用のため、スキップします。"
     },
+    "wallpapers": {
+      "installing": "壁紙をインストールしています"
+    },
     "uninstall": {
       "stopping": "Selion とそのサービスを停止しています...",
       "resetting": "アプリのテーマをシステムの既定に戻しています...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "NVIDIAのサスペンド/休止状態メモリ保持とスリープフックを設定しています...",
       "hibernation_setup": "システムの休止状態とスワップファイルを設定しています..."
-    },
-    "wallpapers": {
-      "installing": "壁紙をインストールしています"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "Num Lock",
     "on": "オン",
     "off": "オフ"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "メディア",
+        "desc": "再生中の内容を読み取り、メディアプレーヤーを操作"
+      },
+      "audio": {
+        "label": "オーディオ",
+        "desc": "音量の読み取りと変更、オーディオデバイスの確認"
+      },
+      "system": {
+        "label": "システム情報",
+        "desc": "CPU、メモリ、温度、ディスク、バッテリーの状態を読み取り"
+      },
+      "network": {
+        "label": "ネットワーク",
+        "desc": "ネットワークの状態を確認し、インターネットへリクエストを送信"
+      },
+      "weather": {
+        "label": "天気",
+        "desc": "現在の天気を読み取り"
+      },
+      "location": {
+        "label": "位置情報",
+        "desc": "おおよその位置を読み取り"
+      },
+      "compositor": {
+        "label": "ウィンドウとワークスペース",
+        "desc": "ウィンドウとワークスペースの確認と切り替え"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "通知の読み取り、消去、ミュート"
+      },
+      "clipboard": {
+        "label": "クリップボード",
+        "desc": "クリップボード履歴の読み取りとテキストのコピー"
+      },
+      "wallpaper": {
+        "label": "壁紙",
+        "desc": "壁紙の確認と変更"
+      },
+      "theme-control": {
+        "label": "テーマ制御",
+        "desc": "テーマプリセットと Matugen カラーの切り替え"
+      },
+      "power": {
+        "label": "電源操作",
+        "desc": "ロック、スリープ、再起動、シャットダウン、ログアウト"
+      },
+      "shell-settings": {
+        "label": "シェル設定",
+        "desc": "シェル全体の設定の読み取りと変更"
+      },
+      "ipc": {
+        "label": "シェル IPC",
+        "desc": "シェルの他の IPC ターゲットを呼び出し"
+      },
+      "exec": {
+        "label": "コマンドの実行",
+        "desc": "ユーザー権限で任意のプログラムを実行"
+      },
+      "unknown": {
+        "label": "不明な権限"
+      }
+    },
+    "error": {
+      "badArgument": "無効な引数です",
+      "core": "serpantinum-core を実行できませんでした"
+    },
+    "problem": {
+      "badEntry": "{section} の無効な項目 {index} をスキップしました",
+      "idMismatch": "マニフェストの ID がプラグインのフォルダーと一致しません",
+      "mainFailed": "メインファイルを読み込めませんでした: {error}",
+      "manifestInvalid": "マニフェストが無効です",
+      "manifestMissing": "マニフェストがありません",
+      "newerApi": "より新しい Serpantinum が必要です",
+      "unknownContribution": "サポートされていない拡張: {name}",
+      "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}",
+      "revoked": "マーケットプレイスから削除されました",
+      "partFailed": "{file} を読み込めませんでした: {error}"
+    }
   },
   "translator": {
     "title": "翻訳",

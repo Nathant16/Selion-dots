@@ -22,6 +22,7 @@ BarPillFaceBase {
     pillSourceComponent: root.isVertical ? sideButtonComponent : topButtonComponent
 
     readonly property bool hasBtAdapter: isPreview || Boolean(Bluetooth.defaultAdapter)
+    readonly property bool hasAdapter: root.hasBtAdapter
     readonly property bool isDesktop: !SystemInfo.hasBatSupply
     readonly property bool btWatchActive: root.hasBtAdapter && root.moduleActive
     property string btStatus: isPreview ? "On" : "Off"
@@ -220,7 +221,7 @@ BarPillFaceBase {
             accentColor: root.festiveFill(isActive ? (root.isCompact ? Qt.lighter(root.moduleAccent, 1.08) : root.moduleAccent) : (root.isCompact ? Qt.lighter(ThemeBackend.surface0, 1.18) : ThemeBackend.surface0), isActive)
             textColor: isActive ? ThemeBackend.base : (root.isCompact ? Qt.lighter(ThemeBackend.text, 1.05) : ThemeBackend.text)
 
-            property real targetWidth: (root.showIcon || root.showName) ? implicitWidth : 0
+            property real targetWidth: (!root.hasBtAdapter || (!root.showIcon && !root.showName)) ? 0 : implicitWidth
             width: targetWidth
 
             opacity: initAnimTrigger ? 1.0 : 0.0

@@ -50,12 +50,13 @@
       "general_main": "Chung",
       "general_presets": "Cấu hình sẵn",
       "general_weather": "Thời tiết",
+      "notifications_main": "Thông báo",
+      "notifications_styles": "Kiểu",
+      "plugins": "Plugin",
       "bar_side_modules": "Mô-đun bên cạnh",
       "fingerprint": "Vân tay",
       "power": "Nguồn điện",
-      "packages": "Gói bổ sung",
-      "notifications_main": "Thông báo",
-      "notifications_styles": "Kiểu"
+      "packages": "Gói bổ sung"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "Thao tác nhanh",
         "desc": "Bật lớp phủ thao tác nhanh nổi"
       },
+      "daily_ping": {
+        "title": "Ping hằng ngày",
+        "desc": "Gửi một yêu cầu trống mỗi ngày để đếm số người dùng hoạt động. Không kèm theo dữ liệu nào"
+      },
       "location": {
         "title": "Vị trí",
         "desc": "Cấu hình vị trí cho lịch trình mặt trời tự động và thời tiết",
@@ -343,6 +348,11 @@
           "button": "Lưu cấu hình sẵn"
         },
         "empty": "Chưa có cấu hình sẵn nào. Hãy lưu thiết lập hiện tại để tạo một cấu hình",
+        "missing_plugins": {
+          "title": "Thiếu một số plugin",
+          "body": "Chưa cài đặt hoặc đang tắt: {names}. Hãy cài đặt hoặc bật chúng rồi áp dụng lại cấu hình sẵn này để có giao diện đầy đủ",
+          "before": "Được tạo với các plugin chưa cài đặt hoặc đang tắt ở đây: {names}. Hãy thêm chúng trước, nếu không một số phần của cấu hình sẵn này sẽ bị thiếu"
+        },
         "confirm": {
           "title": "Áp dụng cấu hình sẵn?",
           "desc": "Bạn có chắc muốn áp dụng cấu hình sẵn này mà không lưu cài đặt của mình trước không? Nó sẽ ghi đè cài đặt hiện tại và bạn sẽ không thể khôi phục chúng.",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "Giáng sinh"
+        },
+        "share": {
+          "left_out": {
+            "title": "Một số plugin đã bị bỏ ra",
+            "body": "{names}: không có trên chợ plugin. Chúng vẫn có thể hiện trong ảnh"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "Ping hằng ngày",
-        "desc": "Gửi một yêu cầu trống mỗi ngày để đếm số người dùng hoạt động. Không kèm theo dữ liệu nào"
       },
       "auto_update": {
         "title": "Tự động cập nhật",
         "desc": "Tải bản cập nhật ở nền và cài đặt khi khởi động lại shell"
       },
       "bluetooth_pairing_agent": {
-        "desc": "Hiển thị thông báo để xác nhận yêu cầu ghép nối và mã khóa Bluetooth",
-        "title": "Tác nhân ghép nối Bluetooth"
+        "title": "Tác nhân ghép nối Bluetooth",
+        "desc": "Hiển thị thông báo để xác nhận yêu cầu ghép nối và mã khóa Bluetooth"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "Kéo các màn hình để sắp xếp"
     },
     "bar": {
+      "accent": {
+        "title": "Màu nhấn",
+        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng",
+        "custom": "Tùy chỉnh"
+      },
       "modules": {
         "vis": "Trình hiển thị âm thanh",
         "actions": "Thao tác",
@@ -530,11 +547,11 @@
             },
             "morph": "Hình dạng biến đổi sống động",
             "trace": "Các nút nối liền với xung chạy",
+            "christmas": "Dây đèn Giáng sinh lấp lánh",
+            "christmas_2": "Những món quà được gói sẽ mở ra ở không gian làm việc đang hoạt động",
             "pills": "Chỉ báo dạng viên tối giản",
             "numbers": "Chỉ mục đánh số",
-            "pacman": "Các chấm arcade động",
-            "christmas": "Dây đèn Giáng sinh lấp lánh",
-            "christmas_2": "Những món quà được gói sẽ mở ra ở không gian làm việc đang hoạt động"
+            "pacman": "Các chấm arcade động"
           },
           "name": "Không gian làm việc"
         },
@@ -547,6 +564,7 @@
         "battery": "Pin",
         "focus": "Tiêu điểm",
         "sysmon": "Trình theo dõi hệ thống",
+        "wellbeing": "Sức khỏe số",
         "timedate": {
           "name": "Thời gian & ngày",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "Viên thuốc",
               "christmas": "Giáng sinh"
             },
+            "christmas": "Đồng hồ lễ hội với nhựa ruồi và tuyết rơi",
             "classic": "Giờ và ngày xếp chồng gọn gàng",
             "material": "Số đậm nổi bật đặt chéo",
             "badge": "Thẻ phân đoạn dạng viên con nhộng",
-            "christmas": "Đồng hồ lễ hội với nhựa ruồi và tuyết rơi",
             "pill": "Viên giờ nhỏ gọn có màu"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "Đồng hồ",
         "microphone": "Micrô",
         "dock": "Dock",
-        "wellbeing": "Sức khỏe số"
+        "privacy": "Chỉ báo quyền riêng tư"
       },
       "position": {
         "title": "Vị trí thanh tác vụ",
@@ -703,6 +721,26 @@
           "ram": "Bộ nhớ",
           "temp": "Nhiệt độ",
           "disk": "Ổ đĩa"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của mô-đun sức khỏe số",
+          "name": {
+            "pill": "Viên thuốc",
+            "text": "Văn bản",
+            "circle": "Vòng tròn",
+            "wave": "Sóng"
+          },
+          "pill": "Thời gian sử dụng với thanh tiến độ trên viên thuốc",
+          "text": "Thời gian sử dụng với thanh tiến độ, không nền",
+          "circle": "Vòng tiến độ quanh biểu tượng thời gian sử dụng",
+          "wave": "Vòng tiến độ gợn sóng quanh biểu tượng thời gian sử dụng"
+        },
+        "show_time": {
+          "title": "Hiện thời gian",
+          "desc": "Hiển thị thời gian sử dụng hôm nay cạnh biểu tượng"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "Nút quả châu treo với mũ ông già Noel"
         }
       },
-      "height": {
-        "title": "Chiều cao thanh tác vụ",
-        "desc": "Đặt chiều cao của thanh tác vụ theo phần trăm"
-      },
-      "accent": {
-        "title": "Màu nhấn",
-        "desc": "Chọn màu chủ đề mà mô-đun này sử dụng",
-        "custom": "Tùy chỉnh"
-      },
       "weather": {
         "style": {
           "title": "Kiểu thời tiết",
@@ -969,26 +998,6 @@
           "desc": "Hiển thị phần trăm âm lượng micrô"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "Kiểu dáng",
-          "desc": "Chọn giao diện của mô-đun sức khỏe số",
-          "name": {
-            "pill": "Viên thuốc",
-            "text": "Văn bản",
-            "circle": "Vòng tròn",
-            "wave": "Sóng"
-          },
-          "pill": "Thời gian sử dụng với thanh tiến độ trên viên thuốc",
-          "text": "Thời gian sử dụng với thanh tiến độ, không nền",
-          "circle": "Vòng tiến độ quanh biểu tượng thời gian sử dụng",
-          "wave": "Vòng tiến độ gợn sóng quanh biểu tượng thời gian sử dụng"
-        },
-        "show_time": {
-          "title": "Hiện thời gian",
-          "desc": "Hiển thị thời gian sử dụng hôm nay cạnh biểu tượng"
-        }
-      },
       "dock": {
         "apps": {
           "title": "Ứng dụng",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "Nút biểu tượng ngôi sao cùng tiêu đề cửa sổ đang hoạt động",
+          "title": "Kiểu tiêu điểm",
           "desc": "Chọn giao diện hiển thị của mô-đun cửa sổ đang hoạt động",
           "name": {
             "default": "Mặc định",
             "prism": "Lăng kính"
           },
-          "prism": "Viên nang kính lưỡng sắc với vân sáng phổ và sóng khúc xạ",
-          "title": "Kiểu tiêu điểm"
+          "default": "Nút biểu tượng ngôi sao cùng tiêu đề cửa sổ đang hoạt động",
+          "prism": "Viên nang kính lưỡng sắc với vân sáng phổ và sóng khúc xạ"
+        }
+      },
+      "height": {
+        "title": "Chiều cao thanh tác vụ",
+        "desc": "Đặt chiều cao của thanh tác vụ theo phần trăm"
+      },
+      "privacy": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện của chỉ báo quyền riêng tư",
+          "name": {
+            "icon": "Biểu tượng",
+            "button": "Nút bấm",
+            "pill": "Viên thuốc"
+          },
+          "icon": "Biểu tượng đơn giản không có nền",
+          "button": "Nút tô màu riêng cho từng thiết bị",
+          "pill": "Cả hai biểu tượng trong một viên thuốc tô màu"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Kiểu dáng",
+          "desc": "Chọn giao diện cho mô-đun này"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "Làm mờ",
           "liquid": "Kính lỏng"
         }
+      },
+      "christmas_decorations": {
+        "title": "Bật trang trí Giáng sinh",
+        "desc": "Trang trí cửa sổ mạng, bảng điều khiển, bảng hệ thống và các cửa sổ shell khác cho mùa lễ"
       },
       "colors": {
         "title": "Chủ đề màu sắc",
@@ -1131,11 +1168,6 @@
             "bottom_right": "Từ dưới bên phải"
           }
         },
-        "no_wallpaper_selected": "Chưa chọn hình nền nào",
-        "show_selion": {
-          "title": "Hiển thị hình nền Selion",
-          "desc": "Bao gồm gói hình nền Selion tích hợp sẵn cùng với các hình nền tùy chỉnh của bạn"
-        },
         "search_provider": {
           "title": "Nguồn tìm kiếm hình nền",
           "desc": "Nơi trình chọn hình nền tìm hình nền trực tuyến",
@@ -1149,7 +1181,12 @@
           "grid": "Lưới",
           "gallery": "Thư viện"
         },
-        "none": "Chưa chọn hình nền"
+        "none": "Chưa chọn hình nền",
+        "no_wallpaper_selected": "Chưa chọn hình nền nào",
+        "show_selion": {
+          "title": "Hiển thị hình nền Selion",
+          "desc": "Bao gồm gói hình nền Selion tích hợp sẵn cùng với các hình nền tùy chỉnh của bạn"
+        }
       },
       "apps": {
         "loading": "Đang tìm ứng dụng đã cài...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "Xóa",
-      "christmas_decorations": {
-        "title": "Bật trang trí Giáng sinh",
-        "desc": "Trang trí cửa sổ mạng, bảng điều khiển, bảng hệ thống và các cửa sổ shell khác cho mùa lễ"
-      }
+      "delete_theme": "Xóa"
     },
     "file_picker": {
       "title": "Chọn hình ảnh",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "Hiện thanh bar",
-      "unavailable": "Không khả dụng"
+      "show_bar": "Hiện thanh bar"
     },
     "position": {
       "custom": "Tùy chỉnh"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "Cài đặt",
+        "cancel": "Hủy",
+        "permissions": "Plugin này yêu cầu quyền truy cập vào",
+        "no_permissions": "Plugin này không yêu cầu quyền nào",
+        "failed": "Không thể đọc plugin",
+        "installing": "Đang cài đặt plugin...",
+        "updating": "Đang cập nhật plugin..."
+      },
+      "installed": {
+        "title": "Plugin đã cài",
+        "count": "Đã cài {count}",
+        "empty": "Chưa cài plugin nào",
+        "empty_marketplace": "Tìm plugin trong chợ",
+        "browse": "Duyệt plugin",
+        "filter": "Lọc plugin đã cài đặt",
+        "no_results": "Không có plugin nào khớp với tìm kiếm"
+      },
+      "update": {
+        "check": "Kiểm tra bản cập nhật",
+        "none": "Tất cả plugin đã được cập nhật",
+        "available": "Có {count} bản cập nhật",
+        "button": "Cập nhật",
+        "all": "Cập nhật tất cả",
+        "new_permissions": "Một số bản cập nhật yêu cầu quyền mới",
+        "others": "Cập nhật các plugin còn lại"
+      },
+      "source": {
+        "bundled": "Đi kèm",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} vấn đề",
+      "safe": {
+        "title": "Tắt tất cả plugin",
+        "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
+        "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Tất cả plugin đang tạm dừng",
+        "reenable": "Bật lại"
+      },
+      "problems": "Vấn đề",
+      "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
+      "unchecked_notice": "Chưa được Serpantinum kiểm tra. Chỉ có thể cập nhật từ terminal",
+      "permissions": "Quyền",
+      "unknown_permission": "Quyền không xác định",
+      "reload": "Tải lại",
+      "open_folder": "Mở thư mục",
+      "open_log": "Mở nhật ký",
+      "remove": "Gỡ bỏ",
+      "remove_data": "Gỡ bỏ cùng dữ liệu",
+      "confirm_click": "Nhấp lại để xác nhận",
+      "settings": "Cài đặt plugin",
+      "settings_unavailable": "Bật plugin để xem cài đặt của nó",
+      "contributions": "Cung cấp",
+      "contrib": {
+        "barModules": "Mô-đun thanh",
+        "widgets": "Widget",
+        "windows": "Cửa sổ",
+        "popups": "Cửa sổ bật lên",
+        "launcher": "Nhà cung cấp trình khởi chạy",
+        "quickActions": "Thao tác nhanh",
+        "menuItems": "Mục menu",
+        "ipc": "Phương thức IPC"
+      },
+      "managed_nix": "Do Nix quản lý",
+      "live_reload": "Tải lại trực tiếp",
+      "badge": {
+        "checked": "Đã kiểm tra",
+        "local": "Cục bộ",
+        "unchecked": "Chưa kiểm tra",
+        "revoked": "Đã thu hồi"
+      },
+      "popup": {
+        "title": "Cài đặt plugin này?",
+        "update_title": "Cập nhật plugin này?",
+        "already": "Plugin này đã được cài đặt",
+        "done": "Đã cài đặt plugin",
+        "checked": "Đã được Serpantinum kiểm tra",
+        "adds": "Những gì được thêm",
+        "new": "Mới",
+        "no_sandbox": "Plugin không chạy trong sandbox. Chúng chạy với toàn bộ quyền truy cập của bạn, và việc tắt một quyền chỉ tắt chức năng hỗ trợ tương ứng của shell.",
+        "open_settings": "Mở cài đặt",
+        "close": "Đóng",
+        "failed": "Không thể cài đặt plugin",
+        "not_approved": "Ở đây chỉ có thể cài plugin từ chợ",
+        "revoked": "Plugin này đã bị thu hồi khỏi chợ",
+        "updated": "Đã cập nhật plugin",
+        "updated_many": "Đã cập nhật các plugin",
+        "reloading": "Đang tải lại shell..."
+      }
+    },
     "fingerprint": {
       "refresh": "Làm mới",
       "cancel": "Hủy",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "Hệ thống",
       "full_title": "Đã sạc đầy",
-      "full_body": "Pin đã được sạc đầy (100%).",
+      "full_body": "Pin đã được sạc đầy ({pct}%).",
       "low_title": "Pin yếu",
       "low_body": "Mức pin còn {pct}%. Vui lòng kết nối bộ sạc.",
       "critical_title": "Pin cạn kiệt",
@@ -1925,10 +2048,11 @@
     "tab_windows": "Cửa sổ",
     "placeholder_windows": "Tìm cửa sổ đang mở...",
     "window_workspace": "Không gian làm việc {ws}",
-    "command_run": "Thực thi lệnh: {cmd}",
-    "command_hint": "Nhập lệnh để thực thi",
     "calc_result": "Kết quả tính toán (nhấn Enter để sao chép)",
-    "no_emojis_found": "Không tìm thấy biểu tượng cảm xúc nào"
+    "command_hint": "Nhập lệnh để thực thi",
+    "command_run": "Thực thi lệnh: {cmd}",
+    "no_emojis_found": "Không tìm thấy biểu tượng cảm xúc nào",
+    "placeholder_plugin": "Tìm trong {name}..."
   },
   "calendar": {
     "loading": "Đang tải...",
@@ -2100,12 +2224,29 @@
       "disconnected": "Đã ngắt kết nối",
       "disconnecting": "Đang ngắt kết nối...",
       "hold": "Giữ...",
-      "connected": "Đã kết nối"
+      "connected": "Đã kết nối",
+      "secured": "Được bảo mật",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Tai nghe có mic (HFP)"
     },
     "actions": {
       "unpair": "Hủy ghép nối",
       "scan": "Quét",
       "sign_in": "Đăng nhập"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Ghép nối với {name}?",
+        "confirm_body": "Xác nhận mã {code} khớp với mã hiển thị trên {name}",
+        "authorize_body": "Cho phép {name} ghép nối với máy tính này?",
+        "service_title": "Cho phép {name} kết nối?",
+        "service_body": "{name} muốn truy cập một dịch vụ Bluetooth",
+        "display_title": "Ghép nối với {name}",
+        "type_code": "Nhập {code} trên {name}",
+        "pin_unsupported": "{name} yêu cầu mã PIN. Hãy ghép nối bằng bluetoothctl",
+        "accept": "Chấp nhận",
+        "reject": "Từ chối"
+      }
     },
     "bt": {
       "on": "Bật",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Tai nghe có mic (HFP)",
       "profile_none": "Không có"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "Chấp nhận",
-        "authorize_body": "Cho phép {name} ghép nối với máy tính này?",
-        "confirm_body": "Xác nhận mã {code} khớp với mã hiển thị trên {name}",
-        "display_title": "Ghép nối với {name}",
-        "pair_title": "Ghép nối với {name}?",
-        "pin_unsupported": "{name} yêu cầu mã PIN. Hãy ghép nối bằng bluetoothctl",
-        "reject": "Từ chối",
-        "service_body": "{name} muốn truy cập một dịch vụ Bluetooth",
-        "service_title": "Cho phép {name} kết nối?",
-        "type_code": "Nhập {code} trên {name}"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "Chỉnh sửa",
       "preview_note": "Xem trước markdown",
       "no_notes": "Chưa có ghi chú nào. Nhấn «Thêm ghi chú».",
-      "no_notes_for_date": "Không có ghi chú nào cho ngày này. Nhấn «Thêm ghi chú».",
       "title_placeholder": "Tiêu đề ghi chú...",
       "content_placeholder": "Nội dung ghi chú dạng markdown...",
       "back": "Quay lại",
@@ -2229,6 +2355,7 @@
       "recent": "Gần đây",
       "pin": "Ghim",
       "unpin": "Bỏ ghim",
+      "no_notes_for_date": "Không có ghi chú nào cho ngày này. Nhấn «Thêm ghi chú».",
       "delete_selected": "Xóa đã chọn ({count})",
       "search_placeholder": "Tìm kiếm ghi chú...",
       "select_all": "Chọn tất cả",
@@ -2289,6 +2416,14 @@
     "no_microphones": "Không tìm thấy micro (hãy cài pulseaudio)",
     "qr_timeout": "Quét hết thời gian hoặc thất bại.",
     "qr_not_found": "Không tìm thấy mã QR nào.",
+    "recording": {
+      "quality": "Chất lượng",
+      "medium": "Trung bình",
+      "high": "Cao",
+      "very_high": "Rất cao",
+      "ultra": "Siêu cao",
+      "frame_rate": "Tốc độ khung hình"
+    },
     "notifications": {
       "screenshot_app_name": "Chụp màn hình",
       "recorder_app_name": "Trình ghi màn hình",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Đang tải xuống hình nền...",
+      "download_failed": "Tải xuống thất bại",
       "type_to_search": "Nhập gì đó để tìm kiếm...",
       "search_paused": "Đã tạm dừng tìm kiếm",
       "searching_ddg": "Đang tìm kiếm hình nền...",
+      "search_rate_limited": "Đã đạt giới hạn tìm kiếm, vui lòng thử lại sau",
+      "search_failed": "Tìm kiếm thất bại",
       "generating_thumbnails": "Đang tạo ảnh thu nhỏ...",
       "no_wallpapers_found": "Không tìm thấy hình nền nào",
       "videos": "Video",
       "history": "Đã áp dụng gần đây",
       "favorites": "Yêu thích",
-      "recently_added": "Đã thêm gần đây",
-      "download_failed": "Tải xuống thất bại",
-      "search_rate_limited": "Đã đạt giới hạn tìm kiếm, vui lòng thử lại sau",
-      "search_failed": "Tìm kiếm thất bại"
+      "recently_added": "Đã thêm gần đây"
     },
     "filters": {
       "all": "Tất cả",
@@ -2398,8 +2533,8 @@
       "blue": "Xanh dương",
       "purple": "Tím",
       "pink": "Hồng",
-      "monochrome": "Đơn sắc",
-      "history": "Gần đây"
+      "history": "Gần đây",
+      "monochrome": "Đơn sắc"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "Đa phương tiện",
         "system": "Hệ thống",
         "info": "Thông tin",
-        "other": "Khác"
+        "other": "Khác",
+        "plugins": "Plugin"
       },
       "search": "Tìm tiện ích",
       "results": "Kết quả",
@@ -2581,10 +2717,10 @@
       "textContent": "Văn bản",
       "updateRate": "Số lần cập nhật mỗi phút",
       "perMinute": "/phút",
-      "showNoLyrics": "Hiển thị chữ \"không có lời bài hát\"",
-      "pixelArt": "Nghệ thuật pixel",
       "showVisualizer": "Hiện bộ hiển thị âm thanh",
-      "muted": "Tắt tiếng"
+      "muted": "Tắt tiếng",
+      "showNoLyrics": "Hiển thị chữ \"không có lời bài hát\"",
+      "pixelArt": "Nghệ thuật pixel"
     },
     "align": {
       "left": "Trái",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "Chụp ngay màn hình đang được chọn",
-        "edit": "Mở ảnh chụp trong trình chỉnh sửa Satty",
+        "edit": "Mở lớp phủ chọn vùng với các công cụ vẽ sẵn sàng",
         "record": "Bắt đầu hoặc dừng quay màn hình",
         "scan_qr": "Quét mã QR trong vùng đã chọn",
         "ocr": "Sao chép văn bản trong vùng đã chọn",
         "color_picker": "Mở trình chọn màu",
         "geometry": "Vùng cần chụp",
         "backend": "Backend quay",
+        "fps": "Tốc độ khung hình khi quay",
+        "quality": "Chất lượng quay",
         "desk_vol": "Âm lượng âm thanh màn hình trong bản quay",
         "desk_mute": "Tắt âm thanh màn hình trong bản quay",
         "mic_vol": "Âm lượng micrô trong bản quay",
@@ -2918,6 +3056,103 @@
         "note_output": "Không có đầu ra thì mọi đầu ra đều thay đổi.",
         "note_schedule": "Không có tọa độ, hoặc với 0 0, lịch chuyển sang đêm lúc 19:00 và sang ngày lúc 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Cài đặt, quản lý và phát triển plugin",
+      "help": {
+        "description": "Cài đặt, quản lý và phát triển plugin của shell.",
+        "list": "Liệt kê plugin đã cài và đi kèm",
+        "info": "Hiển thị chi tiết của một plugin",
+        "install": "Cài đặt plugin bằng id trong chợ, owner/repo[@ref] hoặc URL GitHub",
+        "update": "Cập nhật plugin hoặc kiểm tra bản cập nhật",
+        "remove": "Gỡ bỏ một plugin (--purge cũng xóa dữ liệu của nó)",
+        "enable": "Bật một plugin",
+        "disable": "Tắt một plugin",
+        "permissions": "Hiển thị, cấp hoặc thu hồi quyền",
+        "ipc": "Liệt kê hoặc gọi các phương thức IPC của plugin",
+        "window": "Mở, đóng hoặc chuyển đổi cửa sổ của plugin",
+        "link": "Tải thư mục plugin cục bộ tại chỗ",
+        "unlink": "Ngừng tải plugin đã liên kết",
+        "validate": "Kiểm tra thư mục plugin xem có vấn đề không",
+        "new": "Tạo plugin từ mẫu",
+        "logs": "Hiển thị nhật ký của plugin",
+        "search": "Tìm kiếm trong chợ plugin",
+        "unchecked_note": "Plugin ngoài chợ không được Serpantinum kiểm tra và yêu cầu bạn xác nhận hai lần.",
+        "popup": "Mở, đóng hoặc chuyển đổi cửa sổ bật lên của plugin"
+      },
+      "core_missing": "Không tìm thấy serpantinum-core.",
+      "none": "Chưa cài plugin nào.",
+      "col_id": "ID",
+      "col_version": "Phiên bản",
+      "col_source": "Nguồn",
+      "col_enabled": "Đã bật",
+      "col_status": "Trạng thái",
+      "yes": "có",
+      "no": "không",
+      "label_name": "Tên",
+      "label_description": "Mô tả",
+      "label_authors": "Tác giả",
+      "label_homepage": "Trang chủ",
+      "label_repo": "Kho",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Commit hiện tại",
+      "label_new_commit": "Commit mới",
+      "label_dir": "Thư mục",
+      "label_permissions": "Quyền:",
+      "label_new_permissions": "Quyền mới:",
+      "label_problems": "Vấn đề:",
+      "label_errors": "Lỗi:",
+      "label_warnings": "Cảnh báo:",
+      "granted": "đã cấp",
+      "revoked": "đã thu hồi",
+      "status_checked": "đã kiểm tra",
+      "status_unchecked": "chưa kiểm tra",
+      "status_local": "cục bộ",
+      "status_revoked": "đã thu hồi: {REASON}",
+      "not_found": "Không tìm thấy plugin '{ID}'.",
+      "validation_failed": "Plugin không vượt qua bước xác thực:",
+      "permissions_none": "Plugin này không yêu cầu quyền nào.",
+      "confirm": "Cài đặt plugin này?",
+      "confirm_update": "Cập nhật plugin này?",
+      "checked_notice": "Đã được Serpantinum kiểm tra tại commit này.",
+      "checked_available": "Có phiên bản đã được Serpantinum kiểm tra ({REPO}). Để cài đặt: serpantinum plugin install {ID}",
+      "unchecked_title": "CẢNH BÁO: đây là plugin của bên thứ ba và chưa được Serpantinum kiểm tra.",
+      "unchecked_review": "Không ai ở Serpantinum đã xem xét mã này.",
+      "unchecked_access": "Plugin không chạy trong sandbox và chạy với toàn bộ quyền truy cập của bạn, vì vậy plugin này có thể chứa mã độc, đọc hoặc xóa tệp của bạn, hoặc đánh cắp mật khẩu của bạn.",
+      "unchecked_responsibility": "Bạn hoàn toàn chịu trách nhiệm về mọi điều xảy ra.",
+      "unchecked_continue": "Gõ yes để tiếp tục:",
+      "unchecked_sure": "Bạn có chắc muốn thực hiện việc này không? Gõ yes để cài đặt {REPO}:",
+      "unchecked_no_terminal": "Plugin này chưa được Serpantinum kiểm tra. Chỉ có thể cài đặt hoặc cập nhật nó từ terminal, nơi bạn có thể tự xác nhận.",
+      "aborted": "Đã hủy cài đặt.",
+      "installed": "Đã cài {NAME} {VERSION} ({ID}).",
+      "enabled": "Đã bật {ID}.",
+      "disabled": "Đã tắt {ID}.",
+      "removed": "Đã gỡ {ID}.",
+      "linked": "Đã liên kết {ID} từ {DIR}.",
+      "unlinked": "Đã hủy liên kết {ID}.",
+      "updates_none": "Tất cả plugin đã được cập nhật.",
+      "update_available": "{ID}: có bản cập nhật ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: có mã mới hơn chưa được kiểm tra ({CURRENT} -> {LATEST}). Để cập nhật: serpantinum plugin update {ID}",
+      "update_needs_yes": "Đã bỏ qua {ID}: plugin yêu cầu quyền mới. Hãy chạy lệnh này trong terminal hoặc thêm --yes.",
+      "update_skipped": "Đã bỏ qua {ID}.",
+      "updated": "Đã cập nhật {ID} lên {VERSION}.",
+      "update_failed": "Không thể cập nhật {ID}: {ERROR}",
+      "valid": "Plugin hợp lệ: {ID} {VERSION}",
+      "invalid": "Plugin không hợp lệ.",
+      "permission_granted": "Đã cấp {PERM} cho {ID}.",
+      "permission_revoked": "Đã thu hồi {PERM} của {ID}.",
+      "unknown_permission": "{ID} không yêu cầu quyền '{PERM}'.",
+      "invalid_id": "'{ID}' không phải là id plugin hợp lệ. Dùng chữ thường, chữ số và dấu gạch ngang, ví dụ yourname.yourplugin.",
+      "template_missing": "Thiếu mẫu plugin: {DIR}",
+      "dir_exists": "Thư mục '{DIR}' đã tồn tại và không trống.",
+      "created": "Đã tạo plugin {ID} trong {DIR}.",
+      "no_logs": "Chưa có nhật ký cho {ID}.",
+      "search_none": "Không tìm thấy plugin.",
+      "col_installed": "Đã cài",
+      "registry_stale": "Không thể làm mới chợ, đang hiển thị danh sách đã lưu gần nhất.",
+      "registry_error": "Không thể tải chợ plugin: {ERROR}",
+      "label_contributes": "Cung cấp:"
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "Kiểm tra trạng thái hoạt động của dịch vụ daemon",
       "options": "Các tùy chọn:",
       "opt_verbose": "Bật ghi nhật ký đầu ra chi tiết",
+      "opt_vulkan": "Kết xuất shell bằng Vulkan thay vì OpenGL",
       "opt_version": "Hiển thị thông tin phiên bản và thoát",
       "opt_help": "Hiển thị thông báo trợ giúp này và thoát",
       "stopped": "Đã dừng daemon Serpantinum.",
       "status_running": "Daemon Serpantinum đang chạy (PID: {PID}).",
       "status_stopped": "Daemon Serpantinum không chạy.",
-      "unknown_arg": "Đối số không xác định: {ARG}",
-      "opt_vulkan": "Kết xuất shell bằng Vulkan thay vì OpenGL"
+      "unknown_arg": "Đối số không xác định: {ARG}"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "Lỗi: Không chạy trực tiếp tập lệnh này bằng root/sudo. Hãy chạy với tư cách người dùng thường.",
       "error_unsupported": "Hệ điều hành không được hỗ trợ ({os}). Selion hỗ trợ Arch Linux, Fedora, Void Linux, Gentoo và các bản phân phối phái sinh của chúng.",
-      "error_unsupported_arch": "Kiến trúc không được hỗ trợ ({arch}). Các daemon dựng sẵn của Selion yêu cầu x86_64.",
-      "error_unsupported_libc": "Thư viện C không được hỗ trợ ({libc}). Selion yêu cầu hệ thống Linux dựa trên glibc.",
       "error_not_found": "Không thể nhận diện hệ điều hành. Không tìm thấy /etc/os-release.",
       "unknown_cpu": "CPU không rõ",
       "unknown_gpu": "Không rõ / Máy ảo",
-      "default_os": "Arch Linux"
+      "default_os": "Arch Linux",
+      "error_unsupported_arch": "Kiến trúc không được hỗ trợ ({arch}). Các daemon dựng sẵn của Selion yêu cầu x86_64.",
+      "error_unsupported_libc": "Thư viện C không được hỗ trợ ({libc}). Selion yêu cầu hệ thống Linux dựa trên glibc."
     },
     "ui": {
       "user": "Người dùng:",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "Không có gói nào khớp với bộ lọc",
       "pkg_badge_installed": "Đã cài đặt",
       "pkg_badge_missing": "Sẽ cài đặt",
-      "pkg_badge_unavailable": "Không khả dụng",
-      "unavailable_on_distro": "Chưa có gói cho hệ điều hành này.",
-      "status_arch_only": "Chỉ Arch",
-      "fast_mirrors_arch_only": "Xếp hạng mirror và Chaotic-AUR là tùy chọn chỉ dành cho Arch Linux.",
       "pkg_summary": "Tổng {total} · {installed} đã cài · {missing} sẽ cài",
       "compositors_subtitle": "Đã chọn {count}",
       "compositors_hint": "Space hoặc Enter để chọn/bỏ · Esc khi xong",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} gói",
       "hint_fast_forward": "Tua nhanh",
       "preview_mode_switched": "Chế độ xem trước: {mode}",
+      "self_update_hint": "Lần tới, hãy chạy serpantinum update hoặc chỉ cần khởi động lại khi shell báo bản cập nhật đã sẵn sàng.",
+      "pkg_badge_unavailable": "Không khả dụng",
+      "unavailable_on_distro": "Chưa có gói cho hệ điều hành này.",
+      "status_arch_only": "Chỉ Arch",
+      "fast_mirrors_arch_only": "Xếp hạng mirror và Chaotic-AUR là tùy chọn chỉ dành cho Arch Linux.",
       "menu_keyboard": "Bố cục bàn phím & phím tắt",
       "compositors_prompt": " Cài đặt compositor > ",
       "compositors_header": " Bật/tắt các compositor được hỗ trợ, sau đó chọn hoàn tất ",
@@ -3136,8 +3372,7 @@
       "hint_presets": "Mẫu sẵn",
       "hint_edit": "Sửa",
       "hint_clear": "Xóa",
-      "hint_all": "Bật/tắt tất cả",
-      "self_update_hint": "Lần tới, hãy chạy serpantinum update hoặc chỉ cần khởi động lại khi shell báo bản cập nhật đã sẵn sàng."
+      "hint_all": "Bật/tắt tất cả"
     },
     "steps": {
       "prepare": "Chuẩn bị dữ liệu chẩn đoán và môi trường",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "Tệp tải xuống các dịch vụ lõi không vượt qua kiểm tra mã băm (checksum), đang bỏ qua.",
       "unsupported_arch": "Các gói dịch vụ lõi dựng sẵn chỉ có cho kiến trúc x86_64, đang bỏ qua."
     },
+    "wallpapers": {
+      "installing": "Đang cài đặt hình nền"
+    },
     "uninstall": {
       "stopping": "Đang dừng Selion và các dịch vụ của nó...",
       "resetting": "Đang đặt lại chủ đề ứng dụng về mặc định hệ thống...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "Đang cấu hình lưu bộ nhớ NVIDIA và hook chế độ ngủ...",
       "hibernation_setup": "Đang cấu hình ngủ đông hệ thống và tệp swap..."
-    },
-    "wallpapers": {
-      "installing": "Đang cài đặt hình nền"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "Num lock",
     "on": "Bật",
     "off": "Tắt"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Phương tiện",
+        "desc": "Đọc nội dung đang phát và điều khiển trình phát media"
+      },
+      "audio": {
+        "label": "Âm thanh",
+        "desc": "Đọc và thay đổi âm lượng, xem các thiết bị âm thanh"
+      },
+      "system": {
+        "label": "Thông tin hệ thống",
+        "desc": "Đọc trạng thái CPU, bộ nhớ, nhiệt độ, ổ đĩa và pin"
+      },
+      "network": {
+        "label": "Mạng",
+        "desc": "Xem trạng thái mạng và gửi yêu cầu internet"
+      },
+      "weather": {
+        "label": "Thời tiết",
+        "desc": "Đọc thời tiết hiện tại"
+      },
+      "location": {
+        "label": "Vị trí",
+        "desc": "Đọc vị trí gần đúng của bạn"
+      },
+      "compositor": {
+        "label": "Cửa sổ và không gian làm việc",
+        "desc": "Xem cửa sổ và không gian làm việc và chuyển đổi giữa chúng"
+      },
+      "notifications": {
+        "label": "Thông báo",
+        "desc": "Đọc, xóa và tắt tiếng thông báo"
+      },
+      "clipboard": {
+        "label": "Bộ nhớ tạm",
+        "desc": "Đọc lịch sử bộ nhớ tạm và sao chép văn bản"
+      },
+      "wallpaper": {
+        "label": "Hình nền",
+        "desc": "Xem và thay đổi hình nền"
+      },
+      "theme-control": {
+        "label": "Điều khiển giao diện",
+        "desc": "Chuyển đổi các thiết lập sẵn của giao diện và màu Matugen"
+      },
+      "power": {
+        "label": "Hành động nguồn",
+        "desc": "Khóa, ngủ, khởi động lại, tắt máy và đăng xuất"
+      },
+      "shell-settings": {
+        "label": "Cài đặt shell",
+        "desc": "Đọc và thay đổi cài đặt chung của shell"
+      },
+      "ipc": {
+        "label": "IPC của shell",
+        "desc": "Gọi các đích IPC khác của shell"
+      },
+      "exec": {
+        "label": "Chạy lệnh",
+        "desc": "Chạy bất kỳ chương trình nào với quyền người dùng của bạn"
+      },
+      "unknown": {
+        "label": "Quyền không xác định"
+      }
+    },
+    "error": {
+      "badArgument": "Đối số không hợp lệ",
+      "core": "Không thể chạy serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Đã bỏ qua mục {index} không hợp lệ trong {section}",
+      "idMismatch": "Id trong manifest không khớp với thư mục plugin",
+      "mainFailed": "Không tải được tệp chính: {error}",
+      "manifestInvalid": "Manifest không hợp lệ",
+      "manifestMissing": "Thiếu manifest",
+      "newerApi": "Cần Serpantinum phiên bản mới hơn",
+      "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
+      "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
+      "revoked": "Đã bị gỡ khỏi chợ",
+      "partFailed": "Không thể tải {file}: {error}"
+    }
   },
   "translator": {
     "title": "Trình dịch",

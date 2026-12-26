@@ -100,12 +100,12 @@ KEYBOARD_LAYOUTS = ("us,ru", "us", "us,ua", "us,by", "us,kz", "us,de")
 DEFAULT_REQUIRED_PKGS = (
     "kitty", "btop", "zbar", "tesseract", "tesseract-data-eng",
     "wl-clipboard", "qt6-multimedia",
-    "jq", "ddcutil", "curl",
+    "jq", "git", "ddcutil", "curl",
     "bluez", "bluez-utils", "networkmanager", "matugen",
     "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "libpulse", "rtkit", "python", "python-pillow", "fprintd",
     "imagemagick", "file",
     "ffmpeg", "fastfetch", "quickshell", "loupe",
-    "grim", "playerctl", "satty", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "power-profiles-daemon", "qt6-wayland", "wlr-randr",
+    "grim", "playerctl", "xdg-desktop-portal", "xdg-desktop-portal-gtk", "power-profiles-daemon", "qt6-wayland", "wlr-randr",
     "qt6ct", "adwaita-icon-theme", "gpu-screen-recorder", "wf-recorder", "adw-gtk-theme",
     "fish", "starship", "bat", "eza", "zoxide",
     "ttf-jetbrains-mono", "ttf-jetbrains-mono-nerd", "ttf-dejavu", "ttf-liberation",
@@ -961,7 +961,7 @@ def build_preview_state(project_root, state_mode, auth_demo):
         except (OSError, ValueError):
             pass
     required = list(DEFAULT_REQUIRED_PKGS)
-    simulated_missing = {"quickshell", "matugen", "satty", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
+    simulated_missing = {"quickshell", "matugen", "gpu-screen-recorder", "adw-gtk-theme", "sddm"}
     pkg_status = {pkg: (pkg not in simulated_missing) for pkg in required}
     for comp in ("hyprland", "driftwm-bin", "niri", "sway", "mangowm", "umbriel"):
         pkg_status[comp] = comp in ("hyprland", "driftwm-bin", "niri")
@@ -1091,7 +1091,7 @@ class PreviewSimulator:
 
         missing = [p for p in self.state.active_packages() if not self.state.package_installed.get(p, False)]
         if not missing:
-            missing = ["quickshell", "matugen", "satty"]
+            missing = ["quickshell", "matugen"]
         dep_events = [(0.22, f"[ INFO ] Found {len(missing)} missing packages to install.", 0.05, "resolving")]
         for idx, pkg in enumerate(missing, 1):
             frac = 0.08 + (idx / (len(missing) + 1)) * 0.78

@@ -108,7 +108,6 @@ import "../bar/faces/christmas"
         if (h >= 17 && h < 21) return window.mauve;
         return window.blue;
     }
-
     readonly property color timeAccent: {
         let h = window.currentHour;
         if (h >= 5 && h < 12) return window.yellow;
@@ -338,6 +337,7 @@ import "../bar/faces/christmas"
         introMain = 0;
         introAmbient = 0;
         introClock = 0;
+        introClock = 0;
         introCalendar = 0;
         introWeather = 0;
         transitionSpin = 0.0;
@@ -358,15 +358,19 @@ import "../bar/faces/christmas"
         }
     }
 
+    function restartOpen() {
+        syncClockParts();
+        forceActiveFocus();
+        window.gridDay = DateTime.now.getDate();
+        updateCalendarGrid();
+        Weather.refresh(false);
+        resetAndPlayIntro();
+        window.checkPendingTargetNote();
+    }
+
     onVisibleChanged: {
         if (visible) {
-            syncClockParts();
-            forceActiveFocus();
-            window.gridDay = DateTime.now.getDate();
-            updateCalendarGrid();
-            Weather.refresh(false);
-            resetAndPlayIntro();
-            window.checkPendingTargetNote();
+            restartOpen();
         } else {
             let notes = window.activeNotesItem;
             if (notes) {
@@ -818,13 +822,7 @@ import "../bar/faces/christmas"
 
     Component.onCompleted: {
         if (visible) {
-            syncClockParts();
-            forceActiveFocus();
-            window.gridDay = DateTime.now.getDate();
-            updateCalendarGrid();
-            Weather.refresh(false);
-            resetAndPlayIntro();
-            window.checkPendingTargetNote();
+            restartOpen();
         }
     }
 

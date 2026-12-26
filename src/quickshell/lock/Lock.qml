@@ -20,6 +20,7 @@ Scope {
     property int resumeRevision: 0
     property int shownSurfaces: 0
     property bool _lockSentinelWritten: false
+    property int finishedIntros: 0
 
     property int connectedScreenCount: 1
     property bool fingerprintAvailable: false
@@ -290,6 +291,7 @@ Scope {
         fingerprintSettleTimer.stop();
         passwordStartTimer.stop();
         passwordRetryTimer.stop();
+        pamActionTimer.stop();
         root.clearPendingPassword();
         root.fpAborting = true;
         root.fpHolding = false;
@@ -315,7 +317,7 @@ Scope {
         root.fpResumeRetries = 6;
         root.fingerprintAvailable = root.fpBlocked;
         if (lockUI.fpState !== "success" && !root.fpBlocked) lockUI.fpState = "ready";
-        pamActionTimer.restart();
+        pamActionTimer.schedule(350, false);
     }
 
     function blockFingerprint() {
@@ -469,11 +471,27 @@ Scope {
         root.shownSurfaces = 0;
         root._lockSentinelWritten = false;
         lockSentinelFallbackTimer.stop();
+        root.finishedIntros = 0;
         rootLock.locked = true;
         if (!root.sleepPaused) {
-            pamActionTimer.start();
+            if (root.staticLock) pamActionTimer.schedule(350, false);
+            else pamActionTimer.schedule(LockIntro.duration(root.introAnimation) + 500, true);
         }
         lockSentinelFallbackTimer.restart();
+        root.syncSessionLocked();
+    }
+
+    onCapturingChanged: syncSessionLocked()
+    onRelockModeChanged: syncSessionLocked()
+
+    function syncSessionLocked() {
+        ShellRouter.sessionLocked = rootLock.locked || root.capturing || root.relockMode !== "";
+    }
+
+    function introFinished() {
+        root.finishedIntros++;
+        if (!root.sleepPaused && root.finishedIntros >= root.connectedScreenCount && pamActionTimer.running && pamActionTimer.waitingForIntro)
+            pamActionTimer.schedule(32, false);
     }
 
     function surfaceShown() {
@@ -550,6 +568,7 @@ Scope {
             root.removeFreezeFiles(root.freezeTimestamp);
             root.freezeTimestamp = "";
         }
+        root.syncSessionLocked();
         if (root.relockMode !== "") Qt.callLater(root.relock);
     }
 
@@ -599,7 +618,13 @@ Scope {
 
     Timer {
         id: pamActionTimer
-        interval: root.pamDelayMs
+        interval: 350
+        property bool waitingForIntro: false
+        function schedule(delay, waitForIntro) {
+            waitingForIntro = waitForIntro;
+            interval = delay;
+            restart();
+        }
         onTriggered: {
             root.beginAuth();
         }
@@ -674,6 +699,7 @@ Scope {
                 root._lockSentinelWritten = false;
                 Quickshell.execDetached(["rm", "-f", Caching.getRunDir("lock") + "/locked"]);
             }
+            root.syncSessionLocked();
         }
 
         surface: Component {

@@ -50,12 +50,13 @@
       "general_main": "General",
       "general_presets": "Preajustes",
       "general_weather": "Clima",
+      "notifications_main": "Notificaciones",
+      "notifications_styles": "Estilos",
+      "plugins": "Plugins",
       "bar_side_modules": "Módulos laterales",
       "fingerprint": "Huellas dactilares",
       "power": "Energía",
-      "packages": "Paquetes adicionales",
-      "notifications_main": "Notificaciones",
-      "notifications_styles": "Estilos"
+      "packages": "Paquetes adicionales"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "Acciones rápidas",
         "desc": "Habilitar panel flotante de acciones rápidas"
       },
+      "daily_ping": {
+        "title": "Ping diario",
+        "desc": "Envía una solicitud vacía al día para contar usuarios activos. No se adjuntan datos"
+      },
       "location": {
         "title": "Ubicación",
         "desc": "Configurar ubicación para horario solar automático y clima",
@@ -343,6 +348,11 @@
           "button": "Guardar preajuste"
         },
         "empty": "Aún no hay preajustes. Guarda tu configuración actual para crear uno",
+        "missing_plugins": {
+          "title": "Faltan algunos plugins",
+          "body": "No instalados o desactivados: {names}. Instálalos o actívalos y vuelve a aplicar este preajuste para obtener el aspecto completo",
+          "before": "Hecho con plugins que aquí no están instalados o están desactivados: {names}. Consíguelos primero o faltarán partes de este preajuste"
+        },
         "confirm": {
           "title": "¿Aplicar preajuste?",
           "desc": "¿Seguro que quieres aplicar este preajuste sin guardar antes tu configuración? Sobrescribirá tu configuración actual y no podrás recuperarla.",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "Navidad"
+        },
+        "share": {
+          "left_out": {
+            "title": "Se omitieron algunos plugins",
+            "body": "{names}: no están en la tienda. Aún pueden verse en la imagen"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "Ping diario",
-        "desc": "Envía una solicitud vacía al día para contar usuarios activos. No se adjuntan datos"
       },
       "auto_update": {
         "title": "Actualizaciones automáticas",
         "desc": "Descargar actualizaciones en segundo plano e instalarlas al reiniciar el entorno"
       },
       "bluetooth_pairing_agent": {
-        "desc": "Mostrar notificaciones para confirmar solicitudes de emparejamiento y códigos Bluetooth",
-        "title": "Agente de emparejamiento Bluetooth"
+        "title": "Agente de emparejamiento Bluetooth",
+        "desc": "Mostrar notificaciones para confirmar solicitudes de emparejamiento y códigos Bluetooth"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "Arrastra las pantallas para organizarlas"
     },
     "bar": {
+      "accent": {
+        "title": "Color de acento",
+        "desc": "Elige qué color del tema usa este módulo",
+        "custom": "Personalizado"
+      },
       "modules": {
         "vis": "Visualizador",
         "actions": "Acciones",
@@ -530,11 +547,11 @@
             },
             "morph": "Formas expresivas cambiantes",
             "trace": "Nodos conectados con pulso móvil",
+            "christmas": "Guirnalda de bombillas navideñas brillantes",
+            "christmas_2": "Regalos envueltos que se abren en el espacio de trabajo activo",
             "pills": "Indicadores minimalistas en píldora",
             "numbers": "Índices numerados",
-            "pacman": "Puntos arcade animados",
-            "christmas": "Guirnalda de bombillas navideñas brillantes",
-            "christmas_2": "Regalos envueltos que se abren en el espacio de trabajo activo"
+            "pacman": "Puntos arcade animados"
           },
           "name": "Espacios de trabajo"
         },
@@ -547,6 +564,7 @@
         "battery": "Batería",
         "focus": "Foco",
         "sysmon": "Monitor del sistema",
+        "wellbeing": "Bienestar",
         "timedate": {
           "name": "Hora y fecha",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "Píldora",
               "christmas": "Navidad"
             },
+            "christmas": "Reloj festivo con acebo y nevada",
             "classic": "Hora y fecha apiladas limpias",
             "material": "Números diagonales en negrita con acento",
             "badge": "Tarjetas segmentadas tipo cápsula",
-            "christmas": "Reloj festivo con acebo y nevada",
             "pill": "Píldora de hora compacta y coloreada"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "Reloj",
         "microphone": "Micrófono",
         "dock": "Dock",
-        "wellbeing": "Bienestar"
+        "privacy": "Indicador de privacidad"
       },
       "position": {
         "title": "Posición de la barra",
@@ -703,6 +721,26 @@
           "ram": "Memoria",
           "temp": "Temperatura",
           "disk": "Disco"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige la apariencia visual del módulo de bienestar",
+          "name": {
+            "pill": "Píldora",
+            "text": "Texto",
+            "circle": "Círculo",
+            "wave": "Onda"
+          },
+          "pill": "Tiempo de pantalla con línea de progreso sobre una píldora",
+          "text": "Tiempo de pantalla con línea de progreso, sin fondo",
+          "circle": "Anillo de progreso alrededor del icono de tiempo de pantalla",
+          "wave": "Anillo de progreso ondulado alrededor del icono de tiempo de pantalla"
+        },
+        "show_time": {
+          "title": "Mostrar tiempo",
+          "desc": "Mostrar el tiempo de pantalla de hoy junto al icono"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "Botones de bolas navideñas con gorro de Papá Noel"
         }
       },
-      "height": {
-        "title": "Altura de la barra",
-        "desc": "Establecer la altura de la barra como porcentaje"
-      },
-      "accent": {
-        "title": "Color de acento",
-        "desc": "Elige qué color del tema usa este módulo",
-        "custom": "Personalizado"
-      },
       "weather": {
         "style": {
           "title": "Estilo del clima",
@@ -969,26 +998,6 @@
           "desc": "Mostrar el porcentaje de volumen del micrófono"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "Estilo",
-          "desc": "Elige la apariencia visual del módulo de bienestar",
-          "name": {
-            "pill": "Píldora",
-            "text": "Texto",
-            "circle": "Círculo",
-            "wave": "Onda"
-          },
-          "pill": "Tiempo de pantalla con línea de progreso sobre una píldora",
-          "text": "Tiempo de pantalla con línea de progreso, sin fondo",
-          "circle": "Anillo de progreso alrededor del icono de tiempo de pantalla",
-          "wave": "Anillo de progreso ondulado alrededor del icono de tiempo de pantalla"
-        },
-        "show_time": {
-          "title": "Mostrar tiempo",
-          "desc": "Mostrar el tiempo de pantalla de hoy junto al icono"
-        }
-      },
       "dock": {
         "apps": {
           "title": "Aplicaciones",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "Botón con icono de estrella y el título de la ventana activa",
+          "title": "Estilo de foco",
           "desc": "Elige la apariencia visual del módulo de ventana activa",
           "name": {
             "default": "Predeterminado",
             "prism": "Prisma"
           },
-          "prism": "Cápsula de vidrio dicroico con cáusticas espectrales y barrido de refracción",
-          "title": "Estilo de foco"
+          "default": "Botón con icono de estrella y el título de la ventana activa",
+          "prism": "Cápsula de vidrio dicroico con cáusticas espectrales y barrido de refracción"
+        }
+      },
+      "height": {
+        "title": "Altura de la barra",
+        "desc": "Establecer la altura de la barra como porcentaje"
+      },
+      "privacy": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige la apariencia del indicador de privacidad",
+          "name": {
+            "icon": "Icono",
+            "button": "Botón",
+            "pill": "Píldora"
+          },
+          "icon": "Iconos simples sin fondo",
+          "button": "Un botón relleno para cada dispositivo",
+          "pill": "Ambos iconos en una sola píldora rellena"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Estilo",
+          "desc": "Elige la apariencia visual de este módulo"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "Desenfoque",
           "liquid": "Cristal líquido"
         }
+      },
+      "christmas_decorations": {
+        "title": "Activar decoraciones navideñas",
+        "desc": "Decora la ventana de red, el panel, el panel del sistema y otras ventanas del shell para las fiestas"
       },
       "colors": {
         "title": "Temas de color",
@@ -1131,11 +1168,6 @@
             "bottom_right": "Desde abajo a la derecha"
           }
         },
-        "no_wallpaper_selected": "Ningún fondo de pantalla seleccionado",
-        "show_selion": {
-          "title": "Mostrar fondos de Selion",
-          "desc": "Incluir el paquete de fondos integrado de Selion junto con tus fondos personalizados"
-        },
         "search_provider": {
           "title": "Proveedor de búsqueda de fondos",
           "desc": "Dónde busca fondos de pantalla en línea el selector de fondos",
@@ -1149,7 +1181,12 @@
           "grid": "Cuadrícula",
           "gallery": "Galería"
         },
-        "none": "Ningún fondo de pantalla seleccionado"
+        "none": "Ningún fondo de pantalla seleccionado",
+        "no_wallpaper_selected": "Ningún fondo de pantalla seleccionado",
+        "show_selion": {
+          "title": "Mostrar fondos de Selion",
+          "desc": "Incluir el paquete de fondos integrado de Selion junto con tus fondos personalizados"
+        }
       },
       "apps": {
         "loading": "Buscando aplicaciones instaladas...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "Eliminar",
-      "christmas_decorations": {
-        "title": "Activar decoraciones navideñas",
-        "desc": "Decora la ventana de red, el panel, el panel del sistema y otras ventanas del shell para las fiestas"
-      }
+      "delete_theme": "Eliminar"
     },
     "file_picker": {
       "title": "Elegir imagen",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "Mostrar barra",
-      "unavailable": "No disponible"
+      "show_bar": "Mostrar barra"
     },
     "position": {
       "custom": "Personalizado"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "Instalar",
+        "cancel": "Cancelar",
+        "permissions": "Este plugin solicita acceso a",
+        "no_permissions": "Este plugin no solicita permisos",
+        "failed": "No se pudo leer el plugin",
+        "installing": "Instalando plugin...",
+        "updating": "Actualizando el plugin..."
+      },
+      "installed": {
+        "title": "Plugins instalados",
+        "count": "{count} instalados",
+        "empty": "Aún no hay plugins instalados",
+        "empty_marketplace": "Encuentra plugins en el mercado",
+        "browse": "Explorar plugins",
+        "filter": "Filtrar plugins instalados",
+        "no_results": "Ningún plugin coincide con tu búsqueda"
+      },
+      "update": {
+        "check": "Buscar actualizaciones",
+        "none": "Todos los plugins están actualizados",
+        "available": "Actualizaciones disponibles: {count}",
+        "button": "Actualizar",
+        "all": "Actualizar todo",
+        "new_permissions": "Algunas actualizaciones piden permisos nuevos",
+        "others": "Actualizar los demás"
+      },
+      "source": {
+        "bundled": "Incluido",
+        "nix": "Nix"
+      },
+      "problems_count": "Problemas: {count}",
+      "safe": {
+        "title": "Desactivar todos los plugins",
+        "desc": "No cargar ningún plugin, útil cuando el shell falla",
+        "env_notice": "El modo seguro está activo mediante SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Todos los plugins están pausados",
+        "reenable": "Reactivar"
+      },
+      "problems": "Problemas",
+      "revoked_notice": "No se ha cargado, este plugin fue revocado",
+      "unchecked_notice": "Serpantinum no lo ha revisado. Solo se puede actualizar desde la terminal",
+      "permissions": "Permisos",
+      "unknown_permission": "Permiso desconocido",
+      "reload": "Recargar",
+      "open_folder": "Abrir carpeta",
+      "open_log": "Abrir registro",
+      "remove": "Quitar",
+      "remove_data": "Quitar con datos",
+      "confirm_click": "Haz clic de nuevo para confirmar",
+      "settings": "Ajustes del plugin",
+      "settings_unavailable": "Activa el plugin para ver sus ajustes",
+      "contributions": "Aporta",
+      "contrib": {
+        "barModules": "Módulos de la barra",
+        "widgets": "Widgets",
+        "windows": "Ventanas",
+        "popups": "Ventanas emergentes",
+        "launcher": "Proveedores del lanzador",
+        "quickActions": "Acciones rápidas",
+        "menuItems": "Elementos de menú",
+        "ipc": "Métodos IPC"
+      },
+      "managed_nix": "Gestionado por Nix",
+      "live_reload": "Recarga en vivo",
+      "badge": {
+        "checked": "Revisado",
+        "local": "Local",
+        "unchecked": "Sin revisar",
+        "revoked": "Revocado"
+      },
+      "popup": {
+        "title": "¿Instalar este plugin?",
+        "update_title": "¿Actualizar este plugin?",
+        "already": "Este plugin ya está instalado",
+        "done": "Plugin instalado",
+        "checked": "Revisado por Serpantinum",
+        "adds": "Lo que añade",
+        "new": "Nuevo",
+        "no_sandbox": "Los plugins no se ejecutan en un entorno aislado. Tienen todos tus permisos de acceso, y desactivar un permiso solo desactiva la función auxiliar del shell correspondiente.",
+        "open_settings": "Abrir ajustes",
+        "close": "Cerrar",
+        "failed": "No se pudo instalar el plugin",
+        "not_approved": "Aquí solo se pueden instalar plugins del mercado",
+        "revoked": "Este plugin fue revocado del mercado",
+        "updated": "Plugin actualizado",
+        "updated_many": "Plugins actualizados",
+        "reloading": "Recargando el shell..."
+      }
+    },
     "fingerprint": {
       "refresh": "Actualizar",
       "cancel": "Cancelar",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "Sistema",
       "full_title": "Batería cargada",
-      "full_body": "La batería está completamente cargada (100%).",
+      "full_body": "La batería está completamente cargada ({pct}%).",
       "low_title": "Batería baja",
       "low_body": "El nivel de batería está al {pct}%. Conecta el cargador.",
       "critical_title": "Batería crítica",
@@ -1925,10 +2048,11 @@
     "tab_windows": "Ventanas",
     "placeholder_windows": "Buscar ventanas abiertas...",
     "window_workspace": "Espacio de trabajo {ws}",
-    "command_run": "Ejecutar comando: {cmd}",
-    "command_hint": "Escribe un comando para ejecutar",
     "calc_result": "Resultado del cálculo (Enter para copiar)",
-    "no_emojis_found": "No se encontraron emojis"
+    "command_hint": "Escribe un comando para ejecutar",
+    "command_run": "Ejecutar comando: {cmd}",
+    "no_emojis_found": "No se encontraron emojis",
+    "placeholder_plugin": "Buscar en {name}..."
   },
   "calendar": {
     "loading": "Cargando...",
@@ -2100,12 +2224,29 @@
       "disconnected": "Desconectado",
       "disconnecting": "Desconectando...",
       "hold": "Espera...",
-      "connected": "Conectado"
+      "connected": "Conectado",
+      "secured": "Protegida",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Auriculares con micrófono (HFP)"
     },
     "actions": {
       "unpair": "Desvincular",
       "scan": "Escanear",
       "sign_in": "Iniciar sesión"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "¿Emparejar con {name}?",
+        "confirm_body": "Confirma que el código {code} coincide con el mostrado en {name}",
+        "authorize_body": "¿Permitir que {name} se empareje con este equipo?",
+        "service_title": "¿Permitir que {name} se conecte?",
+        "service_body": "{name} quiere acceder a un servicio de Bluetooth",
+        "display_title": "Emparejar con {name}",
+        "type_code": "Escribe {code} en {name}",
+        "pin_unsupported": "{name} requiere un código PIN. Emparéjalo usando bluetoothctl",
+        "accept": "Aceptar",
+        "reject": "Rechazar"
+      }
     },
     "bt": {
       "on": "Activado",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Auriculares con micrófono (HFP)",
       "profile_none": "Ninguno"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "Aceptar",
-        "authorize_body": "¿Permitir que {name} se empareje con este equipo?",
-        "confirm_body": "Confirma que el código {code} coincide con el mostrado en {name}",
-        "display_title": "Emparejar con {name}",
-        "pair_title": "¿Emparejar con {name}?",
-        "pin_unsupported": "{name} requiere un código PIN. Emparéjalo usando bluetoothctl",
-        "reject": "Rechazar",
-        "service_body": "{name} quiere acceder a un servicio de Bluetooth",
-        "service_title": "¿Permitir que {name} se conecte?",
-        "type_code": "Escribe {code} en {name}"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "Editar",
       "preview_note": "Vista previa markdown",
       "no_notes": "Aún no hay notas. Haz clic en «Añadir nota».",
-      "no_notes_for_date": "No hay notas para esta fecha. Haz clic en «Añadir nota».",
       "title_placeholder": "Título de la nota...",
       "content_placeholder": "Contenido de la nota en markdown...",
       "back": "Atrás",
@@ -2229,6 +2355,7 @@
       "recent": "Recientes",
       "pin": "Fijar",
       "unpin": "Desfijar",
+      "no_notes_for_date": "No hay notas para esta fecha. Haz clic en «Añadir nota».",
       "delete_selected": "Eliminar seleccionadas ({count})",
       "search_placeholder": "Buscar notas...",
       "select_all": "Seleccionar todo",
@@ -2289,6 +2416,14 @@
     "no_microphones": "Sin micrófonos (instalar PulseAudio)",
     "qr_timeout": "El escaneo caducó o falló.",
     "qr_not_found": "No se encontró ningún código QR.",
+    "recording": {
+      "quality": "Calidad",
+      "medium": "Media",
+      "high": "Alta",
+      "very_high": "Muy alta",
+      "ultra": "Ultra",
+      "frame_rate": "Fotogramas por segundo"
+    },
     "notifications": {
       "screenshot_app_name": "Captura de pantalla",
       "recorder_app_name": "Grabador de pantalla",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Descargando fondo de pantalla...",
+      "download_failed": "Error en la descarga",
       "type_to_search": "Escribe algo para buscar...",
       "search_paused": "Búsqueda pausada",
       "searching_ddg": "Buscando fondos de pantalla...",
+      "search_rate_limited": "Límite de búsqueda alcanzado, inténtalo pronto",
+      "search_failed": "Error en la búsqueda",
       "generating_thumbnails": "Generando miniaturas...",
       "no_wallpapers_found": "No se encontraron fondos de pantalla",
       "videos": "Videos",
       "history": "Aplicados recientemente",
       "favorites": "Favoritos",
-      "recently_added": "Añadidos recientemente",
-      "download_failed": "Error en la descarga",
-      "search_rate_limited": "Límite de búsqueda alcanzado, inténtalo pronto",
-      "search_failed": "Error en la búsqueda"
+      "recently_added": "Añadidos recientemente"
     },
     "filters": {
       "all": "Todos",
@@ -2398,8 +2533,8 @@
       "blue": "Azul",
       "purple": "Morado",
       "pink": "Rosa",
-      "monochrome": "Monocromo",
-      "history": "Recientes"
+      "history": "Recientes",
+      "monochrome": "Monocromo"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "Multimedia",
         "system": "Sistema",
         "info": "Información",
-        "other": "Otros"
+        "other": "Otros",
+        "plugins": "Plugins"
       },
       "search": "Buscar widgets",
       "results": "Resultados",
@@ -2581,10 +2717,10 @@
       "textContent": "Texto",
       "updateRate": "Actualizaciones por minuto",
       "perMinute": "/min",
-      "showNoLyrics": "Mostrar texto «sin letra»",
-      "pixelArt": "Pixel art",
       "showVisualizer": "Mostrar visualizador",
-      "muted": "Silenciado"
+      "muted": "Silenciado",
+      "showNoLyrics": "Mostrar texto «sin letra»",
+      "pixelArt": "Pixel art"
     },
     "align": {
       "left": "Izquierda",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "Capturar al instante el monitor enfocado",
-        "edit": "Abrir la captura en el editor Satty",
+        "edit": "Abrir la superposición de selección con las herramientas de dibujo listas",
         "record": "Iniciar o detener una grabación de pantalla",
         "scan_qr": "Buscar códigos QR en el área seleccionada",
         "ocr": "Copiar el texto del área seleccionada",
         "color_picker": "Abrir el selector de color",
         "geometry": "Área que se capturará",
         "backend": "Backend de grabación",
+        "fps": "Fotogramas por segundo de la grabación",
+        "quality": "Calidad de la grabación",
         "desk_vol": "Volumen del audio del escritorio en las grabaciones",
         "desk_mute": "Silenciar el audio del escritorio en las grabaciones",
         "mic_vol": "Volumen del micrófono en las grabaciones",
@@ -2918,6 +3056,103 @@
         "note_output": "Sin salida, cambian todas las salidas.",
         "note_schedule": "Sin coordenadas, o con 0 0, el horario pasa a noche a las 19:00 y a día a las 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Instalar, gestionar y desarrollar plugins",
+      "help": {
+        "description": "Instala, gestiona y desarrolla plugins del shell.",
+        "list": "Listar los plugins instalados e incluidos",
+        "info": "Mostrar los detalles de un plugin",
+        "install": "Instalar un plugin por id del mercado, owner/repo[@ref] o URL de GitHub",
+        "update": "Actualizar plugins o buscar actualizaciones",
+        "remove": "Quitar un plugin (--purge también borra sus datos)",
+        "enable": "Activar un plugin",
+        "disable": "Desactivar un plugin",
+        "permissions": "Mostrar, conceder o revocar permisos",
+        "ipc": "Listar o llamar a los métodos IPC de un plugin",
+        "window": "Abrir, cerrar o alternar una ventana de plugin",
+        "link": "Cargar una carpeta de plugin local en su sitio",
+        "unlink": "Dejar de cargar un plugin enlazado",
+        "validate": "Comprobar si una carpeta de plugin tiene problemas",
+        "new": "Crear un plugin a partir de la plantilla",
+        "logs": "Mostrar el registro de un plugin",
+        "search": "Buscar en el mercado de plugins",
+        "unchecked_note": "Serpantinum no revisa los plugins que no están en el mercado, y para ellos pide confirmar dos veces.",
+        "popup": "Abrir, cerrar o alternar una ventana emergente de plugin"
+      },
+      "core_missing": "No se encontró serpantinum-core.",
+      "none": "No hay plugins instalados.",
+      "col_id": "ID",
+      "col_version": "Versión",
+      "col_source": "Origen",
+      "col_enabled": "Activado",
+      "col_status": "Estado",
+      "yes": "sí",
+      "no": "no",
+      "label_name": "Nombre",
+      "label_description": "Descripción",
+      "label_authors": "Autores",
+      "label_homepage": "Página web",
+      "label_repo": "Repositorio",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Commit actual",
+      "label_new_commit": "Commit nuevo",
+      "label_dir": "Directorio",
+      "label_permissions": "Permisos:",
+      "label_new_permissions": "Permisos nuevos:",
+      "label_problems": "Problemas:",
+      "label_errors": "Errores:",
+      "label_warnings": "Advertencias:",
+      "granted": "concedido",
+      "revoked": "revocado",
+      "status_checked": "revisado",
+      "status_unchecked": "sin revisar",
+      "status_local": "local",
+      "status_revoked": "revocado: {REASON}",
+      "not_found": "No se encontró el plugin '{ID}'.",
+      "validation_failed": "El plugin no superó la validación:",
+      "permissions_none": "Este plugin no solicita permisos.",
+      "confirm": "¿Instalar este plugin?",
+      "confirm_update": "¿Actualizar este plugin?",
+      "checked_notice": "Revisado por Serpantinum en este commit.",
+      "checked_available": "Existe una versión revisada por Serpantinum ({REPO}). Para instalarla: serpantinum plugin install {ID}",
+      "unchecked_title": "ADVERTENCIA: este plugin es de terceros y Serpantinum no lo ha revisado.",
+      "unchecked_review": "Nadie de Serpantinum ha revisado este código.",
+      "unchecked_access": "Los plugins no se ejecutan en un entorno aislado y tienen todos tus permisos de acceso, así que puede contener código malicioso y podría leer o borrar tus archivos o robar tus contraseñas.",
+      "unchecked_responsibility": "Asumes toda la responsabilidad de lo que pueda pasar.",
+      "unchecked_continue": "Escribe yes para continuar:",
+      "unchecked_sure": "¿Seguro que quieres seguir adelante? Escribe yes para instalar {REPO}:",
+      "unchecked_no_terminal": "Serpantinum no ha revisado este plugin. Solo se puede instalar o actualizar desde una terminal, donde puedes confirmarlo tú mismo.",
+      "aborted": "Instalación cancelada.",
+      "installed": "Instalado {NAME} {VERSION} ({ID}).",
+      "enabled": "{ID} activado.",
+      "disabled": "{ID} desactivado.",
+      "removed": "{ID} quitado.",
+      "linked": "{ID} enlazado desde {DIR}.",
+      "unlinked": "{ID} desenlazado.",
+      "updates_none": "Todos los plugins están actualizados.",
+      "update_available": "{ID}: actualización disponible ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: hay código más reciente sin revisar ({CURRENT} -> {LATEST}). Para actualizarlo: serpantinum plugin update {ID}",
+      "update_needs_yes": "Se omitió {ID}: pide permisos nuevos. Ejecuta esto en una terminal o añade --yes.",
+      "update_skipped": "Se omitió {ID}.",
+      "updated": "{ID} actualizado a {VERSION}.",
+      "update_failed": "No se pudo actualizar {ID}: {ERROR}",
+      "valid": "Plugin válido: {ID} {VERSION}",
+      "invalid": "El plugin no es válido.",
+      "permission_granted": "Se concedió {PERM} a {ID}.",
+      "permission_revoked": "Se revocó {PERM} a {ID}.",
+      "unknown_permission": "{ID} no solicita el permiso '{PERM}'.",
+      "invalid_id": "'{ID}' no es un id de plugin válido. Usa minúsculas, dígitos y guiones, por ejemplo tunombre.tuplugin.",
+      "template_missing": "Falta la plantilla de plugin: {DIR}",
+      "dir_exists": "El directorio '{DIR}' ya existe y no está vacío.",
+      "created": "Plugin {ID} creado en {DIR}.",
+      "no_logs": "Aún no hay registro para {ID}.",
+      "search_none": "No se encontraron plugins.",
+      "col_installed": "Instalado",
+      "registry_stale": "No se pudo actualizar el mercado, se muestra la última lista guardada.",
+      "registry_error": "No se pudo cargar el mercado: {ERROR}",
+      "label_contributes": "Aporta:"
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "Comprobar el estado del servicio demonio",
       "options": "Opciones:",
       "opt_verbose": "Habilitar registro detallado (verbose)",
+      "opt_vulkan": "Renderizar el shell con Vulkan en lugar de OpenGL",
       "opt_version": "Mostrar información de versión y salir",
       "opt_help": "Mostrar este mensaje de ayuda y salir",
       "stopped": "Demonio de serpantinum detenido.",
       "status_running": "El demonio de serpantinum está en ejecución (PID: {PID}).",
       "status_stopped": "El demonio de serpantinum no está en ejecución.",
-      "unknown_arg": "Argumento desconocido: {ARG}",
-      "opt_vulkan": "Renderizar el shell con Vulkan en lugar de OpenGL"
+      "unknown_arg": "Argumento desconocido: {ARG}"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "Error: No ejecutes este script directamente con root/sudo. Ejecútalo como usuario normal.",
       "error_unsupported": "SO no compatible ({os}). Selion es compatible con Arch Linux, Fedora, Void Linux, Gentoo y sus derivados.",
-      "error_unsupported_arch": "Arquitectura no compatible ({arch}). Los demonios precompilados de Selion requieren x86_64.",
-      "error_unsupported_libc": "Biblioteca C no compatible ({libc}). Selion requiere un sistema Linux basado en glibc.",
       "error_not_found": "No se puede detectar el SO. /etc/os-release no encontrado.",
       "unknown_cpu": "CPU desconocida",
       "unknown_gpu": "Desconocida / máquina virtual",
-      "default_os": "Arch linux"
+      "default_os": "Arch linux",
+      "error_unsupported_arch": "Arquitectura no compatible ({arch}). Los demonios precompilados de Selion requieren x86_64.",
+      "error_unsupported_libc": "Biblioteca C no compatible ({libc}). Selion requiere un sistema Linux basado en glibc."
     },
     "ui": {
       "user": "Usuario:",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "Ningún paquete coincide con tu filtro",
       "pkg_badge_installed": "Instalado",
       "pkg_badge_missing": "Se instalará",
-      "pkg_badge_unavailable": "No disponible",
-      "unavailable_on_distro": "No empaquetado para este SO.",
-      "status_arch_only": "Solo Arch",
-      "fast_mirrors_arch_only": "La clasificación de mirrors y Chaotic-AUR son opciones exclusivas de Arch Linux.",
       "pkg_summary": "{total} en total · {installed} instalados · {missing} por instalar",
       "compositors_subtitle": "{count} seleccionados",
       "compositors_hint": "Espacio o Enter para alternar · Esc al terminar",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} paq.",
       "hint_fast_forward": "Avance rápido",
       "preview_mode_switched": "Modo de vista previa: {mode}",
+      "self_update_hint": "La próxima vez, ejecute serpantinum update o simplemente reinicie cuando el entorno avise que hay una actualización lista.",
+      "pkg_badge_unavailable": "No disponible",
+      "unavailable_on_distro": "No empaquetado para este SO.",
+      "status_arch_only": "Solo Arch",
+      "fast_mirrors_arch_only": "La clasificación de mirrors y Chaotic-AUR son opciones exclusivas de Arch Linux.",
       "menu_keyboard": "Distribución del teclado y atajo",
       "compositors_prompt": " Configuración de compositores > ",
       "compositors_header": " Alterna los compositores compatibles y luego selecciona listo ",
@@ -3136,8 +3372,7 @@
       "hint_presets": "Preajustes",
       "hint_edit": "Editar",
       "hint_clear": "Limpiar",
-      "hint_all": "Alternar todo",
-      "self_update_hint": "La próxima vez, ejecute serpantinum update o simplemente reinicie cuando el entorno avise que hay una actualización lista."
+      "hint_all": "Alternar todo"
     },
     "steps": {
       "prepare": "Preparar telemetría y entorno",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "La descarga de los servicios principales falló la verificación de suma de comprobación, omitiendo.",
       "unsupported_arch": "Los paquetes precompilados de los servicios principales solo existen para x86_64, omitiendo."
     },
+    "wallpapers": {
+      "installing": "Instalando fondos de pantalla"
+    },
     "uninstall": {
       "stopping": "Deteniendo Selion y sus servicios...",
       "resetting": "Restableciendo los temas de las apps a los valores predeterminados del sistema...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "Configurando la preservación de memoria de NVIDIA y ganchos de suspensión...",
       "hibernation_setup": "Configurando la hibernación del sistema y el archivo swap..."
-    },
-    "wallpapers": {
-      "installing": "Instalando fondos de pantalla"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "Bloq Num",
     "on": "Activado",
     "off": "Desactivado"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Multimedia",
+        "desc": "Leer lo que se reproduce y controlar los reproductores"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Leer y cambiar el volumen y ver los dispositivos de audio"
+      },
+      "system": {
+        "label": "Info del sistema",
+        "desc": "Leer el estado de CPU, memoria, temperatura, disco y batería"
+      },
+      "network": {
+        "label": "Red",
+        "desc": "Ver el estado de la red y hacer peticiones a internet"
+      },
+      "weather": {
+        "label": "Clima",
+        "desc": "Leer el clima actual"
+      },
+      "location": {
+        "label": "Ubicación",
+        "desc": "Leer tu ubicación aproximada"
+      },
+      "compositor": {
+        "label": "Ventanas y espacios de trabajo",
+        "desc": "Ver ventanas y espacios de trabajo y cambiar entre ellos"
+      },
+      "notifications": {
+        "label": "Notificaciones",
+        "desc": "Leer, borrar y silenciar notificaciones"
+      },
+      "clipboard": {
+        "label": "Portapapeles",
+        "desc": "Leer el historial del portapapeles y copiar texto"
+      },
+      "wallpaper": {
+        "label": "Fondo de pantalla",
+        "desc": "Ver y cambiar el fondo de pantalla"
+      },
+      "theme-control": {
+        "label": "Control del tema",
+        "desc": "Cambiar los ajustes preestablecidos del tema y los colores de Matugen"
+      },
+      "power": {
+        "label": "Acciones de energía",
+        "desc": "Bloquear, suspender, reiniciar, apagar y cerrar sesión"
+      },
+      "shell-settings": {
+        "label": "Ajustes del shell",
+        "desc": "Leer y cambiar los ajustes globales del shell"
+      },
+      "ipc": {
+        "label": "IPC del shell",
+        "desc": "Llamar a otros destinos IPC del shell"
+      },
+      "exec": {
+        "label": "Ejecutar comandos",
+        "desc": "Ejecutar cualquier programa con tus permisos de usuario"
+      },
+      "unknown": {
+        "label": "Permiso desconocido"
+      }
+    },
+    "error": {
+      "badArgument": "Argumento no válido",
+      "core": "No se pudo ejecutar serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "Se omitió la entrada {index} no válida de {section}",
+      "idMismatch": "El id del manifiesto no coincide con la carpeta del plugin",
+      "mainFailed": "No se pudo cargar el archivo principal: {error}",
+      "manifestInvalid": "El manifiesto no es válido",
+      "manifestMissing": "Falta el manifiesto",
+      "newerApi": "Requiere una versión más reciente de Serpantinum",
+      "unknownContribution": "Contribución no admitida: {name}",
+      "copyFailed": "No se pudo preparar el plugin para la recarga en vivo: {error}",
+      "revoked": "Retirado del mercado",
+      "partFailed": "No se pudo cargar {file}: {error}"
+    }
   },
   "translator": {
     "title": "Traductor",

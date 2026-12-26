@@ -181,6 +181,11 @@ GuideTab {
         }
     }
 
+    Connections {
+        target: BarModuleRegistry
+        function onPluginIdsChanged() { barTabRoot.loadModuleModels(); }
+    }
+
     function getModuleInfo(id) {
         let labels = {
             "left": I18n.t("guide.bar.modules.actions"),
@@ -200,6 +205,7 @@ GuideTab {
             "bt": I18n.t("guide.bar.modules.bluetooth"),
             "vol": I18n.t("guide.bar.modules.volume"),
             "mic": I18n.t("guide.bar.modules.microphone"),
+            "privacy": I18n.t("guide.bar.modules.privacy"),
             "bat": I18n.t("guide.bar.modules.battery")
         };
         let icons = {
@@ -220,6 +226,7 @@ GuideTab {
             "bt": "󰂲",
             "vol": "󰕾",
             "mic": "󰍬",
+            "privacy": "󰕧",
             "bat": "󰁹"
         };
         let colors = {
@@ -707,8 +714,8 @@ GuideTab {
     }
 
     function setBarMonitors(selected) {
-        if (Array.isArray(selected)) {
-            barCfg.set("monitors", selected.slice());
+        if (selected) {
+            barCfg.set("monitors", Array.from(selected));
             return;
         }
         let current = Object.assign({}, barTabRoot.barSettings);

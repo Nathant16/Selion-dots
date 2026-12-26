@@ -748,6 +748,8 @@ BarFaceBase {
                             source: miniArtImg
                             maskEnabled: true
                             maskSource: miniArtMask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
                             visible: root.ambientArtUrl !== "" && miniArtImg.status === Image.Ready
                         }
 

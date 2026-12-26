@@ -1,3 +1,10 @@
+### 2.9.1.69
+
+- **Merge Upstream `v2.8.0` (`96d9f04f`) & Preserve Selion Architecture**:
+  - Integrated upstream plugin platform (`src/quickshell/plugins/*`, `src/quickshell/guide/plugins/*`, `src/quickshell/sdk/*`, `src/plugins/_template/*`, `bin/serpantinum plugin ...`, `git` dependency, and `serpantinum-core 0.13.1` / `Ski 0.7.15` pins) while keeping Selion free of `CommunityPresets`, `WhatsNew`, `ReleaseNotes`, `services/presets-worker`, and `packaging/aur`.
+  - Integrated upstream privacy indicator (`PrivacyFace.qml`, `Privacy.qml`, `camera_watch.py`), built-in screenshot overlay annotations (replacing external `satty`), recording `--fps` / `--quality` options, Qt 6.12 JSON list fixes, `SysData` desktop/battery detection in lock screen layout, `apptheme.py` ANSI palette fallbacks, and detached `systemd-run --user --scope` session teardown.
+  - Preserved all Selion invariants and recent fixes: `CalendarPopup.qml` weather card, orbital, Notes, and Christmas decor; 6-compositor management (`hyprland`, `driftwm`, `niri`, `sway`, `mango`, `umbriel`); `PowerTab`/`FingerprintTab`/`CollapsibleSection`/`DriftCanvasMap`/`daemon_resolve_main_qml`; nightly gamma schedule controls (`DisplayMonitorCard.qml`, `Gamma.qml`); atomic lock/backup config helpers (`config.sh`, `Config.qml`, `NoteReminders`); and 100% 26-locale translation parity (`2,629` keys per file).
+
 ### 2.9.1.68
 
 - **Fix Screenshot & IPC `MAIN_QML` Resolving `bar/Bar.qml` Before `Shell.qml` (`daemon_lock.sh`, `bin/serpantinum`, `bin/serpantinumd`)**:

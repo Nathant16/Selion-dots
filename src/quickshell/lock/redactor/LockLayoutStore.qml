@@ -40,6 +40,8 @@ QtObject {
 
     readonly property real noFingerprintShift: 69
     property bool fingerprintSupported: false
+    readonly property bool batteryDetected: !SysData.isDesktop
+    property bool batteryAvailable: true
     readonly property real defaultScale: Math.min(1, root.refW / root.defaultPanelW, root.refH / root.defaultPanelH)
 
     property real panelW: root.defaultPanelW
@@ -101,8 +103,9 @@ QtObject {
         return items;
     }
 
-    function defaultPanelItems(supported) {
-        let hasFingerprint = supported === undefined ? root.fingerprintSupported : supported;
+    function defaultPanelItems(fingerprint, battery) {
+        let hasFingerprint = fingerprint === undefined ? root.fingerprintSupported : fingerprint;
+        let hasBattery = battery === undefined ? root.batteryAvailable : battery;
         let dy = hasFingerprint ? 0 : root.noFingerprintShift;
         let items = [
             root.makeEntry("widget:weather", "full", 20, 20, 380, 190),
@@ -114,7 +117,7 @@ QtObject {
             root.makeEntry("user", "filled", 450, 236 + dy, 185, 44),
             root.makeEntry("lockstatus", "filled", 645, 236 + dy, 185, 44),
             root.makeEntry("password", "filled", 450, 288 + dy, 380, 44),
-            root.makeEntry("keyboard", "button", 600, 364 + dy, 0, 0),
+            root.makeEntry("keyboard", "button", hasBattery ? 600 : 640, 364 + dy, 0, 0),
             root.makeEntry("battery", "button", 685, 364 + dy, 0, 0)
         ];
         if (hasFingerprint) {
@@ -138,13 +141,13 @@ QtObject {
         return true;
     }
 
-    function scaledPanelItems(supported) {
+    function scaledPanelItems(fingerprint, battery) {
         let s = root.defaultScale;
-        return root.defaultPanelItems(supported).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
+        return root.defaultPanelItems(fingerprint, battery).map(e => Object.assign(e, { ix: e.ix * s, iy: e.iy * s, iw: e.iw * s, ih: e.ih * s }));
     }
 
-    function panelMatchesDefaults(supported) {
-        let defaults = root.scaledPanelItems(supported);
+    function panelMatchesDefaults(fingerprint, battery) {
+        let defaults = root.scaledPanelItems(fingerprint, battery);
         if (Math.abs(root.panelW - root.defaultPanelW * root.defaultScale) > 0.5 || Math.abs(root.panelH - root.defaultPanelH * root.defaultScale) > 0.5) return false;
         if (root.panelItems.count !== defaults.length) return false;
         for (let i = 0; i < defaults.length; i++) {
@@ -155,16 +158,20 @@ QtObject {
         return true;
     }
 
-    function setFingerprintSupported(supported) {
-        if (supported === root.fingerprintSupported) return;
-        let prev = root.fingerprintSupported;
-        let screenFollows = root.screenMatchesDefaults(prev);
-        let followsDefaults = root.panelMatchesDefaults(prev);
-        root.fingerprintSupported = supported;
-        if (!screenFollows && !followsDefaults) return;
+    function setHardware(fingerprint, battery) {
+        let nextFp = Boolean(fingerprint);
+        let nextBat = Boolean(battery);
+        let prevFp = root.fingerprintSupported;
+        let prevBat = root.batteryAvailable;
+        let screenFollows = (nextFp !== prevFp) && root.screenMatchesDefaults(prevFp);
+        let panelFollows = (nextFp !== prevFp || nextBat !== prevBat)
+            && [true, false].some(f => [true, false].some(b => root.panelMatchesDefaults(f, b)));
+        root.fingerprintSupported = nextFp;
+        root.batteryAvailable = nextBat;
+        if (!screenFollows && !panelFollows) return;
         root.applying = true;
-        if (screenFollows) root.fill(root.screenItems, root.defaultScreenItems(supported));
-        if (followsDefaults) root.fill(root.panelItems, root.scaledPanelItems(supported));
+        if (screenFollows) root.fill(root.screenItems, root.defaultScreenItems(nextFp));
+        if (panelFollows) root.fill(root.panelItems, root.scaledPanelItems(nextFp, nextBat));
         root.applying = false;
         root.revision++;
     }
@@ -302,12 +309,12 @@ QtObject {
     function resetScope(scope) {
         root.applying = true;
         if (scope === "panel") {
-            root.panelW = root.defaultPanelW;
-            root.panelH = root.defaultPanelH;
+            root.panelW = root.defaultPanelW * root.defaultScale;
+            root.panelH = root.defaultPanelH * root.defaultScale;
             root.panelX = -1;
             root.panelY = -1;
             root.panelOpacity = 1.0;
-            root.fill(root.panelItems, root.defaultPanelItems());
+            root.fill(root.panelItems, root.scaledPanelItems());
         } else {
             root.fill(root.screenItems, root.defaultScreenItems());
         }
@@ -494,7 +501,7 @@ QtObject {
     property Connections systemInfoConnections: Connections {
         target: SystemInfo
         function onHasFingerprintChanged() {
-            root.setFingerprintSupported(SystemInfo.hasFingerprint);
+            root.setHardware(SystemInfo.hasFingerprint, root.batteryAvailable);
         }
     }
 
@@ -516,15 +523,20 @@ QtObject {
                 root.applyDefaults();
             }
             root.loaded = true;
+            root.setHardware(root.fingerprintSupported, root.batteryDetected);
         }
         onLoadFailed: {
             if (!root.loaded) root.applyDefaults();
             root.loaded = true;
+            root.setHardware(root.fingerprintSupported, root.batteryDetected);
         }
     }
 
+    onBatteryDetectedChanged: if (root.loaded) root.setHardware(root.fingerprintSupported, root.batteryDetected)
+
     Component.onCompleted: {
         root.fingerprintSupported = SystemInfo.hasFingerprint;
+        root.batteryAvailable = root.batteryDetected;
         SystemInfo.probeFingerprint();
         root.applyDefaults();
     }

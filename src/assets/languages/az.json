@@ -50,12 +50,13 @@
       "general_main": "Ümumi",
       "general_presets": "Hazır ayarlar",
       "general_weather": "Hava",
+      "notifications_main": "Bildirişlər",
+      "notifications_styles": "Üslublar",
+      "plugins": "Plaginlər",
       "bar_side_modules": "Yan modullar",
       "fingerprint": "Barmaq izləri",
       "power": "Qida",
-      "packages": "Əlavə Paketlər",
-      "notifications_main": "Bildirişlər",
-      "notifications_styles": "Üslublar"
+      "packages": "Əlavə Paketlər"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "Sürətli əməliyyatlar",
         "desc": "Üzən sürətli əməliyyatlar qatını aktivləşdir"
       },
+      "daily_ping": {
+        "title": "Gündəlik pinq",
+        "desc": "Aktiv istifadəçiləri saymaq üçün gündə bir boş sorğu göndərir. Heç bir məlumat əlavə edilmir"
+      },
       "location": {
         "title": "Məkan",
         "desc": "Günəşin doğuş və batış vaxtlarını avtomatik hesablamaq və hava məlumatını göstərmək üçün məkanı təyin edin",
@@ -343,6 +348,11 @@
           "button": "Hazır ayarı saxla"
         },
         "empty": "Hələ hazır ayar yoxdur. Yaratmaq üçün cari quruluşunuzu saxlayın",
+        "missing_plugins": {
+          "title": "Bəzi plaginlər çatışmır",
+          "body": "Quraşdırılmayıb və ya söndürülüb: {names}. Tam görünüş üçün onları quraşdırın və ya yandırın və bu hazır ayarı yenidən tətbiq edin",
+          "before": "Burada quraşdırılmayan və ya söndürülmüş plaginlərlə hazırlanıb: {names}. Əvvəlcə onları əldə edin, yoxsa bu hazır ayarın bəzi hissələri olmayacaq"
+        },
         "confirm": {
           "title": "Hazır ayar tətbiq edilsin?",
           "desc": "Öz ayarlarınızı əvvəlcə saxlamadan bu hazır ayarı tətbiq etmək istədiyinizə əminsiniz? Mövcud ayarlarınız əvəz olunacaq və onları bərpa edə bilməyəcəksiniz.",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "Milad"
+        },
+        "share": {
+          "left_out": {
+            "title": "Bəzi plaginlər daxil edilmədi",
+            "body": "{names}: mağazada yoxdur. Şəkildə hələ də görünə bilərlər"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "Gündəlik pinq",
-        "desc": "Aktiv istifadəçiləri saymaq üçün gündə bir boş sorğu göndərir. Heç bir məlumat əlavə edilmir"
       },
       "auto_update": {
         "title": "Avtomatik yeniləmələr",
         "desc": "Yeniləmələri arxa planda yüklə və qabıq yenidən başladıqda quraşdır"
       },
       "bluetooth_pairing_agent": {
-        "desc": "Bluetooth qoşalaşdırma sorğularını və keçid kodlarını təsdiqləmək üçün bildirişlər göstər",
-        "title": "Bluetooth qoşalaşdırma agenti"
+        "title": "Bluetooth qoşalaşdırma agenti",
+        "desc": "Bluetooth qoşalaşdırma sorğularını və keçid kodlarını təsdiqləmək üçün bildirişlər göstər"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "Yerləşdirmək üçün ekranları sürüşdürün"
     },
     "bar": {
+      "accent": {
+        "title": "Vurğu rəngi",
+        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin",
+        "custom": "Xüsusi"
+      },
       "modules": {
         "vis": "Səs görüntüləyicisi",
         "actions": "Əməliyyatlar",
@@ -530,11 +547,11 @@
             },
             "morph": "Dəyişən ifadəli formalar",
             "trace": "Hərəkətli impulslu bağlı düyünlər",
+            "christmas": "Parlayan yeni il lampalarından girlyanda",
+            "christmas_2": "Aktiv iş sahəsində açılan bükülmüş hədiyyələr",
             "pills": "Sadə həb indikatorları",
             "numbers": "Nömrələnmiş indekslər",
-            "pacman": "Animasiyalı arkada nöqtələri",
-            "christmas": "Parlayan yeni il lampalarından girlyanda",
-            "christmas_2": "Aktiv iş sahəsində açılan bükülmüş hədiyyələr"
+            "pacman": "Animasiyalı arkada nöqtələri"
           },
           "name": "İş sahələri"
         },
@@ -547,6 +564,7 @@
         "battery": "Batareya",
         "focus": "Diqqət",
         "sysmon": "Sistem izləyicisi",
+        "wellbeing": "Rəqəmsal rifah",
         "timedate": {
           "name": "Vaxt və tarix",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "Kapsul",
               "christmas": "Milad"
             },
+            "christmas": "Bənövşəyarpaq və qar yağışı ilə bayram saatı",
             "classic": "Alt-alta səliqəli vaxt və tarix",
             "material": "Diaqonal qalın vurğu rəqəmləri",
             "badge": "Həb-kapsul tipli bölünmüş kartlar",
-            "christmas": "Bənövşəyarpaq və qar yağışı ilə bayram saatı",
             "pill": "Yığcam rəngli saat həbi"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "Saat",
         "microphone": "Mikrofon",
         "dock": "Tətbiq rəfi",
-        "wellbeing": "Rəqəmsal rifah"
+        "privacy": "Məxfilik göstəricisi"
       },
       "position": {
         "title": "Zolağın mövqeyi",
@@ -703,6 +721,26 @@
           "ram": "Yaddaş",
           "temp": "Temperatur",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Stil",
+          "desc": "Rifah modulunun görünüşünü seçin",
+          "name": {
+            "pill": "Kapsul",
+            "text": "Mətn",
+            "circle": "Dairə",
+            "wave": "Dalğa"
+          },
+          "pill": "Kapsul üzərində irəliləyiş xətti ilə ekran vaxtı",
+          "text": "İrəliləyiş xətti ilə ekran vaxtı, fonsuz",
+          "circle": "Ekran vaxtı ikonu ətrafında irəliləyiş halqası",
+          "wave": "Ekran vaxtı ikonu ətrafında dalğalı irəliləyiş halqası"
+        },
+        "show_time": {
+          "title": "Vaxtı göstər",
+          "desc": "Bugünkü ekran vaxtını ikonun yanında göstər"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "Şaxta baba papaqlı bəzək düymələri"
         }
       },
-      "height": {
-        "title": "Zolağın hündürlüyü",
-        "desc": "Zolağın hündürlüyünü faizlə təyin edin"
-      },
-      "accent": {
-        "title": "Vurğu rəngi",
-        "desc": "Bu modulun istifadə etdiyi mövzu rəngini seçin",
-        "custom": "Xüsusi"
-      },
       "weather": {
         "style": {
           "title": "Hava stili",
@@ -969,26 +998,6 @@
           "desc": "Mikrofonun səs səviyyəsini faizlə göstər"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "Stil",
-          "desc": "Rifah modulunun görünüşünü seçin",
-          "name": {
-            "pill": "Kapsul",
-            "text": "Mətn",
-            "circle": "Dairə",
-            "wave": "Dalğa"
-          },
-          "pill": "Kapsul üzərində irəliləyiş xətti ilə ekran vaxtı",
-          "text": "İrəliləyiş xətti ilə ekran vaxtı, fonsuz",
-          "circle": "Ekran vaxtı ikonu ətrafında irəliləyiş halqası",
-          "wave": "Ekran vaxtı ikonu ətrafında dalğalı irəliləyiş halqası"
-        },
-        "show_time": {
-          "title": "Vaxtı göstər",
-          "desc": "Bugünkü ekran vaxtını ikonun yanında göstər"
-        }
-      },
       "dock": {
         "apps": {
           "title": "Tətbiqlər",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "Aktiv pəncərə başlığı ilə ulduz nişanı düyməsi",
+          "title": "Diqqət üslubu",
           "desc": "Aktiv pəncərə modulunun vizual görünüşünü seçin",
           "name": {
             "default": "Standart",
             "prism": "Prizma"
           },
-          "prism": "Spektral parıltı və sınma dalğalı şüşə kapsul",
-          "title": "Diqqət üslubu"
+          "default": "Aktiv pəncərə başlığı ilə ulduz nişanı düyməsi",
+          "prism": "Spektral parıltı və sınma dalğalı şüşə kapsul"
+        }
+      },
+      "height": {
+        "title": "Zolağın hündürlüyü",
+        "desc": "Zolağın hündürlüyünü faizlə təyin edin"
+      },
+      "privacy": {
+        "style": {
+          "title": "Stil",
+          "desc": "Məxfilik göstəricisinin görünüşünü seçin",
+          "name": {
+            "icon": "İkon",
+            "button": "Düymə",
+            "pill": "Kapsul"
+          },
+          "icon": "Arxa plansız sadə ikonlar",
+          "button": "Hər cihaz üçün ayrıca rəngli düymə",
+          "pill": "Hər iki ikon bir rəngli kapsulda"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Stil",
+          "desc": "Bu modulun görünüşünü seçin"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "Bulanıqlıq",
           "liquid": "Maye şüşə"
         }
+      },
+      "christmas_decorations": {
+        "title": "Milad bəzəklərini aktiv et",
+        "desc": "Bayramlar üçün şəbəkə pəncərəsini, idarəetmə panelini, sistem panelini və digər qabıq pəncərələrini bəzəyir"
       },
       "colors": {
         "title": "Rəng mövzuları",
@@ -1131,11 +1168,6 @@
             "bottom_right": "Sağ aşağıdan"
           }
         },
-        "no_wallpaper_selected": "Fon şəkli seçilməyib",
-        "show_selion": {
-          "title": "Selion divar kağızlarını göstər",
-          "desc": "Xüsusi divar kağızlarınızla yanaşı daxili Selion divar kağızı paketini də daxil edin"
-        },
         "search_provider": {
           "title": "Divar kağızı axtarış təminatçısı",
           "desc": "Divar kağızı seçicisinin onlayn divar kağızı axtardığı yer",
@@ -1149,7 +1181,12 @@
           "grid": "Şəbəkə",
           "gallery": "Qalereya"
         },
-        "none": "Divar kağızı seçilməyib"
+        "none": "Divar kağızı seçilməyib",
+        "no_wallpaper_selected": "Fon şəkli seçilməyib",
+        "show_selion": {
+          "title": "Selion divar kağızlarını göstər",
+          "desc": "Xüsusi divar kağızlarınızla yanaşı daxili Selion divar kağızı paketini də daxil edin"
+        }
       },
       "apps": {
         "loading": "Quraşdırılmış tətbiqlər axtarılır...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "Sil",
-      "christmas_decorations": {
-        "title": "Milad bəzəklərini aktiv et",
-        "desc": "Bayramlar üçün şəbəkə pəncərəsini, idarəetmə panelini, sistem panelini və digər qabıq pəncərələrini bəzəyir"
-      }
+      "delete_theme": "Sil"
     },
     "file_picker": {
       "title": "Şəkil seç",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "Zolağı göstər",
-      "unavailable": "Mövcud deyil"
+      "show_bar": "Zolağı göstər"
     },
     "position": {
       "custom": "Xüsusi"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "Quraşdır",
+        "cancel": "Ləğv et",
+        "permissions": "Bu plagin bunlara giriş istəyir",
+        "no_permissions": "Bu plagin icazə istəmir",
+        "failed": "Plagini oxumaq mümkün olmadı",
+        "installing": "Plagin quraşdırılır...",
+        "updating": "Plagin yenilənir..."
+      },
+      "installed": {
+        "title": "Quraşdırılmış plaginlər",
+        "count": "{count} quraşdırılıb",
+        "empty": "Hələ plagin quraşdırılmayıb",
+        "empty_marketplace": "Mağazada plaginlər tapın",
+        "browse": "Plaginlərə bax",
+        "filter": "Quraşdırılmış plaginləri süz",
+        "no_results": "Axtarışa uyğun plagin yoxdur"
+      },
+      "update": {
+        "check": "Yenilikləri yoxla",
+        "none": "Bütün plaginlər aktualdır",
+        "available": "{count} yenilik mövcuddur",
+        "button": "Yenilə",
+        "all": "Hamısını yenilə",
+        "new_permissions": "Bəzi yeniliklər yeni icazələr istəyir",
+        "others": "Qalanlarını yenilə"
+      },
+      "source": {
+        "bundled": "Daxili",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} problem",
+      "safe": {
+        "title": "Bütün plaginləri söndür",
+        "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır",
+        "env_notice": "Təhlükəsiz rejim SERPANTINUM_NO_PLUGINS=1 ilə aktivdir",
+        "paused_notice": "Bütün plaginlər dayandırılıb",
+        "reenable": "Yenidən aktiv et"
+      },
+      "problems": "Problemlər",
+      "revoked_notice": "Yüklənməyib, bu plagin geri çağırılıb",
+      "unchecked_notice": "Serpantinum tərəfindən yoxlanılmayıb. Yalnız terminaldan yenilənə bilər",
+      "permissions": "İcazələr",
+      "unknown_permission": "Naməlum icazə",
+      "reload": "Yenidən yüklə",
+      "open_folder": "Qovluğu aç",
+      "open_log": "Jurnalı aç",
+      "remove": "Sil",
+      "remove_data": "Məlumatlarla birlikdə sil",
+      "confirm_click": "Təsdiq üçün yenidən klikləyin",
+      "settings": "Plagin parametrləri",
+      "settings_unavailable": "Parametrlərini görmək üçün plagini aktivləşdirin",
+      "contributions": "Təmin edir",
+      "contrib": {
+        "barModules": "Panel modulları",
+        "widgets": "Vidjetlər",
+        "windows": "Pəncərələr",
+        "popups": "Qalxan pəncərələr",
+        "launcher": "Başladıcı provayderləri",
+        "quickActions": "Sürətli əməliyyatlar",
+        "menuItems": "Menyu elementləri",
+        "ipc": "IPC metodları"
+      },
+      "managed_nix": "Nix tərəfindən idarə olunur",
+      "live_reload": "Canlı yeniləmə",
+      "badge": {
+        "checked": "Yoxlanılıb",
+        "local": "Lokal",
+        "unchecked": "Yoxlanılmayıb",
+        "revoked": "Geri çağırılıb"
+      },
+      "popup": {
+        "title": "Bu plagin quraşdırılsın?",
+        "update_title": "Bu plagin yenilənsin?",
+        "already": "Bu plagin artıq quraşdırılıb",
+        "done": "Plagin quraşdırıldı",
+        "checked": "Serpantinum tərəfindən yoxlanılıb",
+        "adds": "Nə əlavə edir",
+        "new": "Yeni",
+        "no_sandbox": "Plaginlər təcrid olunmuş mühitdə işləmir. Onlar sizin tam girişinizlə işləyir, icazəni söndürmək isə yalnız qabığın müvafiq köməkçisini söndürür.",
+        "open_settings": "Ayarları aç",
+        "close": "Bağla",
+        "failed": "Plagini quraşdırmaq mümkün olmadı",
+        "not_approved": "Burada yalnız mağazadakı plaginlər quraşdırıla bilər",
+        "revoked": "Bu plagin mağazadan geri çağırılıb",
+        "updated": "Plagin yeniləndi",
+        "updated_many": "Plaginlər yeniləndi",
+        "reloading": "Qabıq yenidən yüklənir..."
+      }
+    },
     "fingerprint": {
       "refresh": "Yenilə",
       "cancel": "Ləğv et",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "Sistem",
       "full_title": "Batareya doludur",
-      "full_body": "Batareya tam doludur (100%).",
+      "full_body": "Batareya tam doludur ({pct}%).",
       "low_title": "Batareya zəifdir",
       "low_body": "Batareyanın səviyyəsi: {pct}%. Şarj cihazını qoşun.",
       "critical_title": "Batareyanın səviyyəsi çox aşağıdır",
@@ -1925,10 +2048,11 @@
     "tab_windows": "Pəncərələr",
     "placeholder_windows": "Açıq pəncərələrdə axtar...",
     "window_workspace": "İş sahəsi {ws}",
-    "command_run": "Əmri icra et: {cmd}",
-    "command_hint": "İcra etmək üçün əmr daxil edin",
     "calc_result": "Hesablama nəticəsi (kopyalamaq üçün Enter)",
-    "no_emojis_found": "Emoji tapılmadı"
+    "command_hint": "İcra etmək üçün əmr daxil edin",
+    "command_run": "Əmri icra et: {cmd}",
+    "no_emojis_found": "Emoji tapılmadı",
+    "placeholder_plugin": "{name} içində axtar..."
   },
   "calendar": {
     "loading": "Yüklənir...",
@@ -2100,12 +2224,29 @@
       "disconnected": "Əlaqə kəsilib",
       "disconnecting": "Əlaqə kəsilir...",
       "hold": "Gözləyin...",
-      "connected": "Əlaqə qurulub"
+      "connected": "Əlaqə qurulub",
+      "secured": "Qorunur",
+      "enterprise": "{protocol} korporativ",
+      "headset": "Qarnitura (HFP)"
     },
     "actions": {
       "unpair": "Cütləşdirməni ləğv et",
       "scan": "Axtar",
       "sign_in": "Daxil ol"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "{name} ilə qoşalaşdırılsın?",
+        "confirm_body": "{code} kodunun {name} cihazında göstərilən kodla eyni olduğunu təsdiqləyin",
+        "authorize_body": "{name} cihazının bu kompüterlə qoşalaşmasına icazə verilsin?",
+        "service_title": "{name} cihazının qoşulmasına icazə verilsin?",
+        "service_body": "{name} bir Bluetooth xidmətinə giriş istəyir",
+        "display_title": "{name} ilə qoşalaşdırma",
+        "type_code": "{name} cihazında {code} kodunu daxil edin",
+        "pin_unsupported": "{name} üçün PIN kodu lazımdır. Onu bluetoothctl ilə qoşalaşdırın",
+        "accept": "Qəbul et",
+        "reject": "Rədd et"
+      }
     },
     "bt": {
       "on": "Yanılı",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Qulaqlıq və mikrofon (HFP)",
       "profile_none": "Yoxdur"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "Qəbul et",
-        "authorize_body": "{name} cihazının bu kompüterlə qoşalaşmasına icazə verilsin?",
-        "confirm_body": "{code} kodunun {name} cihazında göstərilən kodla eyni olduğunu təsdiqləyin",
-        "display_title": "{name} ilə qoşalaşdırma",
-        "pair_title": "{name} ilə qoşalaşdırılsın?",
-        "pin_unsupported": "{name} üçün PIN kodu lazımdır. Onu bluetoothctl ilə qoşalaşdırın",
-        "reject": "Rədd et",
-        "service_body": "{name} bir Bluetooth xidmətinə giriş istəyir",
-        "service_title": "{name} cihazının qoşulmasına icazə verilsin?",
-        "type_code": "{name} cihazında {code} kodunu daxil edin"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "Redaktə et",
       "preview_note": "Markdown baxışı",
       "no_notes": "Hələ qeyd yoxdur. «Qeyd əlavə et» düyməsinə basın.",
-      "no_notes_for_date": "Bu tarix üçün qeyd yoxdur. «Qeyd əlavə et» düyməsinə basın.",
       "title_placeholder": "Qeydin başlığı...",
       "content_placeholder": "Qeydin məzmununu markdown ilə yazın...",
       "back": "Geri",
@@ -2229,6 +2355,7 @@
       "recent": "Son istifadə olunanlar",
       "pin": "Bərkit",
       "unpin": "Bərkitməni sil",
+      "no_notes_for_date": "Bu tarix üçün qeyd yoxdur. «Qeyd əlavə et» düyməsinə basın.",
       "delete_selected": "Seçilənləri sil ({count})",
       "search_placeholder": "Qeydləri axtarın...",
       "select_all": "Hamısını seç",
@@ -2289,6 +2416,14 @@
     "no_microphones": "Mikrofon yoxdur (pulseaudio quraşdırın)",
     "qr_timeout": "Kodun oxunması üçün ayrılan vaxt bitdi və ya kodu oxumaq mümkün olmadı.",
     "qr_not_found": "QR kod tapılmadı.",
+    "recording": {
+      "quality": "Keyfiyyət",
+      "medium": "Orta",
+      "high": "Yüksək",
+      "very_high": "Çox yüksək",
+      "ultra": "Ultra",
+      "frame_rate": "Kadr tezliyi"
+    },
     "notifications": {
       "screenshot_app_name": "Ekran şəkli",
       "recorder_app_name": "Ekrandan video çəkmə aləti",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Fon şəkli endirilir...",
+      "download_failed": "Endirmə alınmadı",
       "type_to_search": "Axtarış üçün nəsə yazın...",
       "search_paused": "Axtarış dayandırılıb",
       "searching_ddg": "Fon şəkilləri axtarılır...",
+      "search_rate_limited": "Axtarış limiti aşılıb, bir az sonra yenidən cəhd edin",
+      "search_failed": "Axtarış alınmadı",
       "generating_thumbnails": "Kiçik təsvirlər yaradılır...",
       "no_wallpapers_found": "Fon şəkli tapılmadı",
       "videos": "Videolar",
       "history": "Son tətbiq olunanlar",
       "favorites": "Sevimlilər",
-      "recently_added": "Son əlavə olunanlar",
-      "download_failed": "Endirmə alınmadı",
-      "search_rate_limited": "Axtarış limiti aşılıb, bir az sonra yenidən cəhd edin",
-      "search_failed": "Axtarış alınmadı"
+      "recently_added": "Son əlavə olunanlar"
     },
     "filters": {
       "all": "Hamısı",
@@ -2398,8 +2533,8 @@
       "blue": "Mavi",
       "purple": "Bənövşəyi",
       "pink": "Çəhrayı",
-      "monochrome": "Təkrəngli",
-      "history": "Son"
+      "history": "Son",
+      "monochrome": "Təkrəngli"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "Media",
         "system": "Sistem",
         "info": "Məlumat",
-        "other": "Digər"
+        "other": "Digər",
+        "plugins": "Plaginlər"
       },
       "search": "Vidcetləri axtar",
       "results": "Nəticələr",
@@ -2581,10 +2717,10 @@
       "textContent": "Mətn",
       "updateRate": "Dəqiqədə yeniləmə",
       "perMinute": "/dəq",
-      "showNoLyrics": "\"Mahnı sözü yoxdur\" mətnini göstər",
-      "pixelArt": "Piksel sənəti",
       "showVisualizer": "Vizualizatoru göstər",
-      "muted": "Səssiz"
+      "muted": "Səssiz",
+      "showNoLyrics": "\"Mahnı sözü yoxdur\" mətnini göstər",
+      "pixelArt": "Piksel sənəti"
     },
     "align": {
       "left": "Sol",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "Fokusdakı monitoru dərhal çək",
-        "edit": "Çəkilişi Satty redaktorunda aç",
+        "edit": "Seçim pəncərəsini rəsm alətləri hazır halda aç",
         "record": "Ekran yazısını başlat və ya dayandır",
         "scan_qr": "Seçilmiş sahədə QR kod axtar",
         "ocr": "Seçilmiş sahədəki mətni kopyala",
         "color_picker": "Rəng seçicini aç",
         "geometry": "Çəkiləcək sahə",
         "backend": "Yazı arxa ucu",
+        "fps": "Yazının kadr tezliyi",
+        "quality": "Yazının keyfiyyəti",
         "desk_vol": "Yazılarda iş masası səsinin səviyyəsi",
         "desk_mute": "Yazılarda iş masası səsini söndür",
         "mic_vol": "Yazılarda mikrofon səviyyəsi",
@@ -2918,6 +3056,103 @@
         "note_output": "Çıxış verilməsə, bütün çıxışlar dəyişir.",
         "note_schedule": "Koordinatsız və ya 0 0 ilə cədvəl 19:00-da gecəyə, 06:30-da gündüzə keçir."
       }
+    },
+    "plugin": {
+      "desc": "Plaginləri quraşdırın, idarə edin və hazırlayın",
+      "help": {
+        "description": "Qabıq plaginlərini quraşdırın, idarə edin və hazırlayın.",
+        "list": "Quraşdırılmış və daxili plaginləri siyahıla",
+        "info": "Plaginin təfərrüatlarını göstər",
+        "install": "Plagini mağaza id-si, owner/repo[@ref] və ya GitHub URL-i ilə quraşdır",
+        "update": "Plaginləri yenilə və ya yenilikləri yoxla",
+        "remove": "Plagini sil (--purge məlumatlarını da silir)",
+        "enable": "Plagini aktivləşdir",
+        "disable": "Plagini söndür",
+        "permissions": "İcazələri göstər, ver və ya geri al",
+        "ipc": "Plaginin IPC metodlarını siyahıla və ya çağır",
+        "window": "Plagin pəncərəsini aç, bağla və ya dəyiş",
+        "link": "Yerli plagin qovluğunu yerində yüklə",
+        "unlink": "Əlaqələndirilmiş plagini yükləməyi dayandır",
+        "validate": "Plagin qovluğunda problem olub-olmadığını yoxla",
+        "new": "Şablondan plagin yarat",
+        "logs": "Plaginin jurnalını göstər",
+        "search": "Plagin mağazasında axtar",
+        "unchecked_note": "Mağazadan kənar plaginlər Serpantinum tərəfindən yoxlanılmır və iki dəfə təsdiq istəyir.",
+        "popup": "Plagin qalxan pəncərəsini aç, bağla və ya dəyiş"
+      },
+      "core_missing": "serpantinum-core tapılmadı.",
+      "none": "Quraşdırılmış plagin yoxdur.",
+      "col_id": "ID",
+      "col_version": "Versiya",
+      "col_source": "Mənbə",
+      "col_enabled": "Aktiv",
+      "col_status": "Vəziyyət",
+      "yes": "bəli",
+      "no": "xeyr",
+      "label_name": "Ad",
+      "label_description": "Təsvir",
+      "label_authors": "Müəlliflər",
+      "label_homepage": "Ana səhifə",
+      "label_repo": "Depozitoriya",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Cari commit",
+      "label_new_commit": "Yeni commit",
+      "label_dir": "Qovluq",
+      "label_permissions": "İcazələr:",
+      "label_new_permissions": "Yeni icazələr:",
+      "label_problems": "Problemlər:",
+      "label_errors": "Xətalar:",
+      "label_warnings": "Xəbərdarlıqlar:",
+      "granted": "verilib",
+      "revoked": "geri alınıb",
+      "status_checked": "yoxlanılıb",
+      "status_unchecked": "yoxlanılmayıb",
+      "status_local": "lokal",
+      "status_revoked": "geri çağırılıb: {REASON}",
+      "not_found": "'{ID}' plagini tapılmadı.",
+      "validation_failed": "Plagin yoxlamadan keçmədi:",
+      "permissions_none": "Bu plagin icazə istəmir.",
+      "confirm": "Bu plagin quraşdırılsın?",
+      "confirm_update": "Bu plagin yenilənsin?",
+      "checked_notice": "Serpantinum tərəfindən bu commit-də yoxlanılıb.",
+      "checked_available": "Serpantinum tərəfindən yoxlanılmış versiya var ({REPO}). Quraşdırmaq üçün: serpantinum plugin install {ID}",
+      "unchecked_title": "XƏBƏRDARLIQ: bu plagin üçüncü tərəfə aiddir və Serpantinum tərəfindən yoxlanılmayıb.",
+      "unchecked_review": "Serpantinum-dan heç kim bu kodu nəzərdən keçirməyib.",
+      "unchecked_access": "Plaginlər təcrid olunmuş mühitdə işləmir və sizin tam girişinizlə işləyir, ona görə də bunda zərərli kod ola bilər, fayllarınızı oxuya və ya silə, parollarınızı oğurlaya bilər.",
+      "unchecked_responsibility": "Baş verəcək hər şeyə görə tam məsuliyyəti siz daşıyırsınız.",
+      "unchecked_continue": "Davam etmək üçün yes yazın:",
+      "unchecked_sure": "Bunu etmək istədiyinizə əminsiniz? {REPO} quraşdırmaq üçün yes yazın:",
+      "unchecked_no_terminal": "Bu plagin Serpantinum tərəfindən yoxlanılmayıb. Onu yalnız özünüz təsdiq edə biləcəyiniz terminaldan quraşdırmaq və ya yeniləmək olar.",
+      "aborted": "Quraşdırma ləğv edildi.",
+      "installed": "{NAME} {VERSION} ({ID}) quraşdırıldı.",
+      "enabled": "{ID} aktivləşdirildi.",
+      "disabled": "{ID} söndürüldü.",
+      "removed": "{ID} silindi.",
+      "linked": "{ID} {DIR} qovluğundan əlaqələndirildi.",
+      "unlinked": "{ID} əlaqəsi kəsildi.",
+      "updates_none": "Bütün plaginlər aktualdır.",
+      "update_available": "{ID}: yenilik mövcuddur ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: daha yeni yoxlanılmamış kod var ({CURRENT} -> {LATEST}). Yeniləmək üçün: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} ötürüldü: yeni icazələr istəyir. Bunu terminalda işə salın və ya --yes əlavə edin.",
+      "update_skipped": "{ID} ötürüldü.",
+      "updated": "{ID} {VERSION} versiyasına yeniləndi.",
+      "update_failed": "{ID} yenilənə bilmədi: {ERROR}",
+      "valid": "Düzgün plagin: {ID} {VERSION}",
+      "invalid": "Plagin düzgün deyil.",
+      "permission_granted": "{PERM} icazəsi {ID} plaginə verildi.",
+      "permission_revoked": "{PERM} icazəsi {ID} plagindən geri alındı.",
+      "unknown_permission": "{ID} '{PERM}' icazəsini istəmir.",
+      "invalid_id": "'{ID}' düzgün plagin identifikatoru deyil. Kiçik hərflər, rəqəmlər və defislər istifadə edin, məsələn yourname.yourplugin.",
+      "template_missing": "Plagin şablonu çatışmır: {DIR}",
+      "dir_exists": "'{DIR}' qovluğu artıq mövcuddur və boş deyil.",
+      "created": "{ID} plagini {DIR} qovluğunda yaradıldı.",
+      "no_logs": "{ID} üçün hələ jurnal yoxdur.",
+      "search_none": "Plagin tapılmadı.",
+      "col_installed": "Quraşdırılıb",
+      "registry_stale": "Mağazanı yeniləmək mümkün olmadı, son saxlanmış siyahı göstərilir.",
+      "registry_error": "Mağazanı yükləmək mümkün olmadı: {ERROR}",
+      "label_contributes": "Təmin edir:"
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "Arxa plan xidmətinin işləmə vəziyyətini yoxla",
       "options": "Seçimlər:",
       "opt_verbose": "Çıxışın ətraflı qeydini aktivləşdir",
+      "opt_vulkan": "Qabığı OpenGL əvəzinə Vulkan ilə render et",
       "opt_version": "Versiya məlumatını göstər və çıx",
       "opt_help": "Bu kömək mətnini göstər və çıx",
       "stopped": "Serpantinum arxa plan xidməti dayandırıldı.",
       "status_running": "Serpantinum arxa plan xidməti işləyir (PID: {PID}).",
       "status_stopped": "Serpantinum arxa plan xidməti işləmir.",
-      "unknown_arg": "Naməlum arqument: {ARG}",
-      "opt_vulkan": "Qabığı OpenGL əvəzinə Vulkan ilə render et"
+      "unknown_arg": "Naməlum arqument: {ARG}"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "Xəta: bu skripti birbaşa root/sudo ilə işə salmayın. Adi istifadəçi kimi işə salın.",
       "error_unsupported": "Dəstəklənməyən əməliyyat sistemi ({os}). Selion Arch Linux, Fedora, Void Linux, Gentoo və onların törəmələrini dəstəkləyir.",
-      "error_unsupported_arch": "Dəstəklənməyən arxitektura ({arch}). Selion-un əvvəlcədən yığılmış demonları x86_64 tələb edir.",
-      "error_unsupported_libc": "Dəstəklənməyən C kitabxanası ({libc}). Selion glibc əsaslı Linux sistemi tələb edir.",
       "error_not_found": "Əməliyyat sistemini müəyyən etmək mümkün deyil. /etc/os-release tapılmadı.",
       "unknown_cpu": "Naməlum CPU",
       "unknown_gpu": "Naməlum / virtual maşın",
-      "default_os": "Arch Linux"
+      "default_os": "Arch Linux",
+      "error_unsupported_arch": "Dəstəklənməyən arxitektura ({arch}). Selion-un əvvəlcədən yığılmış demonları x86_64 tələb edir.",
+      "error_unsupported_libc": "Dəstəklənməyən C kitabxanası ({libc}). Selion glibc əsaslı Linux sistemi tələb edir."
     },
     "ui": {
       "user": "İstifadəçi:",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "Süzgəcə uyğun paket tapılmadı",
       "pkg_badge_installed": "Quraşdırılıb",
       "pkg_badge_missing": "Quraşdırılacaq",
-      "pkg_badge_unavailable": "Əlçatan deyil",
-      "unavailable_on_distro": "Bu ƏS üçün paketlənməyib.",
-      "status_arch_only": "Yalnız Arch",
-      "fast_mirrors_arch_only": "Güzgülərin sıralanması və Chaotic-AUR yalnız Arch Linux üçündür.",
       "pkg_summary": "{total} cəmi · {installed} quraşdırılıb · {missing} quraşdırılacaq",
       "compositors_subtitle": "{count} seçilib",
       "compositors_hint": "Dəyişmək üçün Space və ya Enter · Bitirdikdə Esc",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "İrəli ötür",
       "preview_mode_switched": "Önizləmə rejimi: {mode}",
+      "self_update_hint": "Növbəti dəfə serpantinum update əmrini işə salın və ya qabıq yeniləmənin hazır olduğunu bildirdikdə yenidən başladın.",
+      "pkg_badge_unavailable": "Əlçatan deyil",
+      "unavailable_on_distro": "Bu ƏS üçün paketlənməyib.",
+      "status_arch_only": "Yalnız Arch",
+      "fast_mirrors_arch_only": "Güzgülərin sıralanması və Chaotic-AUR yalnız Arch Linux üçündür.",
       "menu_keyboard": "Klaviatura düzümü və qısayol",
       "compositors_prompt": " Görüntü birləşdiricisinin quraşdırılması > ",
       "compositors_header": " Dəstəklənən görüntü birləşdiricilərini seçin və ya seçimdən çıxarın, sonra «Hazırdır» seçin ",
@@ -3136,8 +3372,7 @@
       "hint_presets": "Şablonlar",
       "hint_edit": "Redaktə et",
       "hint_clear": "Təmizlə",
-      "hint_all": "Hamısını dəyiş",
-      "self_update_hint": "Növbəti dəfə serpantinum update əmrini işə salın və ya qabıq yeniləmənin hazır olduğunu bildirdikdə yenidən başladın."
+      "hint_all": "Hamısını dəyiş"
     },
     "steps": {
       "prepare": "Telemetriya və mühiti hazırla",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "Əsas xidmətlər endirməsinin yoxlama cəmi doğrulaması uğursuz oldu, ötürülür.",
       "unsupported_arch": "Əvvəlcədən yığılmış əsas xidmət paketləri yalnız x86_64 üçün mövcuddur, ötürülür."
     },
+    "wallpapers": {
+      "installing": "Divar kağızları quraşdırılır"
+    },
     "uninstall": {
       "stopping": "Selion və onun xidmətləri dayandırılır...",
       "resetting": "Tətbiq mövzuları sistem standartlarına qaytarılır...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "NVIDIA yuxu/hibernasiya yaddaşının saxlanması və yuxu qarmaqları tənzimlənir...",
       "hibernation_setup": "Sistem hibernasiyası və swap faylı tənzimlənir..."
-    },
-    "wallpapers": {
-      "installing": "Divar kağızları quraşdırılır"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "Num Lock",
     "on": "Aktiv",
     "off": "Deaktiv"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Nə oxunduğunu görmək və media pleyerlərini idarə etmək"
+      },
+      "audio": {
+        "label": "Səs",
+        "desc": "Səs səviyyəsini oxumaq və dəyişmək, səs cihazlarını görmək"
+      },
+      "system": {
+        "label": "Sistem məlumatı",
+        "desc": "CPU, yaddaş, temperatur, disk və batareya vəziyyətini oxumaq"
+      },
+      "network": {
+        "label": "Şəbəkə",
+        "desc": "Şəbəkə vəziyyətini görmək və internet sorğuları göndərmək"
+      },
+      "weather": {
+        "label": "Hava",
+        "desc": "Hazırkı havanı oxumaq"
+      },
+      "location": {
+        "label": "Məkan",
+        "desc": "Təxmini məkanınızı oxumaq"
+      },
+      "compositor": {
+        "label": "Pəncərələr və iş sahələri",
+        "desc": "Pəncərələri və iş sahələrini görmək və aralarında keçid etmək"
+      },
+      "notifications": {
+        "label": "Bildirişlər",
+        "desc": "Bildirişləri oxumaq, təmizləmək və səssizə almaq"
+      },
+      "clipboard": {
+        "label": "Mübadilə buferi",
+        "desc": "Mübadilə buferi tarixçəsini oxumaq və mətn kopyalamaq"
+      },
+      "wallpaper": {
+        "label": "Divar kağızı",
+        "desc": "Divar kağızını görmək və dəyişmək"
+      },
+      "theme-control": {
+        "label": "Tema idarəsi",
+        "desc": "Tema hazır parametrlərini və Matugen rənglərini dəyişmək"
+      },
+      "power": {
+        "label": "Qidalanma əməliyyatları",
+        "desc": "Kilidləmək, yuxu rejimi, yenidən başlatmaq, söndürmək və çıxış etmək"
+      },
+      "shell-settings": {
+        "label": "Qabıq parametrləri",
+        "desc": "Qlobal qabıq parametrlərini oxumaq və dəyişmək"
+      },
+      "ipc": {
+        "label": "Qabıq IPC",
+        "desc": "Qabığın digər IPC hədəflərini çağırmaq"
+      },
+      "exec": {
+        "label": "Əmrləri icra etmək",
+        "desc": "İstənilən proqramı istifadəçi hüquqlarınızla işə salmaq"
+      },
+      "unknown": {
+        "label": "Naməlum icazə"
+      }
+    },
+    "error": {
+      "badArgument": "Yanlış arqument",
+      "core": "serpantinum-core işə salına bilmədi"
+    },
+    "problem": {
+      "badEntry": "{section} bölməsindəki yanlış {index} qeydi buraxıldı",
+      "idMismatch": "Manifest identifikatoru plagin qovluğu ilə üst-üstə düşmür",
+      "mainFailed": "Əsas fayl yüklənə bilmədi: {error}",
+      "manifestInvalid": "Manifest düzgün deyil",
+      "manifestMissing": "Manifest çatışmır",
+      "newerApi": "Daha yeni Serpantinum tələb olunur",
+      "unknownContribution": "Dəstəklənməyən töhfə: {name}",
+      "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}",
+      "revoked": "Mağazadan silinib",
+      "partFailed": "{file} yüklənmədi: {error}"
+    }
   },
   "translator": {
     "title": "Tərcüməçi",

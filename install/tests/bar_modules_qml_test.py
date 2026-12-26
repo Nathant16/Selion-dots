@@ -213,11 +213,30 @@ class TestBarModulesQml(unittest.TestCase):
 
         for excluded in (
             REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "CommunityPresets.qml",
+            REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "CommunityPresetSafety.js",
             REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "WhatsNew.qml",
             REPO_ROOT / "src" / "quickshell" / "whatsnew" / "ReleaseNotes.qml",
             REPO_ROOT / "services" / "presets-worker" / "README.md",
         ):
             self.assertFalse(excluded.exists(), f"Excluded upstream file reintroduced: {excluded}")
+
+        qs_dir = REPO_ROOT / "src" / "quickshell"
+        for src_file in list(qs_dir.rglob("*.qml")) + list(qs_dir.rglob("*.js")):
+            text = src_file.read_text(encoding="utf-8", errors="ignore")
+            for forbidden in ("CommunityPresets", "CommunityPresetSafety", "WhatsNew", "ReleaseNotes", "PresetInstallPopup"):
+                self.assertNotIn(
+                    forbidden,
+                    text,
+                    f"{src_file.relative_to(REPO_ROOT)} still references excluded {forbidden}",
+                )
+            for match in re.finditer(r'^\s*\.?import\s+"([^"]+)"', text, re.MULTILINE):
+                rel = match.group(1)
+                if rel.startswith("qs:") or rel.endswith(".theme"):
+                    continue
+                self.assertTrue(
+                    (src_file.parent / rel).resolve().exists(),
+                    f"{src_file.relative_to(REPO_ROOT)} has broken relative import: {rel}",
+                )
 
         app_matcher_qml = (REPO_ROOT / "src" / "quickshell" / "singletons" / "system" / "AppMatcher.qml").read_text(encoding="utf-8")
         self.assertIn("function iconSourceSize(", app_matcher_qml)

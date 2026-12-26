@@ -62,6 +62,7 @@ Rectangle {
             Layout.leftMargin: rootObj.s(4)
             Layout.rightMargin: rootObj.s(4)
             text: card.title
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.pixelSize: rootObj.s(16)
             font.bold: true
@@ -74,6 +75,7 @@ Rectangle {
             visible: active
             sourceComponent: BarModulePreview {
                 tab: card.tab
+                moduleId: card.moduleId
                 source: BarModuleRegistry.faceFile(card.moduleId)
                 widgetComponent: card.widgetComponent
                 sideHeight: card.previewSideHeight

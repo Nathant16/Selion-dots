@@ -50,12 +50,13 @@
       "general_main": "عام",
       "general_presets": "الإعدادات المسبقة",
       "general_weather": "الطقس",
+      "notifications_main": "الإشعارات",
+      "notifications_styles": "الأنماط",
+      "plugins": "الإضافات",
       "bar_side_modules": "الوحدات الجانبية",
       "fingerprint": "بصمات الأصابع",
       "power": "الطاقة",
-      "packages": "حزم إضافية",
-      "notifications_main": "الإشعارات",
-      "notifications_styles": "الأنماط"
+      "packages": "حزم إضافية"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "الإجراءات السريعة",
         "desc": "تمكين نافذة الإجراءات السريعة العائمة"
       },
+      "daily_ping": {
+        "title": "إشارة يومية",
+        "desc": "إرسال طلب فارغ واحد يوميًا لحساب عدد المستخدمين النشطين. لا تُرفق أي بيانات"
+      },
       "location": {
         "title": "الموقع الجغرافي",
         "desc": "ضبط الإحداثيات الجغرافية لجدول أوقات الشمس وتوقعات الطقس",
@@ -343,6 +348,11 @@
           "button": "حفظ الإعداد المسبق"
         },
         "empty": "لا توجد إعدادات مسبقة بعد. احفظ إعدادك الحالي لإنشاء واحد",
+        "missing_plugins": {
+          "title": "بعض الإضافات مفقودة",
+          "body": "غير مثبتة أو متوقفة: {names}. ثبّتها أو شغّلها ثم طبّق هذا الإعداد المسبق مرة أخرى للحصول على المظهر الكامل",
+          "before": "صُنع بإضافات غير مثبتة أو متوقفة هنا: {names}. احصل عليها أولًا وإلا ستنقص أجزاء من هذا الإعداد المسبق"
+        },
         "confirm": {
           "title": "تطبيق الإعداد المسبق؟",
           "desc": "هل أنت متأكد أنك تريد تطبيق هذا الإعداد المسبق دون حفظ إعداداتك أولاً؟ سيستبدل إعداداتك الحالية ولن تتمكن من استعادتها.",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "عيد الميلاد"
+        },
+        "share": {
+          "left_out": {
+            "title": "استُبعدت بعض الإضافات",
+            "body": "{names}: ليست في المتجر. قد تظل ظاهرة في الصورة"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "إشارة يومية",
-        "desc": "إرسال طلب فارغ واحد يوميًا لحساب عدد المستخدمين النشطين. لا تُرفق أي بيانات"
       },
       "auto_update": {
         "title": "التحديثات التلقائية",
         "desc": "تنزيل التحديثات في الخلفية وتثبيتها عند إعادة تشغيل الواجهة"
       },
       "bluetooth_pairing_agent": {
-        "desc": "إظهار إشعارات لتأكيد طلبات إقران Bluetooth ورموز المرور",
-        "title": "وكيل إقران Bluetooth"
+        "title": "وكيل إقران Bluetooth",
+        "desc": "إظهار إشعارات لتأكيد طلبات إقران Bluetooth ورموز المرور"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "اسحب الشاشات لترتيبها"
     },
     "bar": {
+      "accent": {
+        "title": "لون التمييز",
+        "desc": "اختر لون السمة الذي تستخدمه هذه الوحدة",
+        "custom": "مخصص"
+      },
       "modules": {
         "vis": "المرئيات الصوتية",
         "actions": "الإجراءات",
@@ -530,11 +547,11 @@
             },
             "morph": "أشكال متحولة معبرة",
             "trace": "عقد متصلة مع نبض متنقل",
+            "christmas": "إكليل من مصابيح عيد الميلاد المتوهجة",
+            "christmas_2": "هدايا مغلفة تُفتح على مساحة العمل النشطة",
             "pills": "مؤشرات حبات بسيطة",
             "numbers": "مؤشرات مرقّمة",
-            "pacman": "نقاط أركيد متحركة",
-            "christmas": "إكليل من مصابيح عيد الميلاد المتوهجة",
-            "christmas_2": "هدايا مغلفة تُفتح على مساحة العمل النشطة"
+            "pacman": "نقاط أركيد متحركة"
           },
           "name": "مساحات العمل"
         },
@@ -547,6 +564,7 @@
         "battery": "البطارية",
         "focus": "التركيز",
         "sysmon": "مراقب النظام",
+        "wellbeing": "الرفاهية الرقمية",
         "timedate": {
           "name": "الوقت والتاريخ",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "كبسولة",
               "christmas": "عيد الميلاد"
             },
+            "christmas": "ساعة احتفالية مع البهشية وتساقط الثلج",
             "classic": "وقت وتاريخ مكدّسان بشكل أنيق",
             "material": "أرقام مائلة بارزة بلون التمييز",
             "badge": "بطاقات مقسّمة على شكل كبسولات",
-            "christmas": "ساعة احتفالية مع البهشية وتساقط الثلج",
             "pill": "حبة وقت ملونة مدمجة"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "الساعة",
         "microphone": "الميكروفون",
         "dock": "الرصيف (Dock)",
-        "wellbeing": "الرفاهية الرقمية"
+        "privacy": "مؤشر الخصوصية"
       },
       "position": {
         "title": "موقع الشريط",
@@ -703,6 +721,26 @@
           "ram": "الذاكرة",
           "temp": "الحرارة",
           "disk": "القرص"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "النمط",
+          "desc": "اختر المظهر المرئي لوحدة الرفاهية",
+          "name": {
+            "pill": "كبسولة",
+            "text": "نص",
+            "circle": "دائري",
+            "wave": "موجة"
+          },
+          "pill": "وقت الشاشة مع خط تقدم على كبسولة",
+          "text": "وقت الشاشة مع خط تقدم بدون خلفية",
+          "circle": "حلقة تقدم حول أيقونة وقت الشاشة",
+          "wave": "حلقة تقدم متموجة حول أيقونة وقت الشاشة"
+        },
+        "show_time": {
+          "title": "إظهار الوقت",
+          "desc": "عرض وقت الشاشة اليوم بجانب الأيقونة"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "أزرار زينة معلقة مع قبعة بابا نويل"
         }
       },
-      "height": {
-        "title": "ارتفاع الشريط",
-        "desc": "تعيين ارتفاع الشريط كنسبة مئوية"
-      },
-      "accent": {
-        "title": "لون التمييز",
-        "desc": "اختر لون السمة الذي تستخدمه هذه الوحدة",
-        "custom": "مخصص"
-      },
       "weather": {
         "style": {
           "title": "نمط الطقس",
@@ -969,26 +998,6 @@
           "desc": "عرض النسبة المئوية لمستوى صوت الميكروفون"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "النمط",
-          "desc": "اختر المظهر المرئي لوحدة الرفاهية",
-          "name": {
-            "pill": "كبسولة",
-            "text": "نص",
-            "circle": "دائري",
-            "wave": "موجة"
-          },
-          "pill": "وقت الشاشة مع خط تقدم على كبسولة",
-          "text": "وقت الشاشة مع خط تقدم بدون خلفية",
-          "circle": "حلقة تقدم حول أيقونة وقت الشاشة",
-          "wave": "حلقة تقدم متموجة حول أيقونة وقت الشاشة"
-        },
-        "show_time": {
-          "title": "إظهار الوقت",
-          "desc": "عرض وقت الشاشة اليوم بجانب الأيقونة"
-        }
-      },
       "dock": {
         "apps": {
           "title": "التطبيقات",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "زر أيقونة النجمة مع عنوان النافذة النشطة",
+          "title": "نمط التركيز",
           "desc": "اختر المظهر المرئي لوحدة النافذة النشطة",
           "name": {
             "default": "افتراضي",
             "prism": "منشور"
           },
-          "prism": "كبسولة زجاجية متقزحة مع تموجات طيفية وموجة انكسار",
-          "title": "نمط التركيز"
+          "default": "زر أيقونة النجمة مع عنوان النافذة النشطة",
+          "prism": "كبسولة زجاجية متقزحة مع تموجات طيفية وموجة انكسار"
+        }
+      },
+      "height": {
+        "title": "ارتفاع الشريط",
+        "desc": "تعيين ارتفاع الشريط كنسبة مئوية"
+      },
+      "privacy": {
+        "style": {
+          "title": "النمط",
+          "desc": "اختر المظهر المرئي لمؤشر الخصوصية",
+          "name": {
+            "icon": "أيقونة",
+            "button": "زر",
+            "pill": "كبسولة"
+          },
+          "icon": "أيقونات بسيطة بدون خلفية",
+          "button": "زر ملوّن منفصل لكل جهاز",
+          "pill": "كلتا الأيقونتين في كبسولة ملوّنة واحدة"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "النمط",
+          "desc": "اختر المظهر المرئي لهذه الوحدة"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "تمويه",
           "liquid": "زجاج سائل"
         }
+      },
+      "christmas_decorations": {
+        "title": "تفعيل زينة عيد الميلاد",
+        "desc": "تزيين نافذة الشبكة ولوحة المعلومات ولوحة النظام ونوافذ الواجهة الأخرى للأعياد"
       },
       "colors": {
         "title": "سمات الألوان",
@@ -1131,11 +1168,6 @@
             "bottom_right": "من أسفل اليمين"
           }
         },
-        "no_wallpaper_selected": "لم يتم تحديد خلفية",
-        "show_selion": {
-          "title": "إظهار خلفيات Selion",
-          "desc": "تضمين حزمة خلفيات Selion المدمجة بجانب خلفياتك المخصصة"
-        },
         "search_provider": {
           "title": "مزوّد البحث عن الخلفيات",
           "desc": "المكان الذي يبحث فيه منتقي الخلفيات عن خلفيات عبر الإنترنت",
@@ -1149,7 +1181,12 @@
           "grid": "شبكة",
           "gallery": "معرض"
         },
-        "none": "لم يتم اختيار خلفية"
+        "none": "لم يتم اختيار خلفية",
+        "no_wallpaper_selected": "لم يتم تحديد خلفية",
+        "show_selion": {
+          "title": "إظهار خلفيات Selion",
+          "desc": "تضمين حزمة خلفيات Selion المدمجة بجانب خلفياتك المخصصة"
+        }
       },
       "apps": {
         "loading": "جارٍ البحث عن التطبيقات المثبتة...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "حذف",
-      "christmas_decorations": {
-        "title": "تفعيل زينة عيد الميلاد",
-        "desc": "تزيين نافذة الشبكة ولوحة المعلومات ولوحة النظام ونوافذ الواجهة الأخرى للأعياد"
-      }
+      "delete_theme": "حذف"
     },
     "file_picker": {
       "title": "اختر صورة",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "إظهار الشريط",
-      "unavailable": "غير متوفر"
+      "show_bar": "إظهار الشريط"
     },
     "position": {
       "custom": "مخصص"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "تثبيت",
+        "cancel": "إلغاء",
+        "permissions": "تطلب هذه الإضافة الوصول إلى",
+        "no_permissions": "لا تطلب هذه الإضافة أي أذونات",
+        "failed": "تعذّرت قراءة الإضافة",
+        "installing": "جارٍ تثبيت الإضافة...",
+        "updating": "جارٍ تحديث الإضافة..."
+      },
+      "installed": {
+        "title": "الإضافات المثبّتة",
+        "count": "المثبّت: {count}",
+        "empty": "لا توجد إضافات مثبّتة بعد",
+        "empty_marketplace": "ابحث عن إضافات في المتجر",
+        "browse": "تصفّح الإضافات",
+        "filter": "تصفية الإضافات المثبّتة",
+        "no_results": "لا توجد إضافات تطابق بحثك"
+      },
+      "update": {
+        "check": "التحقق من التحديثات",
+        "none": "جميع الإضافات محدّثة",
+        "available": "تحديثات متاحة: {count}",
+        "button": "تحديث",
+        "all": "تحديث الكل",
+        "new_permissions": "بعض التحديثات تطلب أذونات جديدة",
+        "others": "تحديث البقية"
+      },
+      "source": {
+        "bundled": "مضمّنة",
+        "nix": "Nix"
+      },
+      "problems_count": "المشكلات: {count}",
+      "safe": {
+        "title": "تعطيل جميع الإضافات",
+        "desc": "عدم تحميل أي إضافة، مفيد عندما لا يعمل الصدف بشكل صحيح",
+        "env_notice": "الوضع الآمن مفعّل عبر SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "جميع الإضافات متوقفة مؤقتًا",
+        "reenable": "إعادة التفعيل"
+      },
+      "problems": "المشكلات",
+      "revoked_notice": "لم تُحمّل، فقد سُحبت هذه الإضافة",
+      "unchecked_notice": "لم يفحصها Serpantinum. لا يمكن تحديثها إلا من الطرفية",
+      "permissions": "الأذونات",
+      "unknown_permission": "إذن غير معروف",
+      "reload": "إعادة التحميل",
+      "open_folder": "فتح المجلد",
+      "open_log": "فتح السجل",
+      "remove": "إزالة",
+      "remove_data": "إزالة مع البيانات",
+      "confirm_click": "انقر مرة أخرى للتأكيد",
+      "settings": "إعدادات الإضافة",
+      "settings_unavailable": "فعّل الإضافة لعرض إعداداتها",
+      "contributions": "يوفّر",
+      "contrib": {
+        "barModules": "وحدات الشريط",
+        "widgets": "الأدوات",
+        "windows": "النوافذ",
+        "popups": "النوافذ المنبثقة",
+        "launcher": "موفّرو المشغّل",
+        "quickActions": "الإجراءات السريعة",
+        "menuItems": "عناصر القائمة",
+        "ipc": "طرق IPC"
+      },
+      "managed_nix": "تُدار بواسطة Nix",
+      "live_reload": "إعادة تحميل فورية",
+      "badge": {
+        "checked": "مفحوصة",
+        "local": "محلية",
+        "unchecked": "غير مفحوصة",
+        "revoked": "مسحوبة"
+      },
+      "popup": {
+        "title": "هل تريد تثبيت هذه الإضافة؟",
+        "update_title": "هل تريد تحديث هذه الإضافة؟",
+        "already": "هذه الإضافة مثبّتة بالفعل",
+        "done": "تم تثبيت الإضافة",
+        "checked": "فحصها Serpantinum",
+        "adds": "ما تضيفه",
+        "new": "جديد",
+        "no_sandbox": "لا تعمل الإضافات في بيئة معزولة. إنها تعمل بكامل صلاحياتك، وإيقاف أحد الأذونات لا يوقف سوى وظيفة الصدف المساعدة المقابلة له.",
+        "open_settings": "فتح الإعدادات",
+        "close": "إغلاق",
+        "failed": "تعذّر تثبيت الإضافة",
+        "not_approved": "لا يمكن هنا تثبيت سوى إضافات المتجر",
+        "revoked": "سُحبت هذه الإضافة من المتجر",
+        "updated": "تم تحديث الإضافة",
+        "updated_many": "تم تحديث الإضافات",
+        "reloading": "جارٍ إعادة تحميل الواجهة..."
+      }
+    },
     "fingerprint": {
       "refresh": "تحديث",
       "cancel": "إلغاء",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "النظام",
       "full_title": "البطارية ممتلئة",
-      "full_body": "البطارية مشحونة بالكامل (100%).",
+      "full_body": "البطارية مشحونة بالكامل ({pct}%).",
       "low_title": "البطارية منخفضة",
       "low_body": "مستوى البطارية عند {pct}%. يُرجى توصيل الشاحن.",
       "critical_title": "مستوى البطارية حرج",
@@ -1925,10 +2048,11 @@
     "tab_windows": "النوافذ",
     "placeholder_windows": "ابحث في النوافذ المفتوحة...",
     "window_workspace": "مساحة العمل {ws}",
-    "command_run": "تنفيذ الأمر: {cmd}",
-    "command_hint": "اكتب أمرًا لتنفيذه",
     "calc_result": "نتيجة الحساب (اضغط Enter للنسخ)",
-    "no_emojis_found": "لم يتم العثور على رموز تعبيرية"
+    "command_hint": "اكتب أمرًا لتنفيذه",
+    "command_run": "تنفيذ الأمر: {cmd}",
+    "no_emojis_found": "لم يتم العثور على رموز تعبيرية",
+    "placeholder_plugin": "ابحث في {name}..."
   },
   "calendar": {
     "loading": "جارٍ التحميل...",
@@ -2100,12 +2224,29 @@
       "disconnected": "غير متصل",
       "disconnecting": "جارٍ قطع الاتصال...",
       "hold": "انتظار...",
-      "connected": "متصل"
+      "connected": "متصل",
+      "secured": "مؤمَّنة",
+      "enterprise": "{protocol} للمؤسسات",
+      "headset": "سماعة رأس (HFP)"
     },
     "actions": {
       "unpair": "إلغاء الاقتران",
       "scan": "بحث",
       "sign_in": "تسجيل الدخول"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "الاقتران بـ {name}؟",
+        "confirm_body": "تأكد من تطابق الرمز {code} مع الرمز الظاهر على {name}",
+        "authorize_body": "السماح لـ {name} بالاقتران بهذا الحاسوب؟",
+        "service_title": "السماح لـ {name} بالاتصال؟",
+        "service_body": "يريد {name} الوصول إلى خدمة Bluetooth",
+        "display_title": "الاقتران بـ {name}",
+        "type_code": "اكتب {code} على {name}",
+        "pin_unsupported": "يتطلب {name} رمز PIN. قم بإقرانه باستخدام bluetoothctl",
+        "accept": "قبول",
+        "reject": "رفض"
+      }
     },
     "bt": {
       "on": "مفعل",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "سماعة مع ميكروفون (HFP)",
       "profile_none": "لا يوجد"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "قبول",
-        "authorize_body": "السماح لـ {name} بالاقتران بهذا الحاسوب؟",
-        "confirm_body": "تأكد من تطابق الرمز {code} مع الرمز الظاهر على {name}",
-        "display_title": "الاقتران بـ {name}",
-        "pair_title": "الاقتران بـ {name}؟",
-        "pin_unsupported": "يتطلب {name} رمز PIN. قم بإقرانه باستخدام bluetoothctl",
-        "reject": "رفض",
-        "service_body": "يريد {name} الوصول إلى خدمة Bluetooth",
-        "service_title": "السماح لـ {name} بالاتصال؟",
-        "type_code": "اكتب {code} على {name}"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "تعديل الملاحظة",
       "preview_note": "معاينة Markdown",
       "no_notes": "لا توجد ملاحظات بعد. انقر على \"إضافة ملاحظة\" للإنشاء.",
-      "no_notes_for_date": "لا توجد ملاحظات لهذا التاريخ. انقر على \"إضافة ملاحظة\" للإنشاء.",
       "title_placeholder": "عنوان الملاحظة...",
       "content_placeholder": "اكتب ملاحظتك هنا بصيغة Markdown...",
       "back": "رجوع",
@@ -2229,6 +2355,7 @@
       "recent": "الأخيرة",
       "pin": "تثبيت",
       "unpin": "إلغاء التثبيت",
+      "no_notes_for_date": "لا توجد ملاحظات لهذا التاريخ. انقر على \"إضافة ملاحظة\" للإنشاء.",
       "delete_selected": "حذف المحدد ({count})",
       "search_placeholder": "ابحث في الملاحظات...",
       "select_all": "تحديد الكل",
@@ -2289,6 +2416,14 @@
     "no_microphones": "لا توجد ميكروفونات (قم بتثبيت pulseaudio)",
     "qr_timeout": "انتهت مهلة الفحص أو فشل.",
     "qr_not_found": "لم يتم العثور على رمز QR.",
+    "recording": {
+      "quality": "الجودة",
+      "medium": "متوسطة",
+      "high": "عالية",
+      "very_high": "عالية جدًا",
+      "ultra": "فائقة",
+      "frame_rate": "معدل الإطارات"
+    },
     "notifications": {
       "screenshot_app_name": "لقطة شاشة",
       "recorder_app_name": "مسجل الشاشة",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "جارٍ تنزيل الخلفية...",
+      "download_failed": "فشل التنزيل",
       "type_to_search": "اكتب شيئًا للبحث...",
       "search_paused": "تم إيقاف البحث مؤقتًا",
       "searching_ddg": "جارٍ البحث عن خلفيات...",
+      "search_rate_limited": "تم تجاوز حد البحث، حاول مرة أخرى قريبًا",
+      "search_failed": "فشل البحث",
       "generating_thumbnails": "جارٍ إنشاء الصور المصغرة...",
       "no_wallpapers_found": "لم يتم العثور على خلفيات",
       "videos": "مقاطع الفيديو",
       "history": "المطبقة مؤخرًا",
       "favorites": "المفضلة",
-      "recently_added": "المضافة مؤخرًا",
-      "download_failed": "فشل التنزيل",
-      "search_rate_limited": "تم تجاوز حد البحث، حاول مرة أخرى قريبًا",
-      "search_failed": "فشل البحث"
+      "recently_added": "المضافة مؤخرًا"
     },
     "filters": {
       "all": "الكل",
@@ -2398,8 +2533,8 @@
       "blue": "أزرق",
       "purple": "بنفسجي",
       "pink": "وردي",
-      "monochrome": "أحادي اللون",
-      "history": "الأخيرة"
+      "history": "الأخيرة",
+      "monochrome": "أحادي اللون"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "الوسائط",
         "system": "النظام",
         "info": "معلومات",
-        "other": "أخرى"
+        "other": "أخرى",
+        "plugins": "الإضافات"
       },
       "search": "البحث عن الأدوات",
       "results": "النتائج",
@@ -2581,10 +2717,10 @@
       "textContent": "النص",
       "updateRate": "التحديثات في الدقيقة",
       "perMinute": "/دقيقة",
-      "showNoLyrics": "إظهار نص \"لا توجد كلمات\"",
-      "pixelArt": "فن البكسل",
       "showVisualizer": "إظهار المرئي الصوتي",
-      "muted": "كتم الصوت"
+      "muted": "كتم الصوت",
+      "showNoLyrics": "إظهار نص \"لا توجد كلمات\"",
+      "pixelArt": "فن البكسل"
     },
     "align": {
       "left": "يسار",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "التقاط الشاشة المركّز عليها فورًا",
-        "edit": "فتح اللقطة في محرر Satty",
+        "edit": "فتح واجهة التحديد مع تجهيز أدوات الرسم",
         "record": "بدء تسجيل الشاشة أو إيقافه",
         "scan_qr": "البحث عن رموز QR في المنطقة المحددة",
         "ocr": "نسخ النص في المنطقة المحددة",
         "color_picker": "فتح منتقي الألوان",
         "geometry": "المنطقة المراد التقاطها",
         "backend": "الواجهة الخلفية للتسجيل",
+        "fps": "معدل إطارات التسجيل",
+        "quality": "جودة التسجيل",
         "desk_vol": "مستوى صوت سطح المكتب في التسجيلات",
         "desk_mute": "كتم صوت سطح المكتب في التسجيلات",
         "mic_vol": "مستوى صوت الميكروفون في التسجيلات",
@@ -2918,6 +3056,103 @@
         "note_output": "دون مخرج، تتغير كل المخارج.",
         "note_schedule": "دون إحداثيات، أو مع 0 0، ينتقل الجدول إلى الليل الساعة 19:00 وإلى النهار الساعة 06:30."
       }
+    },
+    "plugin": {
+      "desc": "تثبيت الإضافات وإدارتها وتطويرها",
+      "help": {
+        "description": "تثبيت إضافات الصدف وإدارتها وتطويرها.",
+        "list": "عرض الإضافات المثبّتة والمضمّنة",
+        "info": "عرض تفاصيل إضافة",
+        "install": "تثبيت إضافة بمعرّفها في المتجر أو owner/repo[@ref] أو رابط GitHub",
+        "update": "تحديث الإضافات أو التحقق من التحديثات",
+        "remove": "إزالة إضافة (--purge يحذف بياناتها أيضًا)",
+        "enable": "تفعيل إضافة",
+        "disable": "تعطيل إضافة",
+        "permissions": "عرض الأذونات أو منحها أو سحبها",
+        "ipc": "عرض أو استدعاء طرق IPC الخاصة بإضافة",
+        "window": "فتح نافذة إضافة أو إغلاقها أو تبديلها",
+        "link": "تحميل مجلد إضافة محلي في مكانه",
+        "unlink": "إيقاف تحميل إضافة مرتبطة",
+        "validate": "فحص مجلد إضافة بحثًا عن مشكلات",
+        "new": "إنشاء إضافة من القالب",
+        "logs": "عرض سجل إضافة",
+        "search": "البحث في متجر الإضافات",
+        "unchecked_note": "لا يفحص Serpantinum الإضافات من خارج المتجر، وتطلب منك التأكيد مرتين.",
+        "popup": "فتح نافذة إضافة منبثقة أو إغلاقها أو تبديلها"
+      },
+      "core_missing": "لم يتم العثور على serpantinum-core.",
+      "none": "لا توجد إضافات مثبّتة.",
+      "col_id": "ID",
+      "col_version": "الإصدار",
+      "col_source": "المصدر",
+      "col_enabled": "مفعّلة",
+      "col_status": "الحالة",
+      "yes": "نعم",
+      "no": "لا",
+      "label_name": "الاسم",
+      "label_description": "الوصف",
+      "label_authors": "المؤلفون",
+      "label_homepage": "الصفحة الرئيسية",
+      "label_repo": "المستودع",
+      "label_ref": "المرجع",
+      "label_commit": "الإيداع",
+      "label_current_commit": "الإيداع الحالي",
+      "label_new_commit": "الإيداع الجديد",
+      "label_dir": "المجلد",
+      "label_permissions": "الأذونات:",
+      "label_new_permissions": "أذونات جديدة:",
+      "label_problems": "المشكلات:",
+      "label_errors": "الأخطاء:",
+      "label_warnings": "التحذيرات:",
+      "granted": "ممنوح",
+      "revoked": "مسحوب",
+      "status_checked": "مفحوصة",
+      "status_unchecked": "غير مفحوصة",
+      "status_local": "محلية",
+      "status_revoked": "مسحوبة: {REASON}",
+      "not_found": "لم يتم العثور على الإضافة '{ID}'.",
+      "validation_failed": "لم تجتز الإضافة التحقق:",
+      "permissions_none": "لا تطلب هذه الإضافة أي أذونات.",
+      "confirm": "هل تريد تثبيت هذه الإضافة؟",
+      "confirm_update": "هل تريد تحديث هذه الإضافة؟",
+      "checked_notice": "فحصها Serpantinum عند هذا الإيداع.",
+      "checked_available": "توجد نسخة فحصها Serpantinum ({REPO}). لتثبيتها: serpantinum plugin install {ID}",
+      "unchecked_title": "تحذير: هذه الإضافة من طرف ثالث ولم يفحصها Serpantinum.",
+      "unchecked_review": "لم يراجع أحد من Serpantinum هذه الشيفرة.",
+      "unchecked_access": "لا تعمل الإضافات في بيئة معزولة بل بكامل صلاحياتك، لذا قد تحتوي على شيفرة خبيثة وقد تقرأ ملفاتك أو تحذفها، أو تسرق كلمات مرورك.",
+      "unchecked_responsibility": "أنت تتحمل المسؤولية الكاملة عن كل ما يحدث.",
+      "unchecked_continue": "اكتب yes للمتابعة:",
+      "unchecked_sure": "هل أنت متأكد من أنك تريد المضي في هذا؟ اكتب yes لتثبيت {REPO}:",
+      "unchecked_no_terminal": "لم يفحص Serpantinum هذه الإضافة. لا يمكن تثبيتها أو تحديثها إلا من طرفية حيث يمكنك تأكيد ذلك بنفسك.",
+      "aborted": "تم إلغاء التثبيت.",
+      "installed": "تم تثبيت {NAME} {VERSION} ({ID}).",
+      "enabled": "تم تفعيل {ID}.",
+      "disabled": "تم تعطيل {ID}.",
+      "removed": "تمت إزالة {ID}.",
+      "linked": "تم ربط {ID} من {DIR}.",
+      "unlinked": "تم فك ربط {ID}.",
+      "updates_none": "جميع الإضافات محدّثة.",
+      "update_available": "{ID}: يتوفر تحديث ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: توجد شيفرة أحدث غير مفحوصة ({CURRENT} -> {LATEST}). لتحديثها: serpantinum plugin update {ID}",
+      "update_needs_yes": "تم تخطي {ID}: تطلب أذونات جديدة. شغّل هذا الأمر في طرفية أو أضف --yes.",
+      "update_skipped": "تم تخطي {ID}.",
+      "updated": "تم تحديث {ID} إلى {VERSION}.",
+      "update_failed": "تعذّر تحديث {ID}: {ERROR}",
+      "valid": "إضافة صالحة: {ID} {VERSION}",
+      "invalid": "الإضافة غير صالحة.",
+      "permission_granted": "تم منح {PERM} للإضافة {ID}.",
+      "permission_revoked": "تم سحب {PERM} من الإضافة {ID}.",
+      "unknown_permission": "لا تطلب {ID} الإذن '{PERM}'.",
+      "invalid_id": "'{ID}' ليس معرّف إضافة صالحًا. استخدم أحرفًا إنجليزية صغيرة وأرقامًا وشرطات، مثل yourname.yourplugin.",
+      "template_missing": "قالب الإضافة مفقود: {DIR}",
+      "dir_exists": "المجلد '{DIR}' موجود بالفعل وليس فارغًا.",
+      "created": "تم إنشاء الإضافة {ID} في {DIR}.",
+      "no_logs": "لا يوجد سجل لـ {ID} بعد.",
+      "search_none": "لم يتم العثور على إضافات.",
+      "col_installed": "مثبّتة",
+      "registry_stale": "تعذّر تحديث المتجر، تُعرض آخر قائمة محفوظة.",
+      "registry_error": "تعذّر تحميل المتجر: {ERROR}",
+      "label_contributes": "يوفّر:"
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "التحقق من حالة تشغيل خدمة الخلفية",
       "options": "الخيارات:",
       "opt_verbose": "تفعيل تسجيل المخرجات التفصيلية",
+      "opt_vulkan": "عرض الواجهة باستخدام Vulkan بدلاً من OpenGL",
       "opt_version": "عرض معلومات الإصدار ثم الخروج",
       "opt_help": "عرض رسالة المساعدة هذه ثم الخروج",
       "stopped": "تم إيقاف خدمة خلفية Serpantinum.",
       "status_running": "خدمة الخلفية تعمل (PID: {PID})",
       "status_stopped": "خدمة خلفية Serpantinum لا تعمل.",
-      "unknown_arg": "وسيطة غير معروفة: '{ARG}'",
-      "opt_vulkan": "عرض الواجهة باستخدام Vulkan بدلاً من OpenGL"
+      "unknown_arg": "وسيطة غير معروفة: '{ARG}'"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "خطأ: لا تقم بتشغيل هذا السكربت مباشرة بصلاحيات root/sudo. شغله كمستخدم عادي.",
       "error_unsupported": "نظام التشغيل غير مدعوم ({os}). يدعم Selion كلاً من Arch Linux وFedora وVoid Linux وGentoo ومشتقاتها.",
-      "error_unsupported_arch": "البنية غير مدعومة ({arch}). تتطلب خدمات Selion المجمّعة مسبقاً x86_64.",
-      "error_unsupported_libc": "مكتبة C غير مدعومة ({libc}). يتطلب Selion نظام Linux يعتمد على glibc.",
       "error_not_found": "تعذر اكتشاف نظام التشغيل. لم يتم العثور على /etc/os-release.",
       "unknown_cpu": "معالج غير معروف",
       "unknown_gpu": "كرت شاشة غير معروف / آلة افتراضية",
-      "default_os": "نظام لينكس"
+      "default_os": "نظام لينكس",
+      "error_unsupported_arch": "البنية غير مدعومة ({arch}). تتطلب خدمات Selion المجمّعة مسبقاً x86_64.",
+      "error_unsupported_libc": "مكتبة C غير مدعومة ({libc}). يتطلب Selion نظام Linux يعتمد على glibc."
     },
     "ui": {
       "user": "المستخدم الحالي:",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "لا توجد حزم تطابق الفلتر",
       "pkg_badge_installed": "مثبتة",
       "pkg_badge_missing": "سيتم التثبيت",
-      "pkg_badge_unavailable": "غير متاح",
-      "unavailable_on_distro": "غير متوفر كحزمة لهذا التوزيع.",
-      "status_arch_only": "Arch فقط",
-      "fast_mirrors_arch_only": "تصنيف المرايا وChaotic-AUR متاحان فقط على Arch Linux.",
       "pkg_summary": "{total} إجمالي · {installed} مثبتة · {missing} للتثبيت",
       "compositors_subtitle": "{count} محدد",
       "compositors_hint": "Space أو Enter للتبديل · Esc عند الانتهاء",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} حزمة",
       "hint_fast_forward": "تقديم سريع",
       "preview_mode_switched": "نمط المعاينة: {mode}",
+      "self_update_hint": "في المرة القادمة، شغّل serpantinum update أو أعد التشغيل عندما تخبرك الواجهة بأن التحديث جاهز.",
+      "pkg_badge_unavailable": "غير متاح",
+      "unavailable_on_distro": "غير متوفر كحزمة لهذا التوزيع.",
+      "status_arch_only": "Arch فقط",
+      "fast_mirrors_arch_only": "تصنيف المرايا وChaotic-AUR متاحان فقط على Arch Linux.",
       "menu_keyboard": "تخطيط لوحة المفاتيح والاختصار",
       "compositors_prompt": " إعداد مدير النوافذ > ",
       "compositors_header": "مديرو النوافذ المتوافقون:",
@@ -3136,8 +3372,7 @@
       "hint_presets": "إعدادات مسبقة",
       "hint_edit": "تعديل",
       "hint_clear": "مسح",
-      "hint_all": "تبديل الكل",
-      "self_update_hint": "في المرة القادمة، شغّل serpantinum update أو أعد التشغيل عندما تخبرك الواجهة بأن التحديث جاهز."
+      "hint_all": "تبديل الكل"
     },
     "steps": {
       "prepare": "تهيئة القياس عن بُعد والبيئة",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "فشل التحقق من المجموع الاختباري لتنزيل الخدمات الأساسية، جارٍ التخطي.",
       "unsupported_arch": "حزم الخدمات الأساسية المبنية مسبقًا متوفرة فقط لمعمارية x86_64، جارٍ التخطي."
     },
+    "wallpapers": {
+      "installing": "جارٍ تثبيت الخلفيات"
+    },
     "uninstall": {
       "stopping": "جارٍ إيقاف Selion وخدماته...",
       "resetting": "جارٍ إعادة سمات التطبيقات إلى الإعدادات الافتراضية للنظام...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "جارٍ تهيئة حفظ ذاكرة NVIDIA وخطافات السكون والإسبات...",
       "hibernation_setup": "جارٍ تهيئة الإسبات وملف المبادلة..."
-    },
-    "wallpapers": {
-      "installing": "جارٍ تثبيت الخلفيات"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "Num Lock",
     "on": "مفعّل",
     "off": "معطّل"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "الوسائط",
+        "desc": "قراءة ما يُشغَّل والتحكم في مشغلات الوسائط"
+      },
+      "audio": {
+        "label": "الصوت",
+        "desc": "قراءة مستوى الصوت وتغييره ورؤية أجهزة الصوت"
+      },
+      "system": {
+        "label": "معلومات النظام",
+        "desc": "قراءة حالة المعالج والذاكرة والحرارة والقرص والبطارية"
+      },
+      "network": {
+        "label": "الشبكة",
+        "desc": "رؤية حالة الشبكة وإرسال طلبات إلى الإنترنت"
+      },
+      "weather": {
+        "label": "الطقس",
+        "desc": "قراءة حالة الطقس الحالية"
+      },
+      "location": {
+        "label": "الموقع",
+        "desc": "قراءة موقعك التقريبي"
+      },
+      "compositor": {
+        "label": "النوافذ ومساحات العمل",
+        "desc": "رؤية النوافذ ومساحات العمل والتبديل بينها"
+      },
+      "notifications": {
+        "label": "الإشعارات",
+        "desc": "قراءة الإشعارات ومسحها وكتم صوتها"
+      },
+      "clipboard": {
+        "label": "الحافظة",
+        "desc": "قراءة سجل الحافظة ونسخ النص"
+      },
+      "wallpaper": {
+        "label": "الخلفية",
+        "desc": "رؤية الخلفية وتغييرها"
+      },
+      "theme-control": {
+        "label": "التحكم بالمظهر",
+        "desc": "تبديل إعدادات المظهر المسبقة وألوان Matugen"
+      },
+      "power": {
+        "label": "إجراءات الطاقة",
+        "desc": "القفل والإسبات وإعادة التشغيل وإيقاف التشغيل وتسجيل الخروج"
+      },
+      "shell-settings": {
+        "label": "إعدادات الصدف",
+        "desc": "قراءة إعدادات الصدف العامة وتغييرها"
+      },
+      "ipc": {
+        "label": "IPC الصدف",
+        "desc": "استدعاء أهداف IPC الأخرى للصدف"
+      },
+      "exec": {
+        "label": "تشغيل الأوامر",
+        "desc": "تشغيل أي برنامج بصلاحيات المستخدم الخاصة بك"
+      },
+      "unknown": {
+        "label": "إذن غير معروف"
+      }
+    },
+    "error": {
+      "badArgument": "وسيط غير صالح",
+      "core": "تعذّر تشغيل serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "تم تخطي الإدخال غير الصالح {index} في {section}",
+      "idMismatch": "معرّف الملف التعريفي لا يطابق مجلد الإضافة",
+      "mainFailed": "فشل تحميل الملف الرئيسي: {error}",
+      "manifestInvalid": "الملف التعريفي غير صالح",
+      "manifestMissing": "الملف التعريفي مفقود",
+      "newerApi": "يتطلب إصدارًا أحدث من Serpantinum",
+      "unknownContribution": "مساهمة غير مدعومة: {name}",
+      "copyFailed": "تعذّر تجهيز الإضافة لإعادة التحميل المباشر: {error}",
+      "revoked": "أُزيلت من المتجر",
+      "partFailed": "تعذر تحميل {file}: {error}"
+    }
   },
   "translator": {
     "title": "المترجم",

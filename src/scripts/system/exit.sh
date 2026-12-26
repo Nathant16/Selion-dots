@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 
+if [ "${1:-}" != "--detached" ] && [ -S "${XDG_RUNTIME_DIR:-}/systemd/private" ] && systemd-run --user --scope --quiet true &>/dev/null; then
+    exec systemd-run --user --scope --quiet bash "$0" --detached "$@"
+fi
+if [ "${1:-}" = "--detached" ]; then
+    shift
+fi
+
 UID_SELF="$(id -u)"
 
 cleanup_user_session_env() {

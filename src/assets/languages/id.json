@@ -50,12 +50,13 @@
       "general_main": "Umum",
       "general_presets": "Preset",
       "general_weather": "Cuaca",
+      "notifications_main": "Notifikasi",
+      "notifications_styles": "Gaya",
+      "plugins": "Plugin",
       "bar_side_modules": "Modul samping",
       "fingerprint": "Sidik jari",
       "power": "Daya",
-      "packages": "Paket Tambahan",
-      "notifications_main": "Notifikasi",
-      "notifications_styles": "Gaya"
+      "packages": "Paket Tambahan"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "Tindakan cepat",
         "desc": "Aktifkan hamparan tindakan cepat mengambang"
       },
+      "daily_ping": {
+        "title": "Ping harian",
+        "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
+      },
       "location": {
         "title": "Lokasi",
         "desc": "Konfigurasikan lokasi untuk jadwal matahari otomatis dan cuaca",
@@ -343,6 +348,11 @@
           "button": "Simpan preset"
         },
         "empty": "Belum ada preset. Simpan pengaturan saat ini untuk membuatnya",
+        "missing_plugins": {
+          "title": "Beberapa plugin tidak ada",
+          "body": "Tidak terpasang atau dimatikan: {names}. Pasang atau nyalakan, lalu terapkan preset ini lagi untuk mendapatkan tampilan lengkap",
+          "before": "Dibuat dengan plugin yang tidak terpasang atau dimatikan di sini: {names}. Dapatkan dulu, atau sebagian preset ini akan hilang"
+        },
         "confirm": {
           "title": "Terapkan preset?",
           "desc": "Yakin ingin menerapkan preset ini tanpa menyimpan pengaturan Anda terlebih dahulu? Pengaturan Anda saat ini akan ditimpa dan tidak dapat dipulihkan.",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "Natal"
+        },
+        "share": {
+          "left_out": {
+            "title": "Beberapa plugin tidak disertakan",
+            "body": "{names}: tidak ada di marketplace. Masih bisa terlihat di gambar"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "Ping harian",
-        "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
       },
       "auto_update": {
         "title": "Pembaruan otomatis",
         "desc": "Unduh pembaruan di latar belakang dan pasang saat shell dimulai ulang"
       },
       "bluetooth_pairing_agent": {
-        "desc": "Tampilkan notifikasi untuk mengonfirmasi permintaan pemasangan dan kode Bluetooth",
-        "title": "Agen pemasangan Bluetooth"
+        "title": "Agen pemasangan Bluetooth",
+        "desc": "Tampilkan notifikasi untuk mengonfirmasi permintaan pemasangan dan kode Bluetooth"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "Seret layar untuk mengatur posisi"
     },
     "bar": {
+      "accent": {
+        "title": "Warna aksen",
+        "desc": "Pilih warna tema yang digunakan modul ini",
+        "custom": "Kustom"
+      },
       "modules": {
         "vis": "Visualisator",
         "actions": "Tindakan",
@@ -530,11 +547,11 @@
             },
             "morph": "Bentuk ekspresif yang berubah",
             "trace": "Simpul terhubung dengan pulsa bergerak",
+            "christmas": "Untaian lampu Natal yang menyala",
+            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif",
             "pills": "Indikator pil minimalis",
             "numbers": "Indeks bernomor",
-            "pacman": "Titik arkade animasi",
-            "christmas": "Untaian lampu Natal yang menyala",
-            "christmas_2": "Hadiah terbungkus yang terbuka di ruang kerja aktif"
+            "pacman": "Titik arkade animasi"
           },
           "name": "Ruang kerja"
         },
@@ -547,6 +564,7 @@
         "battery": "Baterai",
         "focus": "Fokus",
         "sysmon": "Monitor sistem",
+        "wellbeing": "Kebugaran Digital",
         "timedate": {
           "name": "Waktu & tanggal",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "Pil",
               "christmas": "Natal"
             },
+            "christmas": "Jam meriah dengan holly dan hujan salju",
             "classic": "Waktu dan tanggal bertumpuk yang rapi",
             "material": "Angka aksen tebal diagonal",
             "badge": "Kartu bersegmen kapsul",
-            "christmas": "Jam meriah dengan holly dan hujan salju",
             "pill": "Pil waktu berwarna yang ringkas"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "Jam",
         "microphone": "Mikrofon",
         "dock": "Dok",
-        "wellbeing": "Kebugaran Digital"
+        "privacy": "Indikator privasi"
       },
       "position": {
         "title": "Posisi bilah",
@@ -703,6 +721,26 @@
           "ram": "Memori",
           "temp": "Suhu",
           "disk": "Disk"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul kebugaran",
+          "name": {
+            "pill": "Pil",
+            "text": "Teks",
+            "circle": "Lingkaran",
+            "wave": "Gelombang"
+          },
+          "pill": "Waktu layar dengan garis progres di atas pil",
+          "text": "Waktu layar dengan garis progres, tanpa latar",
+          "circle": "Cincin progres di sekitar ikon waktu layar",
+          "wave": "Cincin progres bergelombang di sekitar ikon waktu layar"
+        },
+        "show_time": {
+          "title": "Tampilkan waktu",
+          "desc": "Tampilkan waktu layar hari ini di samping ikon"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "Tombol hiasan gantung dengan topi Sinterklas"
         }
       },
-      "height": {
-        "title": "Tinggi bilah",
-        "desc": "Atur tinggi bilah sebagai persentase"
-      },
-      "accent": {
-        "title": "Warna aksen",
-        "desc": "Pilih warna tema yang digunakan modul ini",
-        "custom": "Kustom"
-      },
       "weather": {
         "style": {
           "title": "Gaya cuaca",
@@ -969,26 +998,6 @@
           "desc": "Tampilkan persentase volume mikrofon"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "Gaya",
-          "desc": "Pilih tampilan visual modul kebugaran",
-          "name": {
-            "pill": "Pil",
-            "text": "Teks",
-            "circle": "Lingkaran",
-            "wave": "Gelombang"
-          },
-          "pill": "Waktu layar dengan garis progres di atas pil",
-          "text": "Waktu layar dengan garis progres, tanpa latar",
-          "circle": "Cincin progres di sekitar ikon waktu layar",
-          "wave": "Cincin progres bergelombang di sekitar ikon waktu layar"
-        },
-        "show_time": {
-          "title": "Tampilkan waktu",
-          "desc": "Tampilkan waktu layar hari ini di samping ikon"
-        }
-      },
       "dock": {
         "apps": {
           "title": "Aplikasi",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "Tombol ikon bintang dengan judul jendela aktif",
+          "title": "Gaya fokus",
           "desc": "Pilih tampilan visual modul jendela aktif",
           "name": {
             "default": "Bawaan",
             "prism": "Prisma"
           },
-          "prism": "Kapsul kaca dikroik dengan kaustik spektral dan sapuan refraksi",
-          "title": "Gaya fokus"
+          "default": "Tombol ikon bintang dengan judul jendela aktif",
+          "prism": "Kapsul kaca dikroik dengan kaustik spektral dan sapuan refraksi"
+        }
+      },
+      "height": {
+        "title": "Tinggi bilah",
+        "desc": "Atur tinggi bilah sebagai persentase"
+      },
+      "privacy": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual indikator privasi",
+          "name": {
+            "icon": "Ikon",
+            "button": "Tombol",
+            "pill": "Pil"
+          },
+          "icon": "Ikon polos tanpa latar belakang",
+          "button": "Tombol berwarna terpisah untuk setiap perangkat",
+          "pill": "Kedua ikon dalam satu pil berwarna"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "Gaya",
+          "desc": "Pilih tampilan visual modul ini"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "Buram",
           "liquid": "Kaca cair"
         }
+      },
+      "christmas_decorations": {
+        "title": "Aktifkan dekorasi Natal",
+        "desc": "Menghias popup jaringan, dasbor, panel sistem, dan jendela shell lainnya untuk liburan"
       },
       "colors": {
         "title": "Tema warna",
@@ -1131,11 +1168,6 @@
             "bottom_right": "Dari kanan bawah"
           }
         },
-        "no_wallpaper_selected": "Tidak ada gambar latar yang dipilih",
-        "show_selion": {
-          "title": "Tampilkan wallpaper Selion",
-          "desc": "Sertakan paket wallpaper bawaan Selion bersama wallpaper kustom Anda"
-        },
         "search_provider": {
           "title": "Penyedia pencarian wallpaper",
           "desc": "Tempat pemilih wallpaper mencari wallpaper secara online",
@@ -1149,7 +1181,12 @@
           "grid": "Kisi",
           "gallery": "Galeri"
         },
-        "none": "Tidak ada wallpaper yang dipilih"
+        "none": "Tidak ada wallpaper yang dipilih",
+        "no_wallpaper_selected": "Tidak ada gambar latar yang dipilih",
+        "show_selion": {
+          "title": "Tampilkan wallpaper Selion",
+          "desc": "Sertakan paket wallpaper bawaan Selion bersama wallpaper kustom Anda"
+        }
       },
       "apps": {
         "loading": "Mencari aplikasi yang terpasang...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "Hapus",
-      "christmas_decorations": {
-        "title": "Aktifkan dekorasi Natal",
-        "desc": "Menghias popup jaringan, dasbor, panel sistem, dan jendela shell lainnya untuk liburan"
-      }
+      "delete_theme": "Hapus"
     },
     "file_picker": {
       "title": "Pilih gambar",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "Tampilkan bilah",
-      "unavailable": "Tidak tersedia"
+      "show_bar": "Tampilkan bilah"
     },
     "position": {
       "custom": "Kustom"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "Pasang",
+        "cancel": "Batal",
+        "permissions": "Plugin ini meminta akses ke",
+        "no_permissions": "Plugin ini tidak meminta izin",
+        "failed": "Plugin tidak dapat dibaca",
+        "installing": "Memasang plugin...",
+        "updating": "Memperbarui plugin..."
+      },
+      "installed": {
+        "title": "Plugin terpasang",
+        "count": "{count} terpasang",
+        "empty": "Belum ada plugin yang terpasang",
+        "empty_marketplace": "Temukan plugin di pasar",
+        "browse": "Jelajahi plugin",
+        "filter": "Filter plugin terpasang",
+        "no_results": "Tidak ada plugin yang cocok dengan pencarian"
+      },
+      "update": {
+        "check": "Periksa pembaruan",
+        "none": "Semua plugin sudah terbaru",
+        "available": "{count} pembaruan tersedia",
+        "button": "Perbarui",
+        "all": "Perbarui semua",
+        "new_permissions": "Beberapa pembaruan meminta izin baru",
+        "others": "Perbarui yang lain"
+      },
+      "source": {
+        "bundled": "Bawaan",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} masalah",
+      "safe": {
+        "title": "Nonaktifkan semua plugin",
+        "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
+        "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
+        "paused_notice": "Semua plugin dijeda",
+        "reenable": "Aktifkan kembali"
+      },
+      "problems": "Masalah",
+      "revoked_notice": "Tidak dimuat, plugin ini telah dicabut",
+      "unchecked_notice": "Belum diperiksa oleh Serpantinum. Hanya dapat diperbarui dari terminal",
+      "permissions": "Izin",
+      "unknown_permission": "Izin tidak dikenal",
+      "reload": "Muat ulang",
+      "open_folder": "Buka folder",
+      "open_log": "Buka log",
+      "remove": "Hapus",
+      "remove_data": "Hapus beserta data",
+      "confirm_click": "Klik lagi untuk mengonfirmasi",
+      "settings": "Pengaturan plugin",
+      "settings_unavailable": "Aktifkan plugin untuk melihat pengaturannya",
+      "contributions": "Menyediakan",
+      "contrib": {
+        "barModules": "Modul bar",
+        "widgets": "Widget",
+        "windows": "Jendela",
+        "popups": "Popup",
+        "launcher": "Penyedia peluncur",
+        "quickActions": "Aksi cepat",
+        "menuItems": "Item menu",
+        "ipc": "Metode IPC"
+      },
+      "managed_nix": "Dikelola oleh Nix",
+      "live_reload": "Muat ulang langsung",
+      "badge": {
+        "checked": "Diperiksa",
+        "local": "Lokal",
+        "unchecked": "Belum diperiksa",
+        "revoked": "Dicabut"
+      },
+      "popup": {
+        "title": "Pasang plugin ini?",
+        "update_title": "Perbarui plugin ini?",
+        "already": "Plugin ini sudah terpasang",
+        "done": "Plugin terpasang",
+        "checked": "Diperiksa oleh Serpantinum",
+        "adds": "Yang ditambahkan",
+        "new": "Baru",
+        "no_sandbox": "Plugin tidak dijalankan dalam sandbox. Plugin berjalan dengan akses penuh Anda, dan mematikan sebuah izin hanya mematikan fungsi bantu shell yang terkait.",
+        "open_settings": "Buka pengaturan",
+        "close": "Tutup",
+        "failed": "Plugin tidak dapat dipasang",
+        "not_approved": "Hanya plugin dari pasar yang dapat dipasang di sini",
+        "revoked": "Plugin ini telah dicabut dari pasar",
+        "updated": "Plugin diperbarui",
+        "updated_many": "Semua plugin diperbarui",
+        "reloading": "Memuat ulang shell..."
+      }
+    },
     "fingerprint": {
       "refresh": "Segarkan",
       "cancel": "Batal",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "Sistem",
       "full_title": "Baterai penuh",
-      "full_body": "Baterai terisi penuh (100%).",
+      "full_body": "Baterai terisi penuh ({pct}%).",
       "low_title": "Baterai lemah",
       "low_body": "Tingkat baterai berada di {pct}%. Silakan sambungkan pengisi daya Anda.",
       "critical_title": "Baterai kritis",
@@ -1925,10 +2048,11 @@
     "tab_windows": "Jendela",
     "placeholder_windows": "Cari jendela yang terbuka...",
     "window_workspace": "Ruang kerja {ws}",
-    "command_run": "Jalankan perintah: {cmd}",
-    "command_hint": "Ketik perintah untuk dijalankan",
     "calc_result": "Hasil perhitungan (Enter untuk menyalin)",
-    "no_emojis_found": "Emoji tidak ditemukan"
+    "command_hint": "Ketik perintah untuk dijalankan",
+    "command_run": "Jalankan perintah: {cmd}",
+    "no_emojis_found": "Emoji tidak ditemukan",
+    "placeholder_plugin": "Cari di {name}..."
   },
   "calendar": {
     "loading": "Memuat...",
@@ -2100,12 +2224,29 @@
       "disconnected": "Terputus",
       "disconnecting": "Memutuskan...",
       "hold": "Tahan...",
-      "connected": "Tersambung"
+      "connected": "Tersambung",
+      "secured": "Aman",
+      "enterprise": "{protocol} Enterprise",
+      "headset": "Headset (HFP)"
     },
     "actions": {
       "unpair": "Putuskan pasangan",
       "scan": "Pindai",
       "sign_in": "Masuk"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "Pasangkan dengan {name}?",
+        "confirm_body": "Pastikan kode {code} sesuai dengan yang ditampilkan di {name}",
+        "authorize_body": "Izinkan {name} berpasangan dengan komputer ini?",
+        "service_title": "Izinkan {name} terhubung?",
+        "service_body": "{name} ingin mengakses layanan Bluetooth",
+        "display_title": "Pasangkan dengan {name}",
+        "type_code": "Ketik {code} di {name}",
+        "pin_unsupported": "{name} memerlukan kode PIN. Pasangkan menggunakan bluetoothctl",
+        "accept": "Terima",
+        "reject": "Tolak"
+      }
     },
     "bt": {
       "on": "Nyala",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "Headset (HFP)",
       "profile_none": "Tidak ada"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "Terima",
-        "authorize_body": "Izinkan {name} berpasangan dengan komputer ini?",
-        "confirm_body": "Pastikan kode {code} sesuai dengan yang ditampilkan di {name}",
-        "display_title": "Pasangkan dengan {name}",
-        "pair_title": "Pasangkan dengan {name}?",
-        "pin_unsupported": "{name} memerlukan kode PIN. Pasangkan menggunakan bluetoothctl",
-        "reject": "Tolak",
-        "service_body": "{name} ingin mengakses layanan Bluetooth",
-        "service_title": "Izinkan {name} terhubung?",
-        "type_code": "Ketik {code} di {name}"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "Edit catatan",
       "preview_note": "Pratinjau markdown",
       "no_notes": "Belum ada catatan. Klik \"Tambah catatan\" untuk membuatnya.",
-      "no_notes_for_date": "Belum ada catatan untuk tanggal ini. Klik \"Tambah catatan\" untuk membuatnya.",
       "title_placeholder": "Judul catatan...",
       "content_placeholder": "Tulis catatan Anda di sini dalam format markdown...",
       "back": "Kembali",
@@ -2229,6 +2355,7 @@
       "recent": "Terbaru",
       "pin": "Sematkan",
       "unpin": "Lepas sematan",
+      "no_notes_for_date": "Belum ada catatan untuk tanggal ini. Klik \"Tambah catatan\" untuk membuatnya.",
       "delete_selected": "Hapus yang dipilih ({count})",
       "search_placeholder": "Cari catatan...",
       "select_all": "Pilih semua",
@@ -2289,6 +2416,14 @@
     "no_microphones": "Tidak ada mikrofon (pasang pulseaudio)",
     "qr_timeout": "Waktu pemindaian habis atau gagal.",
     "qr_not_found": "Kode QR tidak ditemukan.",
+    "recording": {
+      "quality": "Kualitas",
+      "medium": "Sedang",
+      "high": "Tinggi",
+      "very_high": "Sangat tinggi",
+      "ultra": "Ultra",
+      "frame_rate": "Laju bingkai"
+    },
     "notifications": {
       "screenshot_app_name": "Tangkapan Layar",
       "recorder_app_name": "Perekam Layar",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "Mengunduh gambar latar...",
+      "download_failed": "Pengunduhan gagal",
       "type_to_search": "Ketik sesuatu untuk mencari...",
       "search_paused": "Pencarian dijeda",
       "searching_ddg": "Mencari gambar latar...",
+      "search_rate_limited": "Batas pencarian tercapai, coba lagi nanti",
+      "search_failed": "Pencarian gagal",
       "generating_thumbnails": "Membuat gambar mini...",
       "no_wallpapers_found": "Gambar latar tidak ditemukan",
       "videos": "Video",
       "history": "Baru saja diterapkan",
       "favorites": "Favorit",
-      "recently_added": "Baru saja ditambahkan",
-      "download_failed": "Pengunduhan gagal",
-      "search_rate_limited": "Batas pencarian tercapai, coba lagi nanti",
-      "search_failed": "Pencarian gagal"
+      "recently_added": "Baru saja ditambahkan"
     },
     "filters": {
       "all": "Semua",
@@ -2398,8 +2533,8 @@
       "blue": "Biru",
       "purple": "Ungu",
       "pink": "Merah Muda",
-      "monochrome": "Monokrom",
-      "history": "Terbaru"
+      "history": "Terbaru",
+      "monochrome": "Monokrom"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "Media",
         "system": "Sistem",
         "info": "Info",
-        "other": "Lainnya"
+        "other": "Lainnya",
+        "plugins": "Plugin"
       },
       "search": "Cari widget",
       "results": "Hasil",
@@ -2581,10 +2717,10 @@
       "textContent": "Teks",
       "updateRate": "Pembaruan per menit",
       "perMinute": "/mnt",
-      "showNoLyrics": "Tampilkan teks \"tidak ada lirik\"",
-      "pixelArt": "Seni piksel",
       "showVisualizer": "Tampilkan visualizer",
-      "muted": "Bisukan"
+      "muted": "Bisukan",
+      "showNoLyrics": "Tampilkan teks \"tidak ada lirik\"",
+      "pixelArt": "Seni piksel"
     },
     "align": {
       "left": "Kiri",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "Tangkap monitor yang difokuskan langsung",
-        "edit": "Buka tangkapan di editor Satty",
+        "edit": "Buka overlay pemilihan dengan alat gambar siap pakai",
         "record": "Mulai atau hentikan rekaman layar",
         "scan_qr": "Pindai area terpilih untuk kode QR",
         "ocr": "Salin teks di area terpilih",
         "color_picker": "Buka pemilih warna",
         "geometry": "Area yang ditangkap",
         "backend": "Backend perekaman",
+        "fps": "Laju bingkai perekaman",
+        "quality": "Kualitas perekaman",
         "desk_vol": "Volume audio desktop dalam rekaman",
         "desk_mute": "Bisukan audio desktop dalam rekaman",
         "mic_vol": "Volume mikrofon dalam rekaman",
@@ -2918,6 +3056,103 @@
         "note_output": "Tanpa keluaran, semua keluaran berubah.",
         "note_schedule": "Tanpa koordinat, atau dengan 0 0, jadwal beralih ke malam pukul 19:00 dan ke siang pukul 06:30."
       }
+    },
+    "plugin": {
+      "desc": "Pasang, kelola, dan kembangkan plugin",
+      "help": {
+        "description": "Pasang, kelola, dan kembangkan plugin shell.",
+        "list": "Tampilkan plugin terpasang dan bawaan",
+        "info": "Tampilkan detail plugin",
+        "install": "Pasang plugin lewat id pasar, owner/repo[@ref], atau URL GitHub",
+        "update": "Perbarui plugin atau periksa pembaruan",
+        "remove": "Hapus plugin (--purge juga menghapus datanya)",
+        "enable": "Aktifkan plugin",
+        "disable": "Nonaktifkan plugin",
+        "permissions": "Tampilkan, berikan, atau cabut izin",
+        "ipc": "Tampilkan atau panggil metode IPC plugin",
+        "window": "Buka, tutup, atau alihkan jendela plugin",
+        "link": "Muat folder plugin lokal di tempatnya",
+        "unlink": "Berhenti memuat plugin yang ditautkan",
+        "validate": "Periksa masalah pada folder plugin",
+        "new": "Buat plugin dari templat",
+        "logs": "Tampilkan log plugin",
+        "search": "Cari di pasar plugin",
+        "unchecked_note": "Plugin di luar pasar tidak diperiksa oleh Serpantinum dan meminta Anda mengonfirmasi dua kali.",
+        "popup": "Buka, tutup, atau alihkan popup plugin"
+      },
+      "core_missing": "serpantinum-core tidak ditemukan.",
+      "none": "Tidak ada plugin terpasang.",
+      "col_id": "ID",
+      "col_version": "Versi",
+      "col_source": "Sumber",
+      "col_enabled": "Aktif",
+      "col_status": "Keadaan",
+      "yes": "ya",
+      "no": "tidak",
+      "label_name": "Nama",
+      "label_description": "Deskripsi",
+      "label_authors": "Penulis",
+      "label_homepage": "Beranda",
+      "label_repo": "Repositori",
+      "label_ref": "Ref",
+      "label_commit": "Commit",
+      "label_current_commit": "Commit saat ini",
+      "label_new_commit": "Commit baru",
+      "label_dir": "Direktori",
+      "label_permissions": "Izin:",
+      "label_new_permissions": "Izin baru:",
+      "label_problems": "Masalah:",
+      "label_errors": "Kesalahan:",
+      "label_warnings": "Peringatan:",
+      "granted": "diberikan",
+      "revoked": "dicabut",
+      "status_checked": "diperiksa",
+      "status_unchecked": "belum diperiksa",
+      "status_local": "lokal",
+      "status_revoked": "dicabut: {REASON}",
+      "not_found": "Plugin '{ID}' tidak ditemukan.",
+      "validation_failed": "Plugin tidak lolos validasi:",
+      "permissions_none": "Plugin ini tidak meminta izin.",
+      "confirm": "Pasang plugin ini?",
+      "confirm_update": "Perbarui plugin ini?",
+      "checked_notice": "Diperiksa oleh Serpantinum pada commit ini.",
+      "checked_available": "Tersedia versi yang diperiksa oleh Serpantinum ({REPO}). Untuk memasangnya: serpantinum plugin install {ID}",
+      "unchecked_title": "PERINGATAN: plugin ini dari pihak ketiga dan belum diperiksa oleh Serpantinum.",
+      "unchecked_review": "Tidak ada seorang pun dari Serpantinum yang meninjau kode ini.",
+      "unchecked_access": "Plugin tidak dijalankan dalam sandbox dan berjalan dengan akses penuh Anda, sehingga plugin ini bisa saja berisi kode berbahaya dan dapat membaca atau menghapus file Anda, atau mencuri kata sandi Anda.",
+      "unchecked_responsibility": "Anda bertanggung jawab penuh atas apa pun yang terjadi.",
+      "unchecked_continue": "Ketik yes untuk melanjutkan:",
+      "unchecked_sure": "Apakah Anda yakin ingin melanjutkannya? Ketik yes untuk memasang {REPO}:",
+      "unchecked_no_terminal": "Plugin ini belum diperiksa oleh Serpantinum. Plugin hanya dapat dipasang atau diperbarui dari terminal, tempat Anda dapat mengonfirmasinya sendiri.",
+      "aborted": "Pemasangan dibatalkan.",
+      "installed": "{NAME} {VERSION} ({ID}) terpasang.",
+      "enabled": "{ID} diaktifkan.",
+      "disabled": "{ID} dinonaktifkan.",
+      "removed": "{ID} dihapus.",
+      "linked": "{ID} ditautkan dari {DIR}.",
+      "unlinked": "Tautan {ID} dilepas.",
+      "updates_none": "Semua plugin sudah terbaru.",
+      "update_available": "{ID}: pembaruan tersedia ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}: ada kode lebih baru yang belum diperiksa ({CURRENT} -> {LATEST}). Untuk memperbaruinya: serpantinum plugin update {ID}",
+      "update_needs_yes": "{ID} dilewati: plugin ini meminta izin baru. Jalankan ini di terminal atau tambahkan --yes.",
+      "update_skipped": "{ID} dilewati.",
+      "updated": "{ID} diperbarui ke {VERSION}.",
+      "update_failed": "Tidak dapat memperbarui {ID}: {ERROR}",
+      "valid": "Plugin valid: {ID} {VERSION}",
+      "invalid": "Plugin tidak valid.",
+      "permission_granted": "{PERM} diberikan ke {ID}.",
+      "permission_revoked": "{PERM} dicabut dari {ID}.",
+      "unknown_permission": "{ID} tidak meminta izin '{PERM}'.",
+      "invalid_id": "'{ID}' bukan id plugin yang valid. Gunakan huruf kecil, angka, dan tanda hubung, misalnya namaanda.pluginanda.",
+      "template_missing": "Templat plugin tidak ada: {DIR}",
+      "dir_exists": "Direktori '{DIR}' sudah ada dan tidak kosong.",
+      "created": "Plugin {ID} dibuat di {DIR}.",
+      "no_logs": "Belum ada log untuk {ID}.",
+      "search_none": "Plugin tidak ditemukan.",
+      "col_installed": "Terpasang",
+      "registry_stale": "Pasar tidak dapat disegarkan, menampilkan daftar tersimpan terakhir.",
+      "registry_error": "Pasar tidak dapat dimuat: {ERROR}",
+      "label_contributes": "Menyediakan:"
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "Periksa status berjalannya layanan daemon",
       "options": "Opsi:",
       "opt_verbose": "Aktifkan pencatatan log verbose",
+      "opt_vulkan": "Render shell dengan Vulkan alih-alih OpenGL",
       "opt_version": "Tampilkan informasi versi lalu keluar",
       "opt_help": "Tampilkan pesan bantuan ini lalu keluar",
       "stopped": "Daemon Serpantinum dihentikan.",
       "status_running": "Daemon Serpantinum sedang berjalan (PID: {PID}).",
       "status_stopped": "Daemon Serpantinum tidak berjalan.",
-      "unknown_arg": "Argumen tidak dikenal: {ARG}",
-      "opt_vulkan": "Render shell dengan Vulkan alih-alih OpenGL"
+      "unknown_arg": "Argumen tidak dikenal: {ARG}"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "Kesalahan: Jangan jalankan skrip ini langsung dengan root/sudo. Jalankan sebagai pengguna biasa.",
       "error_unsupported": "OS tidak didukung ({os}). Selion mendukung Arch Linux, Fedora, Void Linux, Gentoo, dan turunannya.",
-      "error_unsupported_arch": "Arsitektur tidak didukung ({arch}). Daemon prabangun Selion memerlukan x86_64.",
-      "error_unsupported_libc": "Pustaka C tidak didukung ({libc}). Selion memerlukan sistem Linux berbasis glibc.",
       "error_not_found": "Tidak dapat mendeteksi OS. /etc/os-release tidak ditemukan.",
       "unknown_cpu": "CPU tidak dikenal",
       "unknown_gpu": "GPU tidak dikenal / mesin virtual",
-      "default_os": "Arch Linux"
+      "default_os": "Arch Linux",
+      "error_unsupported_arch": "Arsitektur tidak didukung ({arch}). Daemon prabangun Selion memerlukan x86_64.",
+      "error_unsupported_libc": "Pustaka C tidak didukung ({libc}). Selion memerlukan sistem Linux berbasis glibc."
     },
     "ui": {
       "user": "Pengguna:",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "Tidak ada paket yang cocok dengan saringan Anda",
       "pkg_badge_installed": "Terinstal",
       "pkg_badge_missing": "Akan diinstal",
-      "pkg_badge_unavailable": "Tidak tersedia",
-      "unavailable_on_distro": "Tidak tersedia sebagai paket untuk OS ini.",
-      "status_arch_only": "Khusus Arch",
-      "fast_mirrors_arch_only": "Pemeringkatan mirror dan Chaotic-AUR hanya tersedia di Arch Linux.",
       "pkg_summary": "{total} total · {installed} terinstal · {missing} akan diinstal",
       "compositors_subtitle": "{count} dipilih",
       "compositors_hint": "Spasi atau Enter untuk mengalihkan · Esc setelah selesai",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} paket",
       "hint_fast_forward": "Percepat",
       "preview_mode_switched": "Mode pratinjau: {mode}",
+      "self_update_hint": "Lain kali, jalankan serpantinum update atau cukup mulai ulang saat shell memberi tahu pembaruan sudah siap.",
+      "pkg_badge_unavailable": "Tidak tersedia",
+      "unavailable_on_distro": "Tidak tersedia sebagai paket untuk OS ini.",
+      "status_arch_only": "Khusus Arch",
+      "fast_mirrors_arch_only": "Pemeringkatan mirror dan Chaotic-AUR hanya tersedia di Arch Linux.",
       "menu_keyboard": "Tata letak keyboard & pintasan",
       "compositors_prompt": " Penyiapan kompositor > ",
       "compositors_header": " Alihkan kompositor yang didukung, lalu pilih selesai ",
@@ -3136,8 +3372,7 @@
       "hint_presets": "Preset",
       "hint_edit": "Ubah",
       "hint_clear": "Bersihkan",
-      "hint_all": "Alihkan semua",
-      "self_update_hint": "Lain kali, jalankan serpantinum update atau cukup mulai ulang saat shell memberi tahu pembaruan sudah siap."
+      "hint_all": "Alihkan semua"
     },
     "steps": {
       "prepare": "Siapkan telemetri dan lingkungan",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "Unduhan layanan inti gagal melewati pemeriksaan checksum, melewati.",
       "unsupported_arch": "Paket layanan inti bawaan hanya tersedia untuk x86_64, melewati."
     },
+    "wallpapers": {
+      "installing": "Menginstal wallpaper"
+    },
     "uninstall": {
       "stopping": "Menghentikan Selion dan layanannya...",
       "resetting": "Mengembalikan tema aplikasi ke bawaan sistem...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "Mengonfigurasi pelestarian memori dan hook tidur NVIDIA...",
       "hibernation_setup": "Mengonfigurasi hibernasi sistem dan berkas swap..."
-    },
-    "wallpapers": {
-      "installing": "Menginstal wallpaper"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "Num lock",
     "on": "Nyala",
     "off": "Mati"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "Media",
+        "desc": "Membaca apa yang sedang diputar dan mengontrol pemutar media"
+      },
+      "audio": {
+        "label": "Audio",
+        "desc": "Membaca dan mengubah volume serta melihat perangkat audio"
+      },
+      "system": {
+        "label": "Info sistem",
+        "desc": "Membaca status CPU, memori, suhu, disk, dan baterai"
+      },
+      "network": {
+        "label": "Jaringan",
+        "desc": "Melihat status jaringan dan membuat permintaan internet"
+      },
+      "weather": {
+        "label": "Cuaca",
+        "desc": "Membaca cuaca saat ini"
+      },
+      "location": {
+        "label": "Lokasi",
+        "desc": "Membaca perkiraan lokasi Anda"
+      },
+      "compositor": {
+        "label": "Jendela dan ruang kerja",
+        "desc": "Melihat jendela dan ruang kerja serta beralih di antaranya"
+      },
+      "notifications": {
+        "label": "Notifikasi",
+        "desc": "Membaca, menghapus, dan membisukan notifikasi"
+      },
+      "clipboard": {
+        "label": "Papan klip",
+        "desc": "Membaca riwayat papan klip dan menyalin teks"
+      },
+      "wallpaper": {
+        "label": "Wallpaper",
+        "desc": "Melihat dan mengubah wallpaper"
+      },
+      "theme-control": {
+        "label": "Kontrol tema",
+        "desc": "Beralih preset tema dan warna Matugen"
+      },
+      "power": {
+        "label": "Aksi daya",
+        "desc": "Mengunci, tidur, memulai ulang, mematikan, dan keluar"
+      },
+      "shell-settings": {
+        "label": "Pengaturan shell",
+        "desc": "Membaca dan mengubah pengaturan shell global"
+      },
+      "ipc": {
+        "label": "IPC shell",
+        "desc": "Memanggil target IPC shell lainnya"
+      },
+      "exec": {
+        "label": "Jalankan perintah",
+        "desc": "Menjalankan program apa pun dengan hak pengguna Anda"
+      },
+      "unknown": {
+        "label": "Izin tidak dikenal"
+      }
+    },
+    "error": {
+      "badArgument": "Argumen tidak valid",
+      "core": "serpantinum-core tidak dapat dijalankan"
+    },
+    "problem": {
+      "badEntry": "Entri {index} yang tidak valid di {section} dilewati",
+      "idMismatch": "Id manifes tidak cocok dengan folder plugin",
+      "mainFailed": "Berkas utama gagal dimuat: {error}",
+      "manifestInvalid": "Manifes tidak valid",
+      "manifestMissing": "Manifes tidak ada",
+      "newerApi": "Memerlukan Serpantinum yang lebih baru",
+      "unknownContribution": "Kontribusi tidak didukung: {name}",
+      "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
+      "revoked": "Dihapus dari pasar",
+      "partFailed": "{file} gagal dimuat: {error}"
+    }
   },
   "translator": {
     "title": "Penerjemah",

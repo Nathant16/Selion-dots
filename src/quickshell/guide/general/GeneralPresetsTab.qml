@@ -10,6 +10,7 @@ import "../../widgets"
 import "../../lock/redactor"
 import "../display"
 import "../../singletons/system/PresetLayout.js" as PresetLayout
+import "../../plugins/PluginUtil.js" as PluginUtil
 
 GuideTab {
     id: presetsTabRoot
@@ -141,8 +142,9 @@ GuideTab {
     readonly property bool lockLayoutLoaded: LockLayoutStore.loaded
 
     readonly property var machineSpecificPaths: [["general", "location"], ["general", "avatarPath"], ["notifications", "soundFile"], ["notifications", "emptyGraphicPath"], ["wallpaperDir"], ["wallpaper_dir"], ["screenshotDir"]]
-    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir)"
-    readonly property string stripPresetFilter: "del(.wallpapers) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end"
+    readonly property string stripSettingsFilter: "del(.general.location, .general.avatarPath, .notifications.soundFile, .notifications.emptyGraphicPath, .wallpaperDir, .wallpaper_dir, .screenshotDir, .plugins)"
+    readonly property string stripPluginsFilter: "def ref: type == \"string\" and test(\"^p:[a-z0-9-]+([.][a-z0-9-]+)+/\"); walk(if type == \"array\" then map(select((ref or (type == \"object\" and (.type | ref))) | not)) elif type == \"object\" then with_entries(select(.key | ref | not)) else . end)"
+    readonly property string stripPresetFilter: "del(.wallpapers, .plugins) | if (.settings | type) == \"object\" then .settings |= " + stripSettingsFilter + " else . end | " + stripPluginsFilter
 
     function startProcessRun(run) {
         if (destroyed) return;
@@ -602,6 +604,12 @@ GuideTab {
             settings: JSON.parse(JSON.stringify(Config.rawSettings || {})),
             wallpapers: Object.assign({}, Wallpaper.screenWallpaperPaths)
         };
+        let pluginSettings = payload.settings.plugins || {};
+        delete payload.settings.plugins;
+        payload.plugins = {};
+        for (let info of PluginManager.plugins) {
+            payload.plugins[info.id] = { name: info.name, enabled: info.enabled, settings: (pluginSettings[info.id] || {}).settings || {} };
+        }
         if (lockLayoutLoaded) payload.lockscreen = LockLayoutStore.toData();
         abortCapture(id);
         let gen = captureGen[id];
@@ -693,6 +701,48 @@ GuideTab {
             result[key] = bothObjects ? mergeSettings(current, value) : JSON.parse(JSON.stringify(value));
         }
         return result;
+    }
+
+    function keepPlugins(value, ids) {
+        let gone = v => {
+            let id = PluginUtil.pluginIdOf(v);
+            return id !== "" && ids.indexOf(id) === -1;
+        };
+        if (Array.isArray(value)) {
+            return value
+                .filter(v => !gone(v) && !(v && typeof v === "object" && !Array.isArray(v) && (gone(v.type) || gone(v.wType))))
+                .map(v => keepPlugins(v, ids));
+        }
+        if (!value || typeof value !== "object") return value;
+        let result = {};
+        for (let key in value) {
+            if (!gone(key) && !gone(value[key])) result[key] = keepPlugins(value[key], ids);
+        }
+        return result;
+    }
+
+    function missingPlugins(preset) {
+        let used = preset && preset.plugins ? preset.plugins : null;
+        if (Array.isArray(used)) {
+            return used
+                .filter(p => p && typeof p === "object" && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(String(p.id || "")))
+                .slice(0, 50)
+                .map(p => ({ id: p.id, name: String(p.name || p.id).slice(0, 60) }))
+                .filter(p => !PluginManager.pluginInfo(p.id) || !PluginManager.isActive(p.id));
+        }
+        return Object.keys(used || {})
+            .filter(id => used[id] && used[id].enabled && (!PluginManager.pluginInfo(id) || !PluginManager.canRun(id)))
+            .map(id => ({ id: id, name: used[id].name || id }));
+    }
+
+    function notifyMissingPlugins(plugins) {
+        if (!Array.isArray(plugins) || plugins.length === 0) return;
+        SysNotif.send({
+            app: "Serpantinum",
+            title: I18n.t("guide.general.presets.missing_plugins.title", "Some plugins are missing"),
+            body: I18n.t("guide.general.presets.missing_plugins.body", { names: plugins.map(p => p.name).join(", ") }),
+            icon: "dialog-information"
+        });
     }
 
     function fitWidgets(widgets, source, settings, screen) {
@@ -791,12 +841,12 @@ GuideTab {
             applyPreset(preset);
         } else {
             confirmPopupLoader.active = true;
-            if (confirmPopupLoader.item) confirmPopupLoader.item.openFor(preset);
+            if (confirmPopupLoader.item) confirmPopupLoader.item.openFor(preset, missingPlugins(preset));
         }
     }
 
     function applyPreset(preset) {
-        if (preset && !preset.isSystem) preset = presets.find(p => p.id === preset.id) || preset;
+        if (preset) preset = (preset.isSystem ? systemPresets : presets).find(p => p.id === preset.id) || preset;
         if (!preset || !preset.settings) return;
         abortAllCaptures();
         let settings = preset.isSystem ? mergeSettings(Config.rawSettings || {}, preset.settings) : preset.settings;
@@ -804,6 +854,19 @@ GuideTab {
             settings = mergeSettings(settings, { "notifications": { "soundFile": systemAssetsDir + "/" + preset.notificationSound } });
         }
         let finalSettings = withLocalMachineSettings(withInstalledDockApps(settings));
+        let installedPlugins = PluginManager.plugins.map(p => p.id);
+        for (let id in preset.plugins || {}) {
+            if (installedPlugins.indexOf(id) === -1) continue;
+            let saved = preset.plugins[id];
+            if (!finalSettings.plugins) finalSettings.plugins = {};
+            finalSettings.plugins[id] = Object.assign({}, finalSettings.plugins[id], { enabled: saved.enabled, settings: JSON.parse(JSON.stringify(saved.settings)) });
+        }
+        let runningPlugins = installedPlugins.filter(id => preset.plugins && preset.plugins[id] ? preset.plugins[id].enabled : PluginManager.isActive(id));
+        let pluginState = finalSettings.plugins;
+        delete finalSettings.plugins;
+        finalSettings = keepPlugins(finalSettings, runningPlugins);
+        if (pluginState !== undefined) finalSettings.plugins = pluginState;
+        let missing = missingPlugins(preset);
 
         let wallEntries = [];
         let walls = preset.wallpapers || {};
@@ -819,7 +882,7 @@ GuideTab {
         }
 
         let widgetEntries = [];
-        let widgets = preset.widgets || {};
+        let widgets = keepPlugins(preset.widgets || {}, runningPlugins);
         let snapshot = preset.snapshot || null;
         let snapshotMon = snapshot && snapshot.screen ? String(snapshot.screen).replace(/[^a-zA-Z0-9_-]/g, "_") : "";
         for (let mon in widgets) {
@@ -859,6 +922,7 @@ GuideTab {
                 applyLockscreen(lockData);
             });
         }
+        stages.push(function() { notifyMissingPlugins(missing); });
         runStaged(stages);
     }
 

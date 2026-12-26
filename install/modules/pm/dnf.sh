@@ -29,6 +29,7 @@ declare -A PM_PKG_MAP=(
     [wl-clipboard]="wl-clipboard"
     [qt6-multimedia]="qt6-qtmultimedia"
     [jq]="jq"
+    [git]="git"
     [ddcutil]="ddcutil"
     [bluez]="bluez"
     [bluez-utils]="bluez"
@@ -48,7 +49,6 @@ declare -A PM_PKG_MAP=(
     [quickshell]="quickshell"
     [grim]="grim"
     [playerctl]="playerctl"
-    [satty]="satty"
     [xdg-desktop-portal]="xdg-desktop-portal"
     [xdg-desktop-portal-gtk]="xdg-desktop-portal-gtk"
     [xdg-desktop-portal-hyprland]="xdg-desktop-portal-hyprland"
@@ -112,7 +112,6 @@ PM_MATUGEN_REPO="InioX/matugen"
 
 declare -A PM_RELEASE_MAP=(
     [matugen]="https://github.com/InioX/matugen/releases/download/v4.2.0/matugen-4.2.0-x86_64.tar.gz"
-    [satty]="https://github.com/gabm/Satty/releases/latest/download/satty-x86_64-unknown-linux-gnu.tar.gz"
 )
 
 pm_supports_os() {

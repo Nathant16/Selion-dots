@@ -281,7 +281,6 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     sleep 0.05
 done
 assert_eq "telemetry.sh parses single-quoted Fedora PRETTY_NAME" "Fedora Linux 42" "$(jq -r '.os' "$TEL_PAYLOAD")"
-
 BOOT_BIN="$TMP_ROOT/boot_bin"
 mkdir -p "$BOOT_BIN"
 BOOT_LOG="$TMP_ROOT/boot.log"

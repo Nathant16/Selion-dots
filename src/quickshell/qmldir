@@ -27,6 +27,7 @@ NoteReminderPopup 1.0 popouts/NoteReminderPopup.qml
 PopoutManager 1.0 popouts/PopoutManager.qml
 SideMusicPopout 1.0 popouts/SideMusicPopout.qml
 TrayBase 1.0 popouts/TrayBase.qml
+PrivacyPopout 1.0 popouts/PrivacyPopout.qml
 DesktopMenu 1.0 popouts/DesktopMenu.qml
 DockAppMenu 1.0 popouts/DockAppMenu.qml
 
@@ -35,8 +36,11 @@ WidgetRedactor 1.0 widgets/redactor/WidgetRedactor.qml
 
 Polkit 1.0 polkit/Polkit.qml
 WellbeingLimitOverlay 1.0 guide/wellbeing/WellbeingLimitOverlay.qml
+PluginInstallPopup 1.0 guide/plugins/PluginInstallPopup.qml
 singleton PolkitService 1.0 polkit/PolkitService.qml
 singleton NotificationManager 1.0 notifications/NotificationManager.qml
+singleton PluginManager 1.0 plugins/PluginManager.qml
+singleton PluginInstaller 1.0 plugins/PluginInstaller.qml
 
 singleton Audio 1.0 singletons/audio/Audio.qml
 singleton Spectrum 1.0 singletons/audio/Spectrum.qml
@@ -80,6 +84,7 @@ singleton SwayState 1.0 singletons/system/SwayState.qml
 singleton DriftState 1.0 singletons/system/DriftState.qml
 singleton RecordingState 1.0 singletons/system/RecordingState.qml
 singleton NoteReminders 1.0 singletons/system/NoteReminders.qml
+singleton Privacy 1.0 singletons/system/Privacy.qml
 singleton SysNotif 1.0 singletons/system/SysNotif.qml
 singleton TimerState 1.0 singletons/system/TimerState.qml
 singleton FocusTimer 1.0 singletons/system/FocusTimer.qml
@@ -103,6 +108,7 @@ singleton LauncherController 1.0 singletons/widgetcontrols/LauncherController.qm
 singleton OsdController 1.0 singletons/widgetcontrols/OsdController.qml
 singleton SideMusicController 1.0 singletons/widgetcontrols/SideMusicController.qml
 singleton TrayMenuController 1.0 singletons/widgetcontrols/TrayMenuController.qml
+singleton PrivacyMenuController 1.0 singletons/widgetcontrols/PrivacyMenuController.qml
 singleton WidgetSync 1.0 singletons/widgetcontrols/WidgetSync.qml
 singleton DesktopMenuController 1.0 singletons/widgetcontrols/DesktopMenuController.qml
 singleton DockAppMenuController 1.0 singletons/widgetcontrols/DockAppMenuController.qml

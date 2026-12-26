@@ -82,7 +82,7 @@ Scope {
                 readonly property string videoPath: win.backgroundIsVideo ? win.backgroundPath : ""
                 readonly property string wallpaperSource: {
                     if (win.customBackgroundActive && !win.backgroundIsVideo) {
-                        return "file://" + win.customBackgroundPath;
+                        return Caching.fileUrl(win.customBackgroundPath);
                     }
                     if (win.customBackgroundActive) {
                         return "";
@@ -470,6 +470,7 @@ Scope {
                         z: 50
                         maxWidth: ui.width - Scaler.s(48)
                         redactor: widgetAdder
+                        excludePlugins: true
                         leadingSections: [{
                             id: "lockscreen",
                             name: I18n.t("lock.redactor.category.lockscreen", "Lock screen"),

@@ -85,6 +85,50 @@ _config_ensure_settings() {
     ) 200>"$lock_file"
 }
 
+_config_resolve_target() {
+    local target="$CONFIG_SETTINGS_JSON"
+    if [[ -L "$target" ]]; then
+        local resolved
+        resolved="$(readlink -f "$target" 2>/dev/null || true)"
+        [[ -n "$resolved" && -w "${resolved%/*}" ]] && target="$resolved"
+    fi
+    printf '%s' "$target"
+}
+
+_config_replace() {
+    mv -f "$1" "$(_config_resolve_target)"
+}
+
+_config_apply() {
+    local dir lock_file target target_dir tmp
+    dir="$(dirname "$CONFIG_SETTINGS_JSON")"
+    [[ -d "$dir" ]] || mkdir -p "$dir"
+    lock_file="${CONFIG_SETTINGS_JSON}.lock"
+
+    (
+        if command -v flock >/dev/null 2>&1; then
+            flock -x 200
+        fi
+        _config_ensure_settings_locked
+        target="$(_config_resolve_target)"
+        _config_backup_current_locked "$target"
+        target_dir="$(dirname "$target")"
+        [[ -d "$target_dir" ]] || mkdir -p "$target_dir"
+        tmp="$(mktemp "${target_dir}/.settings_tmp.XXXXXX")" || exit 1
+        trap 'rm -f "$tmp"' EXIT
+        if jq "$@" "$target" > "$tmp" 2>/dev/null; then
+            if [[ -s "$tmp" ]] && jq -e 'type == "object"' "$tmp" >/dev/null 2>&1; then
+                chmod 644 "$tmp" 2>/dev/null || true
+                mv -f "$tmp" "$target"
+                trap - EXIT
+                exit 0
+            fi
+        fi
+        rm -f "$tmp"
+        exit 1
+    ) 200>"$lock_file"
+}
+
 get_setting() {
     local key="$1"
     local fallback="${2:-}"
@@ -111,10 +155,7 @@ get_setting() {
 set_setting() {
     local key="$1"
     local value="$2"
-    local dir lock_file json_value
-    dir="$(dirname "$CONFIG_SETTINGS_JSON")"
-    [[ -d "$dir" ]] || mkdir -p "$dir"
-    lock_file="${CONFIG_SETTINGS_JSON}.lock"
+    local json_value
 
     if printf '%s\n' "$value" | jq -e . >/dev/null 2>&1; then
         json_value="$value"
@@ -122,53 +163,9 @@ set_setting() {
         json_value="$(jq -Rn --arg v "$value" '$v')"
     fi
 
-    (
-        if command -v flock >/dev/null 2>&1; then
-            flock -x 200
-        fi
-        _config_ensure_settings_locked
-        _config_backup_current_locked "$CONFIG_SETTINGS_JSON"
-        local tmp
-        tmp="$(mktemp "${dir}/.settings_tmp.XXXXXX")" || exit 1
-        trap 'rm -f "$tmp"' EXIT
-        if jq --arg k "$key" --argjson v "$json_value" '. + {($k): $v}' "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null; then
-            if [[ -s "$tmp" ]] && jq -e 'type == "object"' "$tmp" >/dev/null 2>&1; then
-                chmod 644 "$tmp" 2>/dev/null || true
-                mv -f "$tmp" "$CONFIG_SETTINGS_JSON"
-                trap - EXIT
-                exit 0
-            fi
-        fi
-        rm -f "$tmp"
-        exit 1
-    ) 200>"$lock_file"
+    _config_apply --arg k "$key" --argjson v "$json_value" '. + {($k): $v}'
 }
 
 update_settings_bulk() {
-    local json_obj="$1"
-    local dir lock_file
-    dir="$(dirname "$CONFIG_SETTINGS_JSON")"
-    [[ -d "$dir" ]] || mkdir -p "$dir"
-    lock_file="${CONFIG_SETTINGS_JSON}.lock"
-
-    (
-        if command -v flock >/dev/null 2>&1; then
-            flock -x 200
-        fi
-        _config_ensure_settings_locked
-        _config_backup_current_locked "$CONFIG_SETTINGS_JSON"
-        local tmp
-        tmp="$(mktemp "${dir}/.settings_tmp.XXXXXX")" || exit 1
-        trap 'rm -f "$tmp"' EXIT
-        if jq --argjson patch "$json_obj" '. + $patch' "$CONFIG_SETTINGS_JSON" > "$tmp" 2>/dev/null; then
-            if [[ -s "$tmp" ]] && jq -e 'type == "object"' "$tmp" >/dev/null 2>&1; then
-                chmod 644 "$tmp" 2>/dev/null || true
-                mv -f "$tmp" "$CONFIG_SETTINGS_JSON"
-                trap - EXIT
-                exit 0
-            fi
-        fi
-        rm -f "$tmp"
-        exit 1
-    ) 200>"$lock_file"
+    _config_apply --argjson patch "$1" '. + $patch'
 }

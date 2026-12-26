@@ -50,12 +50,13 @@
       "general_main": "一般",
       "general_presets": "預設集",
       "general_weather": "天氣",
+      "notifications_main": "通知",
+      "notifications_styles": "樣式",
+      "plugins": "外掛",
       "bar_side_modules": "側邊模組",
       "fingerprint": "指紋",
       "power": "電源",
-      "packages": "附加套件",
-      "notifications_main": "通知",
-      "notifications_styles": "樣式"
+      "packages": "附加套件"
     },
     "launcher": {
       "position": {
@@ -306,6 +307,10 @@
         "title": "快速控制項目",
         "desc": "啟用浮動快速控制面板"
       },
+      "daily_ping": {
+        "title": "每日 ping",
+        "desc": "每天傳送一次空白請求以統計活躍使用者。不附帶任何資料"
+      },
       "location": {
         "title": "位置",
         "desc": "設定位置以自動排程日照時間與天氣",
@@ -343,6 +348,11 @@
           "button": "儲存預設集"
         },
         "empty": "尚無預設集。儲存目前配置即可建立一個",
+        "missing_plugins": {
+          "title": "缺少部分外掛",
+          "body": "未安裝或已關閉：{names}。安裝或開啟後再次套用此預設即可獲得完整外觀",
+          "before": "製作時使用了此處未安裝或已關閉的外掛：{names}。請先取得它們，否則此預設會缺少部分內容"
+        },
         "confirm": {
           "title": "套用預設集？",
           "desc": "確定要在未儲存目前設定的情況下套用此預設集嗎？它將覆寫你現有的設定，且無法復原。",
@@ -363,19 +373,21 @@
         },
         "system": {
           "christmas": "聖誕節"
+        },
+        "share": {
+          "left_out": {
+            "title": "部分外掛未包含",
+            "body": "{names}：不在外掛市集中。圖片中可能仍會看到它們"
+          }
         }
-      },
-      "daily_ping": {
-        "title": "每日 ping",
-        "desc": "每天傳送一次空白請求以統計活躍使用者。不附帶任何資料"
       },
       "auto_update": {
         "title": "自動更新",
         "desc": "在背景下載更新並於桌面重新啟動時安裝"
       },
       "bluetooth_pairing_agent": {
-        "desc": "顯示通知以確認 Bluetooth 配對要求與配對碼",
-        "title": "Bluetooth 配對代理程式"
+        "title": "Bluetooth 配對代理程式",
+        "desc": "顯示通知以確認 Bluetooth 配對要求與配對碼"
       }
     },
     "display": {
@@ -514,6 +526,11 @@
       "layout_drag_hint": "拖曳顯示器以調整排列"
     },
     "bar": {
+      "accent": {
+        "title": "強調色",
+        "desc": "選擇此模組使用的主題顏色",
+        "custom": "自訂"
+      },
       "modules": {
         "vis": "視覺效果",
         "actions": "控制項目",
@@ -530,11 +547,11 @@
             },
             "morph": "富有表現力的變形圖形",
             "trace": "帶流動脈衝的連接節點",
+            "christmas": "閃亮聖誕燈泡花環",
+            "christmas_2": "在目前工作區打開的包裝禮物",
             "pills": "極簡膠囊指示器",
             "numbers": "數字索引",
-            "pacman": "動態街機圓點",
-            "christmas": "閃亮聖誕燈泡花環",
-            "christmas_2": "在目前工作區打開的包裝禮物"
+            "pacman": "動態街機圓點"
           },
           "name": "工作區"
         },
@@ -547,6 +564,7 @@
         "battery": "電池",
         "focus": "焦點視窗",
         "sysmon": "系統監視器",
+        "wellbeing": "數位健康",
         "timedate": {
           "name": "時間與日期",
           "style": {
@@ -557,10 +575,10 @@
               "pill": "膠囊",
               "christmas": "聖誕"
             },
+            "christmas": "帶冬青與飄雪的節慶時鐘",
             "classic": "簡潔上下堆疊的時間與日期",
             "material": "斜角粗體強調數字",
             "badge": "膠囊分段卡片",
-            "christmas": "帶冬青與飄雪的節慶時鐘",
             "pill": "精簡的彩色時間膠囊"
           }
         },
@@ -571,7 +589,7 @@
         "clock": "時鐘",
         "microphone": "麥克風",
         "dock": "Dock",
-        "wellbeing": "數位健康"
+        "privacy": "隱私指示器"
       },
       "position": {
         "title": "狀態列位置",
@@ -703,6 +721,26 @@
           "ram": "記憶體",
           "temp": "溫度",
           "disk": "磁碟"
+        }
+      },
+      "wellbeing": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇健康模組的外觀",
+          "name": {
+            "pill": "膠囊",
+            "text": "純文字",
+            "circle": "圓環",
+            "wave": "波形"
+          },
+          "pill": "膠囊上帶進度線的螢幕使用時間",
+          "text": "帶進度線的螢幕使用時間，無背景",
+          "circle": "螢幕使用時間圖示周圍的進度環",
+          "wave": "螢幕使用時間圖示周圍的波浪進度環"
+        },
+        "show_time": {
+          "title": "顯示時間",
+          "desc": "在圖示旁顯示今日螢幕使用時間"
         }
       },
       "bat": {
@@ -900,15 +938,6 @@
           "christmas": "戴聖誕帽的懸掛吊飾按鈕"
         }
       },
-      "height": {
-        "title": "狀態列高度",
-        "desc": "以百分比設定狀態列高度"
-      },
-      "accent": {
-        "title": "強調色",
-        "desc": "選擇此模組使用的主題顏色",
-        "custom": "自訂"
-      },
       "weather": {
         "style": {
           "title": "天氣樣式",
@@ -969,26 +998,6 @@
           "desc": "顯示麥克風音量百分比"
         }
       },
-      "wellbeing": {
-        "style": {
-          "title": "樣式",
-          "desc": "選擇健康模組的外觀",
-          "name": {
-            "pill": "膠囊",
-            "text": "純文字",
-            "circle": "圓環",
-            "wave": "波形"
-          },
-          "pill": "膠囊上帶進度線的螢幕使用時間",
-          "text": "帶進度線的螢幕使用時間，無背景",
-          "circle": "螢幕使用時間圖示周圍的進度環",
-          "wave": "螢幕使用時間圖示周圍的波浪進度環"
-        },
-        "show_time": {
-          "title": "顯示時間",
-          "desc": "在圖示旁顯示今日螢幕使用時間"
-        }
-      },
       "dock": {
         "apps": {
           "title": "應用程式",
@@ -998,14 +1007,38 @@
       },
       "focus": {
         "style": {
-          "default": "星形圖示按鈕與作用中視窗標題",
+          "title": "焦點視窗樣式",
           "desc": "選擇作用中視窗模組的視覺外觀",
           "name": {
             "default": "預設",
             "prism": "稜鏡"
           },
-          "prism": "帶有光譜焦散與折射光波的二向色玻璃膠囊",
-          "title": "焦點視窗樣式"
+          "default": "星形圖示按鈕與作用中視窗標題",
+          "prism": "帶有光譜焦散與折射光波的二向色玻璃膠囊"
+        }
+      },
+      "height": {
+        "title": "狀態列高度",
+        "desc": "以百分比設定狀態列高度"
+      },
+      "privacy": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇隱私指示器的外觀",
+          "name": {
+            "icon": "圖示",
+            "button": "按鈕",
+            "pill": "膠囊"
+          },
+          "icon": "無背景的簡潔圖示",
+          "button": "每個裝置使用獨立的填色按鈕",
+          "pill": "兩個圖示合併在一個填色膠囊中"
+        }
+      },
+      "plugin": {
+        "style": {
+          "title": "樣式",
+          "desc": "選擇此模組的外觀"
         }
       }
     },
@@ -1030,6 +1063,10 @@
           "blur": "模糊",
           "liquid": "液態玻璃"
         }
+      },
+      "christmas_decorations": {
+        "title": "啟用聖誕裝飾",
+        "desc": "為網路彈窗、儀表板、系統面板和其他 Shell 視窗加上節日裝飾"
       },
       "colors": {
         "title": "色彩主題",
@@ -1131,11 +1168,6 @@
             "bottom_right": "從右下角"
           }
         },
-        "no_wallpaper_selected": "未選取桌布",
-        "show_selion": {
-          "title": "顯示 Selion 桌布",
-          "desc": "在您的自訂桌布之外同時包含內建的 Selion 桌布包"
-        },
         "search_provider": {
           "title": "桌布搜尋來源",
           "desc": "桌布選擇器線上搜尋桌布的來源",
@@ -1149,7 +1181,12 @@
           "grid": "網格",
           "gallery": "藝廊"
         },
-        "none": "未選擇桌布"
+        "none": "未選擇桌布",
+        "no_wallpaper_selected": "未選取桌布",
+        "show_selion": {
+          "title": "顯示 Selion 桌布",
+          "desc": "在您的自訂桌布之外同時包含內建的 Selion 桌布包"
+        }
       },
       "apps": {
         "loading": "正在尋找已安裝的應用程式...",
@@ -1199,11 +1236,7 @@
         "title": "Apply effects to windows",
         "desc": "Enable transparency and blur for terminal and file manager windows"
       },
-      "delete_theme": "刪除",
-      "christmas_decorations": {
-        "title": "啟用聖誕裝飾",
-        "desc": "為網路彈窗、儀表板、系統面板和其他 Shell 視窗加上節日裝飾"
-      }
+      "delete_theme": "刪除"
     },
     "file_picker": {
       "title": "選擇圖片",
@@ -1394,8 +1427,7 @@
       }
     },
     "common": {
-      "show_bar": "顯示狀態列",
-      "unavailable": "無法使用"
+      "show_bar": "顯示狀態列"
     },
     "position": {
       "custom": "自訂"
@@ -1642,6 +1674,97 @@
         }
       }
     },
+    "plugins": {
+      "install": {
+        "button": "安裝",
+        "cancel": "取消",
+        "permissions": "此外掛要求存取",
+        "no_permissions": "此外掛不需要任何權限",
+        "failed": "無法讀取該外掛",
+        "installing": "正在安裝外掛...",
+        "updating": "正在更新外掛..."
+      },
+      "installed": {
+        "title": "已安裝的外掛",
+        "count": "已安裝 {count} 個",
+        "empty": "尚未安裝任何外掛",
+        "empty_marketplace": "在市集中尋找外掛",
+        "browse": "瀏覽外掛",
+        "filter": "篩選已安裝的外掛",
+        "no_results": "沒有符合搜尋的外掛"
+      },
+      "update": {
+        "check": "檢查更新",
+        "none": "所有外掛皆為最新",
+        "available": "有 {count} 個可用更新",
+        "button": "更新",
+        "all": "全部更新",
+        "new_permissions": "部分更新需要新的權限",
+        "others": "更新其他外掛"
+      },
+      "source": {
+        "bundled": "內建",
+        "nix": "Nix"
+      },
+      "problems_count": "{count} 個問題",
+      "safe": {
+        "title": "停用所有外掛",
+        "desc": "不載入任何外掛，適用於 shell 運作異常時",
+        "env_notice": "已透過 SERPANTINUM_NO_PLUGINS=1 啟用安全模式",
+        "paused_notice": "所有外掛皆已暫停",
+        "reenable": "重新啟用"
+      },
+      "problems": "問題",
+      "revoked_notice": "未載入，此外掛已被撤銷",
+      "unchecked_notice": "未經 Serpantinum 審核。只能在終端機中更新",
+      "permissions": "權限",
+      "unknown_permission": "未知權限",
+      "reload": "重新載入",
+      "open_folder": "開啟資料夾",
+      "open_log": "開啟記錄檔",
+      "remove": "移除",
+      "remove_data": "連同資料一起移除",
+      "confirm_click": "再次點擊以確認",
+      "settings": "外掛設定",
+      "settings_unavailable": "啟用外掛後才能檢視其設定",
+      "contributions": "提供",
+      "contrib": {
+        "barModules": "列模組",
+        "widgets": "小工具",
+        "windows": "視窗",
+        "popups": "彈出視窗",
+        "launcher": "啟動器提供者",
+        "quickActions": "快速動作",
+        "menuItems": "選單項目",
+        "ipc": "IPC 方法"
+      },
+      "managed_nix": "由 Nix 管理",
+      "live_reload": "即時重載",
+      "badge": {
+        "checked": "已審核",
+        "local": "本機",
+        "unchecked": "未審核",
+        "revoked": "已撤銷"
+      },
+      "popup": {
+        "title": "安裝此外掛？",
+        "update_title": "要更新此外掛嗎？",
+        "already": "此外掛已安裝",
+        "done": "外掛已安裝",
+        "checked": "已通過 Serpantinum 審核",
+        "adds": "它會新增的內容",
+        "new": "新增",
+        "no_sandbox": "外掛不會在沙箱中執行。它們以你的完整存取權限執行，關閉某項權限只會停用 Shell 中對應的輔助功能。",
+        "open_settings": "開啟設定",
+        "close": "關閉",
+        "failed": "無法安裝該外掛",
+        "not_approved": "這裡只能安裝市集中的外掛",
+        "revoked": "此外掛已從市集撤銷",
+        "updated": "外掛已更新",
+        "updated_many": "多個外掛已更新",
+        "reloading": "正在重新載入 Shell..."
+      }
+    },
     "fingerprint": {
       "refresh": "重新整理",
       "cancel": "取消",
@@ -1845,7 +1968,7 @@
     "battery": {
       "app_name": "系統",
       "full_title": "電池已充飽",
-      "full_body": "電池已完全充滿 (100%)。",
+      "full_body": "電池已完全充滿 ({pct}%)。",
       "low_title": "電池電量低",
       "low_body": "電池電量為 {pct}%。請連接充電器。",
       "critical_title": "電池電量嚴重不足",
@@ -1925,10 +2048,11 @@
     "tab_windows": "視窗",
     "placeholder_windows": "搜尋已開啟的視窗...",
     "window_workspace": "工作區 {ws}",
-    "command_run": "執行指令：{cmd}",
-    "command_hint": "輸入要執行的指令",
     "calc_result": "計算結果（按 Enter 複製）",
-    "no_emojis_found": "找不到表情符號"
+    "command_hint": "輸入要執行的指令",
+    "command_run": "執行指令：{cmd}",
+    "no_emojis_found": "找不到表情符號",
+    "placeholder_plugin": "在 {name} 中搜尋..."
   },
   "calendar": {
     "loading": "載入中...",
@@ -2100,12 +2224,29 @@
       "disconnected": "已中斷連線",
       "disconnecting": "正在中斷連線...",
       "hold": "請稍候...",
-      "connected": "已連線"
+      "connected": "已連線",
+      "secured": "已加密",
+      "enterprise": "{protocol} 企業級",
+      "headset": "耳機麥克風（HFP）"
     },
     "actions": {
       "unpair": "取消配對",
       "scan": "掃描",
       "sign_in": "登入"
+    },
+    "bluetooth": {
+      "agent": {
+        "pair_title": "要與 {name} 配對嗎？",
+        "confirm_body": "確認配對碼 {code} 與 {name} 上顯示的一致",
+        "authorize_body": "允許 {name} 與這台電腦配對嗎？",
+        "service_title": "允許 {name} 連線嗎？",
+        "service_body": "{name} 要求存取一項 Bluetooth 服務",
+        "display_title": "與 {name} 配對",
+        "type_code": "在 {name} 上輸入 {code}",
+        "pin_unsupported": "{name} 需要輸入 PIN 碼，請使用 bluetoothctl 配對",
+        "accept": "接受",
+        "reject": "拒絕"
+      }
     },
     "bt": {
       "on": "開啟",
@@ -2114,20 +2255,6 @@
       "profile_a2dp": "Hi-Fi (A2DP)",
       "profile_hfp": "通話耳機 (HFP)",
       "profile_none": "無"
-    },
-    "bluetooth": {
-      "agent": {
-        "accept": "接受",
-        "authorize_body": "允許 {name} 與這台電腦配對嗎？",
-        "confirm_body": "確認配對碼 {code} 與 {name} 上顯示的一致",
-        "display_title": "與 {name} 配對",
-        "pair_title": "要與 {name} 配對嗎？",
-        "pin_unsupported": "{name} 需要輸入 PIN 碼，請使用 bluetoothctl 配對",
-        "reject": "拒絕",
-        "service_body": "{name} 要求存取一項 Bluetooth 服務",
-        "service_title": "允許 {name} 連線嗎？",
-        "type_code": "在 {name} 上輸入 {code}"
-      }
     }
   },
   "notifications": {
@@ -2217,7 +2344,6 @@
       "edit_note": "編輯筆記",
       "preview_note": "預覽 Markdown",
       "no_notes": "尚無任何筆記。按一下「新增筆記」即可建立。",
-      "no_notes_for_date": "此日期尚無筆記。按一下「新增筆記」即可建立。",
       "title_placeholder": "筆記標題...",
       "content_placeholder": "在此以 Markdown 撰寫您的筆記...",
       "back": "返回",
@@ -2229,6 +2355,7 @@
       "recent": "最近使用",
       "pin": "釘選",
       "unpin": "取消釘選",
+      "no_notes_for_date": "此日期尚無筆記。按一下「新增筆記」即可建立。",
       "delete_selected": "刪除所選項目 ({count})",
       "search_placeholder": "搜尋筆記...",
       "select_all": "全選",
@@ -2289,6 +2416,14 @@
     "no_microphones": "無麥克風（請安裝 pulseaudio）",
     "qr_timeout": "掃描逾時或失敗。",
     "qr_not_found": "未找到 QR Code。",
+    "recording": {
+      "quality": "畫質",
+      "medium": "中",
+      "high": "高",
+      "very_high": "很高",
+      "ultra": "極高",
+      "frame_rate": "影格率"
+    },
     "notifications": {
       "screenshot_app_name": "螢幕擷圖",
       "recorder_app_name": "螢幕錄影",
@@ -2374,18 +2509,18 @@
   "wallpaper": {
     "notifications": {
       "downloading": "正在下載桌布...",
+      "download_failed": "下載失敗",
       "type_to_search": "輸入關鍵字以搜尋...",
       "search_paused": "搜尋已暫停",
       "searching_ddg": "正在搜尋桌布...",
+      "search_rate_limited": "搜尋請求受限，請稍後再試",
+      "search_failed": "搜尋失敗",
       "generating_thumbnails": "正在產生縮圖...",
       "no_wallpapers_found": "找不到任何桌布",
       "videos": "影片",
       "history": "最近套用",
       "favorites": "收藏",
-      "recently_added": "最近新增",
-      "download_failed": "下載失敗",
-      "search_rate_limited": "搜尋請求受限，請稍後再試",
-      "search_failed": "搜尋失敗"
+      "recently_added": "最近新增"
     },
     "filters": {
       "all": "全部",
@@ -2398,8 +2533,8 @@
       "blue": "藍",
       "purple": "紫",
       "pink": "粉紅",
-      "monochrome": "單色",
-      "history": "最近"
+      "history": "最近",
+      "monochrome": "單色"
     }
   },
   "weather": {
@@ -2489,7 +2624,8 @@
         "media": "媒體",
         "system": "系統",
         "info": "資訊",
-        "other": "其他"
+        "other": "其他",
+        "plugins": "外掛"
       },
       "search": "搜尋小工具",
       "results": "結果",
@@ -2581,10 +2717,10 @@
       "textContent": "文字",
       "updateRate": "每分鐘更新次數",
       "perMinute": "/分",
-      "showNoLyrics": "顯示「無歌詞」文字",
-      "pixelArt": "像素畫",
       "showVisualizer": "顯示視覺化",
-      "muted": "靜音"
+      "muted": "靜音",
+      "showNoLyrics": "顯示「無歌詞」文字",
+      "pixelArt": "像素畫"
     },
     "align": {
       "left": "靠左",
@@ -2888,13 +3024,15 @@
       },
       "screenshot": {
         "full": "立即擷取目前聚焦的螢幕",
-        "edit": "在 Satty 編輯器中開啟擷圖",
+        "edit": "開啟選取介面並啟用繪圖工具",
         "record": "開始或停止螢幕錄影",
         "scan_qr": "掃描所選區域中的 QR 碼",
         "ocr": "複製所選區域中的文字",
         "color_picker": "開啟取色器",
         "geometry": "要擷取的區域",
         "backend": "錄影後端",
+        "fps": "錄影影格率",
+        "quality": "錄影畫質",
         "desk_vol": "錄影中的桌面音訊音量",
         "desk_mute": "錄影時將桌面音訊靜音",
         "mic_vol": "錄影中的麥克風音量",
@@ -2918,6 +3056,103 @@
         "note_output": "未指定輸出時，所有輸出都會變更。",
         "note_schedule": "沒有座標或為 0 0 時，排程在 19:00 切換到夜間，06:30 切換到白天。"
       }
+    },
+    "plugin": {
+      "desc": "安裝、管理與開發外掛",
+      "help": {
+        "description": "安裝、管理與開發 shell 外掛。",
+        "list": "列出已安裝與內建的外掛",
+        "info": "顯示外掛的詳細資訊",
+        "install": "透過市集 ID、owner/repo[@ref] 或 GitHub URL 安裝外掛",
+        "update": "更新外掛或檢查更新",
+        "remove": "移除外掛（--purge 會一併刪除其資料）",
+        "enable": "啟用外掛",
+        "disable": "停用外掛",
+        "permissions": "顯示、授予或撤銷權限",
+        "ipc": "列出或呼叫外掛的 IPC 方法",
+        "window": "開啟、關閉或切換外掛視窗",
+        "link": "就地載入本機外掛資料夾",
+        "unlink": "停止載入已連結的外掛",
+        "validate": "檢查外掛資料夾是否有問題",
+        "new": "依範本建立外掛",
+        "logs": "顯示外掛的記錄檔",
+        "search": "搜尋外掛市集",
+        "unchecked_note": "市集以外的外掛未經 Serpantinum 審核，需要你確認兩次。",
+        "popup": "開啟、關閉或切換外掛彈出視窗"
+      },
+      "core_missing": "找不到 serpantinum-core。",
+      "none": "尚未安裝任何外掛。",
+      "col_id": "ID",
+      "col_version": "版本",
+      "col_source": "來源",
+      "col_enabled": "已啟用",
+      "col_status": "狀態",
+      "yes": "是",
+      "no": "否",
+      "label_name": "名稱",
+      "label_description": "說明",
+      "label_authors": "作者",
+      "label_homepage": "首頁",
+      "label_repo": "儲存庫",
+      "label_ref": "參照",
+      "label_commit": "提交",
+      "label_current_commit": "目前的提交",
+      "label_new_commit": "新的提交",
+      "label_dir": "目錄",
+      "label_permissions": "權限：",
+      "label_new_permissions": "新增的權限：",
+      "label_problems": "問題：",
+      "label_errors": "錯誤：",
+      "label_warnings": "警告：",
+      "granted": "已授予",
+      "revoked": "已撤銷",
+      "status_checked": "已審核",
+      "status_unchecked": "未審核",
+      "status_local": "本機",
+      "status_revoked": "已撤銷：{REASON}",
+      "not_found": "找不到外掛「{ID}」。",
+      "validation_failed": "外掛未通過驗證：",
+      "permissions_none": "此外掛不需要任何權限。",
+      "confirm": "安裝此外掛？",
+      "confirm_update": "要更新此外掛嗎？",
+      "checked_notice": "Serpantinum 已審核此提交。",
+      "checked_available": "有經 Serpantinum 審核的版本（{REPO}）。安裝方式：serpantinum plugin install {ID}",
+      "unchecked_title": "警告：此外掛來自第三方，未經 Serpantinum 審核。",
+      "unchecked_review": "Serpantinum 沒有任何人審查過這些程式碼。",
+      "unchecked_access": "外掛不會在沙箱中執行，而是擁有你的完整存取權限，因此它可能含有惡意程式碼，可能讀取或刪除你的檔案，或竊取你的密碼。",
+      "unchecked_responsibility": "由此發生的一切後果由你自行承擔全部責任。",
+      "unchecked_continue": "輸入 yes 繼續：",
+      "unchecked_sure": "確定要繼續執行嗎？輸入 yes 安裝 {REPO}：",
+      "unchecked_no_terminal": "此外掛未經 Serpantinum 審核。只能在終端機中安裝或更新，以便由你本人確認。",
+      "aborted": "已取消安裝。",
+      "installed": "已安裝 {NAME} {VERSION} ({ID})。",
+      "enabled": "已啟用 {ID}。",
+      "disabled": "已停用 {ID}。",
+      "removed": "已移除 {ID}。",
+      "linked": "已從 {DIR} 連結 {ID}。",
+      "unlinked": "已取消連結 {ID}。",
+      "updates_none": "所有外掛皆為最新。",
+      "update_available": "{ID}：有可用更新 ({CURRENT} -> {LATEST})",
+      "update_unchecked": "{ID}：有更新的未審核程式碼（{CURRENT} -> {LATEST}）。更新方式：serpantinum plugin update {ID}",
+      "update_needs_yes": "已略過 {ID}：它要求新的權限。請在終端機中執行此指令，或加上 --yes。",
+      "update_skipped": "已略過 {ID}。",
+      "updated": "已將 {ID} 更新至 {VERSION}。",
+      "update_failed": "無法更新 {ID}：{ERROR}",
+      "valid": "有效的外掛：{ID} {VERSION}",
+      "invalid": "該外掛無效。",
+      "permission_granted": "已向 {ID} 授予 {PERM}。",
+      "permission_revoked": "已撤銷 {ID} 的 {PERM}。",
+      "unknown_permission": "{ID} 未要求「{PERM}」權限。",
+      "invalid_id": "「{ID}」不是有效的外掛 ID。請使用小寫字母、數字與連字號，例如 yourname.yourplugin。",
+      "template_missing": "缺少外掛範本：{DIR}",
+      "dir_exists": "目錄「{DIR}」已存在且不是空的。",
+      "created": "已在 {DIR} 中建立外掛 {ID}。",
+      "no_logs": "{ID} 還沒有記錄檔。",
+      "search_none": "找不到外掛。",
+      "col_installed": "已安裝",
+      "registry_stale": "無法重新整理市集，目前顯示上次儲存的清單。",
+      "registry_error": "無法載入市集：{ERROR}",
+      "label_contributes": "提供："
     }
   },
   "daemon": {
@@ -2933,13 +3168,13 @@
       "cmd_status": "檢查常駐服務的執行狀態",
       "options": "選項：",
       "opt_verbose": "啟用詳細記錄輸出",
+      "opt_vulkan": "使用 Vulkan 而非 OpenGL 繪製外殼",
       "opt_version": "顯示版本資訊並結束",
       "opt_help": "顯示此說明訊息並結束",
       "stopped": "Serpantinum 常駐程式已停止。",
       "status_running": "Serpantinum 常駐程式正在執行（PID: {PID}）。",
       "status_stopped": "Serpantinum 常駐程式未執行。",
-      "unknown_arg": "未知引數：{ARG}",
-      "opt_vulkan": "使用 Vulkan 而非 OpenGL 繪製外殼"
+      "unknown_arg": "未知引數：{ARG}"
     }
   },
   "installer": {
@@ -2958,12 +3193,12 @@
     "os": {
       "error_root": "錯誤：請勿直接使用 root/sudo 執行此指令稿。請以一般使用者身分執行。",
       "error_unsupported": "不支援的作業系統（{os}）。Selion 支援 Arch Linux、Fedora、Void Linux、Gentoo 及其衍生發行版。",
-      "error_unsupported_arch": "不支援的架構（{arch}）。Selion 預建背景服務需要 x86_64。",
-      "error_unsupported_libc": "不支援的 C 函式庫（{libc}）。Selion 需要基於 glibc 的 Linux 系統。",
       "error_not_found": "無法偵測作業系統。找不到 /etc/os-release。",
       "unknown_cpu": "未知的 CPU",
       "unknown_gpu": "未知 / 虛擬機器",
-      "default_os": "Arch Linux"
+      "default_os": "Arch Linux",
+      "error_unsupported_arch": "不支援的架構（{arch}）。Selion 預建背景服務需要 x86_64。",
+      "error_unsupported_libc": "不支援的 C 函式庫（{libc}）。Selion 需要基於 glibc 的 Linux 系統。"
     },
     "ui": {
       "user": "使用者：",
@@ -3048,10 +3283,6 @@
       "pkg_search_empty": "沒有符合篩選條件的套件",
       "pkg_badge_installed": "已安裝",
       "pkg_badge_missing": "將安裝",
-      "pkg_badge_unavailable": "無法使用",
-      "unavailable_on_distro": "未針對此作業系統封裝。",
-      "status_arch_only": "僅限 Arch",
-      "fast_mirrors_arch_only": "映像站排序與 Chaotic-AUR 為 Arch Linux 專用選項。",
       "pkg_summary": "共 {total} 個 · 已安裝 {installed} 個 · 待安裝 {missing} 個",
       "compositors_subtitle": "已選取 {count} 個",
       "compositors_hint": "按空白鍵或 Enter 切換 · 完成後按 Esc",
@@ -3102,6 +3333,11 @@
       "pkg_count_short": "{count} 個套件",
       "hint_fast_forward": "快轉",
       "preview_mode_switched": "預覽模式：{mode}",
+      "self_update_hint": "下次只需執行 serpantinum update，或在桌面提示更新就緒時重新啟動即可。",
+      "pkg_badge_unavailable": "無法使用",
+      "unavailable_on_distro": "未針對此作業系統封裝。",
+      "status_arch_only": "僅限 Arch",
+      "fast_mirrors_arch_only": "映像站排序與 Chaotic-AUR 為 Arch Linux 專用選項。",
       "menu_keyboard": "鍵盤配置與快捷鍵",
       "compositors_prompt": " 合成器設定 > ",
       "compositors_header": " 切換支援的合成器，然後選取完成 ",
@@ -3136,8 +3372,7 @@
       "hint_presets": "預設集",
       "hint_edit": "編輯",
       "hint_clear": "清除",
-      "hint_all": "切換全選",
-      "self_update_hint": "下次只需執行 serpantinum update，或在桌面提示更新就緒時重新啟動即可。"
+      "hint_all": "切換全選"
     },
     "steps": {
       "prepare": "準備遙測與環境",
@@ -3228,6 +3463,9 @@
       "checksum_failed": "核心服務下載的總和檢查碼驗證失敗，已略過。",
       "unsupported_arch": "預先建置的核心服務套件僅支援 x86_64 架構，已略過。"
     },
+    "wallpapers": {
+      "installing": "正在安裝桌布"
+    },
     "uninstall": {
       "stopping": "正在停止 Selion 及其服務...",
       "resetting": "正在將應用程式主題還原為系統預設...",
@@ -3246,9 +3484,6 @@
     "power": {
       "nvidia_sleep_setup": "正在設定 NVIDIA 暫停/休眠記憶體保留與睡眠掛鉤...",
       "hibernation_setup": "正在設定系統休眠與交換檔..."
-    },
-    "wallpapers": {
-      "installing": "正在安裝桌布"
     }
   },
   "datetime": {
@@ -3427,6 +3662,89 @@
     "numlock": "數字鎖定",
     "on": "開",
     "off": "關"
+  },
+  "plugins": {
+    "permissions": {
+      "media": {
+        "label": "媒體",
+        "desc": "讀取正在播放的內容並控制媒體播放器"
+      },
+      "audio": {
+        "label": "音訊",
+        "desc": "讀取與變更音量，檢視音訊裝置"
+      },
+      "system": {
+        "label": "系統資訊",
+        "desc": "讀取 CPU、記憶體、溫度、磁碟與電池狀態"
+      },
+      "network": {
+        "label": "網路",
+        "desc": "檢視網路狀態並發出網際網路請求"
+      },
+      "weather": {
+        "label": "天氣",
+        "desc": "讀取目前天氣"
+      },
+      "location": {
+        "label": "位置",
+        "desc": "讀取你的大致位置"
+      },
+      "compositor": {
+        "label": "視窗與工作區",
+        "desc": "檢視視窗與工作區並在它們之間切換"
+      },
+      "notifications": {
+        "label": "通知",
+        "desc": "讀取、清除與靜音通知"
+      },
+      "clipboard": {
+        "label": "剪貼簿",
+        "desc": "讀取剪貼簿歷史並複製文字"
+      },
+      "wallpaper": {
+        "label": "桌布",
+        "desc": "檢視並變更桌布"
+      },
+      "theme-control": {
+        "label": "主題控制",
+        "desc": "切換主題預設與 Matugen 色彩"
+      },
+      "power": {
+        "label": "電源操作",
+        "desc": "鎖定、暫停、重新啟動、關機與登出"
+      },
+      "shell-settings": {
+        "label": "Shell 設定",
+        "desc": "讀取並變更全域 shell 設定"
+      },
+      "ipc": {
+        "label": "Shell IPC",
+        "desc": "呼叫 shell 的其他 IPC 目標"
+      },
+      "exec": {
+        "label": "執行指令",
+        "desc": "以你的使用者權限執行任何程式"
+      },
+      "unknown": {
+        "label": "未知權限"
+      }
+    },
+    "error": {
+      "badArgument": "參數無效",
+      "core": "無法執行 serpantinum-core"
+    },
+    "problem": {
+      "badEntry": "已略過 {section} 中無效的第 {index} 項",
+      "idMismatch": "資訊清單中的 ID 與外掛資料夾不符",
+      "mainFailed": "主檔案載入失敗：{error}",
+      "manifestInvalid": "資訊清單無效",
+      "manifestMissing": "缺少資訊清單",
+      "newerApi": "需要較新版本的 Serpantinum",
+      "unknownContribution": "不支援的貢獻項目：{name}",
+      "copyFailed": "無法為即時重新載入準備外掛：{error}",
+      "revoked": "已從市集移除",
+      "partFailed": "{file} 載入失敗：{error}"
+    }
   },
   "translator": {
     "title": "翻譯工具",

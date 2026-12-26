@@ -4,6 +4,9 @@ import Quickshell.Io
 import "reusables"
 import "widgets"
 import "driftwm"
+import "plugins"
+import "notifications/weather"
+import "notifications/battery"
 
 ShellRoot {
     id: shellRoot
@@ -97,6 +100,12 @@ ShellRoot {
         Polkit {}
     }
     WellbeingLimitOverlay {}
+    LazyLoader {
+        active: PluginInstaller.popupOpen
+        PluginInstallPopup {}
+    }
+    PluginWindows {}
+    PluginIpc {}
     PopoutManager {}
 
     Loader {
@@ -160,7 +169,11 @@ ShellRoot {
         GovAlerts.refresh();
         AppTheming.ensureFresh();
         Updater.start();
+        PluginManager.start();
     }
 
-    Component.onDestruction: Config.flushOnExit()
+    Component.onDestruction: {
+        PluginManager.stop();
+        Config.flushOnExit();
+    }
 }

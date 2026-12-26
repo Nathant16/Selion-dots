@@ -525,7 +525,6 @@ GuideTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
 
                     SettingsRow {
                         rootObj: osdTabRoot.rootObj
@@ -536,24 +535,9 @@ GuideTab {
                         titlePixelSize: 12
                         wrapText: true
                         stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                         spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
                         Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             checked: osdTabRoot.showCapsLock
                             accentColor: ThemeBackend.mauve
@@ -571,7 +555,6 @@ GuideTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
 
                     SettingsRow {
                         rootObj: osdTabRoot.rootObj
@@ -582,24 +565,9 @@ GuideTab {
                         titlePixelSize: 12
                         wrapText: true
                         stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                         spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
                         Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             checked: osdTabRoot.showNumLock
                             accentColor: ThemeBackend.mauve
@@ -617,7 +585,6 @@ GuideTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
 
                     SettingsRow {
                         rootObj: osdTabRoot.rootObj
@@ -628,24 +595,9 @@ GuideTab {
                         titlePixelSize: 12
                         wrapText: true
                         stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                         spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
                         Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             checked: osdTabRoot.showAirplane
                             accentColor: ThemeBackend.mauve
@@ -663,7 +615,6 @@ GuideTab {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    baseColor: osdTabRoot.isVertical ? Qt.alpha(ThemeBackend.surface0, 0.18) : Qt.alpha(ThemeBackend.surface0, 0.4)
 
                     SettingsRow {
                         rootObj: osdTabRoot.rootObj
@@ -674,24 +625,9 @@ GuideTab {
                         titlePixelSize: 12
                         wrapText: true
                         stackBelowWidth: 0
-                        titleColor: osdTabRoot.isVertical ? ThemeBackend.subtext0 : ThemeBackend.text
-                        opacity: osdTabRoot.isVertical ? 0.6 : 1.0
-                        Behavior on opacity { NumberAnimation { duration: 250 } }
                         spacing: rootObj.s(10)
 
-                        Text {
-                            visible: osdTabRoot.isVertical
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            text: I18n.t("guide.common.unavailable", "Unavailable")
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            font.bold: true
-                            color: ThemeBackend.subtext0
-                        }
-
                         Toggle {
-                            visible: !osdTabRoot.isVertical
-                            enabled: !osdTabRoot.isVertical
                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                             checked: osdTabRoot.showKeyboardLayout
                             accentColor: ThemeBackend.mauve

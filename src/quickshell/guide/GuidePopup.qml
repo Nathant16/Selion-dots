@@ -835,6 +835,7 @@ Item {
         { id: "Power", key: "power", name: "Power", icon: "󰂄", file: "PowerTab.qml" },
         { id: "Fingerprint", key: "fingerprint", name: "Fingerprints", icon: "󰈷", file: "FingerprintTab.qml" },
         { id: "Idle", key: "idle", name: "Idle", icon: "󰒲", file: "IdleTab.qml" },
+        { id: "Plugins", key: "plugins", name: "Plugins", icon: "󰏗", file: "plugins/PluginsTab.qml" },
         { id: "About", key: "about", name: "About", icon: "󰋽", separatorBefore: true, file: "AboutTab.qml" }
     ]
 

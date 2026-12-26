@@ -14,11 +14,13 @@ GuideModal {
 
     property var preset: null
     property int remaining: 0
+    property var missing: []
 
     signal confirmed(var preset, bool dontShowAgain)
 
-    function openFor(p) {
+    function openFor(p, missingPlugins) {
         preset = p;
+        missing = Array.isArray(missingPlugins) ? missingPlugins : [];
         dontShowCheck.checked = false;
         remaining = 3;
         countdown.restart();
@@ -41,6 +43,16 @@ GuideModal {
         Layout.fillWidth: true
         text: I18n.t("guide.general.presets.confirm.desc", "Are you sure you want to apply this preset without saving your own settings first? It will override your existing settings, and you won't be able to recover them.")
         color: ThemeBackend.subtext0
+        font.family: ThemeBackend.fontFamily
+        font.pixelSize: confirmPopup.s(13)
+        wrapMode: Text.WordWrap
+    }
+
+    Text {
+        Layout.fillWidth: true
+        visible: confirmPopup.missing.length > 0
+        text: I18n.t("guide.general.presets.missing_plugins.before", { names: confirmPopup.missing.map(p => p.name).join(", ") })
+        color: ThemeBackend.peach
         font.family: ThemeBackend.fontFamily
         font.pixelSize: confirmPopup.s(13)
         wrapMode: Text.WordWrap
