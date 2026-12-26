@@ -1,3 +1,10 @@
+### 2.9.1.70
+
+- **Fix Missing/Truncated System Information in About Tab (`MarqueeText.qml`, `SystemInfo.qml`, `AboutTab.qml`)**:
+  - Removed the duplicate horizontal offset (`marqueeContainer.x = alignedX`) in `src/quickshell/reusables/display/MarqueeText.qml`, where right-aligned values inside `AboutTab` were shifted right both on `marqueeContainer` and on `mainText` (`horizontalAlignment: Text.AlignRight`), pushing short fields completely past `root.width` and clipping mid-length strings like `NVIDIA ...` down to `N`.
+  - Updated `src/quickshell/singletons/info/SystemInfo.qml` to invoke `df -P -B1 /` (preventing line wrapping on long root device paths), validate finite/non-NaN numeric parses, and fall back to `getent passwd` for the user login shell when `$SHELL` is unset.
+  - Wired `AboutTab.qml` to register/unregister `SystemInfo.registerUptime()` while visible so uptime refreshes live, and added `test_marquee_text_and_system_info_invariants` to `install/tests/bar_modules_qml_test.py`.
+
 ### 2.9.1.69
 
 - **Merge Upstream `v2.8.0` (`96d9f04f`) & Preserve Selion Architecture**:

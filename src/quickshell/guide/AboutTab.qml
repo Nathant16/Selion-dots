@@ -22,16 +22,25 @@ GuideTab {
         }
     }
 
-    function activateTab() {
-        if (typeof SystemInfo !== "undefined") {
-            SystemInfo.fetch();
-        }
-        if (typeof Updater !== "undefined") {
-            Updater.checkUpdate();
+    property bool _uptimeRegistered: false
+
+    function syncUptimeRegistration(shouldRun) {
+        if (shouldRun && !aboutTabRoot._uptimeRegistered) {
+            SystemInfo.registerUptime();
+            aboutTabRoot._uptimeRegistered = true;
+        } else if (!shouldRun && aboutTabRoot._uptimeRegistered) {
+            SystemInfo.unregisterUptime();
+            aboutTabRoot._uptimeRegistered = false;
         }
     }
 
+    function activateTab() {
+        SystemInfo.fetch();
+        Updater.checkUpdate();
+    }
+
     onVisibleChanged: {
+        syncUptimeRegistration(visible);
         if (visible) activateTab();
     }
 
@@ -67,7 +76,12 @@ GuideTab {
     }
 
     Component.onCompleted: {
+        syncUptimeRegistration(visible);
         if (visible) activateTab();
+    }
+
+    Component.onDestruction: {
+        syncUptimeRegistration(false);
     }
 
     GuideScrollView {

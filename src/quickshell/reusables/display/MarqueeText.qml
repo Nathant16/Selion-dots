@@ -25,12 +25,7 @@ Item {
     readonly property real scrollDistance: textWidth + marqueeSpacing
     readonly property bool canMarquee: active && visible && (textWidth > width) && (width > 0)
     readonly property bool isRunning: marqueeLoader.item ? marqueeLoader.item.running : false
-    readonly property real alignedX: root.horizontalAlignment === Text.AlignRight
-        ? Math.max(0, root.width - root.textWidth)
-        : (root.horizontalAlignment === Text.AlignHCenter
-            ? Math.max(0, Math.round((root.width - root.textWidth) / 2))
-            : 0)
-    readonly property real scrollX: root.canMarquee ? -Math.round(root.scrollProgress * root.scrollDistance) : root.alignedX
+    readonly property real scrollX: root.canMarquee ? -Math.round(root.scrollProgress * root.scrollDistance) : 0
 
     implicitWidth: textWidth
     implicitHeight: mainText.implicitHeight
@@ -55,7 +50,7 @@ Item {
         id: marqueeContainer
         width: !root.canMarquee && root.width > 0 ? root.width : textRow.width
         height: parent.height
-        x: root.canMarquee ? 0 : (root.textWidth > root.width && root.width > 0 ? 0 : root.alignedX)
+        x: 0
 
         Row {
             id: textRow

@@ -330,7 +330,9 @@ Item {
             "[ -z \"$gpu\" ] && gpu=\"Unknown GPU\"; " +
             "disk_mod=$(lsblk -d -n -o MODEL 2>/dev/null | grep -v '^$' | head -n1); " +
             "[ -z \"$disk_mod\" ] && disk_mod=\"Generic Drive\"; " +
-            "df_out=$(df -B1 / 2>/dev/null | awk 'NR==2 {print $2\"|\"$3\"|\"$5}'); " +
+            "df_out=$(df -P -B1 / 2>/dev/null | awk 'NR==2 {print $2\"|\"$3\"|\"$5}'); " +
+            "user_shell=\"${SHELL:-}\"; " +
+            "[ -z \"$user_shell\" ] && command -v getent >/dev/null 2>&1 && user_shell=$(getent passwd \"${USER:-$(id -un)}\" 2>/dev/null | cut -d: -f7); " +
             "has_battery=0; " +
             "for p in /sys/class/power_supply/*; do " +
                 "if [ -f \"$p/type\" ] && grep -qi 'Battery' \"$p/type\" 2>/dev/null; then " +
@@ -340,7 +342,7 @@ Item {
             "done; " +
             "bat_named=0; compgen -G '/sys/class/power_supply/BAT*' >/dev/null && bat_named=1; " +
             "has_backlight=0; compgen -G '/sys/class/backlight/*' >/dev/null && has_backlight=1; " +
-            "echo \"$gpu|$disk_mod|$df_out|$has_battery|$bat_named|$has_backlight\""
+            "echo \"$gpu|$disk_mod|$df_out|$has_battery|$bat_named|$has_backlight|$user_shell\""
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -350,9 +352,12 @@ Item {
                 if (p.length >= 6) {
                     root.gpuModel = p[0];
                     root.diskModel = p[1];
-                    root.diskTotalGb = parseFloat((parseInt(p[2]) / 1073741824).toFixed(1));
-                    root.diskUsedGb = parseFloat((parseInt(p[3]) / 1073741824).toFixed(1));
-                    root.diskPercent = parseInt(p[4].replace("%", ""));
+                    let totalBytes = parseFloat(p[2]);
+                    let usedBytes = parseFloat(p[3]);
+                    let pct = parseInt(String(p[4] || "").replace("%", ""), 10);
+                    if (isFinite(totalBytes) && totalBytes > 0) root.diskTotalGb = parseFloat((totalBytes / 1073741824).toFixed(1));
+                    if (isFinite(usedBytes) && usedBytes >= 0) root.diskUsedGb = parseFloat((usedBytes / 1073741824).toFixed(1));
+                    if (!isNaN(pct)) root.diskPercent = pct;
                     if (p[5] === "1") {
                         root.isDesktop = false;
                     }
@@ -361,6 +366,9 @@ Item {
                     }
                     if (p.length >= 8) {
                         root.hasBacklight = p[7] === "1";
+                    }
+                    if (p.length >= 9 && p[8] && (root.shell === "" || root.shell === "Unknown")) {
+                        root.shell = p[8];
                     }
                 }
             }

@@ -563,6 +563,21 @@ class TestBarModulesQml(unittest.TestCase):
         self.assertIn("target: profileDropdown", power_tab)
         self.assertIn("target: cpuFreqSwitch", power_tab)
 
+    def test_marquee_text_and_system_info_invariants(self):
+        marquee = (REUSABLES_DIR / "display" / "MarqueeText.qml").read_text(encoding="utf-8")
+        self.assertNotIn("alignedX", marquee)
+        self.assertIn("x: 0", marquee)
+
+        sysinfo = (
+            REPO_ROOT / "src" / "quickshell" / "singletons" / "info" / "SystemInfo.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("df -P -B1 /", sysinfo)
+        self.assertIn("getent passwd", sysinfo)
+
+        about_tab = (REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml").read_text(encoding="utf-8")
+        self.assertIn("SystemInfo.registerUptime()", about_tab)
+        self.assertIn("SystemInfo.unregisterUptime()", about_tab)
+
 
 if __name__ == "__main__":
     unittest.main()
