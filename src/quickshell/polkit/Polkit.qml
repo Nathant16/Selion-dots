@@ -10,7 +10,9 @@ Scope {
     id: polkitScope
 
     Dim {
+        id: polkitDim
         active: PolkitService.isActive
+        excludedScreen: polkitWindow.screen
         opacity: 0.55
         blockInput: true
         namespace: "serpantinum-polkit-dim"
@@ -23,6 +25,7 @@ Scope {
 
         WlrLayershell.namespace: "serpantinum-polkit"
         screen: _resolvedScreen
+        color: polkitDim.backdropColor
         overlayOpen: PolkitService.isActive
         visible: PolkitService.isActive
         exclusiveKeyboardFocus: true
@@ -45,7 +48,7 @@ Scope {
 
         readonly property string resolvedIconPath: {
             if (!PolkitService.flow || !PolkitService.flow.iconName) return "";
-            let p = Quickshell.iconPath(PolkitService.flow.iconName, true);
+            let p = Quickshell.iconPath(IconTheme.resolve(PolkitService.flow.iconName), true);
             return p ? String(p) : "";
         }
 

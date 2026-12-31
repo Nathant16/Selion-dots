@@ -105,20 +105,18 @@ get_all_children() {
 get_installed_version() {
     local version_file="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/version"
     local ver=""
-    if [ -f "$version_file" ]; then
-        ver=$(awk -F= '/^SERPANTINUM_VERSION=/{gsub(/["'\'' ]/, "", $2); print $2}' "$version_file")
+    if [ -n "$SERPANTINUM_DIR" ] && [ -f "$SERPANTINUM_DIR/version.txt" ]; then
+        ver=$(cat "$SERPANTINUM_DIR/version.txt" 2>/dev/null | xargs)
+    elif [ -f "$(dirname "$BIN_DIR")/version.txt" ]; then
+        ver=$(cat "$(dirname "$BIN_DIR")/version.txt" 2>/dev/null | xargs)
+    elif [ -n "$SERPANTINUM_DIR" ] && [ -f "$(dirname "$SERPANTINUM_DIR")/version.txt" ]; then
+        ver=$(cat "$(dirname "$SERPANTINUM_DIR")/version.txt" 2>/dev/null | xargs)
     fi
     if [ -z "$ver" ] && [ -n "$SERPANTINUM_VERSION" ]; then
         ver="$SERPANTINUM_VERSION"
     fi
-    if [ -z "$ver" ]; then
-        if [ -n "$SERPANTINUM_DIR" ] && [ -f "$SERPANTINUM_DIR/version.txt" ]; then
-            ver=$(cat "$SERPANTINUM_DIR/version.txt" 2>/dev/null | xargs)
-        elif [ -f "$(dirname "$BIN_DIR")/version.txt" ]; then
-            ver=$(cat "$(dirname "$BIN_DIR")/version.txt" 2>/dev/null | xargs)
-        elif [ -n "$SERPANTINUM_DIR" ] && [ -f "$(dirname "$SERPANTINUM_DIR")/version.txt" ]; then
-            ver=$(cat "$(dirname "$SERPANTINUM_DIR")/version.txt" 2>/dev/null | xargs)
-        fi
+    if [ -z "$ver" ] && [ -f "$version_file" ]; then
+        ver=$(awk -F= '/^SERPANTINUM_VERSION=/{gsub(/["'\'' ]/, "", $2); print $2}' "$version_file")
     fi
     if [ -z "$ver" ]; then
         ver="2.0.0"
@@ -399,6 +397,22 @@ if [ "$COMMAND" == "start" ]; then
         : > "$UPDATE_STATE_DIR/clean_stop"
     }
 
+    update_unproven() {
+        [ "$START_COUNTED" = true ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && within_crash_window
+    }
+
+    plugins_may_crash() {
+        local last
+        case "$QS_EXIT" in
+            132|133|134|135|136|139|255) ;;
+            *) return 1 ;;
+        esac
+        [ "$STOP_REQUESTED" = false ] && ! update_unproven && session_is_alive || return 1
+        last="$(jq -ce --argjson pid "$QS_PID" --argjson now "$(date +%s%3N)" \
+            'select(.pid == $pid and .safe == false and $now - .time < 60000) | .crashed = true' "$QS_RUN_DIR/plugin_start.json" 2>/dev/null)" || return 1
+        printf '%s' "$last" > "$QS_RUN_DIR/plugin_start.json"
+    }
+
     stopped_by_signal() {
         case "$1" in
             129|130|143) return 0 ;;
@@ -636,7 +650,7 @@ EOF
 
         [ "$STOP_REQUESTED" = true ] && break
 
-        if [ "$STOP_REQUESTED" = false ] && [ "$START_COUNTED" = true ] && [ -n "$BASE_DIR" ] && [ -f "$UPDATE_STATE_DIR/activation.json" ] && [ -f "$ENGINE_PY" ] && within_crash_window; then
+        if [ "$STOP_REQUESTED" = false ] && [ -n "$BASE_DIR" ] && [ -f "$ENGINE_PY" ] && update_unproven; then
             sleep "${SERPANTINUM_UPDATE_SESSION_GRACE:-2}" &
             wait $!
             if stopped_by_signal "$QS_EXIT" || ! session_is_alive; then
@@ -649,6 +663,12 @@ EOF
             fi
         fi
 
+        plugins_crashed=false
+        if plugins_may_crash; then
+            plugins_crashed=true
+            kill -KILL -- "-$QS_PID" 2>/dev/null || true
+        fi
+
         now_ts="$(date +%s)"
         elapsed=$(( now_ts - QS_START_TIME ))
         stable_window="${SERPANTINUM_CRASH_STABLE_WINDOW:-30}"
@@ -659,7 +679,7 @@ EOF
         if [ "$elapsed" -ge "$stable_window" ]; then
             crash_restarts=0
             crash_window_start=0
-        else
+        elif [ "$plugins_crashed" = false ]; then
             if [ "$crash_window_start" -eq 0 ] || [ $(( now_ts - crash_window_start )) -gt "$retry_window" ]; then
                 crash_window_start="$now_ts"
                 crash_restarts=1
@@ -671,8 +691,10 @@ EOF
             fi
         fi
 
-        sleep "$restart_delay" &
-        wait $! 2>/dev/null || true
+        if [ "$plugins_crashed" = false ]; then
+            sleep "$restart_delay" &
+            wait $! 2>/dev/null || true
+        fi
 
         [ "$STOP_REQUESTED" = false ] && session_is_alive || break
 

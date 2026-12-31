@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../reusables"
+import "../plugins"
 
 WallpaperTabState {
     id: wallpaperTabRoot
@@ -31,5 +32,7 @@ WallpaperTabState {
         TransitionModeRow { tab: wallpaperTabRoot }
 
         TransitionEffectsSection { tab: wallpaperTabRoot }
+
+        PluginCards { page: "wallpapers"; tab: wallpaperTabRoot }
     }
 }

@@ -852,7 +852,7 @@ Item {
                                                     mipmap: true
                                                     sourceSize: AppMatcher.iconSourceSize(Math.max(width, height) > 0 ? Math.max(width, height) : root.s(32), Screen.devicePixelRatio)
                                                     fillMode: Image.PreserveAspectFit
-                                                    visible: groupWrapper.customType === "default" && status === Image.Ready && source !== "" && !AppMatcher.iconMissing(source)
+                                                    visible: groupWrapper.customType === "default" && status === Image.Ready && source !== "" && !AppMatcher.iconMissing(groupHeaderIcon)
                                                 }
 
                                                 Text {

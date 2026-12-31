@@ -74,9 +74,9 @@
    - Для `sway`, `niri`, `mango`, `umbriel` и `driftwm` настроены секции мыши (`input type:pointer`, `mouse`, `mouse_accel_*`, `[input.mouse]`) и явная нулевая скорость для тачпадов с профилем `flat` и ускорением `0`/`0.0` (как эталон в Hyprland: `sensitivity = 0`, `accel_profile = "flat"`), чтобы внешние мыши не оставались на дефолтном `adaptive`-ускорении libinput.
    - Добавлена идемпотентная миграция `src/scripts/update/migrations/0002-sync-pointer-speed.sh` (`# scope: user`) с резервным копированием (`backup_file`) и сохранением пользовательских переопределений.
 
-### 2.4. Локализация (23 языка)
+### 2.4. Локализация (26 языков)
 - **Канонический эталон**: `src/assets/languages/en.json`.
-- **Все 23 локали**: `ar, az, bg, de, en, es, fa, fr, hi, hy, id, it, ja, ko, nl, pl, pt, ru, tr, ua, vi, zh, zh_tw`.
+- **Все 26 локалей**: `ar, az, bg, bn, de, en, es, fa, fr, hi, hr, hy, id, it, ja, ko, nl, pl, pt, ru, sr, tr, ua, vi, zh, zh_tw`.
 - **Правила строгого паритета**:
   - В каждом языковом файле содержится **ровно 100% совпадающий набор ключей** в идентичном иерархическом порядке.
   - Удалены устаревшие неиспользуемые ключи (dead keys): `guide.autostart.*`, `guide.weather.quiet.*`, `widgets.presets.*.desc`.
@@ -125,7 +125,10 @@ git merge upstream/master
    - Никогда не перезаписывайте пользовательские конфиги мониторов (`default/monitors.lua`, `default/monitors`, `default/monitors.kdl`, `default/monitors.conf`, `config/monitors.toml` и блоки `[[outputs]]` в `driftwm/config.toml`) при обновлении (`current`, `legacy` и не-reinstall прогонах).
    - После каждого обновления не-reinstall прогоны `deploy_package` и пользовательская миграция `0001-repair-monitor-layout.sh` выполняют `monitor_manager.py repair [--apply]` для исправления перекрывающихся экранов и синхронизации активных режимов.
 5. **`src/assets/languages/*.json`**:
-   Если апстрим добавил новые ключи (например, в `en.json`), запустите валидатор ключей (см. раздел 4). Убедитесь, что новые ключи добавлены во все файлы локализации.
+   Если апстрим добавил новые ключи (например, в `en.json`), запустите валидатор ключей (см. раздел 4). Убедитесь, что новые ключи добавлены во все 26 файлов локализации, а ключи удалённых подсистем (`whatsnew.*`, мёртвые ключи) исключены.
+6. **Исключения и пограничные импорты при слиянии (включая `v2.8.1`–`v2.8.3+` / `9d846198`)**:
+   - Удаляйте/не принимайте обратно апстримные деревья `packaging/`, `services/presets-worker/`, `docs/telemetry.md`, `src/quickshell/whatsnew/`, `WhatsNew.qml`, `compositors/sway/configDir/output`, а также вызовы `CommunityPresets` в `PluginManager.qml`/`WelcomeTab.qml` и `DailyPing` в `GeneralTab.qml`.
+   - Сохраняйте `import Quickshell` в `src/quickshell/bar/BarLayout.qml` (для `ScriptModel`) и `import "../../"` в `src/quickshell/guide/wellbeing/WellbeingDailyView.qml`, а также безопасный fallback `liveFileReader.onLoadFailed` в `WellbeingState.qml` (не выставлять `loadFailed = true` при отсутствии `focustime_state.json`, если работает `runStatsPoller()`). Защищено тестом `test_v283_upstream_merge_invariants` в `install/tests/bar_modules_qml_test.py`.
 
 ---
 

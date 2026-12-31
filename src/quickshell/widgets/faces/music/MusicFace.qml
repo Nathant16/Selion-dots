@@ -249,7 +249,7 @@ Item {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    text: root.isMediaActive ? (MprisController.trackTitle || "Unknown Track") : I18n.t("music.nothing_playing")
+                    text: root.isMediaActive ? (MprisController.trackTitle || I18n.t("music.unknown_track", "Unknown track")) : I18n.t("music.nothing_playing")
                     color: ThemeBackend.text
                     font.family: ThemeBackend.fontFamily
                     font.weight: Font.Black
@@ -264,7 +264,7 @@ Item {
                     anchors.topMargin: Math.max(1, root.dynSpacing * 0.2)
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    text: root.isMediaActive ? (MprisController.trackArtist || "Unknown Artist") : ""
+                    text: root.isMediaActive ? (MprisController.trackArtist || I18n.t("music.unknown_artist", "Unknown artist")) : ""
                     font.family: ThemeBackend.fontFamily
                     font.weight: Font.Medium
                     font.pixelSize: root.subSize

@@ -53,6 +53,7 @@
       "notifications_main": "Notifikasi",
       "notifications_styles": "Gaya",
       "plugins": "Plugin",
+      "plugins_installed": "Terpasang",
       "bar_side_modules": "Modul samping",
       "fingerprint": "Sidik jari",
       "power": "Daya",
@@ -273,6 +274,10 @@
       "by_author": "oleh @{author}",
       "about": "Tentang",
       "start_tutorial": "Mulai tutorial",
+      "plugins": {
+        "title": "Coba plugin komunitas",
+        "desc": "Tambahkan modul bar, widget, dan lainnya buatan orang lain"
+      },
       "hold_for_tutorial": "Tahan untuk tutorial"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Tindakan cepat",
         "desc": "Aktifkan hamparan tindakan cepat mengambang"
       },
+      "quickactions_fullscreen": {
+        "title": "Bebaskan tepi saat layar penuh",
+        "desc": "Jangan buka tindakan cepat dari tepi layar saat ada jendela layar penuh"
+      },
+      "separatewindow": {
+        "title": "Buka pengaturan di jendela terpisah",
+        "desc": "Buka pengaturan sebagai jendela aplikasi biasa yang dapat diubah ukurannya, bukan panel di dalam shell"
+      },
       "daily_ping": {
         "title": "Ping harian",
         "desc": "Kirim satu permintaan kosong per hari untuk menghitung pengguna aktif. Tidak ada data yang dilampirkan"
@@ -318,7 +331,6 @@
         "latitude": "Garis Lintang",
         "longitude": "Garis Bujur",
         "apply": "Terapkan",
-        "autodetect": "Deteksi otomatis",
         "auto_detect": "Deteksi otomatis"
       },
       "weatherinterval": {
@@ -1351,7 +1363,7 @@
         "overall_limit": "Batas harian keseluruhan",
         "off": "Mati",
         "app_limits": "Batas penggunaan aplikasi",
-        "app_limits_desc": "Tetapkan batas harian maksimum per aplikasi",
+        "app_limits_desc": "Tampilkan layar jeda saat penggunaan harian aplikasi mencapai batasnya",
         "excluded_apps": "Aplikasi yang dikecualikan",
         "excluded_apps_desc": "Kecualikan aplikasi dari pelacakan keseluruhan ke depan",
         "overall_limit_desc": "Beri tahu saya saat total waktu layar mencapai batas ini",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Tidak ada aplikasi yang cocok",
         "picker_apply": "Terapkan",
         "picker_cancel": "Batal",
+        "picker_limit_title": "Tambah batas aplikasi",
+        "picker_exclude_title": "Kecualikan aplikasi",
+        "removed_limit": "Batas untuk {app} dihapus",
+        "removed_excluded": "Pelacakan untuk {app} dipulihkan",
+        "undo": "Urungkan",
         "add_app": "Tambah aplikasi"
       },
       "day": "Hari",
       "week": "Minggu",
-      "less_than_prev": "{time} lebih sedikit dari hari sebelumnya",
-      "more_than_prev": "{time} lebih banyak dari hari sebelumnya",
-      "same_as_prev": "Sama seperti hari sebelumnya",
       "limit_progress": "{used} dari batas harian {limit}",
       "limit_reached": "Batas harian {limit} tercapai",
       "peak_hour": "Jam sibuk",
@@ -1383,6 +1397,14 @@
         "title": "Batas harian tercapai",
         "hold": "Tahan untuk melanjutkan"
       },
+      "unit_min": " mnt",
+      "load_error": "Tidak dapat memuat data waktu layar",
+      "retry": "Coba lagi",
+      "empty_day_hint": "Aktivitas akan muncul di sini setelah waktu layar tercatat untuk hari ini",
+      "empty_week_hint": "Tidak ada waktu layar yang tercatat untuk minggu ini",
+      "app_limit": "Batas harian",
+      "app_limit_desc": "Tampilkan layar jeda saat penggunaan harian aplikasi ini mencapai batas",
+      "app_excluded_note": "Dikecualikan dari pelacakan",
       "same_time": "Waktu yang sama",
       "screen_time": "Waktu layar"
     },
@@ -1581,6 +1603,10 @@
         "title": "Folder tangkapan layar",
         "desc": "Folder tempat tangkapan layar disimpan",
         "select_dir": "Pilih direktori..."
+      },
+      "subfolder": {
+        "title": "Subfolder bertanggal",
+        "desc": "Pola tanggal seperti %Y-%m atau %Y/%m-%d. Kosongkan untuk menonaktifkan"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Tidak memuat plugin apa pun, berguna saat shell bermasalah",
         "env_notice": "Mode aman aktif melalui SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Semua plugin dijeda",
-        "reenable": "Aktifkan kembali"
+        "reenable": "Aktifkan kembali",
+        "crash_notice": "Shell mogok dua kali berturut-turut, jadi plugin dimatikan sampai Anda menyalakannya atau memulai ulang shell"
       },
       "problems": "Masalah",
       "revoked_notice": "Tidak dimuat, plugin ini telah dicabut",
@@ -1735,8 +1762,16 @@
         "popups": "Popup",
         "launcher": "Penyedia peluncur",
         "quickActions": "Aksi cepat",
+        "settingsTabs": "Tab pengaturan",
+        "settingsCards": "Kartu pengaturan",
         "menuItems": "Item menu",
+        "additions": "Tambahan pada jendela",
         "ipc": "Metode IPC"
+      },
+      "additions": {
+        "title": "Di jendela shell",
+        "desc": "Matikan yang tidak ingin Anda lihat",
+        "desktop_menu": "Menu desktop"
       },
       "managed_nix": "Dikelola oleh Nix",
       "live_reload": "Muat ulang langsung",
@@ -1744,7 +1779,8 @@
         "checked": "Diperiksa",
         "local": "Lokal",
         "unchecked": "Belum diperiksa",
-        "revoked": "Dicabut"
+        "revoked": "Dicabut",
+        "disabled": "Nonaktif"
       },
       "popup": {
         "title": "Pasang plugin ini?",
@@ -1763,6 +1799,11 @@
         "updated": "Plugin diperbarui",
         "updated_many": "Semua plugin diperbarui",
         "reloading": "Memuat ulang shell..."
+      },
+      "programs": {
+        "title": "Program yang digunakan",
+        "missing": "tidak terpasang",
+        "optional": "opsional"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Mencari lirik...",
     "no_lyrics": "Lirik tidak ditemukan",
     "select_local_file": "Pilih berkas lokal",
-    "lyrics": "Lirik"
+    "lyrics": "Lirik",
+    "unknown_track": "Lagu tidak dikenal",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Menggunakan baterai",
       "left_time": "Tersisa {hours}j {mins}m",
       "until_full": "hingga penuh",
-      "remaining": "tersisa"
+      "remaining": "tersisa",
+      "not_found": "Baterai tidak ditemukan"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2504,7 +2549,10 @@
       "outputs": "Output",
       "inputs": "Input",
       "streams": "Aliran"
-    }
+    },
+    "unknown_device": "Perangkat tidak dikenal",
+    "unknown_app": "Aplikasi tidak dikenal",
+    "audio_stream": "Aliran audio"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Mati"
   },
   "plugins": {
+    "addition_failed": "{name} tidak dapat dimuat",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Kontrol tema",
-        "desc": "Beralih preset tema dan warna Matugen"
+        "desc": "Beralih preset tema, warna Matugen, dan ikon shell"
       },
       "power": {
         "label": "Aksi daya",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Izin tidak dikenal"
+      },
+      "brightness": {
+        "label": "Kecerahan",
+        "desc": "Melihat dan mengubah kecerahan layar"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Kontribusi tidak didukung: {name}",
       "copyFailed": "Plugin tidak dapat disiapkan untuk pemuatan ulang langsung: {error}",
       "revoked": "Dihapus dari pasar",
-      "partFailed": "{file} gagal dimuat: {error}"
+      "partFailed": "{file} gagal dimuat: {error}",
+      "programMissing": "{name} tidak terpasang"
     }
   },
   "translator": {

@@ -35,7 +35,7 @@ SettingsBlob {
 
         ClickButton {
             implicitHeight: rootObj.s(32)
-            buttonText: I18n.t("guide.general.location.autodetect", "Auto-detect")
+            buttonText: I18n.t("guide.general.location.auto_detect", "Auto-detect")
             buttonIcon: "󰢹"
             accentColor: ThemeBackend.surface0
             textColor: ThemeBackend.text

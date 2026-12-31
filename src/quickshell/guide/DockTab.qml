@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import "../"
 import "../reusables"
 import "../reusables/guide"
+import "plugins"
 
 GuideTab {
     id: dockTabRoot
@@ -319,7 +320,7 @@ GuideTab {
                                                 sourceSize: AppMatcher.iconSourceSize(dockTabRoot.rootObj.s(24), Screen.devicePixelRatio)
                                                 property bool failedLoad: false
 
-                                                visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+                                                visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(appCardIcon)
 
                                                 source: {
                                                     let ic = modelData.icon || "";
@@ -975,5 +976,7 @@ GuideTab {
                     }
                 }
             }
+
+            PluginCards { page: "dock"; tab: dockTabRoot }
         }
     }

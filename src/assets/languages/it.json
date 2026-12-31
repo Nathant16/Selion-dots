@@ -53,6 +53,7 @@
       "notifications_main": "Notifiche",
       "notifications_styles": "Stili",
       "plugins": "Plugin",
+      "plugins_installed": "Installati",
       "bar_side_modules": "Moduli laterali",
       "fingerprint": "Impronte digitali",
       "power": "Alimentazione",
@@ -273,6 +274,10 @@
       "by_author": "fatto da @{author}",
       "about": "Informazioni",
       "start_tutorial": "Avvia tutorial",
+      "plugins": {
+        "title": "Prova i plugin della community",
+        "desc": "Aggiungi moduli della barra, widget e altro creati da altre persone"
+      },
       "hold_for_tutorial": "Tieni premuto per il tutorial"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Azioni rapide",
         "desc": "Attiva il pannello fluttuante per le azioni rapide"
       },
+      "quickactions_fullscreen": {
+        "title": "Libera i bordi a schermo intero",
+        "desc": "Non aprire le azioni rapide dai bordi dello schermo mentre una finestra è a schermo intero"
+      },
+      "separatewindow": {
+        "title": "Apri le impostazioni in una finestra separata",
+        "desc": "Apri le impostazioni come una normale finestra ridimensionabile invece di un pannello nella shell"
+      },
       "daily_ping": {
         "title": "Ping giornaliero",
         "desc": "Invia una richiesta vuota al giorno per contare gli utenti attivi. Nessun dato allegato"
@@ -318,8 +331,7 @@
         "latitude": "Latitudine",
         "longitude": "Longitudine",
         "apply": "Applica",
-        "autodetect": "Auto-Rileva",
-        "auto_detect": "Auto-Rileva"
+        "auto_detect": "Rileva"
       },
       "weatherinterval": {
         "title": "Frequenza di aggiornamento meteo",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Limite giornaliero generale",
         "off": "Disattivato",
         "app_limits": "Limiti utilizzo app",
-        "app_limits_desc": "Imposta il tempo di utilizzo massimo per applicazione",
+        "app_limits_desc": "Mostra una schermata di pausa quando l'utilizzo giornaliero di un'app raggiunge il suo limite",
         "excluded_apps": "App escluse",
         "excluded_apps_desc": "Escludi le app dal tracciamento complessivo da ora in poi",
         "overall_limit_desc": "Avvisami quando il tempo totale di utilizzo raggiunge questo valore",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Nessuna app corrispondente",
         "picker_apply": "Applica",
         "picker_cancel": "Annulla",
+        "picker_limit_title": "Aggiungi limite app",
+        "picker_exclude_title": "Escludi app",
+        "removed_limit": "Limite rimosso per {app}",
+        "removed_excluded": "Monitoraggio ripristinato per {app}",
+        "undo": "Annulla",
         "add_app": "Aggiungi app"
       },
       "day": "Giorno",
       "week": "Settimana",
-      "less_than_prev": "{time} in meno rispetto al giorno precedente",
-      "more_than_prev": "{time} in più rispetto al giorno precedente",
-      "same_as_prev": "Uguale al giorno precedente",
       "limit_progress": "{used} su {limit} di limite giornaliero",
       "limit_reached": "Limite giornaliero di {limit} raggiunto",
       "peak_hour": "Ora di picco",
@@ -1383,6 +1397,14 @@
         "title": "Limite giornaliero raggiunto",
         "hold": "Tieni premuto per continuare"
       },
+      "unit_min": " min",
+      "load_error": "Impossibile caricare i dati del tempo di utilizzo",
+      "retry": "Riprova",
+      "empty_day_hint": "Le attività appariranno qui quando verrà registrato tempo di utilizzo per questo giorno",
+      "empty_week_hint": "Nessun tempo di utilizzo registrato per questa settimana",
+      "app_limit": "Limite giornaliero",
+      "app_limit_desc": "Mostra una schermata di pausa quando l'utilizzo giornaliero di questa app raggiunge il limite",
+      "app_excluded_note": "Esclusa dal monitoraggio",
       "same_time": "Stessa ora",
       "screen_time": "Tempo di utilizzo"
     },
@@ -1581,6 +1603,10 @@
         "title": "Cartella degli screenshot",
         "desc": "Cartella in cui vengono salvati gli screenshot",
         "select_dir": "Seleziona cartella..."
+      },
+      "subfolder": {
+        "title": "Sottocartelle per data",
+        "desc": "Modello di data come %Y-%m o %Y/%m-%d. Lascia vuoto per disattivare"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Non carica alcun plugin, utile quando la shell si comporta male",
         "env_notice": "La modalità sicura è attiva tramite SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tutti i plugin sono in pausa",
-        "reenable": "Riattiva"
+        "reenable": "Riattiva",
+        "crash_notice": "La shell si è bloccata due volte di seguito, quindi i plugin restano disattivati finché non li riattivi o riavvii la shell"
       },
       "problems": "Problemi",
       "revoked_notice": "Non caricato, questo plugin è stato revocato",
@@ -1735,8 +1762,16 @@
         "popups": "Popup",
         "launcher": "Provider del launcher",
         "quickActions": "Azioni rapide",
+        "settingsTabs": "Schede delle impostazioni",
+        "settingsCards": "Riquadri delle impostazioni",
         "menuItems": "Voci di menu",
+        "additions": "Aggiunte alle finestre",
         "ipc": "Metodi IPC"
+      },
+      "additions": {
+        "title": "Nelle finestre della shell",
+        "desc": "Disattiva quelle che non vuoi vedere",
+        "desktop_menu": "Menu del desktop"
       },
       "managed_nix": "Gestito da Nix",
       "live_reload": "Ricarica dal vivo",
@@ -1744,7 +1779,8 @@
         "checked": "Controllato",
         "local": "Locale",
         "unchecked": "Non controllato",
-        "revoked": "Revocato"
+        "revoked": "Revocato",
+        "disabled": "Disabilitato"
       },
       "popup": {
         "title": "Installare questo plugin?",
@@ -1763,6 +1799,11 @@
         "updated": "Plugin aggiornato",
         "updated_many": "Plugin aggiornati",
         "reloading": "Ricaricamento della shell..."
+      },
+      "programs": {
+        "title": "Programmi che usa",
+        "missing": "non installato",
+        "optional": "facoltativo"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Ricerca testo...",
     "no_lyrics": "Nessun testo trovato",
     "select_local_file": "Seleziona un file locale",
-    "lyrics": "Testo"
+    "lyrics": "Testo",
+    "unknown_track": "Brano sconosciuto",
+    "bluetooth_audio": "Audio Bluetooth",
+    "usb_audio": "Audio USB"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "In scaricamento",
       "left_time": "{hours}h {mins}m rimasti",
       "until_full": "alla carica completa",
-      "remaining": "rimanenti"
+      "remaining": "rimanenti",
+      "not_found": "Nessuna batteria trovata"
     },
     "actions": {
       "system_name": "Sistema",
@@ -2504,7 +2549,10 @@
       "outputs": "Uscite",
       "inputs": "Ingressi",
       "streams": "Flussi"
-    }
+    },
+    "unknown_device": "Dispositivo sconosciuto",
+    "unknown_app": "App sconosciuta",
+    "audio_stream": "Flusso audio"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Disattivo"
   },
   "plugins": {
+    "addition_failed": "Impossibile caricare {name}",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Controllo del tema",
-        "desc": "Cambia i preset del tema e i colori Matugen"
+        "desc": "Cambia i preset del tema, i colori Matugen e le icone della shell"
       },
       "power": {
         "label": "Azioni di alimentazione",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Permesso sconosciuto"
+      },
+      "brightness": {
+        "label": "Luminosità",
+        "desc": "Vedere e cambiare la luminosità dello schermo"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Contributo non supportato: {name}",
       "copyFailed": "Impossibile preparare il plugin per il ricaricamento dal vivo: {error}",
       "revoked": "Rimosso dal marketplace",
-      "partFailed": "Impossibile caricare {file}: {error}"
+      "partFailed": "Impossibile caricare {file}: {error}",
+      "programMissing": "{name} non è installato"
     }
   },
   "translator": {

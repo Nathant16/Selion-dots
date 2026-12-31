@@ -53,6 +53,7 @@
       "notifications_main": "알림",
       "notifications_styles": "스타일",
       "plugins": "플러그인",
+      "plugins_installed": "설치됨",
       "bar_side_modules": "사이드 모듈",
       "fingerprint": "지문",
       "power": "전원",
@@ -273,6 +274,10 @@
       "by_author": "@{author} 제작",
       "about": "정보",
       "start_tutorial": "튜토리얼 시작",
+      "plugins": {
+        "title": "커뮤니티 플러그인 사용해 보기",
+        "desc": "다른 사람이 만든 바 모듈, 위젯 등을 추가하세요"
+      },
       "hold_for_tutorial": "길게 눌러 튜토리얼 보기"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "퀵액션",
         "desc": "떠 있는 퀵액션 오버레이를 활성화합니다"
       },
+      "quickactions_fullscreen": {
+        "title": "전체 화면에서 가장자리 비우기",
+        "desc": "창이 전체 화면일 때 화면 가장자리에서 퀵액션을 열지 않습니다"
+      },
+      "separatewindow": {
+        "title": "설정을 별도 창으로 열기",
+        "desc": "셸 내부 패널 대신 크기 조절이 가능한 일반 앱 창으로 설정을 엽니다"
+      },
       "daily_ping": {
         "title": "일일 핑",
         "desc": "활성 사용자 수를 세기 위해 하루에 한 번 빈 요청을 보냅니다. 어떤 데이터도 포함되지 않습니다"
@@ -318,7 +331,6 @@
         "latitude": "위도",
         "longitude": "경도",
         "apply": "적용",
-        "autodetect": "자동 감지",
         "auto_detect": "자동 감지"
       },
       "weatherinterval": {
@@ -1351,7 +1363,7 @@
         "overall_limit": "전체 일일 한도",
         "off": "끔",
         "app_limits": "앱 사용 한도",
-        "app_limits_desc": "애플리케이션별 일일 최대 사용 시간을 설정합니다",
+        "app_limits_desc": "앱의 일일 사용 시간이 제한에 도달하면 일시 정지 오버레이를 표시합니다",
         "excluded_apps": "제외된 앱",
         "excluded_apps_desc": "앞으로 전체 사용량 집계에서 제외할 앱을 지정합니다",
         "overall_limit_desc": "총 화면 시간이 이 값에 도달하면 알림",
@@ -1361,13 +1373,15 @@
         "picker_empty": "일치하는 앱이 없습니다",
         "picker_apply": "적용",
         "picker_cancel": "취소",
+        "picker_limit_title": "앱 제한 추가",
+        "picker_exclude_title": "앱 제외",
+        "removed_limit": "{app}의 제한을 제거했습니다",
+        "removed_excluded": "{app}의 추적을 복원했습니다",
+        "undo": "실행 취소",
         "add_app": "앱 추가"
       },
       "day": "일",
       "week": "주",
-      "less_than_prev": "전날보다 {time} 적음",
-      "more_than_prev": "전날보다 {time} 많음",
-      "same_as_prev": "전날과 동일",
       "limit_progress": "일일 한도 {limit} 중 {used}",
       "limit_reached": "일일 한도({limit})에 도달함",
       "peak_hour": "최다 사용 시간",
@@ -1383,6 +1397,14 @@
         "title": "일일 한도 도달",
         "hold": "길게 눌러 계속"
       },
+      "unit_min": "분",
+      "load_error": "스크린 타임 데이터를 불러올 수 없습니다",
+      "retry": "다시 시도",
+      "empty_day_hint": "이 날짜의 스크린 타임이 기록되면 여기에 활동이 표시됩니다",
+      "empty_week_hint": "이번 주에 기록된 스크린 타임이 없습니다",
+      "app_limit": "일일 제한",
+      "app_limit_desc": "이 앱의 일일 사용 시간이 제한에 도달하면 일시 정지 오버레이를 표시합니다",
+      "app_excluded_note": "추적에서 제외됨",
       "same_time": "동일",
       "screen_time": "화면 시간"
     },
@@ -1581,6 +1603,10 @@
         "title": "스크린샷 폴더",
         "desc": "스크린샷이 저장되는 폴더",
         "select_dir": "디렉터리 선택..."
+      },
+      "subfolder": {
+        "title": "날짜별 하위 폴더",
+        "desc": "%Y-%m 또는 %Y/%m-%d 같은 날짜 패턴. 비워 두면 꺼집니다"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "플러그인을 불러오지 않습니다. 셸이 제대로 동작하지 않을 때 유용합니다",
         "env_notice": "SERPANTINUM_NO_PLUGINS=1로 안전 모드가 활성화됨",
         "paused_notice": "모든 플러그인이 일시 중지됨",
-        "reenable": "다시 활성화"
+        "reenable": "다시 활성화",
+        "crash_notice": "셸이 연속으로 두 번 비정상 종료되어 플러그인을 껐습니다. 다시 켜거나 셸을 재시작할 때까지 꺼진 상태로 유지됩니다"
       },
       "problems": "문제",
       "revoked_notice": "불러오지 않음, 이 플러그인은 철회되었습니다",
@@ -1735,8 +1762,16 @@
         "popups": "팝업",
         "launcher": "런처 제공자",
         "quickActions": "빠른 동작",
+        "settingsTabs": "설정 탭",
+        "settingsCards": "설정 카드",
         "menuItems": "메뉴 항목",
+        "additions": "창에 추가되는 항목",
         "ipc": "IPC 메서드"
+      },
+      "additions": {
+        "title": "셸 창 안",
+        "desc": "보고 싶지 않은 항목을 끄세요",
+        "desktop_menu": "바탕 화면 메뉴"
       },
       "managed_nix": "Nix로 관리됨",
       "live_reload": "실시간 새로고침",
@@ -1744,7 +1779,8 @@
         "checked": "확인됨",
         "local": "로컬",
         "unchecked": "미확인",
-        "revoked": "철회됨"
+        "revoked": "철회됨",
+        "disabled": "사용 안 함"
       },
       "popup": {
         "title": "이 플러그인을 설치할까요?",
@@ -1763,6 +1799,11 @@
         "updated": "플러그인이 업데이트됨",
         "updated_many": "플러그인들이 업데이트됨",
         "reloading": "셸 다시 불러오는 중..."
+      },
+      "programs": {
+        "title": "사용하는 프로그램",
+        "missing": "설치되지 않음",
+        "optional": "선택 사항"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "가사 검색 중...",
     "no_lyrics": "가사를 찾을 수 없음",
     "select_local_file": "로컬 파일 선택",
-    "lyrics": "가사"
+    "lyrics": "가사",
+    "unknown_track": "알 수 없는 트랙",
+    "bluetooth_audio": "블루투스 오디오",
+    "usb_audio": "USB 오디오"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "방전 중",
       "left_time": "{hours}시간 {mins}분 남음",
       "until_full": "완충까지",
-      "remaining": "남음"
+      "remaining": "남음",
+      "not_found": "배터리를 찾을 수 없음"
     },
     "actions": {
       "system_name": "시스템",
@@ -2504,7 +2549,10 @@
       "outputs": "출력",
       "inputs": "입력",
       "streams": "스트림"
-    }
+    },
+    "unknown_device": "알 수 없는 장치",
+    "unknown_app": "알 수 없는 앱",
+    "audio_stream": "오디오 스트림"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "꺼짐"
   },
   "plugins": {
+    "addition_failed": "{name}을(를) 불러올 수 없습니다",
     "permissions": {
       "media": {
         "label": "미디어",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "테마 제어",
-        "desc": "테마 프리셋과 Matugen 색상을 전환"
+        "desc": "테마 프리셋, Matugen 색상, 셸 아이콘을 전환"
       },
       "power": {
         "label": "전원 동작",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "알 수 없는 권한"
+      },
+      "brightness": {
+        "label": "밝기",
+        "desc": "화면 밝기 확인 및 변경"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "지원되지 않는 기여 항목: {name}",
       "copyFailed": "실시간 다시 불러오기를 위해 플러그인을 준비할 수 없습니다: {error}",
       "revoked": "마켓플레이스에서 제거됨",
-      "partFailed": "{file}을(를) 불러오지 못했습니다: {error}"
+      "partFailed": "{file}을(를) 불러오지 못했습니다: {error}",
+      "programMissing": "{name}이(가) 설치되어 있지 않습니다"
     }
   },
   "translator": {

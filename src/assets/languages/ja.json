@@ -53,6 +53,7 @@
       "notifications_main": "通知",
       "notifications_styles": "スタイル",
       "plugins": "プラグイン",
+      "plugins_installed": "インストール済み",
       "bar_side_modules": "サイドモジュール",
       "fingerprint": "指紋",
       "power": "電源",
@@ -273,6 +274,10 @@
       "by_author": "作成者: @{author}",
       "about": "概要",
       "start_tutorial": "チュートリアルを開始",
+      "plugins": {
+        "title": "コミュニティプラグインを試す",
+        "desc": "他のユーザーが作ったバーモジュールやウィジェットなどを追加"
+      },
       "hold_for_tutorial": "長押しでチュートリアル開始"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "クイックアクション",
         "desc": "フローティングクイックアクションオーバーレイを有効にします"
       },
+      "quickactions_fullscreen": {
+        "title": "全画面表示中は画面端を空ける",
+        "desc": "ウィンドウが全画面表示の間は、画面端からクイックアクションを開きません"
+      },
+      "separatewindow": {
+        "title": "設定を別ウィンドウで開く",
+        "desc": "シェル内のパネルではなく、サイズ変更可能な通常のアプリウィンドウとして設定を開きます"
+      },
       "daily_ping": {
         "title": "デイリーping",
         "desc": "アクティブユーザー数を数えるため、1日1回空のリクエストを送信します。データは一切含まれません"
@@ -318,7 +331,6 @@
         "latitude": "緯度",
         "longitude": "経度",
         "apply": "適用",
-        "autodetect": "自動検出",
         "auto_detect": "自動検出"
       },
       "weatherinterval": {
@@ -1351,7 +1363,7 @@
         "overall_limit": "1日の全体制限",
         "off": "オフ",
         "app_limits": "アプリ使用制限",
-        "app_limits_desc": "アプリケーションごとの1日の最大許容量を設定します",
+        "app_limits_desc": "アプリの1日の使用時間が制限に達すると一時停止オーバーレイを表示します",
         "excluded_apps": "除外アプリ",
         "excluded_apps_desc": "今後の全体トラッキングからアプリを除外します",
         "overall_limit_desc": "合計の画面使用時間がこの値に達したら通知する",
@@ -1361,13 +1373,15 @@
         "picker_empty": "一致するアプリはありません",
         "picker_apply": "適用",
         "picker_cancel": "キャンセル",
+        "picker_limit_title": "アプリの制限を追加",
+        "picker_exclude_title": "アプリを除外",
+        "removed_limit": "{app} の制限を削除しました",
+        "removed_excluded": "{app} の計測を再開しました",
+        "undo": "元に戻す",
         "add_app": "アプリを追加"
       },
       "day": "日",
       "week": "週",
-      "less_than_prev": "前日より {time} 少ない",
-      "more_than_prev": "前日より {time} 多い",
-      "same_as_prev": "前日と同じ",
       "limit_progress": "1日の制限 {limit} 中 {used}",
       "limit_reached": "1日の制限（{limit}）に達しました",
       "peak_hour": "ピーク時間",
@@ -1383,6 +1397,14 @@
         "title": "1日の制限に達しました",
         "hold": "長押しして続ける"
       },
+      "unit_min": "分",
+      "load_error": "スクリーンタイムのデータを読み込めませんでした",
+      "retry": "再試行",
+      "empty_day_hint": "この日のスクリーンタイムが記録されると、ここに表示されます",
+      "empty_week_hint": "今週のスクリーンタイム記録はありません",
+      "app_limit": "1日の制限",
+      "app_limit_desc": "このアプリの1日の使用時間が制限に達すると一時停止オーバーレイを表示します",
+      "app_excluded_note": "計測から除外されています",
       "same_time": "同時期",
       "screen_time": "画面使用時間"
     },
@@ -1581,6 +1603,10 @@
         "title": "スクリーンショットの保存先",
         "desc": "スクリーンショットを保存するフォルダー",
         "select_dir": "ディレクトリを選択..."
+      },
+      "subfolder": {
+        "title": "日付別サブフォルダー",
+        "desc": "%Y-%m や %Y/%m-%d などの日付パターン。空欄にするとオフになります"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "プラグインを読み込みません。シェルの調子が悪いときに便利です",
         "env_notice": "SERPANTINUM_NO_PLUGINS=1 によりセーフモードが有効です",
         "paused_notice": "すべてのプラグインが一時停止中です",
-        "reenable": "再び有効化"
+        "reenable": "再び有効化",
+        "crash_notice": "シェルが 2 回続けてクラッシュしたため、有効にするかシェルを再起動するまでプラグインはオフです"
       },
       "problems": "問題",
       "revoked_notice": "このプラグインは取り消されたため、読み込まれていません",
@@ -1735,8 +1762,16 @@
         "popups": "ポップアップ",
         "launcher": "ランチャープロバイダー",
         "quickActions": "クイックアクション",
+        "settingsTabs": "設定タブ",
+        "settingsCards": "設定カード",
         "menuItems": "メニュー項目",
+        "additions": "ウィンドウへの追加",
         "ipc": "IPC メソッド"
+      },
+      "additions": {
+        "title": "シェルのウィンドウ内",
+        "desc": "表示したくないものをオフにします",
+        "desktop_menu": "デスクトップメニュー"
       },
       "managed_nix": "Nix で管理",
       "live_reload": "ライブリロード",
@@ -1744,7 +1779,8 @@
         "checked": "確認済み",
         "local": "ローカル",
         "unchecked": "未確認",
-        "revoked": "取り消し済み"
+        "revoked": "取り消し済み",
+        "disabled": "無効"
       },
       "popup": {
         "title": "このプラグインをインストールしますか?",
@@ -1763,6 +1799,11 @@
         "updated": "プラグインを更新しました",
         "updated_many": "複数のプラグインを更新しました",
         "reloading": "シェルを再読み込み中..."
+      },
+      "programs": {
+        "title": "使用するプログラム",
+        "missing": "未インストール",
+        "optional": "任意"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "歌詞を検索中...",
     "no_lyrics": "歌詞が見つかりません",
     "select_local_file": "ローカルファイルを選択",
-    "lyrics": "歌詞"
+    "lyrics": "歌詞",
+    "unknown_track": "不明な曲",
+    "bluetooth_audio": "Bluetooth オーディオ",
+    "usb_audio": "USB オーディオ"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "放電中",
       "left_time": "残り {hours}時間{mins}分",
       "until_full": "満充電まで",
-      "remaining": "残り"
+      "remaining": "残り",
+      "not_found": "バッテリーが見つかりません"
     },
     "actions": {
       "system_name": "システム",
@@ -2504,7 +2549,10 @@
       "outputs": "出力",
       "inputs": "入力",
       "streams": "ストリーム"
-    }
+    },
+    "unknown_device": "不明なデバイス",
+    "unknown_app": "不明なアプリ",
+    "audio_stream": "オーディオストリーム"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "オフ"
   },
   "plugins": {
+    "addition_failed": "{name} を読み込めませんでした",
     "permissions": {
       "media": {
         "label": "メディア",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "テーマ制御",
-        "desc": "テーマプリセットと Matugen カラーの切り替え"
+        "desc": "テーマプリセット、Matugen カラー、シェルのアイコンの切り替え"
       },
       "power": {
         "label": "電源操作",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "不明な権限"
+      },
+      "brightness": {
+        "label": "明るさ",
+        "desc": "画面の明るさの確認と変更"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "サポートされていない拡張: {name}",
       "copyFailed": "ライブリロードのためにプラグインを準備できませんでした: {error}",
       "revoked": "マーケットプレイスから削除されました",
-      "partFailed": "{file} を読み込めませんでした: {error}"
+      "partFailed": "{file} を読み込めませんでした: {error}",
+      "programMissing": "{name} がインストールされていません"
     }
   },
   "translator": {

@@ -6,16 +6,40 @@ import Link from '@docusaurus/Link';
 import CodeBlock from '@theme/CodeBlock';
 import Layout from '@theme/Layout';
 import LoadFailed from '@site/src/components/Marketplace/LoadFailed';
-import {kindsOf, PERMISSIONS, useRegistry, webUrl, type Plugin} from '@site/src/components/Marketplace/registry';
+import BookmarkIcon from '@site/src/components/Marketplace/BookmarkIcon';
+import {
+  kindsOf,
+  ownerAvatar,
+  ownerOf,
+  PERMISSIONS,
+  setBookmark,
+  usePluginStats,
+  useRegistry,
+  webUrl,
+  type Plugin,
+} from '@site/src/components/Marketplace/registry';
 import own from '@site/src/components/Marketplace/styles.module.css';
+import {errorText, formatCount, usePresetsApi, useSession, type SessionState} from '@site/src/components/Presets/api';
+import AuthBar from '@site/src/components/Presets/AuthBar';
+import Comments from '@site/src/components/Presets/Comments';
 import PresetImage from '@site/src/components/Presets/PresetImage';
 import styles from '@site/src/components/Presets/styles.module.css';
 
-function Details({plugin}: {plugin: Plugin}): ReactNode {
+function Details({plugin, session}: {plugin: Plugin; session: SessionState}): ReactNode {
+  const base = usePresetsApi();
   const [hint, setHint] = useState(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [saved, setSaved] = useState<{on: boolean; count: number} | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const stats = usePluginStats();
+  const downloads = stats?.downloads;
+  const bookmarked = session.signedIn && (saved?.on ?? session.me?.bookmarks?.includes(plugin.id) ?? false);
+  const bookmarks = saved?.count ?? stats?.bookmarks?.[plugin.id] ?? 0;
+  const count = downloads?.[plugin.id] ?? 0;
   const permissions = plugin.permissions ?? [];
   const homepage = webUrl(plugin.homepage);
+  const owner = ownerOf(plugin);
   const source = `https://github.com/${plugin.repo}/tree/${plugin.commit}`;
 
   useEffect(
@@ -32,22 +56,63 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
     hintTimer.current = setTimeout(() => setHint(true), 1500);
   };
 
+  const toggleBookmark = async () => {
+    if (!session.signedIn) {
+      session.signIn();
+      return;
+    }
+    const on = !bookmarked;
+    setBusy(true);
+    setMessage('');
+    setSaved({on, count: Math.max(0, bookmarks + (on ? 1 : -1))});
+    try {
+      setSaved({on, count: await setBookmark(base, plugin.id, on)});
+    } catch (err) {
+      setSaved(saved);
+      setMessage(errorText(err));
+    }
+    setBusy(false);
+  };
+
   return (
     <div className={own.layout}>
       <Head>
         <title>{`${plugin.name} | Serpantinum`}</title>
       </Head>
-      <div className={`${styles.previewFrame} ${own.preview}`}>
-        {plugin.preview && <PresetImage src={plugin.preview} variant="detail" alt={`Preview of ${plugin.name}`} />}
+      <div className={styles.viewMain}>
+        <div className={`${styles.previewFrame} ${own.preview}`}>
+          {plugin.preview && <PresetImage src={plugin.preview} variant="detail" alt={`Preview of ${plugin.name}`} />}
+        </div>
+        <Comments
+          base={base}
+          id={plugin.id}
+          mine={session.me?.login.toLowerCase() === owner.toLowerCase()}
+          session={session}
+        />
       </div>
       <div className={`${styles.side} ${own.side}`}>
         <div>
           <h1 className={styles.sideTitle}>{plugin.name}</h1>
           {plugin.description && <p className={styles.description}>{plugin.description}</p>}
         </div>
+        <a href={`https://github.com/${owner}`} target="_blank" rel="noopener noreferrer" className={styles.authorLink}>
+          <img
+            src={ownerAvatar(owner, 48)}
+            alt=""
+            width={20}
+            height={20}
+            decoding="async"
+            className={styles.avatar}
+          />
+          {plugin.authors?.join(', ') ?? owner}
+        </a>
         <div className={styles.statRow}>
-          <span>{plugin.authors?.join(', ') ?? plugin.repo.split('/')[0]}</span>
           <span>v{plugin.version}</span>
+          {downloads && (
+            <span>
+              {formatCount(count)} {count === 1 ? 'install' : 'installs'}
+            </span>
+          )}
           {plugin.license && <span>{plugin.license}</span>}
         </div>
         <div className={styles.tagRow}>
@@ -61,6 +126,19 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
           <button type="button" className={styles.buttonPrimary} onClick={install}>
             Install
           </button>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.likeButton} ${bookmarked ? styles.bookmarkActive : ''}`}
+            aria-pressed={bookmarked}
+            aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark'}
+            title={session.signedIn ? undefined : 'Sign in to bookmark this plugin'}
+            disabled={busy || !session.ready}
+            onClick={toggleBookmark}>
+            <BookmarkIcon className={`${styles.heart} ${bookmarked ? styles.bookmarkOn : ''}`} />
+            <span key={bookmarks} className={styles.likeCount}>
+              {formatCount(bookmarks)}
+            </span>
+          </button>
           <a className={styles.button} href={source} target="_blank" rel="noopener noreferrer">
             Source
           </a>
@@ -70,6 +148,7 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
             </a>
           )}
         </div>
+        {message && <div className={styles.hint}>{message}</div>}
         {hint && (
           <div className={styles.hint}>
             Nothing happened, or your system said no app can open this link? Make sure Serpantinum is running and up to
@@ -90,13 +169,17 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
             Plugins are not sandboxed. <Link to="/plugins/permissions">What permissions mean</Link>
           </p>
         </div>
-        {plugin.serpantinum && (
-          <p className={`${styles.meta} ${own.note}`}>Needs Serpantinum {plugin.serpantinum}</p>
-        )}
-        {plugin.approvedAt && (
-          <p className={`${styles.meta} ${own.note}`}>
-            Checked on {new Date(plugin.approvedAt).toLocaleDateString()} at commit {plugin.commit.slice(0, 7)}
-          </p>
+        {(plugin.serpantinum || plugin.approvedAt) && (
+          <div className={`${styles.panel} ${own.facts}`}>
+            {plugin.serpantinum && (
+              <p className={`${styles.meta} ${own.note}`}>Needs Serpantinum {plugin.serpantinum}</p>
+            )}
+            {plugin.approvedAt && (
+              <p className={`${styles.meta} ${own.note}`}>
+                Checked on {new Date(plugin.approvedAt).toLocaleDateString()} at commit {plugin.commit.slice(0, 7)}
+              </p>
+            )}
+          </div>
         )}
         <p className={`${styles.meta} ${own.note}`}>
           <a
@@ -111,7 +194,7 @@ function Details({plugin}: {plugin: Plugin}): ReactNode {
   );
 }
 
-function View(): ReactNode {
+function View({session}: {session: SessionState}): ReactNode {
   const {registry, failed, retry} = useRegistry();
   const id = new URLSearchParams(useLocation().search).get('id');
   const plugin = registry?.plugins.find((entry) => entry.id === id);
@@ -137,22 +220,32 @@ function View(): ReactNode {
       </div>
     );
   }
-  return <Details key={plugin.id} plugin={plugin} />;
+  return <Details key={plugin.id} plugin={plugin} session={session} />;
+}
+
+function Content(): ReactNode {
+  const session = useSession();
+  return (
+    <>
+      <div className={styles.header}>
+        <Link to={`/marketplace${sessionStorage.getItem('marketplace:search') ?? ''}`} className={styles.button}>
+          <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
+            <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
+          </svg>
+          All plugins
+        </Link>
+        <AuthBar session={session} showUpload={false} />
+      </div>
+      <View session={session} />
+    </>
+  );
 }
 
 export default function PluginViewPage(): ReactNode {
   return (
     <Layout title="Plugin" description="Install a Serpantinum plugin">
       <div className={`${styles.page} ${styles.pageWide}`}>
-        <div className={styles.header}>
-          <Link to="/marketplace" className={styles.button}>
-            <svg viewBox="0 0 24 24" className={styles.backIcon} aria-hidden="true">
-              <path d="M19 12H5m0 0l6-6m-6 6l6 6" />
-            </svg>
-            All plugins
-          </Link>
-        </div>
-        <BrowserOnly>{() => <View />}</BrowserOnly>
+        <BrowserOnly>{() => <Content />}</BrowserOnly>
       </div>
     </Layout>
   );

@@ -67,6 +67,47 @@ SettingsBlob {
     }
 
     SettingsRow {
+        rootObj: sectionRoot.tab.rootObj
+        hiddenByConfig: !sectionRoot.tab.quickactions
+        settingId: "general_quickactions_fullscreen"
+        searchKeywords: "quick actions quickactions fullscreen game gaming edge mouse"
+        icon: "󰊓"
+        title: I18n.t("guide.general.quickactions_fullscreen.title", "Free the edges in fullscreen")
+        description: I18n.t("guide.general.quickactions_fullscreen.desc", "Don't open quickactions from the screen edges while a window is fullscreen")
+
+        Toggle {
+            checked: sectionRoot.tab.quickactionsFreeFullscreenEdges
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                sectionRoot.tab.setGeneralSetting("quickactionsFreeFullscreenEdges", c);
+            }
+        }
+    }
+
+    SettingsRow {
+        rootObj: sectionRoot.tab.rootObj
+        settingId: "general_settings_window"
+        searchKeywords: "settings separate window popup panel floating app monitor"
+        icon: "󰖲"
+        title: I18n.t("guide.general.separatewindow.title", "Make settings a separate window")
+        description: I18n.t("guide.general.separatewindow.desc", "Open settings as a regular resizable app window instead of a panel inside the shell")
+
+        Toggle {
+            checked: sectionRoot.tab.settingsSeparateWindow
+            accentColor: ThemeBackend.mauve
+            baseColor: ThemeBackend.surface1
+            handleColor: ThemeBackend.crust
+            handleOffColor: ThemeBackend.text
+            onToggled: function(c) {
+                sectionRoot.tab.setGeneralSetting("settingsSeparateWindow", c);
+            }
+        }
+    }
+
+    SettingsRow {
         visible: Updater.kind === "script"
         rootObj: sectionRoot.tab.rootObj
         settingId: "general_auto_update"

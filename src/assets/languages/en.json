@@ -53,6 +53,7 @@
       "notifications_main": "Notifications",
       "notifications_styles": "Styles",
       "plugins": "Plugins",
+      "plugins_installed": "Installed",
       "bar_side_modules": "Side modules",
       "fingerprint": "Fingerprints",
       "power": "Power",
@@ -273,6 +274,10 @@
       "by_author": "by @{author}",
       "about": "About",
       "start_tutorial": "Start tutorial",
+      "plugins": {
+        "title": "Try community plugins",
+        "desc": "Add bar modules, widgets and more made by other people"
+      },
       "hold_for_tutorial": "Hold for tutorial"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Quickactions",
         "desc": "Enable floating quickactions overlay"
       },
+      "quickactions_fullscreen": {
+        "title": "Free the edges in fullscreen",
+        "desc": "Don't open quickactions from the screen edges while a window is fullscreen"
+      },
+      "separatewindow": {
+        "title": "Make settings a separate window",
+        "desc": "Open settings as a regular resizable app window instead of a panel inside the shell"
+      },
       "daily_ping": {
         "title": "Daily ping",
         "desc": "Send one empty request a day to count active users. No data is attached"
@@ -318,7 +331,6 @@
         "latitude": "Latitude",
         "longitude": "Longitude",
         "apply": "Apply",
-        "autodetect": "Auto-detect",
         "auto_detect": "Auto-detect"
       },
       "weatherinterval": {
@@ -1312,7 +1324,7 @@
     },
     "wellbeing": {
       "desktop": "Desktop",
-      "not_available": "N/a",
+      "not_available": "N/A",
       "am": "AM",
       "pm": "PM",
       "today": "Today",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Overall daily limit",
         "off": "Off",
         "app_limits": "App usage limits",
-        "app_limits_desc": "Set maximum daily allowance per application",
+        "app_limits_desc": "Show a pause overlay when daily usage for an app reaches its limit",
         "excluded_apps": "Excluded apps",
         "excluded_apps_desc": "Exclude apps from overall tracking going forward",
         "overall_limit_desc": "Notify me when total screen time reaches this amount",
@@ -1361,13 +1373,15 @@
         "picker_empty": "No matching applications",
         "picker_apply": "Apply",
         "picker_cancel": "Cancel",
+        "picker_limit_title": "Add app limit",
+        "picker_exclude_title": "Exclude app",
+        "removed_limit": "Removed limit for {app}",
+        "removed_excluded": "Restored tracking for {app}",
+        "undo": "Undo",
         "add_app": "Add app"
       },
       "day": "Day",
       "week": "Week",
-      "less_than_prev": "{time} less than the day before",
-      "more_than_prev": "{time} more than the day before",
-      "same_as_prev": "Same as the day before",
       "limit_progress": "{used} of {limit} daily limit",
       "limit_reached": "Daily limit of {limit} reached",
       "peak_hour": "Peak hour",
@@ -1383,6 +1397,14 @@
         "title": "Daily limit reached",
         "hold": "Hold to continue"
       },
+      "unit_min": " min",
+      "load_error": "Could not load screen time data",
+      "retry": "Retry",
+      "empty_day_hint": "Activity appears here once screen time is recorded for this day",
+      "empty_week_hint": "No screen time recorded for this week",
+      "app_limit": "Daily limit",
+      "app_limit_desc": "Show a pause overlay when daily usage for this app reaches this limit",
+      "app_excluded_note": "Excluded from tracking",
       "same_time": "Same time",
       "screen_time": "Screen time"
     },
@@ -1581,6 +1603,10 @@
         "title": "Screenshot directory",
         "desc": "Folder where screenshots are saved",
         "select_dir": "Select directory..."
+      },
+      "subfolder": {
+        "title": "Dated subfolders",
+        "desc": "Date pattern such as %Y-%m or %Y/%m-%d. Leave empty to turn off"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Load no plugins, useful when the shell misbehaves",
         "env_notice": "Safe mode is active via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "All plugins are paused",
-        "reenable": "Re-enable"
+        "reenable": "Re-enable",
+        "crash_notice": "The shell crashed twice in a row, so plugins are off until you turn them on or restart the shell"
       },
       "problems": "Problems",
       "revoked_notice": "Not loaded, this plugin was revoked",
@@ -1735,8 +1762,16 @@
         "popups": "Popups",
         "launcher": "Launcher providers",
         "quickActions": "Quick actions",
+        "settingsTabs": "Settings tabs",
+        "settingsCards": "Settings cards",
         "menuItems": "Menu items",
+        "additions": "Additions to windows",
         "ipc": "IPC methods"
+      },
+      "additions": {
+        "title": "In the shell's windows",
+        "desc": "Turn off the ones you don't want to see",
+        "desktop_menu": "Desktop menu"
       },
       "managed_nix": "Managed by Nix",
       "live_reload": "Live reload",
@@ -1744,7 +1779,8 @@
         "checked": "Checked",
         "local": "Local",
         "unchecked": "Unchecked",
-        "revoked": "Revoked"
+        "revoked": "Revoked",
+        "disabled": "Disabled"
       },
       "popup": {
         "title": "Install this plugin?",
@@ -1763,6 +1799,11 @@
         "updated": "Plugin updated",
         "updated_many": "Plugins updated",
         "reloading": "Reloading the shell..."
+      },
+      "programs": {
+        "title": "Programs it uses",
+        "missing": "not installed",
+        "optional": "optional"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Searching lyrics...",
     "no_lyrics": "No lyrics found",
     "select_local_file": "Select a local file",
-    "lyrics": "Lyrics"
+    "lyrics": "Lyrics",
+    "unknown_track": "Unknown track",
+    "bluetooth_audio": "Bluetooth audio",
+    "usb_audio": "USB audio"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Discharging",
       "left_time": "{hours}h {mins}m left",
       "until_full": "until full",
-      "remaining": "remaining"
+      "remaining": "remaining",
+      "not_found": "No battery found"
     },
     "actions": {
       "system_name": "System",
@@ -2504,7 +2549,10 @@
       "outputs": "Outputs",
       "inputs": "Inputs",
       "streams": "Streams"
-    }
+    },
+    "unknown_device": "Unknown device",
+    "unknown_app": "Unknown app",
+    "audio_stream": "Audio stream"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Off"
   },
   "plugins": {
+    "addition_failed": "{name} could not be loaded",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Theme control",
-        "desc": "Switch theme presets and the Matugen colors"
+        "desc": "Switch theme presets, the Matugen colors and the icons in the shell"
       },
       "power": {
         "label": "Power actions",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Unknown permission"
+      },
+      "brightness": {
+        "label": "Brightness",
+        "desc": "See and change the screen brightness"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Unsupported contribution: {name}",
       "copyFailed": "Could not prepare the plugin for live reload: {error}",
       "revoked": "Removed from the marketplace",
-      "partFailed": "{file} failed to load: {error}"
+      "partFailed": "{file} failed to load: {error}",
+      "programMissing": "{name} is not installed"
     }
   },
   "translator": {

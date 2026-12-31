@@ -229,7 +229,7 @@ GuideModal {
                             smooth: true
                             mipmap: true
                             sourceSize: AppMatcher.iconSourceSize(picker.s(22), Screen.devicePixelRatio)
-                            visible: row.itemIconSource !== "" && status === Image.Ready && !AppMatcher.iconMissing(source)
+                            visible: row.itemIconSource !== "" && status === Image.Ready && !AppMatcher.iconMissing(rowIconImg)
                             source: row.itemIconSource
                         }
 

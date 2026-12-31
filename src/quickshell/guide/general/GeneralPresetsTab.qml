@@ -11,6 +11,7 @@ import "../../lock/redactor"
 import "../display"
 import "../../singletons/system/PresetLayout.js" as PresetLayout
 import "../../plugins/PluginUtil.js" as PluginUtil
+import "../plugins"
 
 GuideTab {
     id: presetsTabRoot
@@ -1532,5 +1533,7 @@ GuideTab {
                 }
             }
         }
+
+        PluginCards { page: "presets"; tab: presetsTabRoot }
     }
 }

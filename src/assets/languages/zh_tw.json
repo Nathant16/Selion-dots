@@ -53,6 +53,7 @@
       "notifications_main": "通知",
       "notifications_styles": "樣式",
       "plugins": "外掛",
+      "plugins_installed": "已安裝",
       "bar_side_modules": "側邊模組",
       "fingerprint": "指紋",
       "power": "電源",
@@ -273,6 +274,10 @@
       "by_author": "由 @{author} 製作",
       "about": "關於",
       "start_tutorial": "開始教學",
+      "plugins": {
+        "title": "試試社群外掛",
+        "desc": "新增他人製作的列模組、小工具等"
+      },
       "hold_for_tutorial": "長按以開啟教學"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "快速控制項目",
         "desc": "啟用浮動快速控制面板"
       },
+      "quickactions_fullscreen": {
+        "title": "全螢幕時釋放螢幕邊緣",
+        "desc": "有視窗全螢幕時，不從螢幕邊緣開啟快速控制項目"
+      },
+      "separatewindow": {
+        "title": "在獨立視窗中開啟設定",
+        "desc": "將設定作為可調整大小的一般應用程式視窗開啟，而非殼層內的面板"
+      },
       "daily_ping": {
         "title": "每日 ping",
         "desc": "每天傳送一次空白請求以統計活躍使用者。不附帶任何資料"
@@ -318,7 +331,6 @@
         "latitude": "緯度",
         "longitude": "經度",
         "apply": "套用",
-        "autodetect": "自動偵測",
         "auto_detect": "自動偵測"
       },
       "weatherinterval": {
@@ -1351,7 +1363,7 @@
         "overall_limit": "每日總限額",
         "off": "關閉",
         "app_limits": "應用程式使用限額",
-        "app_limits_desc": "為每個應用程式設定每日使用時間上限",
+        "app_limits_desc": "應用程式每日使用時間達到上限時顯示暫停畫面",
         "excluded_apps": "已排除的應用程式",
         "excluded_apps_desc": "日後從整體使用記錄追蹤中排除的應用程式",
         "overall_limit_desc": "總螢幕使用時間達到此值時通知我",
@@ -1361,13 +1373,15 @@
         "picker_empty": "沒有相符的應用程式",
         "picker_apply": "套用",
         "picker_cancel": "取消",
+        "picker_limit_title": "新增應用程式上限",
+        "picker_exclude_title": "排除應用程式",
+        "removed_limit": "已移除 {app} 的上限",
+        "removed_excluded": "已恢復追蹤 {app}",
+        "undo": "復原",
         "add_app": "新增應用程式"
       },
       "day": "日",
       "week": "週",
-      "less_than_prev": "比前一天少 {time}",
-      "more_than_prev": "比前一天多 {time}",
-      "same_as_prev": "與前一天相同",
       "limit_progress": "已使用 {used} / 每日限額 {limit}",
       "limit_reached": "已達到每日限額 {limit}",
       "peak_hour": "高峰時段",
@@ -1383,6 +1397,14 @@
         "title": "已達到每日上限",
         "hold": "長按以繼續"
       },
+      "unit_min": " 分鐘",
+      "load_error": "無法載入螢幕使用時間資料",
+      "retry": "重試",
+      "empty_day_hint": "記錄當天的螢幕使用時間後，活動將顯示於此處",
+      "empty_week_hint": "本週尚無螢幕使用時間記錄",
+      "app_limit": "每日上限",
+      "app_limit_desc": "此應用程式每日使用時間達到上限時顯示暫停畫面",
+      "app_excluded_note": "已排除追蹤",
       "same_time": "同期相比",
       "screen_time": "螢幕使用時間"
     },
@@ -1581,6 +1603,10 @@
         "title": "螢幕截圖資料夾",
         "desc": "儲存螢幕截圖的資料夾",
         "select_dir": "選取目錄..."
+      },
+      "subfolder": {
+        "title": "依日期分子資料夾",
+        "desc": "日期格式，例如 %Y-%m 或 %Y/%m-%d。留空則關閉"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "不載入任何外掛，適用於 shell 運作異常時",
         "env_notice": "已透過 SERPANTINUM_NO_PLUGINS=1 啟用安全模式",
         "paused_notice": "所有外掛皆已暫停",
-        "reenable": "重新啟用"
+        "reenable": "重新啟用",
+        "crash_notice": "Shell 連續當機兩次，因此外掛已關閉，直到您重新啟用外掛或重新啟動 Shell"
       },
       "problems": "問題",
       "revoked_notice": "未載入，此外掛已被撤銷",
@@ -1735,8 +1762,16 @@
         "popups": "彈出視窗",
         "launcher": "啟動器提供者",
         "quickActions": "快速動作",
+        "settingsTabs": "設定分頁",
+        "settingsCards": "設定卡片",
         "menuItems": "選單項目",
+        "additions": "視窗附加內容",
         "ipc": "IPC 方法"
+      },
+      "additions": {
+        "title": "在 Shell 的視窗中",
+        "desc": "關閉不想看到的項目",
+        "desktop_menu": "桌面選單"
       },
       "managed_nix": "由 Nix 管理",
       "live_reload": "即時重載",
@@ -1744,7 +1779,8 @@
         "checked": "已審核",
         "local": "本機",
         "unchecked": "未審核",
-        "revoked": "已撤銷"
+        "revoked": "已撤銷",
+        "disabled": "已停用"
       },
       "popup": {
         "title": "安裝此外掛？",
@@ -1763,6 +1799,11 @@
         "updated": "外掛已更新",
         "updated_many": "多個外掛已更新",
         "reloading": "正在重新載入 Shell..."
+      },
+      "programs": {
+        "title": "使用的程式",
+        "missing": "未安裝",
+        "optional": "選用"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "正在搜尋歌詞...",
     "no_lyrics": "找不到歌詞",
     "select_local_file": "選取本機檔案",
-    "lyrics": "歌詞"
+    "lyrics": "歌詞",
+    "unknown_track": "未知曲目",
+    "bluetooth_audio": "藍牙音訊",
+    "usb_audio": "USB 音訊"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "放電中",
       "left_time": "剩餘 {hours}小時 {mins}分鐘",
       "until_full": "直到充滿",
-      "remaining": "剩餘"
+      "remaining": "剩餘",
+      "not_found": "找不到電池"
     },
     "actions": {
       "system_name": "系統",
@@ -2504,7 +2549,10 @@
       "outputs": "輸出",
       "inputs": "輸入",
       "streams": "串流"
-    }
+    },
+    "unknown_device": "未知裝置",
+    "unknown_app": "未知應用程式",
+    "audio_stream": "音訊串流"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "關"
   },
   "plugins": {
+    "addition_failed": "無法載入 {name}",
     "permissions": {
       "media": {
         "label": "媒體",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "主題控制",
-        "desc": "切換主題預設與 Matugen 色彩"
+        "desc": "切換主題預設、Matugen 色彩與 Shell 圖示"
       },
       "power": {
         "label": "電源操作",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "未知權限"
+      },
+      "brightness": {
+        "label": "亮度",
+        "desc": "檢視和變更螢幕亮度"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "不支援的貢獻項目：{name}",
       "copyFailed": "無法為即時重新載入準備外掛：{error}",
       "revoked": "已從市集移除",
-      "partFailed": "{file} 載入失敗：{error}"
+      "partFailed": "{file} 載入失敗：{error}",
+      "programMissing": "{name} 未安裝"
     }
   },
   "translator": {

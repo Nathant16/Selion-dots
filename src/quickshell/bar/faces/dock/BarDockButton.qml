@@ -106,7 +106,7 @@ Item {
             sourceSize: AppMatcher.iconSourceSize(dockButton.btnSize * 1.5, Screen.devicePixelRatio)
             property bool failedLoad: false
 
-            visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(source)
+            visible: source !== "" && status === Image.Ready && !failedLoad && !AppMatcher.iconMissing(appIcon)
             source: AppMatcher.iconSource(model.icon || "")
 
             onSourceChanged: failedLoad = false

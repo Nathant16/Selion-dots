@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Quickshell
 import "../reusables"
 import "../"
 import "."
@@ -796,7 +797,9 @@ Item {
     }
 
     Repeater {
-        model: BarModuleRegistry.pluginIds
+        model: ScriptModel {
+            values: BarModuleRegistry.pluginIds
+        }
         delegate: moduleDelegate
     }
 }

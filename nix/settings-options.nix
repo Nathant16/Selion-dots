@@ -25,6 +25,8 @@ let
     weatherInterval = mkOpt types.ints.positive "Minutes between weather refreshes.";
     weatherUnit = mkOpt (types.enum [ "metric" "imperial" "standard" ]) "Units for weather display.";
     quickactions = mkOpt types.bool "Show the quick actions panel.";
+    quickactionsFreeFullscreenEdges = mkOpt types.bool "Turn off the quick actions edge triggers while a window is fullscreen.";
+    settingsSeparateWindow = mkOpt types.bool "Open settings as a regular window instead of a panel inside the shell.";
     autoUpdate = mkOpt types.bool "Download updates in the background and install them when the shell restarts.";
     location = mkOption {
       type = freeform {
@@ -265,6 +267,9 @@ in
     inputs = mkOption { type = inputsSubmodule; default = { }; };
     notifications = mkOption { type = notificationsSubmodule; default = { }; };
     display = mkOption { type = displaySubmodule; default = { }; };
+    screenshotSubfolder = mkOpt types.str ''
+      date(1) pattern, e.g. "%Y-%m", for dated folders inside the screenshot directory.
+    '';
     wallpaperDir = mkOpt types.str ''
       Directory Serpantinum reads wallpapers from.
     '';

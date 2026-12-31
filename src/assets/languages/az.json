@@ -53,6 +53,7 @@
       "notifications_main": "Bildirişlər",
       "notifications_styles": "Üslublar",
       "plugins": "Plaginlər",
+      "plugins_installed": "Quraşdırılmış",
       "bar_side_modules": "Yan modullar",
       "fingerprint": "Barmaq izləri",
       "power": "Qida",
@@ -273,6 +274,10 @@
       "by_author": "Müəllif: @{author}",
       "about": "Haqqında",
       "start_tutorial": "Təlimatı başlat",
+      "plugins": {
+        "title": "İcma plaginlərini sınayın",
+        "desc": "Başqalarının hazırladığı panel modulları, vidjetlər və daha çoxunu əlavə edin"
+      },
       "hold_for_tutorial": "Təlimat üçün basılı saxla"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Sürətli əməliyyatlar",
         "desc": "Üzən sürətli əməliyyatlar qatını aktivləşdir"
       },
+      "quickactions_fullscreen": {
+        "title": "Tam ekranda kənarları boşalt",
+        "desc": "Pəncərə tam ekranda olarkən sürətli əməliyyatları ekranın kənarlarından açma"
+      },
+      "separatewindow": {
+        "title": "Ayarları ayrıca pəncərədə aç",
+        "desc": "Ayarları shell daxilindəki panel əvəzinə ölçüsü dəyişdirilə bilən adi tətbiq pəncərəsi kimi aç"
+      },
       "daily_ping": {
         "title": "Gündəlik pinq",
         "desc": "Aktiv istifadəçiləri saymaq üçün gündə bir boş sorğu göndərir. Heç bir məlumat əlavə edilmir"
@@ -318,8 +331,7 @@
         "latitude": "Coğrafi enlik",
         "longitude": "Coğrafi uzunluq",
         "apply": "Tətbiq et",
-        "autodetect": "Avtomatik müəyyən et",
-        "auto_detect": "Avtomatik müəyyən et"
+        "auto_detect": "Avtomatik təyin et"
       },
       "weatherinterval": {
         "title": "Hava məlumatının yenilənmə aralığı",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Ümumi gündəlik hədd",
         "off": "Sönülü",
         "app_limits": "Tətbiq istifadəsi hədləri",
-        "app_limits_desc": "Hər tətbiq üçün gündəlik istifadə müddətinin yuxarı həddini təyin edin",
+        "app_limits_desc": "Tətbiqin gündəlik istifadəsi limitə çatdıqda fasilə ekranı göstər",
         "excluded_apps": "İstisna edilmiş tətbiqlər",
         "excluded_apps_desc": "Seçilmiş tətbiqlərin bundan sonrakı istifadəsini ümumi hesablamaya daxil etmə",
         "overall_limit_desc": "Ümumi ekran vaxtı bu həddə çatanda mənə bildir",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Uyğun tətbiq yoxdur",
         "picker_apply": "Tətbiq et",
         "picker_cancel": "Ləğv et",
+        "picker_limit_title": "Tətbiq limiti əlavə et",
+        "picker_exclude_title": "Tətbiqi istisna et",
+        "removed_limit": "{app} üçün limit silindi",
+        "removed_excluded": "{app} üçün izləmə bərpa edildi",
+        "undo": "Geri al",
         "add_app": "Tətbiq əlavə et"
       },
       "day": "Gün",
       "week": "Həftə",
-      "less_than_prev": "Əvvəlki gündən {time} az",
-      "more_than_prev": "Əvvəlki gündən {time} çox",
-      "same_as_prev": "Əvvəlki günlə eyni",
       "limit_progress": "Gündəlik {limit} həddindən {used}",
       "limit_reached": "Gündəlik {limit} həddinə çatıldı",
       "peak_hour": "Ən fəal saat",
@@ -1383,6 +1397,14 @@
         "title": "Gündəlik limitə çatıldı",
         "hold": "Davam etmək üçün basılı saxlayın"
       },
+      "unit_min": " dəq",
+      "load_error": "Ekran vaxtı məlumatları yüklənə bilmədi",
+      "retry": "Yenidən cəhd et",
+      "empty_day_hint": "Bu gün üçün ekran vaxtı qeydə alındıqda fəaliyyət burada görünəcək",
+      "empty_week_hint": "Bu həftə üçün ekran vaxtı qeydə alınmayıb",
+      "app_limit": "Gündəlik limit",
+      "app_limit_desc": "Bu tətbiqin gündəlik istifadəsi limitə çatdıqda fasilə ekranı göstər",
+      "app_excluded_note": "İzləmədən istisna edilib",
       "same_time": "Eyni müddət",
       "screen_time": "Ekran vaxtı"
     },
@@ -1581,6 +1603,10 @@
         "title": "Skrinşot qovluğu",
         "desc": "Skrinşotların saxlanıldığı qovluq",
         "select_dir": "Qovluq seç..."
+      },
+      "subfolder": {
+        "title": "Tarixli alt qovluqlar",
+        "desc": "%Y-%m və ya %Y/%m-%d kimi tarix şablonu. Söndürmək üçün boş saxlayın"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Heç bir plagini yükləmir, qabıq düzgün işləmədikdə faydalıdır",
         "env_notice": "Təhlükəsiz rejim SERPANTINUM_NO_PLUGINS=1 ilə aktivdir",
         "paused_notice": "Bütün plaginlər dayandırılıb",
-        "reenable": "Yenidən aktiv et"
+        "reenable": "Yenidən aktiv et",
+        "crash_notice": "Qabıq ardıcıl iki dəfə çökdü, ona görə plaginlər siz onları yandırana və ya qabığı yenidən başladana qədər söndürülüb"
       },
       "problems": "Problemlər",
       "revoked_notice": "Yüklənməyib, bu plagin geri çağırılıb",
@@ -1735,8 +1762,16 @@
         "popups": "Qalxan pəncərələr",
         "launcher": "Başladıcı provayderləri",
         "quickActions": "Sürətli əməliyyatlar",
+        "settingsTabs": "Tənzimləmə vərəqləri",
+        "settingsCards": "Tənzimləmə kartları",
         "menuItems": "Menyu elementləri",
+        "additions": "Pəncərələrə əlavələr",
         "ipc": "IPC metodları"
+      },
+      "additions": {
+        "title": "Örtüyün pəncərələrində",
+        "desc": "Görmək istəmədiklərinizi söndürün",
+        "desktop_menu": "İş masası menyusu"
       },
       "managed_nix": "Nix tərəfindən idarə olunur",
       "live_reload": "Canlı yeniləmə",
@@ -1744,7 +1779,8 @@
         "checked": "Yoxlanılıb",
         "local": "Lokal",
         "unchecked": "Yoxlanılmayıb",
-        "revoked": "Geri çağırılıb"
+        "revoked": "Geri çağırılıb",
+        "disabled": "Söndürülüb"
       },
       "popup": {
         "title": "Bu plagin quraşdırılsın?",
@@ -1763,6 +1799,11 @@
         "updated": "Plagin yeniləndi",
         "updated_many": "Plaginlər yeniləndi",
         "reloading": "Qabıq yenidən yüklənir..."
+      },
+      "programs": {
+        "title": "İstifadə etdiyi proqramlar",
+        "missing": "quraşdırılmayıb",
+        "optional": "istəyə bağlı"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Sözlər axtarılır...",
     "no_lyrics": "Sözlər tapılmadı",
     "select_local_file": "Lokal fayl seçin",
-    "lyrics": "Mahnı sözləri"
+    "lyrics": "Mahnı sözləri",
+    "unknown_track": "Naməlum mahnı",
+    "bluetooth_audio": "Bluetooth səs",
+    "usb_audio": "USB səs"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Enerjisi azalır",
       "left_time": "{hours} saat {mins} dəq qalıb",
       "until_full": "tam dolana qədər",
-      "remaining": "qalan"
+      "remaining": "qalan",
+      "not_found": "Batareya tapılmadı"
     },
     "actions": {
       "system_name": "Sistem",
@@ -2504,7 +2549,10 @@
       "outputs": "Çıxışlar",
       "inputs": "Girişlər",
       "streams": "Axınlar"
-    }
+    },
+    "unknown_device": "Naməlum cihaz",
+    "unknown_app": "Naməlum tətbiq",
+    "audio_stream": "Səs axını"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Deaktiv"
   },
   "plugins": {
+    "addition_failed": "{name} yüklənə bilmədi",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Tema idarəsi",
-        "desc": "Tema hazır parametrlərini və Matugen rənglərini dəyişmək"
+        "desc": "Tema hazır parametrlərini, Matugen rənglərini və qabığın ikonlarını dəyişmək"
       },
       "power": {
         "label": "Qidalanma əməliyyatları",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Naməlum icazə"
+      },
+      "brightness": {
+        "label": "Parlaqlıq",
+        "desc": "Ekran parlaqlığını görmək və dəyişmək"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Dəstəklənməyən töhfə: {name}",
       "copyFailed": "Plagini canlı yenidən yükləmə üçün hazırlamaq mümkün olmadı: {error}",
       "revoked": "Mağazadan silinib",
-      "partFailed": "{file} yüklənmədi: {error}"
+      "partFailed": "{file} yüklənmədi: {error}",
+      "programMissing": "{name} quraşdırılmayıb"
     }
   },
   "translator": {

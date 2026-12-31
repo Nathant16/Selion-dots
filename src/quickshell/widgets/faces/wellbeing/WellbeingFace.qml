@@ -522,7 +522,7 @@ Item {
                                         smooth: true
                                         mipmap: true
                                         sourceSize: AppMatcher.iconSourceSize(width > 0 ? width : root.u(20), Screen.devicePixelRatio)
-                                        visible: !!(appChip.entry && appChip.entry.icon !== "") && status === Image.Ready && !AppMatcher.iconMissing(source)
+                                        visible: !!(appChip.entry && appChip.entry.icon !== "") && status === Image.Ready && !AppMatcher.iconMissing(chipIcon)
                                         source: AppMatcher.iconSource((appChip.entry && appChip.entry.icon) ? appChip.entry.icon : "")
                                     }
 

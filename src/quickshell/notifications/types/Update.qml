@@ -15,7 +15,7 @@ Notification {
         return "update";
     }
 
-    fullSummary: model ? (model.summary || "Update Available") : "Update Available"
+    fullSummary: model && model.summary ? model.summary : I18n.t("guide.notifications.style.preview_update_summary", "Update available")
     fullBody: model && model.body !== "" ? model.body : "A new version of Selion is available."
     accentColor: isChristmas
         ? (updateIconKind === "error" || urgency === 2 ? Festive.red : (updateIconKind === "warning" ? Festive.gold : Festive.green))
@@ -64,6 +64,7 @@ Notification {
             Layout.fillWidth: true
             horizontalAlignment: I18n.textAlignment
             text: model ? (model.displayName || model.appName || I18n.t("updater.notification.app_name") || "Selion Updater") : (I18n.t("updater.notification.app_name") || "Selion Updater")
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: s(11)

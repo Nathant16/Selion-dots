@@ -9,6 +9,8 @@ slug: /plugins/settings
 
 Options for your plugin, shown at the top of its details in **Settings → Plugins**. There are two ways: list them in the manifest, or write your own page.
 
+If you need a whole page in the settings window, add a [settings tab](./Settings-tabs.md). To add to a page the shell already has, such as **General**, use a [settings card](./Settings-cards.md).
+
 ## From the manifest
 
 ```json
@@ -138,7 +140,7 @@ SettingsPage {
 }
 ```
 
-A control with a `settingKey` loads and saves by itself. See the [SDK controls](./SDK.md#controls). With your own page there are no manifest defaults, so pass the same default everywhere you call `plugin.setting(key, default)`.
+A control with a `settingKey` loads and saves by itself. See the [SDK controls](./SDK.md#controls), and put them in [settings rows](./SDK.md#settings-rows) so the page looks like the shell's own. With your own page there are no manifest defaults, so pass the same default everywhere you call `plugin.setting(key, default)`.
 
 ## Common mistakes
 

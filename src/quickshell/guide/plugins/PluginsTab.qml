@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Io
 import "../"
 import "../../"
 import "../../reusables"
@@ -22,7 +23,7 @@ GuideTab {
     property string dismissedManagerError: ""
     property string filterQuery: ""
     property bool updatesChecked: false
-    property string pickedId: ""
+    property string pickedId: lastPluginFile.text().trim()
     readonly property string selectedId: {
         let ids = filteredPlugins.map(info => info.id);
         return ids.indexOf(pickedId) >= 0 ? pickedId : (ids[0] || "");
@@ -132,21 +133,7 @@ GuideTab {
 
     function pick(id) {
         pickedId = id;
-        Qt.callLater(showDetails);
-    }
-
-    function showDetails() {
-        detailsScroll.stop();
-        detailsScroll.to = Math.max(0, Math.min(pluginDetails.y, pluginsFlick.contentHeight - pluginsFlick.height));
-        detailsScroll.start();
-    }
-
-    NumberAnimation {
-        id: detailsScroll
-        target: pluginsFlick
-        property: "contentY"
-        duration: 250
-        easing.type: Easing.OutCubic
+        lastPluginFile.setText(id + "\n");
     }
 
     function dismissError() {
@@ -154,191 +141,338 @@ GuideTab {
         dismissedManagerError = managerError;
     }
 
-    onVisibleChanged: {
-        if (visible) checkUpdates(false);
-    }
-    Component.onCompleted: {
-        if (visible) checkUpdates(false);
+    function refresh() {
+        if (!visible) return;
+        checkUpdates(false);
+        if (pluginList.some(info => info.programs.some(p => !p.installed))) PluginManager.discover();
     }
 
-    Flickable {
-        id: pluginsFlick
+    FileView {
+        id: lastPluginFile
+        path: Caching.getCacheDir("guide") + "/last_plugin.txt"
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
+
+    primaryFlickable: pluginsFlick
+    onSelectedIdChanged: pluginsFlick.contentY = 0
+    onFilterQueryChanged: listFlick.positionViewAtBeginning()
+    onVisibleChanged: refresh()
+    Component.onCompleted: refresh()
+
+    ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: rootObj.s(8)
-        anchors.leftMargin: rootObj.s(8)
-        anchors.rightMargin: rootObj.s(8)
-        anchors.bottomMargin: rootObj.s(8)
-        contentWidth: width
-        contentHeight: pluginsCol.implicitHeight
-        onContentHeightChanged: if (detailsScroll.running) pluginsTabRoot.showDetails()
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        anchors.margins: rootObj.s(8)
+        spacing: rootObj.s(8)
 
-        ScrollBar.vertical: ScrollBar {
-            active: parent.moving || parent.movingVertically
-            width: rootObj.s(4)
-            policy: ScrollBar.AsNeeded
-            contentItem: Rectangle {
-                implicitWidth: rootObj.s(4)
-                radius: rootObj.s(2)
-                color: ThemeBackend.surface2
+        Rectangle {
+            Layout.fillWidth: true
+            visible: pluginsTabRoot.visibleError !== ""
+            implicitHeight: errorRow.implicitHeight + rootObj.s(20)
+            radius: ThemeBackend.borderRadius
+            color: Qt.alpha(ThemeBackend.red, 0.14)
+
+            RowLayout {
+                id: errorRow
+                layoutDirection: I18n.layoutDirection
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: rootObj.s(14)
+                anchors.rightMargin: rootObj.s(10)
+                spacing: rootObj.s(10)
+
+                Text {
+                    text: "󰀦"
+                    color: ThemeBackend.red
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: rootObj.s(16)
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: pluginsTabRoot.visibleError
+                    color: ThemeBackend.red
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(12)
+                    horizontalAlignment: I18n.textAlignment
+                    wrapMode: Text.WordWrap
+                }
+
+                CloseButton {
+                    size: rootObj.s(26)
+                    cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
+                    iconFontSize: rootObj.s(11)
+                    onClicked: pluginsTabRoot.dismissError()
+                }
             }
         }
 
-        ColumnLayout {
-            id: pluginsCol
-            width: parent.width
-            spacing: rootObj.s(8)
+        Rectangle {
+            Layout.fillWidth: true
+            visible: pluginsTabRoot.globallyDisabled
+            implicitHeight: pausedRow.implicitHeight + rootObj.s(20)
+            radius: ThemeBackend.borderRadius
+            color: Qt.alpha(ThemeBackend.peach, 0.12)
 
-            Rectangle {
-                Layout.fillWidth: true
-                visible: pluginsTabRoot.visibleError !== ""
-                implicitHeight: errorRow.implicitHeight + rootObj.s(20)
-                radius: ThemeBackend.borderRadius
-                color: Qt.alpha(ThemeBackend.red, 0.14)
+            RowLayout {
+                id: pausedRow
+                layoutDirection: I18n.layoutDirection
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: rootObj.s(14)
+                anchors.rightMargin: rootObj.s(12)
+                spacing: rootObj.s(10)
 
-                RowLayout {
-                    id: errorRow
-                    layoutDirection: I18n.layoutDirection
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: rootObj.s(14)
-                    anchors.rightMargin: rootObj.s(10)
-                    spacing: rootObj.s(10)
-
-                    Text {
-                        text: "󰀦"
-                        color: ThemeBackend.red
-                        font.family: ThemeBackend.iconFont
-                        font.pixelSize: rootObj.s(16)
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: pluginsTabRoot.visibleError
-                        color: ThemeBackend.red
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: rootObj.s(12)
-                        horizontalAlignment: I18n.textAlignment
-                        wrapMode: Text.WordWrap
-                    }
-
-                    CloseButton {
-                        size: rootObj.s(26)
-                        cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(6))
-                        iconFontSize: rootObj.s(11)
-                        onClicked: pluginsTabRoot.dismissError()
-                    }
+                Text {
+                    text: "󰒲"
+                    color: ThemeBackend.peach
+                    font.family: ThemeBackend.iconFont
+                    font.pixelSize: rootObj.s(16)
                 }
-            }
 
-            Rectangle {
-                Layout.fillWidth: true
-                visible: pluginsTabRoot.globallyDisabled
-                implicitHeight: pausedRow.implicitHeight + rootObj.s(20)
-                radius: ThemeBackend.borderRadius
-                color: Qt.alpha(ThemeBackend.peach, 0.12)
-
-                RowLayout {
-                    id: pausedRow
-                    layoutDirection: I18n.layoutDirection
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: rootObj.s(14)
-                    anchors.rightMargin: rootObj.s(12)
-                    spacing: rootObj.s(10)
-
-                    Text {
-                        text: "󰒲"
-                        color: ThemeBackend.peach
-                        font.family: ThemeBackend.iconFont
-                        font.pixelSize: rootObj.s(16)
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: pluginsTabRoot.safeMode
-                            ? I18n.t("guide.plugins.safe.env_notice", "Safe mode is active via SERPANTINUM_NO_PLUGINS=1")
+                Text {
+                    Layout.fillWidth: true
+                    text: pluginsTabRoot.safeMode
+                        ? I18n.t("guide.plugins.safe.env_notice", "Safe mode is active via SERPANTINUM_NO_PLUGINS=1")
+                        : PluginManager.afterCrash
+                            ? I18n.t("guide.plugins.safe.crash_notice", "The shell crashed twice in a row, so plugins are off until you turn them on or restart the shell")
                             : I18n.t("guide.plugins.safe.paused_notice", "All plugins are paused")
-                        color: ThemeBackend.peach
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: rootObj.s(12)
-                        font.weight: Font.Medium
-                        horizontalAlignment: I18n.textAlignment
-                        wrapMode: Text.WordWrap
-                    }
+                    color: ThemeBackend.peach
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(12)
+                    font.weight: Font.Medium
+                    horizontalAlignment: I18n.textAlignment
+                    wrapMode: Text.WordWrap
+                }
 
-                    ClickButton {
-                        visible: !pluginsTabRoot.safeMode
-                        implicitHeight: rootObj.s(28)
-                        horizontalPadding: rootObj.s(12)
-                        buttonText: I18n.t("guide.plugins.safe.reenable", "Re-enable")
-                        textFontSize: rootObj.s(11)
-                        accentColor: ThemeBackend.peach
-                        textColor: ThemeBackend.crust
-                        cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
-                        onClicked: PluginManager.setGloballyDisabled(false)
-                    }
+                ClickButton {
+                    visible: !pluginsTabRoot.safeMode
+                    implicitHeight: rootObj.s(28)
+                    horizontalPadding: rootObj.s(12)
+                    buttonText: I18n.t("guide.plugins.safe.reenable", "Re-enable")
+                    textFontSize: rootObj.s(11)
+                    accentColor: ThemeBackend.peach
+                    textColor: ThemeBackend.crust
+                    cornerRadius: Math.min(ThemeBackend.borderRadius, rootObj.s(8))
+                    onClicked: PluginManager.setGloballyDisabled(false)
                 }
             }
+        }
 
-            SettingsBlob {
-                SettingsRow {
-                    rootObj: pluginsTabRoot.rootObj
-                    settingId: "plugins_installed"
-                    searchKeywords: "installed plugins list updates check manage"
-                    icon: "󰏔"
-                    title: I18n.t("guide.plugins.installed.title", "Installed plugins")
-                    description: pluginsTabRoot.updatesChecked && pluginsTabRoot.pluginList.length > 0
-                        ? (pluginsTabRoot.updateCount > 0
-                            ? I18n.t("guide.plugins.update.available", { count: pluginsTabRoot.updateCount })
-                            : I18n.t("guide.plugins.update.none", "All plugins are up to date"))
-                        : I18n.t("guide.plugins.installed.count", { count: pluginsTabRoot.pluginList.length })
+        SettingsBlob {
+            SettingsRow {
+                rootObj: pluginsTabRoot.rootObj
+                settingId: "plugins_installed"
+                searchKeywords: "installed plugins list updates check manage"
+                icon: "󰏔"
+                title: I18n.t("guide.plugins.installed.title", "Installed plugins")
+                description: pluginsTabRoot.updatesChecked && pluginsTabRoot.pluginList.length > 0
+                    ? (pluginsTabRoot.updateCount > 0
+                        ? I18n.t("guide.plugins.update.available", { count: pluginsTabRoot.updateCount })
+                        : I18n.t("guide.plugins.update.none", "All plugins are up to date"))
+                    : I18n.t("guide.plugins.installed.count", { count: pluginsTabRoot.pluginList.length })
 
-                    titleBadge: Component {
-                        Rectangle {
-                            implicitWidth: countText.implicitWidth + rootObj.s(10)
-                            implicitHeight: rootObj.s(18)
-                            radius: rootObj.s(9)
-                            color: Qt.alpha(ThemeBackend.surface1, 0.7)
+                titleBadge: Component {
+                    Rectangle {
+                        implicitWidth: countText.implicitWidth + rootObj.s(10)
+                        implicitHeight: rootObj.s(18)
+                        radius: rootObj.s(9)
+                        color: Qt.alpha(ThemeBackend.surface1, 0.7)
 
-                            Text {
-                                id: countText
-                                anchors.centerIn: parent
-                                text: String(pluginsTabRoot.pluginList.length)
-                                font.family: ThemeBackend.fontFamily
-                                font.pixelSize: rootObj.s(10)
-                                font.weight: Font.Medium
-                                color: ThemeBackend.subtext1
-                            }
+                        Text {
+                            id: countText
+                            anchors.centerIn: parent
+                            text: String(pluginsTabRoot.pluginList.length)
+                            font.family: ThemeBackend.fontFamily
+                            font.pixelSize: rootObj.s(10)
+                            font.weight: Font.Medium
+                            color: ThemeBackend.subtext1
                         }
                     }
+                }
 
-                    ClickButton {
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        visible: pluginsTabRoot.updateCount > 0 && !pluginsTabRoot.confirmingAll
-                        implicitHeight: rootObj.s(32)
-                        horizontalPadding: rootObj.s(12)
-                        enabled: !pluginsTabRoot.busy
-                        opacity: enabled ? 1.0 : 0.5
-                        buttonText: I18n.t("guide.plugins.update.all", "Update all")
-                        buttonIcon: "󰚰"
-                        iconFontSize: rootObj.s(14)
-                        textFontSize: rootObj.s(12)
-                        accentColor: ThemeBackend.mauve
-                        textColor: ThemeBackend.crust
-                        cornerRadius: ThemeBackend.borderRadius
-                        onClicked: pluginsTabRoot.updateAll()
+                ClickButton {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    visible: pluginsTabRoot.updateCount > 0 && !pluginsTabRoot.confirmingAll
+                    implicitHeight: rootObj.s(32)
+                    horizontalPadding: rootObj.s(12)
+                    enabled: !pluginsTabRoot.busy
+                    opacity: enabled ? 1.0 : 0.5
+                    buttonText: I18n.t("guide.plugins.update.all", "Update all")
+                    buttonIcon: "󰚰"
+                    iconFontSize: rootObj.s(14)
+                    textFontSize: rootObj.s(12)
+                    accentColor: ThemeBackend.mauve
+                    textColor: ThemeBackend.crust
+                    cornerRadius: ThemeBackend.borderRadius
+                    onClicked: pluginsTabRoot.updateAll()
+                }
+
+                ClickButton {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    visible: pluginsTabRoot.pluginList.length > 0
+                    implicitHeight: rootObj.s(32)
+                    horizontalPadding: rootObj.s(12)
+                    buttonText: I18n.t("guide.plugins.installed.browse", "Browse plugins")
+                    buttonIcon: "󰖟"
+                    iconFontSize: rootObj.s(14)
+                    textFontSize: rootObj.s(12)
+                    accentColor: ThemeBackend.surface1
+                    textColor: ThemeBackend.text
+                    cornerRadius: ThemeBackend.borderRadius
+                    onClicked: pluginsTabRoot.openMarketplace()
+                }
+
+                ClickButton {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    visible: pluginsTabRoot.pluginList.length > 0 && pluginsTabRoot.updateCount === 0
+                    implicitHeight: rootObj.s(32)
+                    horizontalPadding: rootObj.s(12)
+                    enabled: !pluginsTabRoot.busy
+                    opacity: enabled ? 1.0 : 0.5
+                    buttonText: I18n.t("guide.plugins.update.check", "Check for updates")
+                    buttonIcon: "󰚰"
+                    iconFontSize: rootObj.s(15)
+                    textFontSize: rootObj.s(12)
+                    accentColor: ThemeBackend.surface1
+                    textColor: ThemeBackend.text
+                    cornerRadius: ThemeBackend.borderRadius
+                    onClicked: pluginsTabRoot.checkUpdates(true)
+                }
+            }
+
+            SettingsRow {
+                rootObj: pluginsTabRoot.rootObj
+                searchable: false
+                wrapText: true
+                visible: pluginsTabRoot.confirmingAll && pluginsTabRoot.askingUpdates.length > 0
+                icon: "󰒃"
+                iconTextColor: ThemeBackend.peach
+                title: I18n.t("guide.plugins.update.new_permissions", "Some updates ask for new permissions")
+                description: pluginsTabRoot.askingUpdates.map(function(id) { return pluginsTabRoot.newPermissionsText(id); }).join("\n")
+
+                ClickButton {
+                    visible: pluginsTabRoot.plainUpdates.length > 0
+                    implicitHeight: rootObj.s(32)
+                    horizontalPadding: rootObj.s(12)
+                    enabled: !pluginsTabRoot.busy
+                    opacity: enabled ? 1.0 : 0.5
+                    buttonText: I18n.t("guide.plugins.update.others", "Update the others")
+                    textFontSize: rootObj.s(12)
+                    accentColor: ThemeBackend.surface1
+                    textColor: ThemeBackend.text
+                    cornerRadius: ThemeBackend.borderRadius
+                    onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.plainUpdates)
+                }
+
+                ClickButton {
+                    implicitHeight: rootObj.s(32)
+                    horizontalPadding: rootObj.s(12)
+                    enabled: !pluginsTabRoot.busy
+                    opacity: enabled ? 1.0 : 0.5
+                    buttonText: I18n.t("guide.plugins.update.all", "Update all")
+                    textFontSize: rootObj.s(12)
+                    accentColor: ThemeBackend.mauve
+                    textColor: ThemeBackend.crust
+                    cornerRadius: ThemeBackend.borderRadius
+                    onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.updatableIds)
+                }
+            }
+
+            SettingsRow {
+                rootObj: pluginsTabRoot.rootObj
+                settingId: "plugins_disable_all"
+                searchKeywords: "disable all plugins safe mode pause troubleshoot"
+                icon: "󰒲"
+                iconAccentColor: pluginsTabRoot.globallyDisabled ? Qt.alpha(ThemeBackend.peach, 0.16) : "transparent"
+                iconTextColor: pluginsTabRoot.globallyDisabled ? ThemeBackend.peach : ThemeBackend.subtext0
+                title: I18n.t("guide.plugins.safe.title", "Disable all plugins")
+                description: I18n.t("guide.plugins.safe.desc", "Load no plugins, useful when the shell misbehaves")
+
+                Toggle {
+                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                    enabled: !pluginsTabRoot.safeMode
+                    Binding on checked { value: pluginsTabRoot.globallyDisabled }
+                    accentColor: ThemeBackend.mauve
+                    baseColor: ThemeBackend.surface1
+                    handleColor: ThemeBackend.crust
+                    handleOffColor: ThemeBackend.text
+                    onToggled: function(val) { PluginManager.setGloballyDisabled(val); }
+                }
+            }
+
+            Input {
+                Layout.fillWidth: true
+                Layout.margins: rootObj.s(12)
+                Layout.topMargin: rootObj.s(4)
+                implicitHeight: rootObj.s(32)
+                visible: pluginsTabRoot.pluginList.length >= 4
+                text: pluginsTabRoot.filterQuery
+                leadingIcon: "󰍉"
+                showClearButton: true
+                placeholderText: I18n.t("guide.plugins.installed.filter", "Filter installed plugins")
+                baseColor: ThemeBackend.surface0
+                accentColor: ThemeBackend.mauve
+                textColor: ThemeBackend.text
+                subTextColor: ThemeBackend.subtext0
+                borderColor: Qt.alpha(ThemeBackend.surface2, 0.5)
+                cornerRadius: ThemeBackend.borderRadius
+                fontPixelSize: rootObj.s(11)
+                onTextEdited: function(newText) { pluginsTabRoot.filterQuery = newText; }
+                onCleared: pluginsTabRoot.filterQuery = ""
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: rootObj.s(12)
+                Layout.topMargin: 0
+                visible: pluginsTabRoot.pluginList.length === 0
+                spacing: rootObj.s(8)
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: rootObj.s(16)
+                    Layout.bottomMargin: rootObj.s(16)
+                    spacing: rootObj.s(8)
+
+                    PluginIconBox {
+                        Layout.alignment: Qt.AlignHCenter
+                        rootObj: pluginsTabRoot.rootObj
+                        icon: "󰏗"
+                        boxSize: 44
+                        glyphSize: 22
+                        muted: true
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        text: I18n.t("guide.plugins.installed.empty", "No plugins installed yet")
+                        color: ThemeBackend.text
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: rootObj.s(13)
+                        font.bold: true
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        text: I18n.t("guide.plugins.installed.empty_marketplace", "Find plugins in the marketplace")
+                        color: ThemeBackend.subtext0
+                        font.family: ThemeBackend.fontFamily
+                        font.pixelSize: rootObj.s(11)
+                        wrapMode: Text.WordWrap
                     }
 
                     ClickButton {
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        visible: pluginsTabRoot.pluginList.length > 0
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.topMargin: rootObj.s(4)
                         implicitHeight: rootObj.s(32)
-                        horizontalPadding: rootObj.s(12)
+                        horizontalPadding: rootObj.s(14)
                         buttonText: I18n.t("guide.plugins.installed.browse", "Browse plugins")
                         buttonIcon: "󰖟"
                         iconFontSize: rootObj.s(14)
@@ -348,163 +482,62 @@ GuideTab {
                         cornerRadius: ThemeBackend.borderRadius
                         onClicked: pluginsTabRoot.openMarketplace()
                     }
-
-                    ClickButton {
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        visible: pluginsTabRoot.pluginList.length > 0 && pluginsTabRoot.updateCount === 0
-                        implicitHeight: rootObj.s(32)
-                        horizontalPadding: rootObj.s(12)
-                        enabled: !pluginsTabRoot.busy
-                        opacity: enabled ? 1.0 : 0.5
-                        buttonText: I18n.t("guide.plugins.update.check", "Check for updates")
-                        buttonIcon: "󰚰"
-                        iconFontSize: rootObj.s(15)
-                        textFontSize: rootObj.s(12)
-                        accentColor: ThemeBackend.surface1
-                        textColor: ThemeBackend.text
-                        cornerRadius: ThemeBackend.borderRadius
-                        onClicked: pluginsTabRoot.checkUpdates(true)
-                    }
-                }
-
-                SettingsRow {
-                    rootObj: pluginsTabRoot.rootObj
-                    searchable: false
-                    wrapText: true
-                    visible: pluginsTabRoot.confirmingAll && pluginsTabRoot.askingUpdates.length > 0
-                    icon: "󰒃"
-                    iconTextColor: ThemeBackend.peach
-                    title: I18n.t("guide.plugins.update.new_permissions", "Some updates ask for new permissions")
-                    description: pluginsTabRoot.askingUpdates.map(function(id) { return pluginsTabRoot.newPermissionsText(id); }).join("\n")
-
-                    ClickButton {
-                        visible: pluginsTabRoot.plainUpdates.length > 0
-                        implicitHeight: rootObj.s(32)
-                        horizontalPadding: rootObj.s(12)
-                        enabled: !pluginsTabRoot.busy
-                        opacity: enabled ? 1.0 : 0.5
-                        buttonText: I18n.t("guide.plugins.update.others", "Update the others")
-                        textFontSize: rootObj.s(12)
-                        accentColor: ThemeBackend.surface1
-                        textColor: ThemeBackend.text
-                        cornerRadius: ThemeBackend.borderRadius
-                        onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.plainUpdates)
-                    }
-
-                    ClickButton {
-                        implicitHeight: rootObj.s(32)
-                        horizontalPadding: rootObj.s(12)
-                        enabled: !pluginsTabRoot.busy
-                        opacity: enabled ? 1.0 : 0.5
-                        buttonText: I18n.t("guide.plugins.update.all", "Update all")
-                        textFontSize: rootObj.s(12)
-                        accentColor: ThemeBackend.mauve
-                        textColor: ThemeBackend.crust
-                        cornerRadius: ThemeBackend.borderRadius
-                        onClicked: pluginsTabRoot.runUpdates(pluginsTabRoot.updatableIds)
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.margins: rootObj.s(12)
-                    Layout.topMargin: 0
-                    visible: pluginsTabRoot.pluginList.length === 0 || pluginsTabRoot.pluginList.length >= 4
-                    spacing: rootObj.s(8)
-
-                    Input {
-                        Layout.fillWidth: true
-                        implicitHeight: rootObj.s(32)
-                        visible: pluginsTabRoot.pluginList.length >= 4
-                        text: pluginsTabRoot.filterQuery
-                        leadingIcon: "󰍉"
-                        showClearButton: true
-                        placeholderText: I18n.t("guide.plugins.installed.filter", "Filter installed plugins")
-                        baseColor: ThemeBackend.surface0
-                        accentColor: ThemeBackend.mauve
-                        textColor: ThemeBackend.text
-                        subTextColor: ThemeBackend.subtext0
-                        borderColor: Qt.alpha(ThemeBackend.surface2, 0.5)
-                        cornerRadius: ThemeBackend.borderRadius
-                        fontPixelSize: rootObj.s(11)
-                        onTextEdited: function(newText) { pluginsTabRoot.filterQuery = newText; }
-                        onCleared: pluginsTabRoot.filterQuery = ""
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.topMargin: rootObj.s(16)
-                        Layout.bottomMargin: rootObj.s(16)
-                        spacing: rootObj.s(8)
-                        visible: pluginsTabRoot.pluginList.length === 0
-
-                        PluginIconBox {
-                            Layout.alignment: Qt.AlignHCenter
-                            rootObj: pluginsTabRoot.rootObj
-                            icon: "󰏗"
-                            boxSize: 44
-                            glyphSize: 22
-                            muted: true
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: I18n.t("guide.plugins.installed.empty", "No plugins installed yet")
-                            color: ThemeBackend.text
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(13)
-                            font.bold: true
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            text: I18n.t("guide.plugins.installed.empty_marketplace", "Find plugins in the marketplace")
-                            color: ThemeBackend.subtext0
-                            font.family: ThemeBackend.fontFamily
-                            font.pixelSize: rootObj.s(11)
-                            wrapMode: Text.WordWrap
-                        }
-
-                        ClickButton {
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.topMargin: rootObj.s(4)
-                            implicitHeight: rootObj.s(32)
-                            horizontalPadding: rootObj.s(14)
-                            buttonText: I18n.t("guide.plugins.installed.browse", "Browse plugins")
-                            buttonIcon: "󰖟"
-                            iconFontSize: rootObj.s(14)
-                            textFontSize: rootObj.s(12)
-                            accentColor: ThemeBackend.surface1
-                            textColor: ThemeBackend.text
-                            cornerRadius: ThemeBackend.borderRadius
-                            onClicked: pluginsTabRoot.openMarketplace()
-                        }
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        Layout.topMargin: rootObj.s(12)
-                        Layout.bottomMargin: rootObj.s(12)
-                        visible: pluginsTabRoot.pluginList.length > 0 && pluginsTabRoot.filteredPlugins.length === 0
-                        horizontalAlignment: Text.AlignHCenter
-                        text: I18n.t("guide.plugins.installed.no_results", "No plugins match your search")
-                        color: ThemeBackend.subtext0
-                        font.family: ThemeBackend.fontFamily
-                        font.pixelSize: rootObj.s(12)
-                    }
                 }
             }
+        }
 
-            GridLayout {
-                Layout.fillWidth: true
-                visible: pluginsTabRoot.filteredPlugins.length > 0
-                columns: 3
-                rowSpacing: rootObj.s(8)
-                columnSpacing: rootObj.s(8)
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            layoutDirection: I18n.layoutDirection
+            spacing: rootObj.s(8)
 
-                Repeater {
+            ColumnLayout {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: rootObj.s(rootObj.compact ? 207 : 267)
+                visible: pluginsTabRoot.pluginList.length > 0
+                spacing: rootObj.s(8)
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: rootObj.s(12)
+                    Layout.bottomMargin: rootObj.s(12)
+                    visible: pluginsTabRoot.pluginList.length > 0 && pluginsTabRoot.filteredPlugins.length === 0
+                    horizontalAlignment: Text.AlignHCenter
+                    text: I18n.t("guide.plugins.installed.no_results", "No plugins match your search")
+                    color: ThemeBackend.subtext0
+                    font.family: ThemeBackend.fontFamily
+                    font.pixelSize: rootObj.s(12)
+                    wrapMode: Text.WordWrap
+                }
+
+                ListView {
+                    id: listFlick
+                    property bool placed: false
+                    onHeightChanged: {
+                        if (placed || height <= 0) return;
+                        placed = true;
+                        positionViewAtIndex(pluginsTabRoot.filteredPlugins.findIndex(info => info.id === pluginsTabRoot.selectedId), ListView.Contain);
+                    }
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: rootObj.s(8)
+                    cacheBuffer: rootObj.s(400)
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    ScrollBar.vertical: ScrollBar {
+                        active: parent.moving || parent.movingVertically
+                        width: rootObj.s(4)
+                        policy: ScrollBar.AsNeeded
+                        contentItem: Rectangle {
+                            implicitWidth: rootObj.s(4)
+                            radius: rootObj.s(2)
+                            color: ThemeBackend.surface2
+                        }
+                    }
+
                     model: ScriptModel {
                         values: pluginsTabRoot.filteredPlugins.map(info => info.id)
                     }
@@ -513,6 +546,7 @@ GuideTab {
                         required property string modelData
                         readonly property var info: pluginsTabRoot.infoById[modelData] || ({ "id": modelData })
 
+                        width: ListView.view.width
                         rootObj: pluginsTabRoot.rootObj
                         title: pluginsTabRoot.displayName(info)
                         subtitle: pluginsTabRoot.statusText(info)
@@ -526,47 +560,40 @@ GuideTab {
                         onPicked: pluginsTabRoot.pick(modelData)
                     }
                 }
+            }
 
-                Repeater {
-                    model: Math.max(0, 3 - pluginsTabRoot.filteredPlugins.length)
+            Flickable {
+                id: pluginsFlick
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentWidth: width
+                contentHeight: pluginsCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
 
-                    delegate: Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
+                ScrollBar.vertical: ScrollBar {
+                    active: parent.moving || parent.movingVertically
+                    width: rootObj.s(4)
+                    policy: ScrollBar.AsNeeded
+                    contentItem: Rectangle {
+                        implicitWidth: rootObj.s(4)
+                        radius: rootObj.s(2)
+                        color: ThemeBackend.surface2
                     }
                 }
-            }
 
-            PluginDetails {
-                id: pluginDetails
-                Layout.fillWidth: true
-                visible: pluginsTabRoot.selectedId !== ""
-                rootObj: pluginsTabRoot.rootObj
-                pluginId: pluginsTabRoot.selectedId
-                hasUpdate: info !== null && pluginsTabRoot.hasUpdate(info)
-                onUpdateRequested: pluginsTabRoot.runUpdate(pluginId)
-            }
+                ColumnLayout {
+                    id: pluginsCol
+                    width: parent.width
+                    spacing: rootObj.s(8)
 
-            SettingsBlob {
-                SettingsRow {
-                    rootObj: pluginsTabRoot.rootObj
-                    settingId: "plugins_disable_all"
-                    searchKeywords: "disable all plugins safe mode pause troubleshoot"
-                    icon: "󰒲"
-                    iconAccentColor: pluginsTabRoot.globallyDisabled ? Qt.alpha(ThemeBackend.peach, 0.16) : "transparent"
-                    iconTextColor: pluginsTabRoot.globallyDisabled ? ThemeBackend.peach : ThemeBackend.subtext0
-                    title: I18n.t("guide.plugins.safe.title", "Disable all plugins")
-                    description: I18n.t("guide.plugins.safe.desc", "Load no plugins, useful when the shell misbehaves")
-
-                    Toggle {
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        enabled: !pluginsTabRoot.safeMode
-                        Binding on checked { value: pluginsTabRoot.globallyDisabled }
-                        accentColor: ThemeBackend.mauve
-                        baseColor: ThemeBackend.surface1
-                        handleColor: ThemeBackend.crust
-                        handleOffColor: ThemeBackend.text
-                        onToggled: function(val) { PluginManager.setGloballyDisabled(val); }
+                    PluginDetails {
+                        Layout.fillWidth: true
+                        visible: pluginId !== ""
+                        rootObj: pluginsTabRoot.rootObj
+                        pluginId: pluginsTabRoot.selectedId
+                        hasUpdate: info !== null && pluginsTabRoot.hasUpdate(info)
+                        onUpdateRequested: pluginsTabRoot.runUpdate(pluginId)
                     }
                 }
             }

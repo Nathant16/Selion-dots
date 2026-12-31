@@ -53,6 +53,7 @@
       "notifications_main": "Meldingen",
       "notifications_styles": "Stijlen",
       "plugins": "Plug-ins",
+      "plugins_installed": "Geïnstalleerd",
       "bar_side_modules": "Zijmodules",
       "fingerprint": "Vingerafdrukken",
       "power": "Energie",
@@ -273,6 +274,10 @@
       "by_author": "door @{author}",
       "about": "Over",
       "start_tutorial": "Zelfstudie starten",
+      "plugins": {
+        "title": "Probeer community-plug-ins",
+        "desc": "Voeg balkmodules, widgets en meer van anderen toe"
+      },
       "hold_for_tutorial": "Ingedrukt houden voor zelfstudie"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Snelle acties",
         "desc": "Zwevend venster voor snelle acties inschakelen"
       },
+      "quickactions_fullscreen": {
+        "title": "Randen vrijgeven bij volledig scherm",
+        "desc": "Snelle acties niet openen vanaf de schermranden zolang een venster op volledig scherm staat"
+      },
+      "separatewindow": {
+        "title": "Instellingen in een apart venster openen",
+        "desc": "Instellingen openen als een normaal, schaalbaar app-venster in plaats van een paneel in de shell"
+      },
       "daily_ping": {
         "title": "Dagelijkse ping",
         "desc": "Stuurt één leeg verzoek per dag om actieve gebruikers te tellen. Er worden geen gegevens meegestuurd"
@@ -318,8 +331,7 @@
         "latitude": "Breedtegraad",
         "longitude": "Lengtegraad",
         "apply": "Toepassen",
-        "autodetect": "Automatisch detecteren",
-        "auto_detect": "Automatisch detecteren"
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Interval voor weersopvraging",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Totale dagelijkse limiet",
         "off": "Uit",
         "app_limits": "App-gebruikslimieten",
-        "app_limits_desc": "Stel maximale dagelijkse limiet per applicatie in",
+        "app_limits_desc": "Toon een pauze-overlay wanneer het dagelijkse gebruik van een app de limiet bereikt",
         "excluded_apps": "Uitgesloten apps",
         "excluded_apps_desc": "Sluit apps voortaan uit van algemene registratie",
         "overall_limit_desc": "Waarschuw me wanneer de totale schermtijd deze waarde bereikt",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Geen overeenkomende apps",
         "picker_apply": "Toepassen",
         "picker_cancel": "Annuleren",
+        "picker_limit_title": "App-limiet toevoegen",
+        "picker_exclude_title": "App uitsluiten",
+        "removed_limit": "Limiet verwijderd voor {app}",
+        "removed_excluded": "Bijhouden hersteld voor {app}",
+        "undo": "Ongedaan maken",
         "add_app": "App toevoegen"
       },
       "day": "Dag",
       "week": "Week",
-      "less_than_prev": "{time} minder dan de dag ervoor",
-      "more_than_prev": "{time} meer dan de dag ervoor",
-      "same_as_prev": "Hetzelfde als de dag ervoor",
       "limit_progress": "{used} van {limit} dagelijkse limiet",
       "limit_reached": "Dagelijkse limiet van {limit} bereikt",
       "peak_hour": "Piekuur",
@@ -1383,6 +1397,14 @@
         "title": "Daglimiet bereikt",
         "hold": "Houd ingedrukt om door te gaan"
       },
+      "unit_min": " min",
+      "load_error": "Kan schermtijdgegevens niet laden",
+      "retry": "Opnieuw proberen",
+      "empty_day_hint": "Activiteit verschijnt hier zodra er schermtijd voor deze dag is vastgelegd",
+      "empty_week_hint": "Geen schermtijd vastgelegd voor deze week",
+      "app_limit": "Dagelijkse limiet",
+      "app_limit_desc": "Toon een pauze-overlay wanneer het dagelijkse gebruik van deze app de limiet bereikt",
+      "app_excluded_note": "Uitgesloten van bijhouden",
       "same_time": "Zelfde tijd",
       "screen_time": "Schermtijd"
     },
@@ -1581,6 +1603,10 @@
         "title": "Screenshotmap",
         "desc": "Map waarin screenshots worden opgeslagen",
         "select_dir": "Map selecteren..."
+      },
+      "subfolder": {
+        "title": "Submappen op datum",
+        "desc": "Datumpatroon zoals %Y-%m of %Y/%m-%d. Laat leeg om uit te schakelen"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Laad geen plug-ins, handig als de shell zich vreemd gedraagt",
         "env_notice": "Veilige modus is actief via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Alle plug-ins zijn gepauzeerd",
-        "reenable": "Opnieuw inschakelen"
+        "reenable": "Opnieuw inschakelen",
+        "crash_notice": "De shell is twee keer achter elkaar gecrasht, dus plug-ins blijven uit totdat je ze aanzet of de shell herstart"
       },
       "problems": "Problemen",
       "revoked_notice": "Niet geladen, deze plug-in is ingetrokken",
@@ -1735,8 +1762,16 @@
         "popups": "Pop-ups",
         "launcher": "Launcher-providers",
         "quickActions": "Snelle acties",
+        "settingsTabs": "Instellingentabbladen",
+        "settingsCards": "Instellingenkaarten",
         "menuItems": "Menu-items",
+        "additions": "Toevoegingen aan vensters",
         "ipc": "IPC-methoden"
+      },
+      "additions": {
+        "title": "In de vensters van de shell",
+        "desc": "Zet uit wat je niet wilt zien",
+        "desktop_menu": "Bureaubladmenu"
       },
       "managed_nix": "Beheerd door Nix",
       "live_reload": "Live herladen",
@@ -1744,7 +1779,8 @@
         "checked": "Gecontroleerd",
         "local": "Lokaal",
         "unchecked": "Niet gecontroleerd",
-        "revoked": "Ingetrokken"
+        "revoked": "Ingetrokken",
+        "disabled": "Uitgeschakeld"
       },
       "popup": {
         "title": "Deze plug-in installeren?",
@@ -1763,6 +1799,11 @@
         "updated": "Plug-in bijgewerkt",
         "updated_many": "Plug-ins bijgewerkt",
         "reloading": "Shell herladen..."
+      },
+      "programs": {
+        "title": "Gebruikte programma's",
+        "missing": "niet geïnstalleerd",
+        "optional": "optioneel"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Songteksten zoeken...",
     "no_lyrics": "Geen songtekst gevonden",
     "select_local_file": "Lokaal bestand selecteren",
-    "lyrics": "Songtekst"
+    "lyrics": "Songtekst",
+    "unknown_track": "Onbekend nummer",
+    "bluetooth_audio": "Bluetooth-audio",
+    "usb_audio": "USB-audio"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Ontladen",
       "left_time": "{hours}u {mins}m resterend",
       "until_full": "tot vol",
-      "remaining": "resterend"
+      "remaining": "resterend",
+      "not_found": "Geen batterij gevonden"
     },
     "actions": {
       "system_name": "Systeem",
@@ -2504,7 +2549,10 @@
       "outputs": "Uitvoeren",
       "inputs": "Invoeren",
       "streams": "Audiostromen"
-    }
+    },
+    "unknown_device": "Onbekend apparaat",
+    "unknown_app": "Onbekende app",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Uit"
   },
   "plugins": {
+    "addition_failed": "{name} kon niet worden geladen",
     "permissions": {
       "media": {
         "label": "Media",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Themabeheer",
-        "desc": "Themavoorinstellingen en Matugen-kleuren wisselen"
+        "desc": "Themavoorinstellingen, Matugen-kleuren en de pictogrammen van de shell wisselen"
       },
       "power": {
         "label": "Energieacties",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Onbekend recht"
+      },
+      "brightness": {
+        "label": "Helderheid",
+        "desc": "De schermhelderheid zien en wijzigen"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Niet-ondersteunde bijdrage: {name}",
       "copyFailed": "De plug-in kon niet worden voorbereid voor live herladen: {error}",
       "revoked": "Uit de marktplaats verwijderd",
-      "partFailed": "{file} kon niet worden geladen: {error}"
+      "partFailed": "{file} kon niet worden geladen: {error}",
+      "programMissing": "{name} is niet geïnstalleerd"
     }
   },
   "translator": {

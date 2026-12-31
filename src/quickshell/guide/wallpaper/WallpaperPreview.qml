@@ -184,7 +184,7 @@ Item {
             horizontalPadding: rootObj.s(14)
             buttonIcon: "󰸉"
             iconFontSize: rootObj.s(15)
-            buttonText: I18n.t("guide.wallpaper.select_wallpaper", "Select Wallpaper")
+            buttonText: I18n.t("guide.theme.wallpaper.select_wallpaper", "Select wallpaper")
             textFontSize: rootObj.s(11)
             accentColor: ThemeBackend.mauve
             textColor: ThemeBackend.base

@@ -62,6 +62,7 @@ Item {
                 width: !root.canMarquee && root.width > 0 ? root.width : implicitWidth
                 elide: !root.canMarquee && root.width > 0 ? Text.ElideRight : Text.ElideNone
                 horizontalAlignment: !root.canMarquee && root.textWidth <= root.width ? root.horizontalAlignment : Text.AlignLeft
+                textFormat: Text.PlainText
                 text: root.singleLineText
                 color: root.color
                 font.family: ThemeBackend.fontFamily
@@ -72,6 +73,7 @@ Item {
                 active: root.canMarquee
                 visible: active
                 sourceComponent: Text {
+                    textFormat: Text.PlainText
                     text: root.singleLineText
                     color: root.color
                     font.family: mainText.font.family

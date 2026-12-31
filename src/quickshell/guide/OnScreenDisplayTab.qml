@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import "../"
 import "../reusables"
+import "plugins"
 
 GuideTab {
     id: osdTabRoot
@@ -682,6 +683,8 @@ GuideTab {
                     }
                 }
             }
+
+            PluginCards { page: "osd"; tab: osdTabRoot }
 
             RowLayout {
                 Layout.fillWidth: true

@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import "../"
 import "../reusables"
+import "plugins"
 
 GuideTab {
     id: aboutTabRoot
@@ -442,7 +443,7 @@ GuideTab {
                         Text {
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
-                            text: I18n.t("updater.about.rolled_back", { version: Updater.rolledBackFrom, old: Updater.rolledBackTo }) || ("Version " + Updater.rolledBackFrom + " didn't start, so Serpantinum went back to " + Updater.rolledBackTo + ".")
+                            text: I18n.t("updater.about.rolled_back", { version: Updater.rolledBackFrom, old: Updater.rolledBackTo }) || ("Version " + Updater.rolledBackFrom + " didn't start, so Selion went back to " + Updater.rolledBackTo + ".")
                             font.family: ThemeBackend.fontFamily
                             font.pixelSize: rootObj.s(12)
                             color: ThemeBackend.text
@@ -684,5 +685,7 @@ GuideTab {
                     onTriggered: AppMatcher.execDetached(["xdg-open", "https://t.me/Nathant16"])
                 }
             }
+
+            PluginCards { page: "about"; tab: aboutTabRoot }
         }
     }

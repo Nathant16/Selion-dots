@@ -1,3 +1,19 @@
+### 2.9.1.72
+
+- **Merge Upstream `v2.8.1`, `v2.8.2`, `v2.8.3`, and Post-2.8.3 (`9d846198`) & Harden Selion Integration**:
+  - **Plugin Platform Upgrades (`PluginManager.qml`, `PluginTabHost.qml`, `PluginCards.qml`, `PluginTabs.qml`, `PluginsTab.qml`, `sdk/*`, `bin/serpantinumd`, `bin/serpantinum`)**:
+    - Integrated plugin settings tabs (`settingsTabs`), per-page settings cards (`settingsCards`), shell window additions (`PluginWindowAdditions`, `PluginWindowBarAdditions`), plugin OSD triggers (`PluginOsd`), running jobs, notification action buttons, brightness/shell-state/program-list APIs, live shell icon overrides, and multi-crash safe-mode protection (`plugins_may_crash()` + `update_unproven()` in `bin/serpantinumd` while preserving Selion's bounded `daemon_proc_matches_scope`, `monitor_manager.py`, and `serpantinum-core start` watchdog loop).
+    - Integrated the 2-column `PluginsTab.qml` redesign (remembered selection, header filter/update controls, disabled-plugin styling) and `BarLayout.qml` dynamic `ScriptModel { values: BarModuleRegistry.pluginIds }` preservation when reloading plugins.
+  - **Settings & UI Features (`SettingsWindow.qml`, `GuidePopup.qml`, `GuideContent.qml`, `GuideSidebar.qml`, `GeneralBehaviorSection.qml`, `ScreenshotTab.qml`, `network/*`)**:
+    - Integrated optional standalone settings window (`general.settingsSeparateWindow` / `SettingsWindow.qml`, dynamically switchable without closing settings), popup monitor-edge clamping, `quickactionsFreeFullscreenEdges` toggle, `ScreenshotTab` dated subfolders (`screenshotSubfolder`) inside Selion's `Flickable` OCR/device view, plain-text SSID/device rendering and overflow pruning (`>30` networks) in `NetworkPopup`/`NetworkCoreLayer`, and Shift+Tab keyboard navigation fixes.
+    - Updated dependency pins to upstream baselines (`serpantinum-core 0.13.5` in `nix/core.nix` and `Ski 0.7.18` in `install/requirements.json`).
+  - **Selion Forks, Exclusions & Runtime Bugfixes Caught During Merge Verification**:
+    - Excluded upstream `packaging/`, `services/presets-worker/`, `docs/telemetry.md`, `WhatsNew.qml`, `src/quickshell/whatsnew/`, `DailyPing`, and `compositors/sway/configDir/output`; removed auto-merged `CommunityPresets` references from `PluginManager.qml` and `WelcomeTab.qml`; kept Selion's multi-compositor configs, `PowerTab`/`FingerprintTab`, `OnScreenDisplayTab` note reminder duration, `AboutTab`/`SettingsWindow` `"Selion"` branding, `Update.qml` festive update notifications, and `AppMatcher.iconSourceSize(...)` + `WellbeingState.runStatsPoller()` enhancements.
+    - Fixed upstream `src/quickshell/bar/BarLayout.qml` missing `import Quickshell` (needed by `ScriptModel`) caught by `qmllint`.
+    - Fixed `src/quickshell/guide/wellbeing/WellbeingDailyView.qml` missing `import "../../"` after auto-merge (`ReferenceError: ThemeBackend/I18n is not defined`) caught in live headless Sway + Quickshell execution.
+    - Fixed `src/quickshell/guide/wellbeing/WellbeingState.qml` `liveFileReader.onLoadFailed` spuriously setting `loadFailed = true` (`"Could not load screen time data"`) on missing `focustime_state.json` when `statsPoller` had already loaded cleanly; now falls back to `runStatsPoller()` only when live state was previously active.
+    - Synchronized all 26 language files (`src/assets/languages/*.json`) with identical key ordering (`2,669` keys per file), excluding `whatsnew.*` and dead upstream keys, and added `test_v283_upstream_merge_invariants` to `install/tests/bar_modules_qml_test.py`.
+
 ### 2.9.1.71
 
 - **Fix Plugin Error Caused by 4-Part Selion Version (`PluginUtil.js`, `PluginManager.qml`, `bin/serpantinum`)**:

@@ -53,6 +53,7 @@
       "notifications_main": "通知",
       "notifications_styles": "样式",
       "plugins": "插件",
+      "plugins_installed": "已安装",
       "bar_side_modules": "侧边模块",
       "fingerprint": "指纹",
       "power": "电源",
@@ -273,6 +274,10 @@
       "by_author": "作者 @{author}",
       "about": "关于",
       "start_tutorial": "开始教程",
+      "plugins": {
+        "title": "试试社区插件",
+        "desc": "添加他人制作的栏模块、小组件等"
+      },
       "hold_for_tutorial": "长按查看教程"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "快捷操作",
         "desc": "启用悬浮快捷操作面板"
       },
+      "quickactions_fullscreen": {
+        "title": "全屏时释放屏幕边缘",
+        "desc": "有窗口全屏时，不从屏幕边缘打开快捷操作"
+      },
+      "separatewindow": {
+        "title": "在单独窗口中打开设置",
+        "desc": "将设置作为可调整大小的普通应用窗口打开，而不是外壳内的面板"
+      },
       "daily_ping": {
         "title": "每日 ping",
         "desc": "每天发送一次空请求以统计活跃用户。不附带任何数据"
@@ -318,7 +331,6 @@
         "latitude": "纬度",
         "longitude": "经度",
         "apply": "应用",
-        "autodetect": "自动检测",
         "auto_detect": "自动检测"
       },
       "weatherinterval": {
@@ -1351,7 +1363,7 @@
         "overall_limit": "每日总限额",
         "off": "已关闭",
         "app_limits": "应用使用限额",
-        "app_limits_desc": "设置各应用程序的每日使用时长上限",
+        "app_limits_desc": "应用每日使用时间达到限额时显示暂停界面",
         "excluded_apps": "已排除应用",
         "excluded_apps_desc": "后续将这些应用排除在总体统计之外",
         "overall_limit_desc": "总屏幕使用时间达到此值时通知我",
@@ -1361,13 +1373,15 @@
         "picker_empty": "没有匹配的应用",
         "picker_apply": "应用",
         "picker_cancel": "取消",
+        "picker_limit_title": "添加应用限额",
+        "picker_exclude_title": "排除应用",
+        "removed_limit": "已移除 {app} 的限额",
+        "removed_excluded": "已恢复追踪 {app}",
+        "undo": "撤销",
         "add_app": "添加应用"
       },
       "day": "日",
       "week": "周",
-      "less_than_prev": "比前一天少 {time}",
-      "more_than_prev": "比前一天多 {time}",
-      "same_as_prev": "与前一天相同",
       "limit_progress": "已用 {used} / 每日限额 {limit}",
       "limit_reached": "已达到每日限额 {limit}",
       "peak_hour": "高峰时段",
@@ -1383,6 +1397,14 @@
         "title": "已达到每日限额",
         "hold": "长按以继续"
       },
+      "unit_min": " 分钟",
+      "load_error": "无法加载屏幕使用时间数据",
+      "retry": "重试",
+      "empty_day_hint": "记录当天的屏幕使用时间后，活动将显示在此处",
+      "empty_week_hint": "本周暂无屏幕使用时间记录",
+      "app_limit": "每日限额",
+      "app_limit_desc": "此应用每日使用时间达到限额时显示暂停界面",
+      "app_excluded_note": "已排除追踪",
       "same_time": "同期对比",
       "screen_time": "屏幕使用时间"
     },
@@ -1581,6 +1603,10 @@
         "title": "截图文件夹",
         "desc": "保存截图的文件夹",
         "select_dir": "选择目录..."
+      },
+      "subfolder": {
+        "title": "按日期分子文件夹",
+        "desc": "日期格式，例如 %Y-%m 或 %Y/%m-%d。留空则关闭"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "不加载任何插件，适用于 shell 出现异常时",
         "env_notice": "已通过 SERPANTINUM_NO_PLUGINS=1 启用安全模式",
         "paused_notice": "所有插件均已暂停",
-        "reenable": "重新启用"
+        "reenable": "重新启用",
+        "crash_notice": "Shell 连续崩溃了两次，因此插件已关闭，直到您重新启用插件或重启 Shell"
       },
       "problems": "问题",
       "revoked_notice": "未加载，此插件已被撤销",
@@ -1735,8 +1762,16 @@
         "popups": "弹出窗口",
         "launcher": "启动器提供者",
         "quickActions": "快捷操作",
+        "settingsTabs": "设置标签页",
+        "settingsCards": "设置卡片",
         "menuItems": "菜单项",
+        "additions": "窗口附加内容",
         "ipc": "IPC 方法"
+      },
+      "additions": {
+        "title": "在 Shell 的窗口中",
+        "desc": "关闭不想看到的项目",
+        "desktop_menu": "桌面菜单"
       },
       "managed_nix": "由 Nix 管理",
       "live_reload": "热重载",
@@ -1744,7 +1779,8 @@
         "checked": "已审核",
         "local": "本地",
         "unchecked": "未审核",
-        "revoked": "已撤销"
+        "revoked": "已撤销",
+        "disabled": "已禁用"
       },
       "popup": {
         "title": "安装此插件？",
@@ -1763,6 +1799,11 @@
         "updated": "插件已更新",
         "updated_many": "多个插件已更新",
         "reloading": "正在重新加载 Shell..."
+      },
+      "programs": {
+        "title": "使用的程序",
+        "missing": "未安装",
+        "optional": "可选"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "正在搜索歌词...",
     "no_lyrics": "未找到歌词",
     "select_local_file": "选择本地文件",
-    "lyrics": "歌词"
+    "lyrics": "歌词",
+    "unknown_track": "未知曲目",
+    "bluetooth_audio": "蓝牙音频",
+    "usb_audio": "USB 音频"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "正在放电",
       "left_time": "剩余 {hours}小时 {mins}分钟",
       "until_full": "充满还需",
-      "remaining": "剩余"
+      "remaining": "剩余",
+      "not_found": "未找到电池"
     },
     "actions": {
       "system_name": "系统",
@@ -2504,7 +2549,10 @@
       "outputs": "输出",
       "inputs": "输入",
       "streams": "音频流"
-    }
+    },
+    "unknown_device": "未知设备",
+    "unknown_app": "未知应用",
+    "audio_stream": "音频流"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "关"
   },
   "plugins": {
+    "addition_failed": "无法加载 {name}",
     "permissions": {
       "media": {
         "label": "媒体",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "主题控制",
-        "desc": "切换主题预设和 Matugen 颜色"
+        "desc": "切换主题预设、Matugen 颜色和 Shell 图标"
       },
       "power": {
         "label": "电源操作",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "未知权限"
+      },
+      "brightness": {
+        "label": "亮度",
+        "desc": "查看和更改屏幕亮度"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "不支持的贡献项：{name}",
       "copyFailed": "无法为实时重载准备插件：{error}",
       "revoked": "已从市场移除",
-      "partFailed": "{file} 加载失败：{error}"
+      "partFailed": "{file} 加载失败：{error}",
+      "programMissing": "{name} 未安装"
     }
   },
   "translator": {

@@ -5,6 +5,7 @@ import "reusables"
 import "widgets"
 import "driftwm"
 import "plugins"
+import "guide"
 import "notifications/weather"
 import "notifications/battery"
 
@@ -93,6 +94,10 @@ ShellRoot {
     IdleLazyLoader {
         wanted: DashboardController.isVisible
         Dashboard {}
+    }
+    IdleLazyLoader {
+        wanted: ShellRouter.settingsWindowOpen
+        SettingsWindow {}
     }
 
     LazyLoader {

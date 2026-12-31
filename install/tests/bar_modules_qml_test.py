@@ -588,6 +588,69 @@ class TestBarModulesQml(unittest.TestCase):
         cli_sh = (REPO_ROOT / "bin" / "serpantinum").read_text(encoding="utf-8")
         self.assertIn("cli_core_semver", cli_sh)
 
+    def test_v283_upstream_merge_invariants(self):
+        bar_layout = (BAR_DIR / "BarLayout.qml").read_text(encoding="utf-8")
+        self.assertIn("import Quickshell", bar_layout)
+        self.assertIn("BarModuleRegistry.pluginIds", bar_layout)
+
+        wb_daily = (REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingDailyView.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('import "../../"', wb_daily)
+
+        wb_state = (REPO_ROOT / "src" / "quickshell" / "guide" / "wellbeing" / "WellbeingState.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("function runStatsPoller()", wb_state)
+        self.assertIn("if (wasPending && hadLive)", wb_state)
+
+        gen_behavior = (
+            REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralBehaviorSection.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("sectionRoot.tab", gen_behavior)
+        self.assertNotIn("section.tab", gen_behavior)
+        self.assertIn("quickactionsFreeFullscreenEdges", gen_behavior)
+        self.assertIn("settingsSeparateWindow", gen_behavior)
+
+        gen_tab = (REPO_ROOT / "src" / "quickshell" / "guide" / "general" / "GeneralTab.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("DailyPing", gen_tab)
+        self.assertNotIn("dailyPing", gen_tab)
+
+        osd_tab = (REPO_ROOT / "src" / "quickshell" / "guide" / "OnScreenDisplayTab.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("osd_note_reminder_duration", osd_tab)
+        self.assertIn("PluginCards", osd_tab)
+
+        screenshot_tab = (
+            REPO_ROOT / "src" / "quickshell" / "guide" / "screenshot" / "ScreenshotTab.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("isBase", screenshot_tab)
+        self.assertIn("screenshotSubfolder", screenshot_tab)
+        self.assertIn("PluginCards", screenshot_tab)
+
+        welcome_tab = (REPO_ROOT / "src" / "quickshell" / "guide" / "WelcomeTab.qml").read_text(encoding="utf-8")
+        self.assertNotIn("CommunityPresets", welcome_tab)
+
+        pm_qml = (REPO_ROOT / "src" / "quickshell" / "plugins" / "PluginManager.qml").read_text(encoding="utf-8")
+        self.assertNotIn("CommunityPresets", pm_qml)
+
+        about_tab = (REPO_ROOT / "src" / "quickshell" / "guide" / "AboutTab.qml").read_text(encoding="utf-8")
+        self.assertIn("so Selion went back to", about_tab)
+        self.assertNotIn("so Serpantinum went back to", about_tab)
+
+        settings_win = (REPO_ROOT / "src" / "quickshell" / "guide" / "SettingsWindow.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Selion:", settings_win)
+        self.assertNotIn("Serpantinum:", settings_win)
+
+        daemon_sh = (REPO_ROOT / "bin" / "serpantinumd").read_text(encoding="utf-8")
+        self.assertIn("plugins_may_crash", daemon_sh)
+        self.assertIn("update_unproven", daemon_sh)
+
 
 if __name__ == "__main__":
     unittest.main()

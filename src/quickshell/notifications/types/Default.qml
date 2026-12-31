@@ -25,7 +25,7 @@ Notification {
                 mipmap: true
                 sourceSize: AppMatcher.iconSourceSize(Math.max(width, height) > 0 ? Math.max(width, height) : s(32), Screen.devicePixelRatio)
                 fillMode: Image.PreserveAspectFit
-                visible: status === Image.Ready && source !== "" && !AppMatcher.iconMissing(source)
+                visible: status === Image.Ready && source !== "" && !AppMatcher.iconMissing(notifIcon)
             }
 
             Text {
@@ -90,7 +90,8 @@ Notification {
         Text {
             Layout.fillWidth: true
             horizontalAlignment: I18n.textAlignment
-            text: model ? (model.displayName || model.appName || "System") : "System"
+            text: model ? (model.displayName || model.appName || I18n.t("notifications.types.default.system", "System")) : I18n.t("notifications.types.default.system", "System")
+            textFormat: Text.PlainText
             font.family: ThemeBackend.fontFamily
             font.weight: Font.Bold
             font.pixelSize: s(11)

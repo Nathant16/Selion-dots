@@ -53,6 +53,7 @@
       "notifications_main": "Notificações",
       "notifications_styles": "Estilos",
       "plugins": "Plugins",
+      "plugins_installed": "Instalados",
       "bar_side_modules": "Módulos laterais",
       "fingerprint": "Impressões digitais",
       "power": "Energia",
@@ -273,6 +274,10 @@
       "by_author": "por @{author}",
       "about": "Sobre",
       "start_tutorial": "Iniciar tutorial",
+      "plugins": {
+        "title": "Experimente os plugins da comunidade",
+        "desc": "Adicione módulos da barra, widgets e mais criados por outras pessoas"
+      },
       "hold_for_tutorial": "Segure para o tutorial"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Ações rápidas",
         "desc": "Ativa o overlay flutuante de ações rápidas"
       },
+      "quickactions_fullscreen": {
+        "title": "Liberar as bordas em tela cheia",
+        "desc": "Não abrir as ações rápidas pelas bordas da tela enquanto uma janela estiver em tela cheia"
+      },
+      "separatewindow": {
+        "title": "Abrir as configurações numa janela separada",
+        "desc": "Abrir as configurações como uma janela de aplicativo redimensionável em vez de um painel dentro do shell"
+      },
       "daily_ping": {
         "title": "Ping diário",
         "desc": "Envia uma solicitação vazia por dia para contar usuários ativos. Nenhum dado é anexado"
@@ -318,8 +331,7 @@
         "latitude": "Latitude",
         "longitude": "Longitude",
         "apply": "Aplicar",
-        "autodetect": "Detectar automaticamente",
-        "auto_detect": "Detectar automaticamente"
+        "auto_detect": "Detectar"
       },
       "weatherinterval": {
         "title": "Intervalo de atualização do clima",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Limite diário geral",
         "off": "Desligado",
         "app_limits": "Limites de uso por app",
-        "app_limits_desc": "Define o máximo diário por aplicativo",
+        "app_limits_desc": "Mostrar uma tela de pausa quando o uso diário de um aplicativo atingir o limite",
         "excluded_apps": "Apps excluídos",
         "excluded_apps_desc": "Exclui apps do rastreio geral daqui pra frente",
         "overall_limit_desc": "Avisar-me quando o tempo total de ecrã atingir este valor",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Nenhuma aplicação correspondente",
         "picker_apply": "Aplicar",
         "picker_cancel": "Cancelar",
+        "picker_limit_title": "Adicionar limite de aplicativo",
+        "picker_exclude_title": "Excluir aplicativo",
+        "removed_limit": "Limite removido para {app}",
+        "removed_excluded": "Rastreamento restaurado para {app}",
+        "undo": "Desfazer",
         "add_app": "Adicionar aplicativo"
       },
       "day": "Dia",
       "week": "Semana",
-      "less_than_prev": "{time} a menos que no dia anterior",
-      "more_than_prev": "{time} a mais que no dia anterior",
-      "same_as_prev": "Igual ao dia anterior",
       "limit_progress": "{used} de {limit} do limite diário",
       "limit_reached": "Limite diário de {limit} atingido",
       "peak_hour": "Horário de pico",
@@ -1383,6 +1397,14 @@
         "title": "Limite diário atingido",
         "hold": "Mantenha premido para continuar"
       },
+      "unit_min": " min",
+      "load_error": "Não foi possível carregar os dados de tempo de tela",
+      "retry": "Tentar novamente",
+      "empty_day_hint": "A atividade aparece aqui quando o tempo de tela for registrado para este dia",
+      "empty_week_hint": "Nenhum tempo de tela registrado nesta semana",
+      "app_limit": "Limite diário",
+      "app_limit_desc": "Mostrar uma tela de pausa quando o uso diário deste aplicativo atingir este limite",
+      "app_excluded_note": "Excluído do rastreamento",
       "same_time": "Mesmo horário",
       "screen_time": "Tempo de tela"
     },
@@ -1581,6 +1603,10 @@
         "title": "Pasta de capturas de tela",
         "desc": "Pasta onde as capturas de tela são salvas",
         "select_dir": "Selecionar pasta..."
+      },
+      "subfolder": {
+        "title": "Subpastas por data",
+        "desc": "Padrão de data como %Y-%m ou %Y/%m-%d. Deixe vazio para desativar"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Não carrega nenhum plugin, útil quando o shell se comporta mal",
         "env_notice": "O modo seguro está ativo via SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Todos os plugins estão pausados",
-        "reenable": "Reativar"
+        "reenable": "Reativar",
+        "crash_notice": "O shell travou duas vezes seguidas, então os plugins ficam desativados até você ativá-los ou reiniciar o shell"
       },
       "problems": "Problemas",
       "revoked_notice": "Não carregado, este plugin foi revogado",
@@ -1735,8 +1762,16 @@
         "popups": "Popups",
         "launcher": "Provedores do lançador",
         "quickActions": "Ações rápidas",
+        "settingsTabs": "Abas de configurações",
+        "settingsCards": "Cartões de configurações",
         "menuItems": "Itens de menu",
+        "additions": "Adições às janelas",
         "ipc": "Métodos IPC"
+      },
+      "additions": {
+        "title": "Nas janelas do shell",
+        "desc": "Desative as que não quer ver",
+        "desktop_menu": "Menu da área de trabalho"
       },
       "managed_nix": "Gerenciado pelo Nix",
       "live_reload": "Recarga ao vivo",
@@ -1744,7 +1779,8 @@
         "checked": "Verificado",
         "local": "Pasta local",
         "unchecked": "Não verificado",
-        "revoked": "Revogado"
+        "revoked": "Revogado",
+        "disabled": "Desativado"
       },
       "popup": {
         "title": "Instalar este plugin?",
@@ -1763,6 +1799,11 @@
         "updated": "Plugin atualizado",
         "updated_many": "Plugins atualizados",
         "reloading": "Recarregando o shell..."
+      },
+      "programs": {
+        "title": "Programas que usa",
+        "missing": "não instalado",
+        "optional": "opcional"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Procurando letra...",
     "no_lyrics": "Nenhuma letra encontrada",
     "select_local_file": "Selecionar um arquivo local",
-    "lyrics": "Letra"
+    "lyrics": "Letra",
+    "unknown_track": "Faixa desconhecida",
+    "bluetooth_audio": "Áudio Bluetooth",
+    "usb_audio": "Áudio USB"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Descarregando",
       "left_time": "restam {hours}h {mins}m",
       "until_full": "até carga total",
-      "remaining": "restante"
+      "remaining": "restante",
+      "not_found": "Nenhuma bateria encontrada"
     },
     "actions": {
       "system_name": "Sistema",
@@ -2504,7 +2549,10 @@
       "outputs": "Saídas",
       "inputs": "Entradas",
       "streams": "Fluxos"
-    }
+    },
+    "unknown_device": "Dispositivo desconhecido",
+    "unknown_app": "Aplicativo desconhecido",
+    "audio_stream": "Fluxo de áudio"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Desativado"
   },
   "plugins": {
+    "addition_failed": "Não foi possível carregar {name}",
     "permissions": {
       "media": {
         "label": "Mídia",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Controle do tema",
-        "desc": "Trocar as predefinições de tema e as cores do Matugen"
+        "desc": "Trocar as predefinições de tema, as cores do Matugen e os ícones do shell"
       },
       "power": {
         "label": "Ações de energia",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Permissão desconhecida"
+      },
+      "brightness": {
+        "label": "Brilho",
+        "desc": "Ver e alterar o brilho da tela"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Contribuição não suportada: {name}",
       "copyFailed": "Não foi possível preparar o plugin para o recarregamento ao vivo: {error}",
       "revoked": "Removido do mercado",
-      "partFailed": "Não foi possível carregar {file}: {error}"
+      "partFailed": "Não foi possível carregar {file}: {error}",
+      "programMissing": "{name} não está instalado"
     }
   },
   "translator": {

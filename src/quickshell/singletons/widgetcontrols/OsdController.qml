@@ -18,6 +18,7 @@ Item {
     property int briVal: Brightness.value
     property string stateVal: "off"
     property string layoutName: ""
+    property var pluginSpec: null
     property var screen: null
     property bool isHovered: false
     property bool isFullscreen: false
@@ -309,6 +310,11 @@ Item {
         }
         controller.isVisible = true;
         hideTimer.restart();
+    }
+
+    function showPlugin(spec) {
+        controller.pluginSpec = spec;
+        controller.show("plugin");
     }
 
     function display(k, v, scr) {

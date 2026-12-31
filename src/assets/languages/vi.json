@@ -53,6 +53,7 @@
       "notifications_main": "Thông báo",
       "notifications_styles": "Kiểu",
       "plugins": "Plugin",
+      "plugins_installed": "Đã cài",
       "bar_side_modules": "Mô-đun bên cạnh",
       "fingerprint": "Vân tay",
       "power": "Nguồn điện",
@@ -273,6 +274,10 @@
       "by_author": "bởi @{author}",
       "about": "Giới thiệu",
       "start_tutorial": "Bắt đầu hướng dẫn",
+      "plugins": {
+        "title": "Thử các plugin của cộng đồng",
+        "desc": "Thêm mô-đun thanh, widget và nhiều thứ khác do người khác tạo"
+      },
       "hold_for_tutorial": "Nhấn giữ để xem hướng dẫn"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Thao tác nhanh",
         "desc": "Bật lớp phủ thao tác nhanh nổi"
       },
+      "quickactions_fullscreen": {
+        "title": "Giải phóng các cạnh khi toàn màn hình",
+        "desc": "Không mở thao tác nhanh từ các cạnh màn hình khi có cửa sổ toàn màn hình"
+      },
+      "separatewindow": {
+        "title": "Mở cài đặt trong cửa sổ riêng",
+        "desc": "Mở cài đặt dưới dạng cửa sổ ứng dụng có thể thay đổi kích thước thay vì bảng bên trong shell"
+      },
       "daily_ping": {
         "title": "Ping hằng ngày",
         "desc": "Gửi một yêu cầu trống mỗi ngày để đếm số người dùng hoạt động. Không kèm theo dữ liệu nào"
@@ -318,8 +331,7 @@
         "latitude": "Vĩ độ",
         "longitude": "Kinh độ",
         "apply": "Áp dụng",
-        "autodetect": "Tự động phát hiện",
-        "auto_detect": "Tự động phát hiện"
+        "auto_detect": "Tự phát hiện"
       },
       "weatherinterval": {
         "title": "Tần suất cập nhật thời tiết",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Giới hạn tổng mỗi ngày",
         "off": "Tắt",
         "app_limits": "Giới hạn sử dụng ứng dụng",
-        "app_limits_desc": "Đặt mức sử dụng tối đa hàng ngày cho mỗi ứng dụng",
+        "app_limits_desc": "Hiển thị màn hình tạm dừng khi thời gian dùng ứng dụng trong ngày đạt giới hạn",
         "excluded_apps": "Ứng dụng bị loại trừ",
         "excluded_apps_desc": "Loại trừ ứng dụng khỏi việc theo dõi tổng thể từ bây giờ",
         "overall_limit_desc": "Thông báo khi tổng thời gian sử dụng màn hình đạt mức này",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Không có ứng dụng phù hợp",
         "picker_apply": "Áp dụng",
         "picker_cancel": "Hủy",
+        "picker_limit_title": "Thêm giới hạn ứng dụng",
+        "picker_exclude_title": "Loại trừ ứng dụng",
+        "removed_limit": "Đã xóa giới hạn cho {app}",
+        "removed_excluded": "Đã khôi phục theo dõi cho {app}",
+        "undo": "Hoàn tác",
         "add_app": "Thêm ứng dụng"
       },
       "day": "Ngày",
       "week": "Tuần",
-      "less_than_prev": "Ít hơn hôm trước {time}",
-      "more_than_prev": "Nhiều hơn hôm trước {time}",
-      "same_as_prev": "Bằng với hôm trước",
       "limit_progress": "{used} trên giới hạn {limit} mỗi ngày",
       "limit_reached": "Đã đạt giới hạn hằng ngày {limit}",
       "peak_hour": "Giờ cao điểm",
@@ -1383,6 +1397,14 @@
         "title": "Đã đạt giới hạn hằng ngày",
         "hold": "Nhấn giữ để tiếp tục"
       },
+      "unit_min": " phút",
+      "load_error": "Không thể tải dữ liệu thời gian sử dụng",
+      "retry": "Thử lại",
+      "empty_day_hint": "Hoạt động sẽ xuất hiện tại đây khi có thời gian sử dụng được ghi lại cho ngày này",
+      "empty_week_hint": "Không có thời gian sử dụng nào được ghi lại trong tuần này",
+      "app_limit": "Giới hạn hằng ngày",
+      "app_limit_desc": "Hiển thị màn hình tạm dừng khi thời gian dùng ứng dụng này trong ngày đạt giới hạn",
+      "app_excluded_note": "Đã loại trừ khỏi theo dõi",
       "same_time": "Cùng thời điểm",
       "screen_time": "Thời gian sử dụng màn hình"
     },
@@ -1581,6 +1603,10 @@
         "title": "Thư mục ảnh chụp màn hình",
         "desc": "Thư mục lưu ảnh chụp màn hình",
         "select_dir": "Chọn thư mục..."
+      },
+      "subfolder": {
+        "title": "Thư mục con theo ngày",
+        "desc": "Mẫu ngày như %Y-%m hoặc %Y/%m-%d. Để trống để tắt"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Không tải plugin nào, hữu ích khi shell hoạt động bất thường",
         "env_notice": "Chế độ an toàn đang bật qua SERPANTINUM_NO_PLUGINS=1",
         "paused_notice": "Tất cả plugin đang tạm dừng",
-        "reenable": "Bật lại"
+        "reenable": "Bật lại",
+        "crash_notice": "Shell bị lỗi hai lần liên tiếp nên plugin bị tắt cho đến khi bạn bật lại hoặc khởi động lại shell"
       },
       "problems": "Vấn đề",
       "revoked_notice": "Không được tải, plugin này đã bị thu hồi",
@@ -1735,8 +1762,16 @@
         "popups": "Cửa sổ bật lên",
         "launcher": "Nhà cung cấp trình khởi chạy",
         "quickActions": "Thao tác nhanh",
+        "settingsTabs": "Thẻ cài đặt",
+        "settingsCards": "Khung cài đặt",
         "menuItems": "Mục menu",
+        "additions": "Phần bổ sung cho cửa sổ",
         "ipc": "Phương thức IPC"
+      },
+      "additions": {
+        "title": "Trong các cửa sổ của shell",
+        "desc": "Tắt những mục bạn không muốn thấy",
+        "desktop_menu": "Menu màn hình nền"
       },
       "managed_nix": "Do Nix quản lý",
       "live_reload": "Tải lại trực tiếp",
@@ -1744,7 +1779,8 @@
         "checked": "Đã kiểm tra",
         "local": "Cục bộ",
         "unchecked": "Chưa kiểm tra",
-        "revoked": "Đã thu hồi"
+        "revoked": "Đã thu hồi",
+        "disabled": "Đã tắt"
       },
       "popup": {
         "title": "Cài đặt plugin này?",
@@ -1763,6 +1799,11 @@
         "updated": "Đã cập nhật plugin",
         "updated_many": "Đã cập nhật các plugin",
         "reloading": "Đang tải lại shell..."
+      },
+      "programs": {
+        "title": "Chương trình được dùng",
+        "missing": "chưa cài đặt",
+        "optional": "tùy chọn"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Đang tìm lời bài hát...",
     "no_lyrics": "Không tìm thấy lời bài hát",
     "select_local_file": "Chọn tệp cục bộ",
-    "lyrics": "Lời bài hát"
+    "lyrics": "Lời bài hát",
+    "unknown_track": "Bài hát không rõ",
+    "bluetooth_audio": "Âm thanh Bluetooth",
+    "usb_audio": "Âm thanh USB"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Đang xả pin",
       "left_time": "Còn lại {hours}g {mins}p",
       "until_full": "cho đến khi đầy",
-      "remaining": "còn lại"
+      "remaining": "còn lại",
+      "not_found": "Không tìm thấy pin"
     },
     "actions": {
       "system_name": "Hệ thống",
@@ -2504,7 +2549,10 @@
       "outputs": "Đầu ra",
       "inputs": "Đầu vào",
       "streams": "Luồng"
-    }
+    },
+    "unknown_device": "Thiết bị không rõ",
+    "unknown_app": "Ứng dụng không rõ",
+    "audio_stream": "Luồng âm thanh"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Tắt"
   },
   "plugins": {
+    "addition_failed": "Không thể tải {name}",
     "permissions": {
       "media": {
         "label": "Phương tiện",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Điều khiển giao diện",
-        "desc": "Chuyển đổi các thiết lập sẵn của giao diện và màu Matugen"
+        "desc": "Chuyển đổi các thiết lập sẵn của giao diện, màu Matugen và biểu tượng của shell"
       },
       "power": {
         "label": "Hành động nguồn",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Quyền không xác định"
+      },
+      "brightness": {
+        "label": "Độ sáng",
+        "desc": "Xem và thay đổi độ sáng màn hình"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Đóng góp không được hỗ trợ: {name}",
       "copyFailed": "Không thể chuẩn bị plugin để tải lại trực tiếp: {error}",
       "revoked": "Đã bị gỡ khỏi chợ",
-      "partFailed": "Không thể tải {file}: {error}"
+      "partFailed": "Không thể tải {file}: {error}",
+      "programMissing": "{name} chưa được cài đặt"
     }
   },
   "translator": {

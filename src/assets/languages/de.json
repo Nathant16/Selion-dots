@@ -53,6 +53,7 @@
       "notifications_main": "Benachrichtigungen",
       "notifications_styles": "Stile",
       "plugins": "Plugins",
+      "plugins_installed": "Installiert",
       "bar_side_modules": "Seitenmodule",
       "fingerprint": "Fingerabdrücke",
       "power": "Energie",
@@ -273,6 +274,10 @@
       "by_author": "von @{author}",
       "about": "Über",
       "start_tutorial": "Tutorial starten",
+      "plugins": {
+        "title": "Community-Plugins ausprobieren",
+        "desc": "Füge Leistenmodule, Widgets und mehr von anderen Nutzern hinzu"
+      },
       "hold_for_tutorial": "Für Tutorial gedrückt halten"
     },
     "tutorial": {
@@ -307,6 +312,14 @@
         "title": "Schnellaktionen",
         "desc": "Schwebendes Schnellaktions-Overlay aktivieren"
       },
+      "quickactions_fullscreen": {
+        "title": "Ränder im Vollbild freigeben",
+        "desc": "Schnellaktionen nicht über die Bildschirmränder öffnen, solange ein Fenster im Vollbild ist"
+      },
+      "separatewindow": {
+        "title": "Einstellungen in separatem Fenster öffnen",
+        "desc": "Einstellungen als normales, skalierbares Anwendungsfenster statt als Panel in der Shell öffnen"
+      },
       "daily_ping": {
         "title": "Täglicher Ping",
         "desc": "Sendet einmal täglich eine leere Anfrage, um aktive Nutzer zu zählen. Es werden keine Daten übertragen"
@@ -318,8 +331,7 @@
         "latitude": "Breitengrad",
         "longitude": "Längengrad",
         "apply": "Anwenden",
-        "autodetect": "Automatisch erkennen",
-        "auto_detect": "Automatisch erkennen"
+        "auto_detect": "Automatisch"
       },
       "weatherinterval": {
         "title": "Wetter-Aktualisierungsintervall",
@@ -1351,7 +1363,7 @@
         "overall_limit": "Gesamtes Tageslimit",
         "off": "Aus",
         "app_limits": "App-Nutzungslimits",
-        "app_limits_desc": "Maximale Nutzungsdauer pro Anwendung und Tag festlegen",
+        "app_limits_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung einer App ihr Limit erreicht",
         "excluded_apps": "Ausgenommene Apps",
         "excluded_apps_desc": "Apps künftig von der Gesamterfassung ausschließen",
         "overall_limit_desc": "Benachrichtige mich, wenn die gesamte Bildschirmzeit diesen Wert erreicht",
@@ -1361,13 +1373,15 @@
         "picker_empty": "Keine passenden Apps",
         "picker_apply": "Anwenden",
         "picker_cancel": "Abbrechen",
+        "picker_limit_title": "App-Limit hinzufügen",
+        "picker_exclude_title": "App ausschließen",
+        "removed_limit": "Limit für {app} entfernt",
+        "removed_excluded": "Erfassung für {app} wiederhergestellt",
+        "undo": "Rückgängig",
         "add_app": "App hinzufügen"
       },
       "day": "Tag",
       "week": "Woche",
-      "less_than_prev": "{time} weniger als am Vortag",
-      "more_than_prev": "{time} mehr als am Vortag",
-      "same_as_prev": "Genauso viel wie am Vortag",
       "limit_progress": "{used} von {limit} Tageslimit",
       "limit_reached": "Tageslimit von {limit} erreicht",
       "peak_hour": "Spitzenstunde",
@@ -1383,6 +1397,14 @@
         "title": "Tageslimit erreicht",
         "hold": "Gedrückt halten zum Fortfahren"
       },
+      "unit_min": " Min.",
+      "load_error": "Bildschirmzeitdaten konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "empty_day_hint": "Aktivitäten erscheinen hier, sobald Bildschirmzeit für diesen Tag erfasst wird",
+      "empty_week_hint": "Keine Bildschirmzeit für diese Woche erfasst",
+      "app_limit": "Tageslimit",
+      "app_limit_desc": "Pausen-Overlay anzeigen, wenn die tägliche Nutzung dieser App das Limit erreicht",
+      "app_excluded_note": "Von der Erfassung ausgeschlossen",
       "same_time": "Unverändert",
       "screen_time": "Bildschirmzeit"
     },
@@ -1581,6 +1603,10 @@
         "title": "Screenshot-Ordner",
         "desc": "Ordner, in dem Screenshots gespeichert werden",
         "select_dir": "Ordner auswählen..."
+      },
+      "subfolder": {
+        "title": "Unterordner nach Datum",
+        "desc": "Datumsmuster wie %Y-%m oder %Y/%m-%d. Zum Ausschalten leer lassen"
       }
     },
     "weather": {
@@ -1712,7 +1738,8 @@
         "desc": "Keine Plugins laden, nützlich wenn sich die Shell seltsam verhält",
         "env_notice": "Abgesicherter Modus ist über SERPANTINUM_NO_PLUGINS=1 aktiv",
         "paused_notice": "Alle Plugins sind pausiert",
-        "reenable": "Wieder aktivieren"
+        "reenable": "Wieder aktivieren",
+        "crash_notice": "Die Shell ist zweimal hintereinander abgestürzt. Plugins bleiben aus, bis du sie einschaltest oder die Shell neu startest"
       },
       "problems": "Probleme",
       "revoked_notice": "Nicht geladen, dieses Plugin wurde widerrufen",
@@ -1735,8 +1762,16 @@
         "popups": "Popups",
         "launcher": "Launcher-Anbieter",
         "quickActions": "Schnellaktionen",
+        "settingsTabs": "Einstellungs-Tabs",
+        "settingsCards": "Einstellungs-Karten",
         "menuItems": "Menüeinträge",
+        "additions": "Ergänzungen in Fenstern",
         "ipc": "IPC-Methoden"
+      },
+      "additions": {
+        "title": "In den Fenstern der Shell",
+        "desc": "Schalte aus, was du nicht sehen möchtest",
+        "desktop_menu": "Desktopmenü"
       },
       "managed_nix": "Von Nix verwaltet",
       "live_reload": "Live-Reload",
@@ -1744,7 +1779,8 @@
         "checked": "Geprüft",
         "local": "Lokal",
         "unchecked": "Ungeprüft",
-        "revoked": "Widerrufen"
+        "revoked": "Widerrufen",
+        "disabled": "Deaktiviert"
       },
       "popup": {
         "title": "Dieses Plugin installieren?",
@@ -1763,6 +1799,11 @@
         "updated": "Plugin aktualisiert",
         "updated_many": "Plugins aktualisiert",
         "reloading": "Shell wird neu geladen..."
+      },
+      "programs": {
+        "title": "Verwendete Programme",
+        "missing": "nicht installiert",
+        "optional": "optional"
       }
     },
     "fingerprint": {
@@ -2205,7 +2246,10 @@
     "searching_lyrics": "Suche Songtext...",
     "no_lyrics": "Kein Songtext gefunden",
     "select_local_file": "Lokale Datei auswählen",
-    "lyrics": "Songtext"
+    "lyrics": "Songtext",
+    "unknown_track": "Unbekannter Titel",
+    "bluetooth_audio": "Bluetooth-Audio",
+    "usb_audio": "USB-Audio"
   },
   "network": {
     "tabs": {
@@ -2486,7 +2530,8 @@
       "discharging": "Entlädt",
       "left_time": "Noch {hours} Std. {mins} Min.",
       "until_full": "bis voll",
-      "remaining": "verbleibend"
+      "remaining": "verbleibend",
+      "not_found": "Kein Akku gefunden"
     },
     "actions": {
       "system_name": "System",
@@ -2504,7 +2549,10 @@
       "outputs": "Ausgänge",
       "inputs": "Eingänge",
       "streams": "Audioströme"
-    }
+    },
+    "unknown_device": "Unbekanntes Gerät",
+    "unknown_app": "Unbekannte App",
+    "audio_stream": "Audiostream"
   },
   "wallpaper": {
     "notifications": {
@@ -3664,6 +3712,7 @@
     "off": "Aus"
   },
   "plugins": {
+    "addition_failed": "{name} konnte nicht geladen werden",
     "permissions": {
       "media": {
         "label": "Medien",
@@ -3707,7 +3756,7 @@
       },
       "theme-control": {
         "label": "Designsteuerung",
-        "desc": "Design-Voreinstellungen und Matugen-Farben wechseln"
+        "desc": "Design-Voreinstellungen, Matugen-Farben und die Symbole der Shell wechseln"
       },
       "power": {
         "label": "Energieaktionen",
@@ -3727,6 +3776,10 @@
       },
       "unknown": {
         "label": "Unbekannte Berechtigung"
+      },
+      "brightness": {
+        "label": "Helligkeit",
+        "desc": "Die Bildschirmhelligkeit sehen und ändern"
       }
     },
     "error": {
@@ -3743,7 +3796,8 @@
       "unknownContribution": "Nicht unterstützter Beitrag: {name}",
       "copyFailed": "Das Plugin konnte nicht für das Live-Neuladen vorbereitet werden: {error}",
       "revoked": "Aus dem Marktplatz entfernt",
-      "partFailed": "{file} konnte nicht geladen werden: {error}"
+      "partFailed": "{file} konnte nicht geladen werden: {error}",
+      "programMissing": "{name} ist nicht installiert"
     }
   },
   "translator": {
